@@ -71,7 +71,7 @@ function MoreEntry({
       <Link
         href={item.url}
         style={item.color ? { color: item.color } : undefined}
-        className="home-more__entry"
+        className="folio-btn folio-btn--secondary home-more__entry"
       >
         <MoreIcon icon={item.icon} fallback={<LinkIcon />} />
         <span>{item.title}</span>
@@ -85,7 +85,7 @@ function MoreEntry({
       target="_blank"
       rel="noreferrer noopener"
       style={item.color ? { color: item.color } : undefined}
-      className="home-more__entry"
+      className="folio-btn folio-btn--secondary home-more__entry"
     >
       <MoreIcon icon={item.icon} fallback={<LinkIcon />} />
       <span>{item.title}</span>
@@ -116,7 +116,7 @@ function SubscribeEntry({
         type="button"
         onClick={() => setOpen(true)}
         style={item.color ? { color: item.color } : undefined}
-        className="home-more__entry"
+        className="folio-btn folio-btn--secondary home-more__entry"
       >
         <MoreIcon icon={item.icon} fallback={<RssIcon />} />
         <span>{item.title}</span>
@@ -190,7 +190,7 @@ function LikeEntry({
       disabled={state === 'pending'}
       aria-pressed={state === 'done'}
       style={item.color ? { color: item.color } : undefined}
-      className="home-more__entry"
+      className="folio-btn folio-btn--secondary home-more__entry"
     >
       <MoreIcon icon={item.icon} fallback={<HeartIcon filled={state === 'done'} />} />
       <span>{state === 'done' ? t(locale, 'home.moreLiked') : item.title}</span>

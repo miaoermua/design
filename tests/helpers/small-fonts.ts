@@ -205,15 +205,10 @@ export const ANCESTOR_FONT_SOURCES: Record<string, { selector: string; reason: s
     selector: '.prose .footnotes',
     reason: '脚注容器 --text-caption = 13px，脚注内相对字号以它为基准',
   },
-  '.home-more__entry': {
-    selector: '.home-more__entry',
-    reason: '首页「更多」入口 --text-meta = 12px，其内部附注以它为基准',
-  },
 }
 
 /** 规则 → 它 em 求值时依据的祖先（保守取「能得到最小字号」的那个） */
 export const EM_ANCESTORS: Record<string, keyof typeof ANCESTOR_FONT_SOURCES> = {
-  '.home-more__count': '.home-more__entry',
   '.prose .footnote-ref': '.prose',
   '.prose .footnote-backref__hint': '.footnotes',
   '.prose .md-mention::before': '.prose',
@@ -345,15 +340,6 @@ export const SUB_12PX_ALLOWANCES: readonly Sub12Allowance[] = [
     file: 'src/design-system/styles/prose.css',
     decorativeProof: 'opacity-0',
     reason: '标题锚点「#」，默认 opacity:0 只在 hover/聚焦出现，不承载标题语义',
-  },
-  {
-    kind: 'decorative',
-    selector: '.home-more__count',
-    file: 'src/app/globals.css',
-    decorativeProof: 'aria-hidden',
-    reason:
-      '点赞计数 0.95em×12px=11.4px：JSX 标了 aria-hidden，读屏不读它，属装饰性计数；' +
-      '视觉上要低于入口标题一档，提到 12px 会与标题同重',
   },
   {
     kind: 'footnote-inner',

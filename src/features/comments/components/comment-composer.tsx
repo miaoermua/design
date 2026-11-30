@@ -308,7 +308,7 @@ export function CommentComposer({
               </span>
             </div>
 
-            <button type="submit" disabled={pending} className="comment-composer__submit">
+            <button type="submit" disabled={pending} className="folio-btn folio-btn--primary">
               {pending
                 ? t(locale, 'comments.submitting')
                 : parentId

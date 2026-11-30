@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } from 'react'
-import { Dialog, DialogClose } from '@/components/ui/dialog'
+import { Dialog, DialogHeader } from '@/components/ui/dialog'
 import type { FriendLinkApplicationInput, SiteIdentity } from '@/lib/api'
 import { useLocale } from '@/lib/i18n/client'
 import type { MessageKey } from '@/lib/i18n/dictionary'
@@ -228,7 +228,7 @@ export function FriendApplication({ siteIdentity }: { siteIdentity: SiteIdentity
           <div className="friend-application__copy-row">
             <button
               type="button"
-              className="friend-application__copy"
+              className="folio-btn folio-btn--ghost folio-btn--sm"
               disabled={!siteLinkData}
               onClick={copySiteInfo}
             >
@@ -276,7 +276,7 @@ export function FriendApplication({ siteIdentity }: { siteIdentity: SiteIdentity
           <button
             ref={triggerRef}
             type="button"
-            className="friend-application__trigger"
+            className="folio-btn folio-btn--secondary"
             onClick={openForm}
           >
             {t(locale, 'friends.applyAction')}
@@ -327,21 +327,18 @@ function ApplicationDialog({
       describedBy={introId}
       onClose={onClose}
       returnFocusRef={returnFocusRef}
-      className="friend-application-modal"
+      size="md"
     >
-      <div className="friend-application__head">
-        <div>
-          <h2 id={titleId} className="friend-application__title">
-            {t(locale, 'friends.applyModalTitle')}
-          </h2>
-          <p id={introId} className="friend-application__intro">
-            {t(locale, 'friends.applyModalIntro')}
-          </p>
-        </div>
-        <DialogClose label={t(locale, 'friends.applyClose')} onClose={onClose} />
-      </div>
+      <DialogHeader
+        titleId={titleId}
+        title={t(locale, 'friends.applyModalTitle')}
+        intro={t(locale, 'friends.applyModalIntro')}
+        introId={introId}
+        closeLabel={t(locale, 'friends.applyClose')}
+        onClose={onClose}
+      />
 
-      <div className="friend-application__body">
+      <div className="folio-dialog__body">
         <form onSubmit={onSubmit}>
           <fieldset className="friend-application__fields" disabled={sent}>
             <label htmlFor={`${formId}-author`}>
@@ -353,7 +350,7 @@ function ApplicationDialog({
                 required
                 maxLength={20}
                 autoComplete="name"
-                className="friend-application__input"
+                className="folio-input"
               />
             </label>
             <label htmlFor={`${formId}-name`}>
@@ -365,7 +362,7 @@ function ApplicationDialog({
                 required
                 maxLength={20}
                 autoComplete="organization"
-                className="friend-application__input"
+                className="folio-input"
               />
             </label>
             <label htmlFor={`${formId}-url`}>
@@ -378,7 +375,7 @@ function ApplicationDialog({
                 pattern="https://.+"
                 placeholder="https://"
                 autoComplete="url"
-                className="friend-application__input"
+                className="folio-input"
               />
             </label>
             <label htmlFor={`${formId}-avatar`}>
@@ -392,7 +389,7 @@ function ApplicationDialog({
                 pattern="https://.+"
                 placeholder="https://"
                 autoComplete="url"
-                className="friend-application__input"
+                className="folio-input"
               />
             </label>
             <label htmlFor={`${formId}-email`}>
@@ -404,7 +401,7 @@ function ApplicationDialog({
                 required
                 maxLength={50}
                 autoComplete="email"
-                className="friend-application__input"
+                className="folio-input"
               />
             </label>
             <label htmlFor={`${formId}-description`}>
@@ -415,13 +412,17 @@ function ApplicationDialog({
                 required
                 maxLength={50}
                 rows={3}
-                className="friend-application__input friend-application__textarea"
+                className="folio-input friend-application__textarea"
               />
             </label>
           </fieldset>
 
           <div className="friend-application__submit-row">
-            <button type="submit" className="friend-application__submit" disabled={sending || sent}>
+            <button
+              type="submit"
+              className="folio-btn folio-btn--primary"
+              disabled={sending || sent}
+            >
               {sending
                 ? t(locale, 'friends.applySubmitting')
                 : t(locale, sent ? 'friends.applySubmitted' : 'friends.applySubmit')}
