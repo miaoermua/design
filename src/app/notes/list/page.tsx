@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Container } from '@/components/ui/container'
 import { EmptyState } from '@/components/ui/empty-state'
-import { PageHeader } from '@/components/ui/page-header'
+import { INDEX_CONTENT_OFFSET, IndexPageHeader } from '@/components/ui/index-grid'
 import { Pagination } from '@/components/ui/pagination'
 import { LIST_PAGE_SIZE } from '@/core/config/site'
 import { requireFeature } from '@/core/registry/guard'
@@ -82,9 +82,10 @@ export default async function NotesListPage({ searchParams }: NotesListPageProps
 
   return (
     <Container>
-      <PageHeader
+      <IndexPageHeader
         kicker={topic ? t(locale, 'diaries.kickerTopic') : t(locale, 'diaries.kicker')}
         title={topic ? topic.name : t(locale, 'diaries.heading')}
+        description={topic ? null : t(locale, 'diaries.intro')}
         meta={
           result ? (
             <p className="meta">
@@ -96,41 +97,41 @@ export default async function NotesListPage({ searchParams }: NotesListPageProps
             </p>
           ) : null
         }
-      />
+      >
+        {/*
+          专栏筛选条：导航里不展开专栏，筛选入口只在这里。
 
-      {/*
-        专栏筛选条：导航里不展开专栏，筛选入口只在这里。
+          视觉与探索页的内容类型筛选一致（胶囊 + `--accent-wash` 选中态），
+          但不抽成共享组件：两边切换的是不同维度（内容类型 vs 专栏），
+          强行抽象会为了复用而多一层参数。样式规范复用，组件不复用。
 
-        视觉与探索页的内容类型筛选一致（胶囊 + `--accent-wash` 选中态），
-        但不抽成共享组件：两边切换的是不同维度（内容类型 vs 专栏），
-        强行抽象会为了复用而多一层参数。样式规范复用，组件不复用。
+          放进页头内容列（与标题同一条左缘），不再横跨整个版心。
+          窄屏横向滚动而不是换行：专栏数量不可控，换行会把首屏标题挤下去。
 
-        窄屏横向滚动而不是换行：专栏数量不可控，换行会把首屏标题挤下去，
-        而且多行胶囊不如一行可滑动好扫。
-
-        链接直接指向新 URL（服务端渲染），刷新、前进/后退、新标签页都天然可用；
-        `?topic=` 变化时丢弃 page——换了筛选条件还停在旧页码会落到空页面。
-      */}
-      {topics.length > 0 ? (
-        <nav
-          aria-label={t(locale, 'diaries.filterLabel')}
-          className="mb-8 flex gap-2 overflow-x-auto pb-1"
-        >
-          <FilterChip
-            href={NOTE_LIST_PATH}
-            active={!topic}
-            label={t(locale, 'diaries.filterAll')}
-          />
-          {topics.map((item) => (
+          链接直接指向新 URL（服务端渲染），刷新、前进/后退、新标签页都天然可用；
+          `?topic=` 变化时丢弃 page——换了筛选条件还停在旧页码会落到空页面。
+        */}
+        {topics.length > 0 ? (
+          <nav
+            aria-label={t(locale, 'diaries.filterLabel')}
+            className="mt-6 flex gap-2 overflow-x-auto pb-1"
+          >
             <FilterChip
-              key={item.id}
-              href={noteListPath(item.id)}
-              active={topic?.id === item.id}
-              label={item.name}
+              href={NOTE_LIST_PATH}
+              active={!topic}
+              label={t(locale, 'diaries.filterAll')}
             />
-          ))}
-        </nav>
-      ) : null}
+            {topics.map((item) => (
+              <FilterChip
+                key={item.id}
+                href={noteListPath(item.id)}
+                active={topic?.id === item.id}
+                label={item.name}
+              />
+            ))}
+          </nav>
+        ) : null}
+      </IndexPageHeader>
 
       {result === null ? (
         <EmptyState
@@ -139,15 +140,13 @@ export default async function NotesListPage({ searchParams }: NotesListPageProps
         />
       ) : groups.length > 0 ? (
         /*
-         * 左轨道（1px 竖线）画在这一层，不画在每组里：每组各画一段会在组间距
-         * 处断开，时间线就退化成一排短横线。轨道只圈住列表本身——页头、筛选条
-         * 与分页留在轨道外，它们是页面的工具，不是时间线的一部分。
+         * 日记按天分组，每天一节：日期落左轨（与文章列表的年份同一套编辑索引栅格），
+         * 当天的条目落内容列。不再画竖线时间轴——左轨上一列连续的日期本身就是时间轴，
+         * 竖线只会和左轨的对齐线打架。
          *
-         * `gap-14`（56px）是「跨天」的间距，天内的条间距由分组组件给 40px。
-         * 目标站点的日记基本一天一条，所以跨天间距就是读者实际看到的条目间距：
-         * 参考稿的条目间隔也在 56px 一档，再大就散了。
+         * 跨天间距 `gap-14`（56px）沿用旧时间线的节奏；天内条间距由分组组件给。
          */
-        <div className="flex flex-col gap-14 border-l border-[var(--edge)] pl-5 sm:pl-7">
+        <div className="flex flex-col gap-14">
           {groups.map((group) => (
             <DiaryDayGroupView key={group.date} group={group} timeZone={timeZone} />
           ))}
@@ -169,6 +168,7 @@ export default async function NotesListPage({ searchParams }: NotesListPageProps
         <Pagination
           pagination={result.pagination}
           locale={locale}
+          className={cn('mt-16', INDEX_CONTENT_OFFSET)}
           buildHref={(target) => pageHref(NOTE_LIST_PATH, target, { topic: topic?.id })}
           prevLabel={t(locale, 'pagination.newer')}
           nextLabel={t(locale, 'pagination.older')}

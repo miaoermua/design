@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Container } from '@/components/ui/container'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
+import { INDEX_RULE, IndexSection } from '@/components/ui/index-grid'
 import { SectionHeading } from '@/components/ui/page-header'
 import { HeroSection } from '@/components/home/hero'
 import { HomeMore } from '@/components/home/home-more'
@@ -27,15 +28,13 @@ import { loadSiteContext, siteDescription, siteTitle } from '@/lib/site'
 import { toSocialItems } from '@/lib/social'
 import { cn } from '@/lib/utils/cn'
 
-/** 首页编辑栅格：左轨放标题/头像，内容列放列表；<lg 单列堆叠 */
-const HOME_GRID =
-  'grid gap-x-[var(--gap-rail)] gap-y-6 lg:grid-cols-[var(--rail-home)_minmax(0,1fr)]'
-/** 区块分隔：统一「5rem 留白 + 虚线 + 2rem 内边距」，首区块除外 */
-const SECTION_RULE =
-  'mt-[var(--spacing-section)] border-t border-dashed border-[var(--edge-strong)] pt-[var(--spacing-stack)]'
+/** 区块分隔与栅格来自共享的编辑索引栅格（文章列表、日记列表同一套） */
+const SECTION_RULE = INDEX_RULE
 const SECTION_FIRST = 'pt-[var(--spacing-stack)]'
 /** 左轨里的区块标题：竖排、贴顶（justify-between 在拉伸高度下会把 action 推到底） */
 const RAIL_HEADING = 'lg:flex-col lg:items-start lg:justify-start lg:gap-2.5'
+/** 右侧标签轨（日记区）：竖排贴顶、右对齐，与内容列的右缘相望 */
+const RAIL_HEADING_END = 'lg:flex-col lg:items-end lg:justify-start lg:gap-2.5 lg:text-right'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { identity } = await loadSiteContext()
@@ -54,14 +53,14 @@ export async function generateMetadata(): Promise<Metadata> {
  *
  * 每一段都只回答一个问题：「这是谁」「最近写了什么」「最近在想什么」。
  *
- * 全页共用一套编辑栅格：≥lg 时 `--rail-home` 左轨 + 自适应内容列
+ * 全页共用一套编辑栅格（`IndexSection`，与文章 / 日记列表同源）：≥lg 时 `--rail-home` 左轨 + 自适应内容列
  * （轨距 `--gap-rail`）。Hero 头像、区块标题落在左轨；身份名、文章索引、
  * 日记栅格、More 按钮行落在内容列——一条对齐线贯穿全页。
  * <lg 退化为单列：标题行在上、内容在下。
  *
  * 文章区是**单列索引**：一行一篇，标题左、日期贴右缘同基线（≥sm），
  * 不做双列卡片阵；行距与日记栅格同族（gap-y-8）。
- * 日记区 <xl 单列、≥xl 三列，同样不经过双列阶段。
+ * 日记区单列：每条是「日期戳 + 标题 + 摘要」，与 /notes/list 同一种时间语言。
  *
  * Personal Brand 区块有两种布局，由 theme config 的 `homepage.hero` 决定：
  *   - 不配置（默认）：经典横排「头像 + 文字」，刻意不做整屏 Hero
@@ -182,17 +181,20 @@ export default async function HomePage() {
             showProfile ? SECTION_RULE : SECTION_FIRST,
           )}
         >
-          <div className={HOME_GRID}>
-            <SectionHeading
-              title={t(locale, 'home.latestBlogs')}
-              className={RAIL_HEADING}
-              action={
-                <Link href="/articles" className="link-quiet meta">
-                  {t(locale, 'home.allArticles')} →
-                </Link>
-              }
-            />
-
+          <IndexSection
+            as="div"
+            rail={
+              <SectionHeading
+                title={t(locale, 'home.latestBlogs')}
+                className={RAIL_HEADING}
+                action={
+                  <Link href="/articles" className="link-quiet meta">
+                    {t(locale, 'home.allArticles')} →
+                  </Link>
+                }
+              />
+            }
+          >
             {articles.items.length > 0 ? (
               <div className="flex flex-col gap-y-8">
                 {articles.items.map((article) => (
@@ -211,7 +213,7 @@ export default async function HomePage() {
                 description={t(locale, 'home.emptyArticlesHint')}
               />
             )}
-          </div>
+          </IndexSection>
         </section>
       ) : null}
 
@@ -226,19 +228,23 @@ export default async function HomePage() {
             showProfile || articles ? SECTION_RULE : SECTION_FIRST,
           )}
         >
-          <div className={HOME_GRID}>
-            <SectionHeading
-              title={t(locale, 'home.latestNotes')}
-              className={RAIL_HEADING}
-              action={
-                <Link href={NOTE_LIST_PATH} className="link-quiet meta">
-                  {t(locale, 'home.allDiaries')} →
-                </Link>
-              }
-            />
-
+          <IndexSection
+            as="div"
+            railSide="end"
+            rail={
+              <SectionHeading
+                title={t(locale, 'home.latestNotes')}
+                className={RAIL_HEADING_END}
+                action={
+                  <Link href={NOTE_LIST_PATH} className="link-quiet meta">
+                    {t(locale, 'home.allDiaries')} →
+                  </Link>
+                }
+              />
+            }
+          >
             {diaries.items.length > 0 ? (
-              <div className="grid gap-y-8 xl:grid-cols-3 xl:gap-x-10">
+              <div className="flex flex-col gap-y-8">
                 {diaries.items.map((diary) => (
                   <DiaryCard key={diary.id} diary={diary} timeZone={timeZone} />
                 ))}
@@ -249,7 +255,7 @@ export default async function HomePage() {
                 description={t(locale, 'home.emptyNotesHint')}
               />
             )}
-          </div>
+          </IndexSection>
         </section>
       ) : null}
 
@@ -267,14 +273,16 @@ export default async function HomePage() {
             showProfile || articles || diaries ? SECTION_RULE : SECTION_FIRST,
           )}
         >
-          <div className={HOME_GRID}>
-            <SectionHeading title={t(locale, 'home.more')} className={RAIL_HEADING} />
+          <IndexSection
+            as="div"
+            rail={<SectionHeading title={t(locale, 'home.more')} className={RAIL_HEADING} />}
+          >
             <HomeMore
               items={theme.homepage.more.items}
               siteLikeCount={siteLikeCount}
               subscribeOptions={subscribeOptions}
             />
-          </div>
+          </IndexSection>
         </section>
       ) : null}
     </Container>

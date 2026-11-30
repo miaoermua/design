@@ -168,18 +168,19 @@ describe('列表组件契约：不渲染正文', () => {
     expect((source.match(/<CoverImage/g) ?? []).length).toBe(1)
   })
 
-  it('图片优先按原始比例显示，取不到尺寸才退回比例盒', () => {
-    // 有宽高：交给原生 width/height 属性等比缩放，只限制最大宽与最大高
-    expect(source).toContain('coverHasSize')
-    expect(source).toContain('max-h-[22rem]')
-    // 4:3 盒子只作为「附件没带尺寸」时的降级分支，不能是唯一路径
-    expect(source).toMatch(/coverHasSize \? [^:]+ : 'aspect-\[4\/3\] w-full'/)
-    // 不再用 object-cover 统一裁切
-    expect(source).not.toContain('object-cover')
+  it('代表图是固定 4:3 缩略框：尺寸由 CSS 决定，加载前后零位移', () => {
+    // 2026-11-30 列表改版：图从「摘要下方按原比例铺开」改为「文字右侧缩略框」。
+    // 框的宽与比例是写死的设计值，不是对图片比例的猜测；图片 object-cover 填满。
+    expect(source).toContain('aspect-[4/3] w-full rounded-[var(--radius-sm)]')
+    // 旧的「按原始比例 + max-h」分支不再存在：缩略框里不需要它
+    expect(source).not.toContain('coverHasSize')
+    expect(source).not.toContain('max-h-[22rem]')
   })
 
-  it('图片宽度上限在 300–340px 之间', () => {
-    expect(source).toContain('max-w-[20rem] sm:max-w-[21.25rem]')
+  it('缩略框宽度：窄屏 72px、≥sm 144px，与文字列并排而不是压在摘要下方', () => {
+    expect(source).toContain("const THUMB_BOX = 'w-[4.5rem] sm:w-[9rem]'")
+    expect(source).toContain('shrink-0')
+    expect(source).not.toContain('max-w-[20rem] sm:max-w-[21.25rem]')
   })
 
   it('受密码保护时不取摘要也不取图', () => {
@@ -188,7 +189,7 @@ describe('列表组件契约：不渲染正文', () => {
   })
 
   it('标题链接扩展为整条日记入口，不再重复显示继续阅读', () => {
-    expect(source).toContain('className="diary-entry"')
+    expect(source).toMatch(/className="diary-entry[ "]/)
     expect(source).toContain('diary-entry__title-link')
     expect(source).not.toContain("t(locale, 'diary.continueReading')")
     expect(source).toContain('notePath(diary.nid)')

@@ -1,5 +1,6 @@
+import { IndexRailLabel, IndexSection } from '@/components/ui/index-grid'
 import type { DiaryDayGroup } from '@/lib/api'
-import { formatDate } from '@/lib/utils/date'
+import { formatWeekday, getDateParts } from '@/lib/utils/date'
 import { DiaryEntry } from './diary-entry'
 
 interface DiaryDayGroupViewProps {
@@ -8,31 +9,45 @@ interface DiaryDayGroupViewProps {
 }
 
 /**
- * 一天 = 一节。
+ * 一天 = 一节，落在编辑索引栅格里。
  *
- * 这一节在视觉上不再有自己的标题：日期已经下放到每条的元信息行（参考稿就是
- * 「日期 · 分类 → 标题 → 摘要」的单行结构）。这里保留 `<section>` 与 `sr-only`
- * 的 h2，是为了不让分组在无障碍树里消失——读屏用户仍然能按天跳读，
- * 而视觉上得到一条连续的纵向时间流。
+ * 左轨是这一天的日期：主标签 `MM.DD`（衬线、与首页区块标题同档），
+ * 次级一行「年 · 星期」。≥lg 吸顶，<lg 横排在条目上方。
+ * 日期因此只在左轨出现一次，条目自己的元信息行只留时刻与当日状态——
+ * 不再每条重复一遍完整日期。
  *
- * 竖线由列表容器统一画（见 `/notes/list`），这里不自己画：每组各画一段会在
- * 组间距处断开，时间线就退化成一排短横线。
+ * 日期标签就是这一节的 h2：读屏用户仍然可以按天跳读。
  */
 export function DiaryDayGroupView({ group, timeZone }: DiaryDayGroupViewProps) {
   const first = group.items[0]
   const headingId = `diary-day-${group.date}`
+  const parts = first ? getDateParts(first.publishedAt, timeZone) : null
 
   return (
-    <section aria-labelledby={headingId}>
-      <h2 id={headingId} className="sr-only">
-        {first ? formatDate(first.publishedAt, timeZone) : group.date}
-      </h2>
-
+    <IndexSection
+      stickyRail
+      aria-labelledby={headingId}
+      rail={
+        <IndexRailLabel
+          id={headingId}
+          title={parts ? `${parts.month}.${parts.day}` : group.date}
+          dateTime={group.date}
+          sub={
+            parts && first ? (
+              <>
+                {parts.year}
+                <span className="meta-sep">{formatWeekday(first.publishedAt, timeZone)}</span>
+              </>
+            ) : null
+          }
+        />
+      }
+    >
       <div className="flex flex-col gap-10">
         {group.items.map((diary) => (
           <DiaryEntry key={diary.id} diary={diary} timeZone={timeZone} />
         ))}
       </div>
-    </section>
+    </IndexSection>
   )
 }
