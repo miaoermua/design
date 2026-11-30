@@ -22,7 +22,7 @@
 /* ── 标题 ───────────────────────────────────────────────────── */
 .prose :is(h1, h2, h3, h4) {
   font-family: var(--font-serif);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-heading);
   letter-spacing: -0.01em;
   line-height: 1.35;
