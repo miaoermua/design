@@ -22,7 +22,7 @@ export const PRESENCE_MAX_ENTRIES = 5
  *
  * - 文章：必须有分类 slug 与文章 slug，否则 `articlePath` 返回 null；
  * - 日记：URL 用自增 `nid`（`/notes/:nid`），不是房间里的雪花 id；
- * - 页面：`about` 归到 `/about` 固定入口，其余走 `/pages/:slug`。
+ * - 页面：一律 `/pages/:slug`（含 about）。
  */
 export function presenceRoomHref(room: PresenceRoom): string | null {
   switch (room.kind) {

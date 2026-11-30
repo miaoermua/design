@@ -41,6 +41,12 @@ const nextConfig: NextConfig = {
     // 主题侧没有需要 React Compiler 优化的大客户端树。
     optimizePackageImports: ['katex', 'shiki'],
   },
+  async redirects() {
+    // 「关于」不再有专属路由：它就是 slug=about 的独立页面，与其他页面共用
+    // `/pages/[slug]`。保留旧地址的 308，让外部链接、收藏与主题配置里写的
+    // `/about` 继续可用（也让搜索引擎把权重转到新地址）。
+    return [{ source: '/about', destination: '/pages/about', permanent: true }]
+  },
   async rewrites() {
     // `/atom.xml` 与 `/feed` 在后端是同一个 handler（core 的 `@Get(['/feed',
     // '/atom.xml'])`），这里也做成同一个 route 的两个入口，而不是复制一份实现。

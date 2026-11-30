@@ -45,8 +45,7 @@ export async function generateMetadata({ params }: PageDetailProps): Promise<Met
 /**
  * Pages 详情
  *
- * 与 About 的区别：About 有身份卡侧栏（它是「关于作者」），
- * 这里是一般性的独立页面，因此只用正文版心 + 页头。
+ * 全站唯一的独立页面实现：「关于」也是这里的一个 slug（旧 `/about` 308 到 `/pages/about`）。
  * Markdown 渲染与安全处理走与文章完全相同的管线，不另起一套。
  */
 export default async function PageDetailPage({ params }: PageDetailProps) {
@@ -54,9 +53,6 @@ export default async function PageDetailPage({ params }: PageDetailProps) {
 
   const [{ slug: rawSlug }, locale] = await Promise.all([params, getLocale()])
   const slug = decodeParam(rawSlug)
-
-  // about 有专属的 /about 页面，这里重定向语义的入口不应重复渲染
-  if (slug === 'about') notFound()
 
   let page: Awaited<ReturnType<typeof getPageBySlug>>
   try {
