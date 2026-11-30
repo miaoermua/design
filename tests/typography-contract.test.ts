@@ -56,12 +56,6 @@ function cssRules(text: string): CssRule[] {
  */
 const ALLOWED_LITERAL_SIZES: Array<{ file: string; value: string; reason: string }> = [
   {
-    file: 'src/features/explore/components/archive-section.tsx',
-    value: 'text-[1.75rem]',
-    reason:
-      '归档年份（28px）：比 --text-h2(22px) 大一档、比 --text-title 小一档，单行 + leading-none',
-  },
-  {
     file: 'src/components/ui/page-header.tsx',
     value: 'text-[1.0625rem]',
     reason: '页头描述 17px/1.8：与 --text-body 同尺寸但行高更紧（说明文不是阅读正文）',

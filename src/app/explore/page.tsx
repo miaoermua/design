@@ -1,7 +1,13 @@
 import type { Metadata } from 'next'
 import { Container } from '@/components/ui/container'
 import { EmptyState } from '@/components/ui/empty-state'
-import { PageHeader } from '@/components/ui/page-header'
+import {
+  INDEX_CONTENT_OFFSET,
+  INDEX_RULE,
+  IndexPageHeader,
+  IndexRailLabel,
+  IndexSection,
+} from '@/components/ui/index-grid'
 import { requireFeature } from '@/core/registry/guard'
 import { ArchiveSection, ExploreTabs, buildYears, type ExploreTab } from '@/features/explore'
 import { ArchiveFilter, type ArchiveFilterType } from '@/features/explore/components/archive-filter'
@@ -72,7 +78,11 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
 
   return (
     <Container>
-      <PageHeader title={t(locale, 'explore.heading')} />
+      <IndexPageHeader
+        kicker={t(locale, 'explore.title')}
+        title={t(locale, 'explore.heading')}
+        description={t(locale, 'explore.pageDescription')}
+      />
 
       <ExploreTabs
         active={active}
@@ -86,53 +96,63 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
             <h2 id="explore-archives-heading" className="sr-only">
               {t(locale, 'explore.archivesTitle')}
             </h2>
-            <ArchiveFilter
-              active={filter}
-              label={t(locale, 'explore.filterLabel')}
-              labels={{
-                all: t(locale, 'explore.filterAll'),
-                post: t(locale, 'explore.filterPosts'),
-                note: t(locale, 'explore.filterNotes'),
-                memory: t(locale, 'explore.filterMemories'),
-              }}
-            />
+            <div className={INDEX_CONTENT_OFFSET}>
+              <ArchiveFilter
+                active={filter}
+                label={t(locale, 'explore.filterLabel')}
+                labels={{
+                  all: t(locale, 'explore.filterAll'),
+                  post: t(locale, 'explore.filterPosts'),
+                  note: t(locale, 'explore.filterNotes'),
+                  memory: t(locale, 'explore.filterMemories'),
+                }}
+              />
+            </div>
             <ArchiveSection years={years} total={total} idPrefix="explore-year" locale={locale} />
           </section>
         }
         tags={
-          <div className="space-y-12">
-            <section aria-labelledby="explore-tags-heading">
-              <h2 id="explore-tags-heading" className="meta border-b border-[var(--edge)] pb-3">
-                {t(locale, 'explore.tags')}
-              </h2>
+          <div>
+            <IndexSection
+              aria-labelledby="explore-tags-heading"
+              rail={
+                <IndexRailLabel
+                  id="explore-tags-heading"
+                  title={t(locale, 'explore.tags')}
+                  sub={String(sortedTags.length)}
+                />
+              }
+            >
               {sortedTags.length > 0 ? (
-                <TagNoteList tags={sortedTags} className="mt-4" locale={locale} />
+                <TagNoteList tags={sortedTags} className="lg:pt-1.5" locale={locale} />
               ) : (
-                <div className="mt-5">
-                  <EmptyState
-                    title={t(locale, 'explore.noTags')}
-                    description={t(locale, 'explore.noTagsHint')}
-                  />
-                </div>
+                <EmptyState
+                  title={t(locale, 'explore.noTags')}
+                  description={t(locale, 'explore.noTagsHint')}
+                />
               )}
-            </section>
+            </IndexSection>
 
-            <section aria-labelledby="explore-categories-heading">
-              <h2
-                id="explore-categories-heading"
-                className="meta border-b border-[var(--edge)] pb-3"
-              >
-                {t(locale, 'explore.categories')}
-              </h2>
+            <IndexSection
+              className={INDEX_RULE}
+              aria-labelledby="explore-categories-heading"
+              rail={
+                <IndexRailLabel
+                  id="explore-categories-heading"
+                  title={t(locale, 'explore.categories')}
+                  sub={String(categories.length)}
+                />
+              }
+            >
               {categories.length > 0 ? (
-                <ul className="mt-1 grid gap-x-12 sm:grid-cols-2">
+                <ul className="grid gap-x-12 sm:grid-cols-2 [&>li:first-child>a]:pt-0 sm:[&>li:nth-child(2)>a]:pt-0">
                   {categories.map((category) => (
                     <li key={category.id}>
                       <Link
                         href={categoryPath(category.slug)}
                         className="group flex items-center gap-3 border-b border-dashed border-[var(--edge)] py-3"
                       >
-                        <span className="text-lead shrink-0 font-serif leading-[1.4] text-[var(--text-heading)] transition-colors duration-[var(--duration-fast)] group-hover:text-[var(--accent-strong)]">
+                        <span className="text-h3 shrink-0 font-serif text-[var(--text-heading)] transition-colors duration-[var(--duration-fast)] group-hover:text-[var(--accent-strong)]">
                           {category.name}
                         </span>
                         {category.count !== null ? (
@@ -151,14 +171,12 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                   ))}
                 </ul>
               ) : (
-                <div className="mt-5">
-                  <EmptyState
-                    title={t(locale, 'explore.noCategories')}
-                    description={t(locale, 'explore.noCategoriesHint')}
-                  />
-                </div>
+                <EmptyState
+                  title={t(locale, 'explore.noCategories')}
+                  description={t(locale, 'explore.noCategoriesHint')}
+                />
               )}
-            </section>
+            </IndexSection>
           </div>
         }
       />

@@ -289,6 +289,7 @@ const zhCN = {
   'archive.emptyHint': '还没有可归档的文章或日记。',
   'archive.summary': '共 {total} 条记录 · {years} 个年份',
   'archive.yearIndex': '年份索引',
+  'archive.yearCount': '{count} 条',
 
   // ── 分类 / 标签 ────────────────────────────────────────────────
   'tags.title': '标签',
@@ -414,10 +415,6 @@ const zhCN = {
   'page.kicker': '页面',
   'page.unsupportedFormat': '这个页面的正文格式是「{format}」。',
   'page.unsupportedFormatHint': 'Folio 目前只渲染 Markdown 正文。',
-  'about.title': '关于',
-  'about.kicker': '关于',
-  'about.description': '关于这个站点与它的作者。',
-  'about.avatarAlt': '作者头像',
 
   // ── 项目 ───────────────────────────────────────────────────────
   'nav.projects': '项目',
@@ -816,6 +813,7 @@ const en: Record<MessageKey, string> = {
   'archive.emptyHint': 'No articles or notes to archive yet.',
   'archive.summary': '{total} entries · {years} years',
   'archive.yearIndex': 'Year index',
+  'archive.yearCount': '{count} entries',
 
   'tags.title': 'Tags',
   'tags.kicker': 'Tags',
@@ -942,10 +940,6 @@ const en: Record<MessageKey, string> = {
   'page.kicker': 'Page',
   'page.unsupportedFormat': 'This page uses contentFormat “{format}”.',
   'page.unsupportedFormatHint': 'Folio currently renders Markdown body copy only.',
-  'about.title': 'About',
-  'about.kicker': 'About',
-  'about.description': 'About this site and its author.',
-  'about.avatarAlt': 'Author avatar',
 
   'nav.projects': 'Projects',
   'projects.title': 'Projects',
