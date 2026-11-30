@@ -524,8 +524,18 @@ export function SiteHeaderClient({
       {/* 固定顶栏不占文档流：≥48rem 时用占位块让正文不被卡片盖住（移动端贴底，不需要） */}
       <div aria-hidden="true" className="site-nav-spacer" />
 
-      {/* 菜单展开时工具浮标让位：面板在移动端几乎满宽，浮标会压在菜单项上 */}
-      <div ref={dockRef} className="toolbar-dock" data-nav-open={open ? 'true' : undefined}>
+      {/*
+        菜单展开时工具浮标让位：面板在移动端几乎满宽，浮标会压在菜单项上。
+        位于页面顶部时同样不显示：已经在最顶上，「回到顶部」没有可去之处。
+        「是否在顶部」直接复用顶栏状态机的 `top` 态（离开 72px / 回到 40px 的迟滞），
+        不另起一套 scroll 监听——两者因此同时切换，不会一个先变一个后变。
+      */}
+      <div
+        ref={dockRef}
+        className="toolbar-dock"
+        data-nav-open={open ? 'true' : undefined}
+        data-at-top={mode === 'top' ? 'true' : undefined}
+      >
         {/*
          * 与顶栏同一块玻璃：材质层 `.glass-nav` 与光斑层 `.nav-spotlight` 都是
          * 导航卡片那两个类，这里只是换了个尺寸更小的宿主（竖排三格）。

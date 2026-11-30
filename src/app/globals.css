@@ -9,6 +9,7 @@
 @import '../design-system/styles/footnotes.css';
 @import '../design-system/styles/mentions.css';
 @import '../design-system/styles/reading.css';
+@import '../design-system/styles/controls.css';
 /* 通知（Sonner）适配：层级、Token 映射、方角。见文件头说明 */
 @import '../design-system/styles/sonner.css';
 /* 系统高对比度与增强对比：只在对应的媒体查询里生效，常规浏览零影响 */
@@ -20,6 +21,7 @@
    因此放在各自的 feature / components 目录、由这里汇总引入。
    新增时保持「一个组件一个文件」，不要在 globals.css 里续写组件规则。 */
 @import '../features/taxonomy/tag-note.css';
+@import '../features/says/say-note.css';
 @import '../features/articles/article-cover.css';
 @import '../features/articles/article-row.css';
 @import '../features/diaries/diary-card.css';
@@ -90,7 +92,8 @@
   h5,
   h6 {
     margin: 0;
-    font-weight: 600;
+    /* 标题统一 500：层级交给字号阶梯与衬线，见 tokens.css §3 */
+    font-weight: 500;
     color: var(--text-heading);
     text-wrap: balance;
   }
@@ -476,10 +479,12 @@
 
 /* 快捷导航项：默认次级墨色，选中才用 Accent 洗底 */
 .nav-link {
+  --nav-link-pad: 0.7rem;
+
   display: inline-flex;
   align-items: center;
   height: 2.25rem;
-  padding-inline: 0.7rem;
+  padding-inline: var(--nav-link-pad);
   border-radius: var(--radius-pill);
   font-family: var(--font-sans);
   font-size: var(--text-small);
@@ -507,13 +512,19 @@
  * 选中态底部细线：两端渐隐到透明，中间是主题色。
  * 不依赖 framer-motion 做位置滑动——每个选中项独立有自己的线，
  * 切换时由 React 卸载/挂载完成，transition 给 opacity 一个淡入。
+ *
+ * 长度跟随**文字宽度**，不跟随整个按钮盒：旧写法 left/right 20% 是按含内边距的
+ * 盒宽算的，两字标签（「首页」50px 盒、28px 字）的线反而比字还长，看起来像溢出。
+ * 现在取「盒宽 − 左右内边距」= 文字宽，再取其 56% 居中——任何标签长度下线都
+ * 短于文字、按比例伸缩。内边距与 .nav-link 的 padding-inline 同一个变量。
  */
 .nav-link[data-active='true']::after {
   content: '';
   position: absolute;
   bottom: 0.125rem;
-  left: 20%;
-  right: 20%;
+  left: 50%;
+  width: calc((100% - 2 * var(--nav-link-pad)) * 0.56);
+  transform: translateX(-50%);
   height: 1px;
   border-radius: 1px;
   background: linear-gradient(
@@ -726,8 +737,9 @@
 
   /* 链接与菜单键同高：一行里没有高低差，边框样式也才看起来一致 */
   .nav-link {
+    --nav-link-pad: 1rem;
+
     height: 2.5rem;
-    padding-inline: 1rem;
   }
 
   .nav-actions {
@@ -1201,6 +1213,11 @@ details[open] > .nav-group__summary .nav-group__chevron {
  * 用 visibility 而非 display，避免浮标瞬间消失造成的布局判断跳变；
  * 同时撤掉指针事件，防止点穿到看不见的按钮。
  */
+/*
+ * 页面顶部不显示「回到顶部」：data-at-top 由顶栏状态机的 top 态驱动。
+ * 与菜单让位同一套隐藏方式——visibility 让按钮真正离开 Tab 顺序与无障碍树。
+ */
+.toolbar-dock[data-at-top='true'],
 .toolbar-dock[data-nav-open='true'] {
   visibility: hidden;
   opacity: 0;
@@ -1847,112 +1864,16 @@ details[open] > .toc-summary .toc-chevron {
   gap: 0.6rem;
 }
 
-.home-more__entry {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.38rem 0.85rem;
-  border: 1px solid var(--edge-strong);
-  border-radius: var(--radius-pill);
-  font-family: var(--font-sans);
-  font-size: var(--text-meta);
-  color: var(--text-secondary);
-  transition:
-    color var(--duration-fast) var(--ease-out-soft),
-    border-color var(--duration-fast) var(--ease-out-soft),
-    background var(--duration-fast) var(--ease-out-soft);
-}
-
-.home-more__entry:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent-strong);
-  background: color-mix(in oklab, var(--accent) 6%, transparent);
-}
-
-.home-more__entry:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-ring-offset);
-}
-
-.home-more__entry:disabled {
-  opacity: 0.55;
-}
-
-.home-more__entry[aria-pressed='true'] {
-  border-color: var(--accent);
-  color: var(--accent-strong);
-}
-
-/* 计数是附属信息：等宽数字 + 略淡，避免和入口标题抢注意力 */
-.home-more__count {
-  font-variant-numeric: tabular-nums;
-  font-size: 0.95em;
-  color: var(--text-secondary);
-}
-
+/* 入口外观来自 controls.css 的 .folio-btn--secondary（与弹窗、表单按钮同一套），
+   这里只保留「更多」行自己的东西：已点赞态与计数。 */
 .home-more__entry[aria-pressed='true'] .home-more__count {
   color: var(--accent-strong);
-  opacity: 0.75;
 }
 
-/* 订阅入口：展开两条渠道。absolute 弹出，不参与这一行的布局，
-   所以面板再高也不会把「更多」整排推下去。 */
-.home-more__subscribe {
-  position: relative;
-  display: inline-flex;
-}
-
-.home-more__panel {
-  position: absolute;
-  bottom: calc(100% + 0.5rem);
-  left: 0;
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  width: min(18rem, calc(100vw - 2rem));
-  padding: 0.35rem;
-  border: 1px solid var(--edge);
-  border-radius: var(--radius-md);
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-pop);
-}
-
-.home-more__panel-row {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  padding: 0.5rem 0.55rem;
-  border-radius: var(--radius-sm);
-  text-align: left;
-  transition: background var(--duration-fast) var(--ease-out-soft);
-}
-
-.home-more__panel-row:hover:not(:disabled) {
-  background: color-mix(in oklab, var(--accent) 6%, transparent);
-}
-
-.home-more__panel-row:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: calc(var(--focus-ring-offset) * -1);
-}
-
-.home-more__panel-row:disabled {
-  cursor: not-allowed;
-}
-
-.home-more__panel-title {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-family: var(--font-sans);
+/* 计数是附属信息：等宽数字 + meta 档（12px，按钮文字是 14px）+ 次级墨色 */
+.home-more__count {
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-meta);
-  color: var(--text-primary);
-}
-
-.home-more__panel-hint {
-  font-family: var(--font-sans);
-  font-size: var(--text-meta);
-  line-height: 1.5;
   color: var(--text-secondary);
 }
 
