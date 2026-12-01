@@ -359,7 +359,8 @@ describe('文档 §5：排版', () => {
 })
 
 describe('文档 §6：版心 / 间距 / 圆角 / 阴影 / 动效', () => {
-  const rows = tableRows(sec['6'] ?? '').filter((row) => /--/.test(row[1] ?? ''))
+  // §6 拆成 6.1–6.6 小节，表格分散在各小节里，必须合并后再解析
+  const rows = tableRows(sectionGroup(sec, '6')).filter((row) => /--/.test(row[1] ?? ''))
 
   it('每个 Token 存在；精确值与源码一致', () => {
     const problems: string[] = []

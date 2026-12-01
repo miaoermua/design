@@ -51,9 +51,9 @@
   align-items: center;
   gap: 0.75rem;
   min-height: 2.25rem;
-  padding: 0.375rem 0.5rem 0.375rem 0.875rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--edge) 80%, transparent);
-  background-color: color-mix(in srgb, var(--text-primary) 5%, var(--code-surface));
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border-bottom: 1px solid var(--code-header-border);
+  background-color: var(--code-header-bg);
 }
 
 /* 文件名：等宽字体、正文墨色，是这一栏的主体 */
@@ -78,7 +78,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-caption);
   line-height: 1.5;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--tracking-wide);
   color: var(--text-secondary);
   text-transform: uppercase;
 }
@@ -90,7 +90,7 @@
   min-height: 1.875rem;
   padding-block: 0.1875rem;
   background-color: transparent;
-  border-bottom-color: color-mix(in srgb, var(--edge) 55%, transparent);
+  border-bottom-color: var(--code-border-subtle);
 }
 
 /* ── 复制按钮 ───────────────────────────────────────────────────
@@ -200,8 +200,8 @@
   flex-direction: column;
   min-width: var(--cb-gutter-min);
   padding-block: var(--cb-pad-block);
-  border-right: 1px solid color-mix(in srgb, var(--edge) 70%, transparent);
-  background-color: color-mix(in srgb, var(--text-primary) 3%, transparent);
+  border-right: 1px solid var(--code-gutter-border);
+  background-color: var(--code-gutter-bg);
   font-family: var(--font-mono);
   font-size: var(--text-code);
   line-height: var(--text-code--line-height);
@@ -297,7 +297,7 @@
 }
 
 .code-block .line.highlighted {
-  background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+  background-color: var(--code-mark-bg);
 }
 
 .code-block .line.highlighted::before {
@@ -305,7 +305,7 @@
 }
 
 .code-block .line.diff.add {
-  background-color: color-mix(in srgb, var(--state-success) 13%, transparent);
+  background-color: var(--code-diff-add-bg);
 }
 
 .code-block .line.diff.add::before {
@@ -313,7 +313,7 @@
 }
 
 .code-block .line.diff.remove {
-  background-color: color-mix(in srgb, var(--state-danger) 13%, transparent);
+  background-color: var(--code-diff-del-bg);
 }
 
 .code-block .line.diff.remove::before {
@@ -323,7 +323,7 @@
 /* diff 的文件头（`@@ … @@`）：只做压暗，不参与增删配色 */
 .code-block .line.diff-hunk {
   color: var(--text-secondary);
-  background-color: color-mix(in srgb, var(--text-primary) 4%, transparent);
+  background-color: var(--code-inline-bg);
 }
 
 /* ── 展开按钮 ───────────────────────────────────────────────────
@@ -368,12 +368,12 @@
   border: 1px solid var(--edge-strong);
   border-radius: var(--radius-pill);
   background-color: var(--surface-raised);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-wide);
 }
 
 /* 展开后按钮被隐藏，渐变也随之消失（由脚本置 hidden，不在这里猜状态） */
 
-@media (max-width: 43.75rem) {
+@media (width < 43.75rem) {
   .code-block {
     --cb-pad-inline: 0.75rem;
     --cb-gutter-min: 2.25rem;
@@ -383,7 +383,7 @@
   }
 
   .code-block__header {
-    padding-inline-start: 0.625rem;
+    padding-inline-start: 0.5rem;
   }
 
   .code-block .code-block__content pre {

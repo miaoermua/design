@@ -142,7 +142,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   }
 
   const heading = (
-    <h1 className="text-headline font-serif text-[var(--text-heading)]">{article.title}</h1>
+    <h1 className="text-headline font-sans text-[var(--text-heading)]">{article.title}</h1>
   )
 
   return (
@@ -216,7 +216,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               )}
 
               {article.summary ? (
-                <p className="text-lead mt-4 font-serif text-[var(--text-secondary)] sm:mt-5">
+                <p className="text-lead mt-4 font-sans text-[var(--text-secondary)] sm:mt-5">
                   {article.summary}
                 </p>
               ) : null}

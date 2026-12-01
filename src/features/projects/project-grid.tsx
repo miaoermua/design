@@ -15,15 +15,6 @@ function getInitial(name: string): string {
   return name.charAt(0).toUpperCase()
 }
 
-function nameToHue(name: string): number {
-  let hash = 0
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash)
-    hash |= 0
-  }
-  return Math.abs(hash) % 360
-}
-
 interface ProjectGridProps {
   items: Project[]
   locale: Locale
@@ -33,7 +24,6 @@ export function ProjectGrid({ items, locale }: ProjectGridProps) {
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
       {items.map((project) => {
-        const hue = nameToHue(project.name)
         const hasPreview = Boolean(project.previewUrl)
         const hasDocs = Boolean(project.docUrl)
 
@@ -54,8 +44,7 @@ export function ProjectGrid({ items, locale }: ProjectGridProps) {
                 />
               ) : (
                 <span
-                  className="flex size-10 shrink-0 items-center justify-center rounded-full font-serif text-base font-semibold text-white"
-                  style={{ backgroundColor: `hsl(${hue}, 40%, 55%)` }}
+                  className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent-wash)] font-sans text-base font-semibold text-[var(--accent-strong)]"
                   aria-hidden="true"
                 >
                   {getInitial(project.name)}
@@ -77,7 +66,7 @@ export function ProjectGrid({ items, locale }: ProjectGridProps) {
                   href={project.projectUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--edge)] px-3 py-1 text-meta text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-strong)]"
+                  className="text-meta inline-flex items-center gap-2 rounded-full border border-[var(--edge)] px-3 py-1 text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-strong)]"
                 >
                   <GitHubIcon />
                   {t(locale, 'projects.github')}
@@ -88,7 +77,7 @@ export function ProjectGrid({ items, locale }: ProjectGridProps) {
                     href={project.previewUrl!}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--edge)] px-3 py-1 text-meta text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-strong)]"
+                    className="text-meta inline-flex items-center gap-2 rounded-full border border-[var(--edge)] px-3 py-1 text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-strong)]"
                   >
                     <ExternalLinkIcon />
                     {t(locale, 'projects.preview')}
@@ -100,7 +89,7 @@ export function ProjectGrid({ items, locale }: ProjectGridProps) {
                     href={project.docUrl!}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--edge)] px-3 py-1 text-meta text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-strong)]"
+                    className="text-meta inline-flex items-center gap-2 rounded-full border border-[var(--edge)] px-3 py-1 text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-strong)]"
                   >
                     <BookIcon />
                     {t(locale, 'projects.docs')}

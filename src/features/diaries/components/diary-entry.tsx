@@ -83,7 +83,7 @@ export async function DiaryEntry({ diary, timeZone }: DiaryEntryProps) {
   const cover = readable ? pickCover(diary) : null
 
   return (
-    <article className="diary-entry flex items-start gap-4 sm:gap-7">
+    <article className="diary-entry flex items-start gap-4 sm:gap-6">
       <div className="min-w-0 flex-1">
         {/*
           元信息行：时刻 → 心情/天气/地点/专栏 → 书签 → 阅读数。
@@ -103,14 +103,14 @@ export async function DiaryEntry({ diary, timeZone }: DiaryEntryProps) {
           ) : null}
         </div>
 
-        <h3 className="text-rowtitle mt-2 max-w-[var(--measure-note)] font-serif text-[var(--text-heading)]">
+        <h3 className="text-rowtitle mt-2 max-w-[var(--measure-note)] font-sans text-[var(--text-heading)]">
           <Link href={notePath(diary.nid)} className="diary-entry__title-link link-quiet">
             {diary.title}
           </Link>
         </h3>
 
         {diary.hasPassword ? (
-          <p className="text-small mt-2.5 text-[var(--text-secondary)]">
+          <p className="text-small mt-2 text-[var(--text-secondary)]">
             {t(locale, 'diary.protected')}
             <Link
               href={notePath(diary.nid)}

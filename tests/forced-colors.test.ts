@@ -68,9 +68,9 @@ describe('高对比度：必须处理的元素', () => {
     expect(forced).toContain('CanvasText')
   })
 
-  it('光斑与材质装饰层在强制色下撤掉', () => {
+  it('光斑在强制色下撤掉（颗粒 / 环境光材质已移除）', () => {
     expect(forced).toMatch(/\.nav-spotlight\s*\{[^}]*display:\s*none/)
-    expect(forced).toMatch(/\.paper-grain[\s\S]*?display:\s*none/)
+    expect(forced).not.toContain('.paper-grain')
   })
 
   it('靠底色表达的块补上边框：代码块、便利贴、Callout、表格', () => {

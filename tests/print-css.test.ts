@@ -72,11 +72,9 @@ describe('打印样式：关键隐藏项', () => {
     '.nav-flyout',
     '.comments',
     'footer',
-    '.paper-grain',
-    '.paper-ambient',
   ]
 
-  it('导航、占位、浮标、阅读辅助、弹层、评论、页脚、材质层都要隐藏', () => {
+  it('导航、占位、浮标、阅读辅助、弹层、评论、页脚都要隐藏', () => {
     for (const selector of mustHide) {
       expect(block, `${selector} 未在打印样式中隐藏`).toContain(selector)
     }

@@ -70,7 +70,7 @@ export function ReadingProgressRing({ targetId, className }: ReadingProgressRing
 
   return (
     <div
-      className={cn('inline-flex shrink-0 items-center gap-1.5', className)}
+      className={cn('inline-flex shrink-0 items-center gap-2', className)}
       data-reading-progress={percent}
     >
       <svg
@@ -155,10 +155,7 @@ export function ReadingProgressBar({ targetId, className }: ReadingProgressRingP
   }, [targetId])
 
   return (
-    <div
-      className={cn('flex items-center gap-2', className)}
-      data-reading-progress={percent}
-    >
+    <div className={cn('flex items-center gap-2', className)} data-reading-progress={percent}>
       {/* 竖向进度线：底色 edge，填充色 accent，高度 2rem */}
       <div className="relative h-[2rem] w-px overflow-hidden bg-[var(--edge)]">
         <div

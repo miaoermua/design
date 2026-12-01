@@ -66,7 +66,7 @@ export function HeroSection({ name, avatar, introduce, socials, stats, hero }: H
  */
 function ClassicHero({ name, avatar, introduce, socials, stats }: Omit<HeroSectionProps, 'hero'>) {
   return (
-    <section className="motion-fade-in pt-[calc(var(--spacing-section)*1.5)]">
+    <section className="motion-fade-in pt-[var(--spacing-section)]">
       <div className="flex items-start gap-5 sm:gap-7 lg:grid lg:grid-cols-[var(--rail-home)_minmax(0,1fr)] lg:gap-x-[var(--gap-rail)]">
         {avatar ? (
           <CoverImage
@@ -87,13 +87,13 @@ function ClassicHero({ name, avatar, introduce, socials, stats }: Omit<HeroSecti
             {name}
           </h1>
           {introduce ? (
-            <p className="text-lead mt-2 max-w-[34rem] font-serif text-pretty text-[var(--text-secondary)]">
+            <p className="text-lead mt-2 max-w-[34rem] text-pretty text-[var(--text-secondary)]">
               {introduce}
             </p>
           ) : null}
 
           {socials.length > 0 ? (
-            <ul className="mt-4 flex flex-wrap items-center gap-1.5">
+            <ul className="mt-4 flex flex-wrap items-center gap-2">
               {socials.map((item) => (
                 <li key={item.id}>
                   <a
@@ -114,7 +114,7 @@ function ClassicHero({ name, avatar, introduce, socials, stats }: Omit<HeroSecti
             </ul>
           ) : null}
 
-          <div className="meta mt-7 flex flex-wrap items-center gap-x-1 gap-y-2">
+          <div className="meta mt-6 flex flex-wrap items-center gap-x-1 gap-y-2">
             {stats.articles ? (
               <Link href={stats.articles.href} className="link-quiet">
                 {stats.articles.label}
@@ -195,7 +195,7 @@ function HeroTitleElement({
         element.type === 'h1' && 'font-serif text-[var(--text-heading)]',
         element.type === 'h2' && 'font-serif text-[var(--text-heading)]',
         element.type === 'code' &&
-          'rounded-[var(--radius-sm)] bg-[var(--surface-sunk)] px-2 py-0.5 font-mono text-[0.9em] text-[var(--accent-strong)]',
+          'rounded-[var(--radius-sm)] bg-[var(--surface-sunk)] px-2 py-1 font-mono text-[0.9em] text-[var(--accent-strong)]',
         element.type === 'span' && 'text-[var(--text-secondary)]',
         // 用户自定义类名追加在后面，可以覆盖基础样式
         element.class,
@@ -254,11 +254,11 @@ function TemplatedHero({
 
   return (
     <section className="pt-[calc(var(--spacing-section)*1.5)] lg:pl-[calc(var(--rail-home)+var(--gap-rail))]">
-      <div className="flex flex-col-reverse items-center gap-10 lg:flex-row lg:items-start lg:justify-between lg:gap-16">
+      <div className="flex flex-col-reverse items-center gap-8 lg:flex-row lg:items-start lg:justify-between lg:gap-16">
         {/* ── 左侧：文字内容 ────────────────────────── */}
         <div className="min-w-0 flex-1 text-center lg:text-left">
           {/* 模板化标题：逐字上浮动画 */}
-          <div className="text-display leading-[1.3] [&_*]:inline-block [&_br]:block [&_br]:h-2">
+          <div className="text-display [&_*]:inline-block [&_br]:block [&_br]:h-2">
             {hero.title.template.map((element, index) => {
               // 计算该元素之前所有元素的文字总长度，作为动画延迟的偏移
               const charOffset = hero.title.template
@@ -270,7 +270,7 @@ function TemplatedHero({
 
           {hero.description ? (
             <p
-              className="hero-block-rise text-lead mt-6 max-w-[38rem] font-serif text-pretty text-[var(--text-secondary)] max-lg:mx-auto"
+              className="hero-block-rise text-lead mt-6 max-w-[38rem] text-pretty text-[var(--text-secondary)] max-lg:mx-auto"
               style={{ '--block-delay': descDelay } as React.CSSProperties}
             >
               {hero.description}

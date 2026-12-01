@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 // 必须排在 globals.css 之前，让 prose.css 的局部覆盖仍然生效。
 import 'katex/dist/katex.min.css'
 import './globals.css'
-// 自托管中文 Web Font：本文件只声明 @font-face，字体栈（--font-sans/--font-serif）定义在 tokens.css 的 @theme 里。
+// 自托管中文 Web Font：本文件只声明 @font-face，字体栈（--font-sans/--font-sans）定义在 tokens.css 的 @theme 里。
 // 保留在 globals.css 之后，与其他样式层保持一致的加载顺序。
 import '@/design-system/styles/fonts.css'
 import { SiteHeader } from '@/components/layout/site-header'
@@ -94,13 +94,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <LocaleProvider locale={locale}>
           <a
             href="#main"
-            className="text-small fixed top-3 left-4 z-50 -translate-y-24 rounded-[var(--radius-sm)] border border-[var(--edge)] bg-[var(--surface-raised)] px-3 py-2 transition-transform duration-[var(--duration-fast)] focus:translate-y-0"
+            className="text-small fixed top-3 left-4 z-[var(--z-overlay)] -translate-y-24 rounded-[var(--radius-sm)] border border-[var(--edge)] bg-[var(--surface-raised)] px-3 py-2 transition-transform duration-[var(--duration-fast)] focus:translate-y-0"
           >
             {t(locale, 'state.skipToContent')}
           </a>
 
-          <div className="paper-grain" aria-hidden="true" />
-          <div className="paper-ambient" aria-hidden="true" />
+          {/* 材质装饰层（颗粒 / 环境光）已移除：现代阅读方向下噪点会让页面偏复古 */}
 
           {/* 拥有者自定义样式表：`custom.css` 是一组外部 URL，由组件渲染成
               <link rel="stylesheet">。顺序、去重、上限都在 theme 模块里处理，
@@ -115,7 +114,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
             {identity ? null : (
               <div role="status" className="border-b border-[var(--edge)] bg-[var(--surface-sunk)]">
-                <div className="mx-auto max-w-[var(--container-wide)] px-5 py-2.5 sm:px-8">
+                <div className="mx-auto max-w-[var(--container-wide)] px-5 py-3 sm:px-8">
                   <p className="text-meta font-mono break-all text-[var(--text-secondary)]">
                     {tf(locale, 'state.backendMissing', { error: describeError(error) })}
                   </p>
@@ -143,7 +142,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               模态一打开，通知自然退到遮罩之下（仍在 DOM 里，关掉后继续可见）。
               fixed 定位不参与 flex 布局，塞进 `.site-shell` 不会影响页面结构。
             */}
-            <div className="pointer-events-none fixed right-4 bottom-4 z-40 flex flex-col items-end sm:right-6 sm:bottom-6">
+            <div className="pointer-events-none fixed right-4 bottom-4 z-[var(--z-toast)] flex flex-col items-end sm:right-6 sm:bottom-6">
               <StatusCapsule locale={locale} />
             </div>
 

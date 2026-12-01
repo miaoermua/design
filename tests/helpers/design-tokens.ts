@@ -201,7 +201,7 @@ export function themeValues(): Map<string, string> {
   const map = new Map<string, string>()
   const block = tokensSection('light')
   const pattern =
-    /^\s*(--(?:text|spacing|radius|border|container|shadow|ease|duration|font|measure|rail|shell|gap|pad)-[a-z0-9-]+)\s*:\s*([\s\S]+?);/gim
+    /^\s*(--(?:text|spacing|space|radius|border|container|shadow|ease|duration|font|measure|rail|shell|gap|pad|z|stagger)-[a-z0-9-]+)\s*:\s*([\s\S]+?);/gim
   for (const match of block.matchAll(pattern)) {
     map.set(match[1], match[2].replace(/\s+/g, ' ').trim())
   }

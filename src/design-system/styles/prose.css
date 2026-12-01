@@ -10,7 +10,7 @@
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
   color: var(--text-primary);
-  letter-spacing: 0.004em;
+  letter-spacing: var(--tracking-normal);
   overflow-wrap: break-word;
   text-wrap: pretty;
 }
@@ -21,11 +21,11 @@
 
 /* ── 标题 ───────────────────────────────────────────────────── */
 .prose :is(h1, h2, h3, h4) {
-  font-family: var(--font-serif);
-  font-weight: 500;
+  font-family: var(--font-sans);
+  font-weight: 600;
   color: var(--text-heading);
-  letter-spacing: -0.01em;
-  line-height: 1.35;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.3;
   text-wrap: balance;
   scroll-margin-top: 6rem;
 }
@@ -149,7 +149,7 @@
   top: 0.82em;
   width: 4px;
   height: 4px;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   background: var(--accent-soft);
 }
 
@@ -183,7 +183,7 @@
   color: var(--text-secondary);
   font-family: var(--font-serif);
   font-size: 1.04em;
-  line-height: 1.85;
+  line-height: 1.75;
   font-style: normal;
 }
 
@@ -226,7 +226,7 @@
 .prose > pre,
 .prose :not(.code-block__content) > pre {
   margin-block: 1.9em;
-  padding: 1.05rem 1.15rem;
+  padding: 1rem 1.25rem;
   border: 1px solid var(--edge);
   border-radius: var(--radius-md);
   background: var(--code-surface);
@@ -251,7 +251,7 @@
   border-collapse: collapse;
   font-family: var(--font-sans);
   font-size: var(--text-small);
-  line-height: 1.6;
+  line-height: 1.5;
   display: block;
   overflow-x: auto;
 }
@@ -266,7 +266,7 @@
 .prose th {
   font-weight: 600;
   font-size: var(--text-caption);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
   color: var(--text-secondary);
   border-bottom-color: var(--edge-strong);
@@ -311,7 +311,7 @@
 
 .prose .mermaid-block {
   margin: 1.9em 0;
-  padding: 1.1rem;
+  padding: 1rem;
   border: 1px dashed var(--edge-strong);
   border-radius: var(--radius-md);
   background: var(--surface-raised);
@@ -362,7 +362,7 @@
    正文是全站最该读舒服的一段字，却成了唯一比 UI 小的层级（倒挂）。
    现在正文在所有断点都吃 --text-body 与它的伴生行高，语义与视觉都不再分裂；
    窄屏真正需要收紧的只是标题上方的留白。 */
-@media (max-width: 640px) {
+@media (width < 40rem) {
   .prose h2 {
     margin-top: 1.45em;
   }
@@ -378,7 +378,7 @@
 /* ── 紧凑变体：日记与首页摘要使用同一套排版，但降低层级 ───────── */
 .prose--compact {
   font-size: var(--text-small);
-  line-height: 1.78;
+  line-height: 1.75;
 }
 
 .prose--compact > * + * {
@@ -398,7 +398,7 @@
   font-size: 0.95em;
 }
 
-@media (max-width: 640px) {
+@media (width < 40rem) {
   .prose--compact {
     font-size: 0.9375rem;
   }

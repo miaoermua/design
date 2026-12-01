@@ -315,7 +315,7 @@ describe('CSS 契约：两态的视觉与断点边界', () => {
   }
 
   it('手机断点里不出现 data-mode：双态逻辑碰不到移动端', () => {
-    const blocks = [...css.matchAll(/@media \(max-width: 47\.9375rem\)/g)].map((match) =>
+    const blocks = [...css.matchAll(/@media \(width < 48rem\)/g)].map((match) =>
       blockAt(match.index ?? 0),
     )
 
@@ -324,7 +324,7 @@ describe('CSS 契约：两态的视觉与断点边界', () => {
   })
 
   it('三种状态都在桌面断点里定义', () => {
-    const desktop = blockAt(css.indexOf('@media (min-width: 48rem)'))
+    const desktop = blockAt(css.indexOf('@media (width >= 48rem)'))
 
     expect(desktop).toContain('.nav-card {')
     expect(desktop).toContain("[data-mode='floating'] .nav-card")
@@ -338,7 +338,7 @@ describe('CSS 契约：两态的视觉与断点边界', () => {
       /\[data-mode='floating'\] \.nav-card \{[\s\S]*?border-radius: var\(--nav-dock-radius\)/,
     )
     // 圆角是微圆角卡片，不是药丸
-    expect(tokens).toContain('--nav-dock-radius: 1rem')
+    expect(tokens).toContain('--nav-dock-radius: var(--radius-md)')
     expect(tokens).toContain('--nav-dock-width: 35rem')
   })
 

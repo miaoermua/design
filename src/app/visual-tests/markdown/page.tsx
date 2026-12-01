@@ -39,10 +39,10 @@ export default async function MarkdownVisualTestsPage() {
           <div className="reading-sheet mx-auto w-full max-w-[calc(var(--measure-post)+var(--pad-paper-inline)+var(--pad-paper-inline))] min-w-0">
             <header className="pt-10 sm:pt-0">
               <p className="meta">Phase 4D · VISUAL FIXTURE</p>
-              <h1 className="text-headline mt-5 font-serif text-[var(--text-heading)]">
+              <h1 className="text-headline mt-5 font-sans text-[var(--text-heading)]">
                 Markdown 视觉验收样张
               </h1>
-              <p className="text-lead mt-4 font-serif text-[var(--text-secondary)] sm:mt-5">
+              <p className="text-lead mt-4 font-sans text-[var(--text-secondary)] sm:mt-5">
                 覆盖 Folio 实际支持的全部 Markdown
                 扩展。正文按「喵二」博客的题材重写过，仍是演示样张而不是站上文章，仅用于截图比对。
               </p>

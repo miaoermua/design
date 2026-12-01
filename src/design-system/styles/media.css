@@ -147,8 +147,8 @@
 .md-gallery__dots {
   display: flex;
   justify-content: center;
-  gap: 0.4rem;
-  margin-top: 0.4rem;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
 }
 
 .md-gallery__dot {
@@ -185,7 +185,7 @@
   padding: 0;
   border: 1px solid var(--edge);
   border-radius: var(--radius-pill);
-  background: color-mix(in oklab, var(--surface-raised) 88%, transparent);
+  background: var(--media-controls-bg);
   color: var(--text-secondary);
   font-family: var(--font-sans);
   font-size: 1.25rem;
@@ -222,11 +222,11 @@
 .md-preview {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: var(--z-media);
   display: grid;
   place-items: center;
   padding: clamp(1rem, 4vw, 3rem);
-  background: color-mix(in oklab, var(--color-ink) 84%, transparent);
+  background: var(--media-preview-bg);
   /* 组件专属：全屏预览遮罩的背景虚化，与上面的 ink 遮罩配合使用。
      遮罩取 --color-ink、前景文字与描边取 --color-paper，亮暗两套主题下两者互为反色；
      blur 半径与主题无关，也不属于 material.css 的玻璃材质参数。 */
@@ -265,15 +265,15 @@
 .md-preview__caption {
   max-width: 60ch;
   margin: 0;
-  color: color-mix(in oklab, var(--color-paper) 78%, transparent);
+  color: var(--media-preview-ink);
   font-family: var(--font-sans);
   font-size: var(--text-caption);
   text-align: center;
 }
 
 .md-preview__counter {
-  margin: 0.6rem 0 0;
-  color: color-mix(in oklab, var(--color-paper) 70%, transparent);
+  margin: 0.5rem 0 0;
+  color: var(--media-preview-ink-muted);
   font-family: var(--font-mono);
   font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
@@ -284,9 +284,9 @@
   display: grid;
   place-items: center;
   padding: 0;
-  border: 1px solid color-mix(in oklab, var(--color-paper) 26%, transparent);
+  border: 1px solid var(--media-preview-border);
   border-radius: var(--radius-pill);
-  background: color-mix(in oklab, var(--color-ink) 55%, transparent);
+  background: var(--media-preview-button-bg);
   color: var(--color-paper);
   cursor: pointer;
   transition:
@@ -296,7 +296,7 @@
 
 .md-preview__close:hover,
 .md-preview__nav:hover {
-  border-color: color-mix(in oklab, var(--color-paper) 60%, transparent);
+  border-color: var(--media-preview-button-border);
 }
 
 .md-preview__close:focus-visible,
@@ -309,7 +309,7 @@
   position: absolute;
   top: -0.5rem;
   right: -0.5rem;
-  z-index: 1;
+  z-index: var(--z-sticky);
   width: 2.25rem;
   height: 2.25rem;
   font-size: 1.35rem;

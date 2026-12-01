@@ -144,9 +144,9 @@ export default async function NotesListPage({ searchParams }: NotesListPageProps
          * 当天的条目落内容列。不再画竖线时间轴——左轨上一列连续的日期本身就是时间轴，
          * 竖线只会和左轨的对齐线打架。
          *
-         * 跨天间距 `gap-14`（56px）沿用旧时间线的节奏；天内条间距由分组组件给。
+         * 跨天间距 `gap-12`（48px）沿用时间线的节奏；天内条间距由分组组件给。
          */
-        <div className="flex flex-col gap-14">
+        <div className="flex flex-col gap-12">
           {groups.map((group) => (
             <DiaryDayGroupView key={group.date} group={group} timeZone={timeZone} />
           ))}
@@ -190,7 +190,7 @@ function FilterChip({ href, active, label }: { href: string; active: boolean; la
       href={href}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'text-small shrink-0 rounded-full px-3.5 py-1 whitespace-nowrap transition-colors duration-[var(--duration-fast)]',
+        'text-small shrink-0 rounded-[var(--radius-full)] px-4 py-1 whitespace-nowrap transition-colors duration-[var(--duration-fast)]',
         active
           ? 'bg-[var(--accent-wash)] text-[var(--accent-strong)]'
           : 'bg-[var(--surface-sunk)] text-[var(--text-secondary)] hover:text-[var(--text-heading)]',

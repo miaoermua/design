@@ -29,7 +29,9 @@ export default async function CategoriesPage() {
         kicker={t(locale, 'categories.kicker')}
         title={t(locale, 'categories.heading')}
         description={t(locale, 'categories.description')}
-        meta={<p className="meta">{tf(locale, 'categories.count', { count: categories.length })}</p>}
+        meta={
+          <p className="meta">{tf(locale, 'categories.count', { count: categories.length })}</p>
+        }
       />
 
       {categories.length > 0 ? (
@@ -38,7 +40,7 @@ export default async function CategoriesPage() {
             <li key={category.id} className="flex items-baseline justify-between gap-4 py-5">
               <Link
                 href={categoryPath(category.slug)}
-                className="link-quiet font-serif text-title text-[var(--text-heading)]"
+                className="link-quiet text-title font-sans text-[var(--text-heading)]"
               >
                 {category.name}
               </Link>

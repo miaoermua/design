@@ -18,7 +18,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 0.95rem 0.55rem;
+  gap: 1rem 0.5rem;
 }
 
 .tag-notes__item {
@@ -30,7 +30,7 @@
 .tag-note {
   display: inline-flex;
   max-width: 100%;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   text-decoration: none;
   /* 投影跟随裁剪轮廓，替代被裁掉的 box-shadow */
   filter: drop-shadow(0 1px 1px rgb(var(--shadow-color) / 0.12));
@@ -51,8 +51,8 @@
   max-width: 100%;
   min-width: 0;
   /* 左内边距比尖角的进深大一点，文字不会压到斜边上 */
-  padding: 0.34rem 0.85rem 0.34rem 1.15rem;
-  border-radius: 2px 7px 7px 2px;
+  padding: 0.25rem 0.75rem 0.25rem 1.25rem;
+  border-radius: var(--radius-sm);
   background-color: var(--note-bg);
   clip-path: polygon(0 50%, 0.95rem 0, 100% 0, 100% 100%, 0.95rem 100%);
   transition:
@@ -71,7 +71,7 @@
 }
 
 .tag-note__label {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: var(--text-small);
   color: var(--text-heading);
   white-space: nowrap;

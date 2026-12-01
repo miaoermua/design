@@ -32,9 +32,9 @@ import { cn } from '@/lib/utils/cn'
 const SECTION_RULE = INDEX_RULE
 const SECTION_FIRST = 'pt-[var(--spacing-stack)]'
 /** 左轨里的区块标题：竖排、贴顶（justify-between 在拉伸高度下会把 action 推到底） */
-const RAIL_HEADING = 'lg:flex-col lg:items-start lg:justify-start lg:gap-2.5'
+const RAIL_HEADING = 'lg:flex-col lg:items-start lg:justify-start lg:gap-2'
 /** 右侧标签轨（日记区）：竖排贴顶、右对齐，与内容列的右缘相望 */
-const RAIL_HEADING_END = 'lg:flex-col lg:items-end lg:justify-start lg:gap-2.5 lg:text-right'
+const RAIL_HEADING_END = 'lg:flex-col lg:items-end lg:justify-start lg:gap-2 lg:text-right'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { identity } = await loadSiteContext()
@@ -59,7 +59,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * <lg 退化为单列：标题行在上、内容在下。
  *
  * 文章区是**单列索引**：一行一篇，标题左、日期贴右缘同基线（≥sm），
- * 不做双列卡片阵；行距与日记栅格同族（gap-y-8）。
+ * 不做双列卡片阵；行距与日记栅格同族（24px）。
  * 日记区单列：每条是「日期戳 + 标题 + 摘要」，与 /notes/list 同一种时间语言。
  *
  * Personal Brand 区块有两种布局，由 theme config 的 `homepage.hero` 决定：
@@ -196,7 +196,7 @@ export default async function HomePage() {
             }
           >
             {articles.items.length > 0 ? (
-              <div className="flex flex-col gap-y-8">
+              <div className="flex flex-col gap-y-6">
                 {articles.items.map((article) => (
                   <ArticleRow
                     key={article.id}
@@ -244,7 +244,7 @@ export default async function HomePage() {
             }
           >
             {diaries.items.length > 0 ? (
-              <div className="flex flex-col gap-y-8">
+              <div className="flex flex-col gap-y-6">
                 {diaries.items.map((diary) => (
                   <DiaryCard key={diary.id} diary={diary} timeZone={timeZone} />
                 ))}

@@ -235,13 +235,13 @@ export function TagCluster({ tags, className }: TagClusterProps) {
           <Link
             href={`/tags/${encodeURIComponent(tag.name)}`}
             className={cn(
-              'link-quiet font-serif leading-[1.4] text-[var(--text-heading)]',
+              'link-quiet font-sans leading-[1.4] text-[var(--text-heading)]',
               tagSizeClass(tag.count, maxCount),
             )}
           >
             #{tag.name}
             {tag.count !== null ? (
-              <span className="text-meta ml-1.5 align-middle text-[var(--text-secondary)] tabular-nums">
+              <span className="text-meta ml-2 align-middle text-[var(--text-secondary)] tabular-nums">
                 {tag.count}
               </span>
             ) : null}

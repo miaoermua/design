@@ -43,7 +43,7 @@ export function ExploreTabs({ active, label, labels, archives, tags }: ExploreTa
 
   const tabClass = (isActive: boolean) =>
     cn(
-      'relative -mb-px border-b-2 pb-2.5 text-small transition-colors duration-[var(--duration-fast)]',
+      'relative -mb-px border-b-2 pb-3 text-small transition-colors duration-[var(--duration-fast)]',
       isActive
         ? 'border-[var(--accent)] text-[var(--text-heading)]'
         : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-heading)]',

@@ -58,7 +58,7 @@
   font-family: var(--font-sans);
   font-size: var(--text-caption);
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--tracking-wide);
 }
 
 .prose .footnotes__list {

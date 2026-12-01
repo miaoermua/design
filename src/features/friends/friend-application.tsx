@@ -195,7 +195,7 @@ export function FriendApplication({ siteIdentity }: { siteIdentity: SiteIdentity
 
   return (
     <section className="friend-application" aria-labelledby={headingId}>
-      <h2 id={headingId} className="text-h3 text-heading font-serif">
+      <h2 id={headingId} className="text-h3 text-heading font-sans">
         {t(locale, 'friends.applyHeading')}
       </h2>
       <p className="friend-application__description">{t(locale, 'friends.applyDescription')}</p>

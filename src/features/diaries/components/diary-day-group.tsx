@@ -11,7 +11,7 @@ interface DiaryDayGroupViewProps {
 /**
  * 一天 = 一节，落在编辑索引栅格里。
  *
- * 左轨是这一天的日期：主标签 `MM.DD`（衬线、与首页区块标题同档），
+ * 左轨是这一天的日期：主标签 `MM.DD`（与首页区块标题同档），
  * 次级一行「年 · 星期」。≥lg 吸顶，<lg 横排在条目上方。
  * 日期因此只在左轨出现一次，条目自己的元信息行只留时刻与当日状态——
  * 不再每条重复一遍完整日期。
@@ -43,7 +43,7 @@ export function DiaryDayGroupView({ group, timeZone }: DiaryDayGroupViewProps) {
         />
       }
     >
-      <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-8">
         {group.items.map((diary) => (
           <DiaryEntry key={diary.id} diary={diary} timeZone={timeZone} />
         ))}

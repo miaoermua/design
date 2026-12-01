@@ -124,7 +124,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
               }
             >
               {sortedTags.length > 0 ? (
-                <TagNoteList tags={sortedTags} className="lg:pt-1.5" locale={locale} />
+                <TagNoteList tags={sortedTags} className="lg:pt-2" locale={locale} />
               ) : (
                 <EmptyState
                   title={t(locale, 'explore.noTags')}
@@ -152,7 +152,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                         href={categoryPath(category.slug)}
                         className="group flex items-center gap-3 border-b border-dashed border-[var(--edge)] py-3"
                       >
-                        <span className="text-h3 shrink-0 font-serif text-[var(--text-heading)] transition-colors duration-[var(--duration-fast)] group-hover:text-[var(--accent-strong)]">
+                        <span className="text-h3 shrink-0 font-sans text-[var(--text-heading)] transition-colors duration-[var(--duration-fast)] group-hover:text-[var(--accent-strong)]">
                           {category.name}
                         </span>
                         {category.count !== null ? (

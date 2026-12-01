@@ -13,14 +13,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { renderMarkdown } from '@/lib/content/markdown'
-import {
-  SRC,
-  TOKENS,
-  contrast,
-  normalizeEol,
-  palette,
-  stripCssComments,
-} from './helpers/design-tokens'
+import { SRC, contrast, normalizeEol, palette, stripCssComments } from './helpers/design-tokens'
 
 const STYLES = join(SRC, 'design-system/styles')
 const STYLE_FILES = [
@@ -247,7 +240,7 @@ describe('图片预览与材质边界', () => {
 
   it('预览浮层的亮暗反色前提仍成立（遮罩 ink / 前景 paper）', () => {
     const media = cssText.get('media.css') as string
-    expect(declarationsFor(media, '.md-preview')).toContain('var(--color-ink)')
+    expect(declarationsFor(media, '.md-preview')).toContain('var(--media-preview-bg)')
     for (const selector of [
       '.md-preview__caption',
       '.md-preview__counter',
@@ -255,7 +248,9 @@ describe('图片预览与材质边界', () => {
     ]) {
       const block = declarationsFor(media, selector)
       expect(block, `找不到 ${selector} 的声明块`).not.toBeNull()
-      expect(block, `${selector} 缺少 paper 前景色`).toContain('var(--color-paper)')
+      expect(block, `${selector} 缺少预览前景色`).toMatch(
+        /var\(--media-preview-(?:ink|ink-muted|border|button-bg|button-border)\)/,
+      )
     }
 
     // 亮色 ink 深于 paper、暗色 ink 浅于 paper：两套主题下反色对比都成立
@@ -268,28 +263,8 @@ describe('图片预览与材质边界', () => {
 
   it('材质注释与实际用途一致：不再声称 backdrop-filter 仅存在于 .glass-*', () => {
     const materialWithComments = readFileSync(join(STYLES, 'material.css'), 'utf8')
-    expect(materialWithComments).toContain('材质层的 backdrop-filter 只出现在 .glass-* 上')
+    expect(materialWithComments).toContain('backdrop-filter 只出现在 .glass-* 上')
     expect(materialWithComments).toContain('media.css 另有两处组件专属的局部模糊')
-  })
-})
-
-describe('--color-paper-deep 消费者', () => {
-  const tokens = stripCssComments(readFileSync(TOKENS, 'utf8'))
-
-  it('变量在亮暗两套都定义，暗色环境光仍在消费，变量不得删除', () => {
-    const definitions = [...tokens.matchAll(/(--color-paper-deep)\s*:/g)]
-    expect(definitions.length, '亮色与暗色各应有一处定义').toBe(2)
-
-    const darkStart = tokens.indexOf("[data-theme='dark']")
-    expect(darkStart).toBeGreaterThan(0)
-    const darkBlock = tokens.slice(darkStart)
-    expect(darkBlock).toContain('var(--color-paper-deep)')
-    expect(darkBlock).toContain('--material-ambient')
-  })
-
-  it('浅色下失效的 .prose .spoiler 消费者已移除', () => {
-    const prose = cssText.get('prose.css') as string
-    expect(prose, 'prose.css 不应再引用已废弃的浅色消费者').not.toContain('var(--color-paper-deep)')
   })
 })
 

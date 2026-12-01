@@ -65,7 +65,7 @@ export function TocList({ items, variant, onSelect }: TocListProps) {
   const isRail = variant === 'rail'
 
   return (
-    <ul className={cn(isRail ? 'border-l border-[var(--edge)]' : 'mt-3 space-y-0.5')}>
+    <ul className={cn(isRail ? 'border-l border-[var(--edge)]' : 'mt-3 space-y-1')}>
       {items.map((item) => {
         const active = item.id === activeId
         return (
@@ -78,7 +78,7 @@ export function TocList({ items, variant, onSelect }: TocListProps) {
               // 完整文本仍在 DOM 里（读屏按原文朗读），鼠标可经 title 看到全文。
               title={item.text}
               className={cn(
-                'text-caption relative block truncate py-1.5 pr-2 leading-[1.5] transition-colors duration-[var(--duration-fast)]',
+                'text-caption relative block truncate py-2 pr-2 leading-[1.5] transition-colors duration-[var(--duration-fast)]',
                 item.depth === 3 ? 'pl-6' : 'pl-4',
                 active
                   ? 'text-[var(--text-heading)]'

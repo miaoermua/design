@@ -56,11 +56,6 @@ function cssRules(text: string): CssRule[] {
  */
 const ALLOWED_LITERAL_SIZES: Array<{ file: string; value: string; reason: string }> = [
   {
-    file: 'src/components/ui/page-header.tsx',
-    value: 'text-[1.0625rem]',
-    reason: '页头描述 17px/1.8：与 --text-body 同尺寸但行高更紧（说明文不是阅读正文）',
-  },
-  {
     file: 'src/components/ui/empty-state.tsx',
     value: 'text-[1.0625rem]',
     reason: '空态说明 17px 衬线：单行标题式说明，不吃正文的 1.82 行高',
@@ -186,8 +181,8 @@ describe('Typography：导语行高统一', () => {
     ).toEqual([])
   })
 
-  it('导语统一用衬线（书籍 / 编辑式方向）', () => {
-    // 文章的导语一直是衬线；首页曾是无衬线，同一角色两种字体族。
+  it('导语统一无衬线（现代阅读方向）', () => {
+    // 衬线只保留给首屏身份名；导语与正文同族，避免同角色两种字体族。
     const offenders: string[] = []
     const pattern = /className="([^"]*\btext-lead\b[^"]*)"/g
 
@@ -197,13 +192,13 @@ describe('Typography：导语行高统一', () => {
       const text = readFileSync(file, 'utf8')
       for (const match of text.matchAll(pattern)) {
         const classes = match[1] ?? ''
-        if (!/\bfont-serif\b/.test(classes)) {
+        if (/\bfont-serif\b/.test(classes)) {
           offenders.push(`${rel(file)} → ${classes.trim().slice(0, 80)}`)
         }
       }
     }
 
-    expect(offenders, '以下导语缺少 font-serif：\n' + offenders.join('\n')).toEqual([])
+    expect(offenders, '以下导语仍在用衬线：\n' + offenders.join('\n')).toEqual([])
   })
 })
 

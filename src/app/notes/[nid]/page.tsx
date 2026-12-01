@@ -189,7 +189,7 @@ export default async function DiaryPage({ params, searchParams }: DiaryPageProps
               <span className="meta-sep">{formatTime(diary.publishedAt, timeZone)}</span>
             </p>
 
-            <h1 className="text-title mt-4 font-serif text-[var(--text-heading)]">{diary.title}</h1>
+            <h1 className="text-title mt-4 font-sans text-[var(--text-heading)]">{diary.title}</h1>
 
             <p className="meta mt-3 flex flex-wrap items-center gap-x-1">
               {chips.length > 0 ? <span>{chips.join(' · ')}</span> : null}

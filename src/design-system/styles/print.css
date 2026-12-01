@@ -52,10 +52,7 @@
   /* 评论：交互才有意义的区块 */
   .comments,
   /* 页脚 */
-  footer,
-  /* 全站材质装饰层：颗粒噪点与受光渐变在纸上要么不可见、要么变成脏底 */
-  .paper-grain,
-  .paper-ambient {
+  footer {
     display: none !important;
   }
 

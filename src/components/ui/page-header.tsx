@@ -29,9 +29,9 @@ export function PageHeader({
           {kicker}
         </p>
       ) : null}
-      <h1 className="text-pageheading mt-4 font-serif text-[var(--text-heading)]">{title}</h1>
+      <h1 className="text-pageheading mt-4 font-sans text-[var(--text-heading)]">{title}</h1>
       {description ? (
-        <p className="mt-4 max-w-[var(--measure-copy)] font-serif text-[1.0625rem] leading-[1.8] text-[var(--text-secondary)]">
+        <p className="mt-4 max-w-[var(--measure-copy)] text-pretty text-[var(--text-secondary)]">
           {description}
         </p>
       ) : null}
@@ -51,7 +51,7 @@ interface SectionHeadingProps {
 export function SectionHeading({ title, action, className }: SectionHeadingProps) {
   return (
     <div className={cn('flex items-baseline justify-between gap-4', className)}>
-      <h2 className="font-serif text-h2 text-[var(--text-heading)]">{title}</h2>
+      <h2 className="section-label">{title}</h2>
       {action}
     </div>
   )

@@ -22,9 +22,9 @@ export const INDEX_GRID = `${INDEX_GRID_BASE} lg:grid-cols-[var(--rail-home)_min
  */
 export const INDEX_GRID_END = `${INDEX_GRID_BASE} lg:grid-cols-[minmax(0,1fr)_var(--rail-home)]`
 
-/** 区块分隔：section 留白 + 虚线 + stack 内边距（首页区块、文章年份组共用） */
+/** 区块分隔：section 留白 + 实线发丝 + stack 内边距（首页区块、日记分组共用） */
 export const INDEX_RULE =
-  'mt-[var(--spacing-section)] border-t border-dashed border-[var(--edge-strong)] pt-[var(--spacing-stack)]'
+  'mt-[var(--spacing-section)] border-t border-[var(--edge)] pt-[var(--spacing-stack)]'
 
 /** 与内容列左缘对齐（≥lg 让出左轨 + 轨距）：分页、整段说明等不进左轨的块使用 */
 export const INDEX_CONTENT_OFFSET = 'lg:ml-[calc(var(--rail-home)+var(--gap-rail))]'
@@ -97,8 +97,8 @@ interface IndexRailLabelProps {
  */
 export function IndexRailLabel({ title, sub, id, dateTime }: IndexRailLabelProps) {
   return (
-    <div className="flex items-baseline gap-3 lg:flex-col lg:items-start lg:gap-1.5">
-      <h2 id={id} className="text-h2 font-serif text-[var(--text-heading)] tabular-nums">
+    <div className="flex items-baseline gap-3 lg:flex-col lg:items-start lg:gap-2">
+      <h2 id={id} className="text-h2 font-sans text-[var(--text-heading)] tabular-nums">
         {dateTime ? <time dateTime={dateTime}>{title}</time> : title}
       </h2>
       {sub ? <p className="meta">{sub}</p> : null}
@@ -134,9 +134,9 @@ export function IndexPageHeader({
         {kicker}
       </p>
       <div className="min-w-0">
-        <h1 className="text-pageheading font-serif text-[var(--text-heading)]">{title}</h1>
+        <h1 className="text-pageheading font-sans text-[var(--text-heading)]">{title}</h1>
         {description ? (
-          <p className="text-lead mt-3 max-w-[var(--measure-copy)] font-serif text-pretty text-[var(--text-secondary)]">
+          <p className="text-lead mt-3 max-w-[var(--measure-copy)] font-sans text-pretty text-[var(--text-secondary)]">
             {description}
           </p>
         ) : null}

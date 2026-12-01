@@ -198,7 +198,7 @@ describe('Footer 分区与样式契约', () => {
       /\.site-footer__nav-list,\s*\.site-footer__nav-links \{[^}]*flex-wrap: wrap/,
     )
     expect(section).toContain('flex-direction: row')
-    expect(section).toContain('@media (min-width: 48rem)')
+    expect(section).toContain('@media (width >= 48rem)')
   })
 
   it('有导航时信息区不重复叠加顶部内边距', () => {

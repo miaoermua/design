@@ -55,7 +55,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           action="/search"
           method="get"
           role="search"
-          className="mt-8 flex max-w-[var(--measure-copy)] items-center gap-3 border border-[var(--edge-strong)] bg-[var(--reading-surface)] px-4 py-2.5 transition-colors duration-[var(--duration-fast)] focus-within:border-[var(--accent)]"
+          className="mt-8 flex max-w-[var(--measure-copy)] items-center gap-3 border border-[var(--edge-strong)] bg-[var(--reading-surface)] px-4 py-3 transition-colors duration-[var(--duration-fast)] focus-within:border-[var(--accent)]"
         >
           <label htmlFor="q" className="sr-only">
             {t(locale, 'search.keyword')}
@@ -71,9 +71,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
             defaultValue={keyword}
             autoComplete="off"
             placeholder={t(locale, 'search.placeholderLong')}
-            className="min-w-0 flex-1 bg-transparent py-1 font-serif text-[1.125rem] leading-[1.6] text-[var(--text-heading)] outline-none placeholder:font-sans placeholder:text-[0.9375rem] placeholder:text-[var(--text-secondary)]"
+            className="min-w-0 flex-1 bg-transparent py-1 font-sans text-[1.125rem] leading-[1.6] text-[var(--text-heading)] outline-none placeholder:font-sans placeholder:text-[0.9375rem] placeholder:text-[var(--text-secondary)]"
           />
-          <kbd className="meta hidden shrink-0 border border-[var(--edge)] px-1.5 py-0.5 text-[var(--text-secondary)] sm:block">
+          <kbd className="meta hidden shrink-0 border border-[var(--edge)] px-2 py-1 text-[var(--text-secondary)] sm:block">
             Enter
           </kbd>
           <button
@@ -123,7 +123,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                         </span>
                       ) : null}
                     </p>
-                    <h2 className="text-h3 mt-1.5 font-serif leading-[1.4] text-[var(--text-heading)]">
+                    <h2 className="text-h3 mt-2 font-sans leading-[1.4] text-[var(--text-heading)]">
                       {href ? (
                         <Link href={href} className="link-quiet">
                           {hit.title}

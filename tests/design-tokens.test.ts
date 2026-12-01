@@ -75,7 +75,7 @@ describe('Design Token：结构', () => {
       '--shadow-raise:',
       '--border-hairline:',
       '--duration-base:',
-      '--material-grain-opacity:',
+      '--z-overlay:',
     ]) {
       expect(text, `缺少 ${family}`).toContain(family)
     }

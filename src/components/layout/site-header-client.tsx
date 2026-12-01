@@ -547,7 +547,7 @@ export function SiteHeaderClient({
         {/* 无 JS 时的搜索出口：搜索面板不可用时仍保留普通链接。 */}
         <noscript
           dangerouslySetInnerHTML={{
-            __html: `<a href="/search" style="position:relative;z-index:1" class="text-meta px-2 py-1.5 text-[var(--text-secondary)] underline decoration-[var(--edge-strong)] underline-offset-4">${messages['action.search']}</a>`,
+            __html: `<a href="/search" style="position:relative;z-index:1" class="text-meta px-2 py-2 text-[var(--text-secondary)] underline decoration-[var(--edge-strong)] underline-offset-4">${messages['action.search']}</a>`,
           }}
         />
         {/* 搜索不在这里：面板仍由 ⌘K / Ctrl+K 与 /search 页承担。
