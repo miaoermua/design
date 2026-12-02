@@ -2,7 +2,7 @@
 
 实验性质的 Mix-space 前端主题，暂名 Design
 
-使用 [Mix-Space](https://github.com/mx-space/) Core（12.x）API v2 进行开发
+使用 [Mix-Space](https://github.com/mx-space/) Core（12.x）API v2 进行开发，未来会更新到 v3，目前只是为了快速实现利用现有资产使用 v2。
 
 借鉴使用:
 
