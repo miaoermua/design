@@ -15,12 +15,12 @@ export type HeaderMode = 'top' | 'hidden' | 'floating'
  * 顶部迟滞：离开与回来看的是两个不同的值。
  *
  * 单一阈值会在临界位置反复切换（72 / 71 / 72……），而导航在这种抖动下
- * 会闪成一片。中间那段 40–72px 保持上一个判断，等于给状态机加了一段
- * 死区；阈值只在本文件里存在，组件与 CSS 都不再各自判断「到顶没有」。
+ * 会闪成一片。离开顶部仍保留缓冲，而返回时只有真正到顶才切回通栏；
+ * 阈值只在本文件里存在，组件与 CSS 都不再各自判断「到顶没有」。
  */
 const LEAVE_TOP = 72
-/** 回到顶部的阈值。与 SHOW_THRESHOLD 同为 40 只是巧合：一个判位置，一个判位移 */
-const ENTER_TOP = 40
+/** 允许极小的亚像素误差，避免滚动位置取整导致无法回到顶部态 */
+const ENTER_TOP = 1
 /** 向下滚动累计超过这个距离才隐藏（触控板抖动远小于此值） */
 const HIDE_THRESHOLD = 96
 /** 向上滚动累计超过这个距离才显示（比隐藏更敏感：用户想找导航时会往回滚） */
@@ -60,8 +60,7 @@ interface HeaderScrollState {
  *
  *   - 离开顶部（scrollY > 72）：立刻进 `hidden`。顶部状态是通栏透明条，
  *     正文一旦滑到它下面就会从字缝里穿过去，所以这里不给累计余量。
- *   - 回来（scrollY < 40）：立刻回 `top`，同样不攒距离——40px 以内已经是
- *     「在页面顶部」。
+ *   - 回到顶部（scrollY < 1）：立刻回 `top`，同样不攒距离。
  *   - 离开顶部之后向下：累计超过 96px 收成 `hidden`，触控板惯性不会触发。
  *   - 离开顶部之后向上：累计超过 40px 就显示 `floating`，因为往回滚通常
  *     意味着「我想找导航」；显示比隐藏更积极，两者用不同阈值是有意的。
@@ -97,7 +96,7 @@ export function useHeaderScroll(
 ): HeaderScrollState {
   const [mode, setMode] = useState<HeaderMode>('top')
   const modeRef = useRef<HeaderMode>('top')
-  /** 迟滞之后的「是否在页面顶部」，与 mode 分开：40–72px 区间里两者可以不一致 */
+  /** 迟滞之后的「是否在页面顶部」，与当前可见形态分开记录 */
   const atTop = useRef(true)
   const accumulated = useRef(0)
   const lastY = useRef(0)
@@ -116,7 +115,7 @@ export function useHeaderScroll(
   useIsomorphicLayoutEffect(() => {
     lastY.current = window.scrollY
     accumulated.current = 0
-    // 首次（含恢复滚动位置）没有方向历史：40px 以内才算「在顶部」
+    // 首次（含恢复滚动位置）没有方向历史：只有接近 0 才算「在顶部」
     atTop.current = window.scrollY < ENTER_TOP
     /** 待执行的合帧回调：卸载时取消，避免在已卸载的组件上 setState */
     let frame = 0

@@ -318,6 +318,9 @@ describe('桌面悬停下拉：也是同一棵树的另一种展示', () => {
       /@media \(width < 48rem\) \{[\s\S]*?\.nav-flyout__panel \{[\s\S]*?display: none/,
     )
     expect(css).toMatch(/@media \(width >= 48rem\) \{[\s\S]*?\.nav-flyout \{[\s\S]*?display: flex/)
+    expect(css).toMatch(
+      /@media \(width >= 48rem\) \{\s*\.nav-flyout \{[^}]*\}\s*\.nav-flyout__card \{\s*min-width: 9\.5rem;/,
+    )
     // 键盘可达：焦点进入时同样展开
     expect(css).toContain(':focus-within > .nav-flyout__panel')
     // 顶栏不再有箭头图标
@@ -412,7 +415,7 @@ describe('桌面顶栏的排布契约', () => {
 
     expect(css).toMatch(/\.nav-card \{[\s\S]*?height: var\(--nav-topbar-height\)/)
     expect(css).toMatch(
-      /\[data-mode='floating'\] \.nav-card \{[\s\S]*?height: var\(--nav-dock-height\)/,
+      /\[data-mode='floating'\] \.nav-card,\s*\.site-nav\[data-mode='hidden'\] \.nav-card \{[^}]*height: var\(--nav-dock-height\)/,
     )
     // 占位块跟着顶部状态的高度走：两种桌面状态切换时正文不会跳
     expect(css).toMatch(/\.site-nav-spacer \{[\s\S]*?height: var\(--nav-topbar-height\)/)

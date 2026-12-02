@@ -206,6 +206,8 @@ describe('Footer 分区与样式契约', () => {
     expect(ruleBody(css, '.site-footer--has-nav .site-footer__inner')).toContain('padding-top: 0')
     expect(ruleBody(css, '.site-footer__inner')).toContain('grid-template-columns: minmax(0, 1fr)')
     expect(footerLayoutCss()).toContain('grid-template-columns: minmax(0, 1fr) auto')
+    expect(footerLayoutCss()).toMatch(/\.site-footer__meta\s*\{[^}]*grid-row:\s*2/)
+    expect(footerLayoutCss()).toMatch(/\.site-footer__settings\s*\{[^}]*grid-row:\s*2/)
     expect(footerLayoutCss()).toContain('justify-content: flex-end')
   })
 
