@@ -245,9 +245,8 @@
    * 玻璃层与光斑层在这一态被关掉（见下方 .nav-glass / .nav-spotlight 规则），
    * 所以「轻盈、融入页面」不是再叠一层样式，而是**什么都不画**。
    *
-   * 过渡列表里 `visibility` 排在最后一位，隐藏态按位次给它一个延迟
-   * （见 `[data-mode='hidden']`）：退场要等滑出动画走完才真正不可见，
-   * 进场则立刻可见。位次与 transition-property 一一对应，改列表必须同步改那里。
+   * 隐藏态单独延迟 `visibility`：退场要等滑出动画走完才真正不可见，
+   * 进场则立刻可见。
    */
   .nav-card {
     --nav-pad: var(--spacing-gutter);
@@ -285,7 +284,8 @@
    * 链接整组贴右、菜单键收尾）一个元素都不变——这正是「同一个导航系统在
    * 不同滚动状态下换了个形态」，而不是两套导航轮流出现。
    */
-  .site-nav[data-mode='floating'] .nav-card {
+  .site-nav[data-mode='floating'] .nav-card,
+  .site-nav[data-mode='hidden'] .nav-card {
     --nav-pad: 0.5rem;
     max-width: var(--nav-dock-width);
     height: var(--nav-dock-height);
@@ -297,6 +297,7 @@
    * 状态 C：隐藏。
    *
    * 整块（含已展开的下拉）滑出视口上缘并淡出，不改变页面布局。
+   * 隐藏时立即切到 Dock 尺寸，重新出现时便不会从通栏缩小。
    * `visibility: hidden` 让这块不再进入 Tab 顺序、也不被屏幕阅读器读成
    * 可用入口；延迟量与动画等长，所以退场动画不会被它截断。
    */
@@ -305,12 +306,16 @@
     visibility: hidden;
     pointer-events: none;
     transform: translate3d(0, calc(-100% - var(--nav-gap)), 0);
-    transition-delay: 0s, 0s, 0s, 0s, 0s, var(--duration-base);
+    transition:
+      transform var(--duration-base) var(--ease-out-soft),
+      opacity var(--duration-base) var(--ease-out-soft),
+      visibility 0s linear var(--duration-base);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nav-card {
+  .nav-card,
+  .site-nav[data-mode='hidden'] .nav-card {
     transition: none;
     will-change: auto;
   }

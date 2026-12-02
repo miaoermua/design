@@ -415,7 +415,7 @@ describe('桌面顶栏的排布契约', () => {
 
     expect(css).toMatch(/\.nav-card \{[\s\S]*?height: var\(--nav-topbar-height\)/)
     expect(css).toMatch(
-      /\[data-mode='floating'\] \.nav-card \{[\s\S]*?height: var\(--nav-dock-height\)/,
+      /\[data-mode='floating'\] \.nav-card,\s*\.site-nav\[data-mode='hidden'\] \.nav-card \{[^}]*height: var\(--nav-dock-height\)/,
     )
     // 占位块跟着顶部状态的高度走：两种桌面状态切换时正文不会跳
     expect(css).toMatch(/\.site-nav-spacer \{[\s\S]*?height: var\(--nav-topbar-height\)/)
