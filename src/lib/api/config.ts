@@ -3,6 +3,9 @@
  *
  * 本主题只实现 Mix Space API v2（core v12.x）。版本号不是「可自由切换的开关」，
  * 而是契约选择的声明：遇到 v3 后端应当报错，而不是猜测字段。
+ *
+ * 底层 HTTP 由 `@mx-space/api-client` 执行（见 client/sdk.ts），但 API 前缀仍由这里的
+ * `API_PREFIX` 决定 —— SDK 版本与 Core API 版本是两个独立维度，升级 SDK 不等于切 v3。
  */
 
 import { ConfigurationError } from './errors'

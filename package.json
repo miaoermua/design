@@ -20,6 +20,7 @@
     "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm build"
   },
   "dependencies": {
+    "@mx-space/api-client": "6.0.0",
     "clsx": "^2.1.1",
     "katex": "^0.19.1",
     "marked": "^18.2.1",
