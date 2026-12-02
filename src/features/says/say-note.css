@@ -1,0 +1,49 @@
+/*
+ * 一言便利贴
+ *
+ * 纸色与探索页标签索引签同源（--note-*，见 tag-note.css 与 DESIGN-SYSTEM §14.12），
+ * 档位由 SayGrid 按 id 哈希分配。文字只用 --text-heading / --text-primary：
+ * --text-secondary 在五档纸色上达不到 4.5:1（同 tag-note__count 的结论）。
+ */
+
+.say-note {
+  --note-bg: var(--note-sage);
+
+  margin: 0;
+  padding: 1rem 1.25rem 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--note-bg);
+  box-shadow: 0 1px 2px rgb(var(--shadow-color) / 0.08);
+}
+
+.say-note__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-top: 0.75rem;
+  font-size: var(--text-meta);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.say-note--sage {
+  --note-bg: var(--note-sage);
+}
+
+.say-note--blue {
+  --note-bg: var(--note-blue);
+}
+
+.say-note--clay {
+  --note-bg: var(--note-clay);
+}
+
+.say-note--ochre {
+  --note-bg: var(--note-ochre);
+}
+
+.say-note--cream {
+  --note-bg: var(--note-cream);
+}

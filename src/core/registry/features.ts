@@ -17,7 +17,6 @@ export const featureFlags = {
   /** 独立页面（Mix Space /pages）：与文章/日记并列的内容类型 */
   pages: true,
   search: true,
-  about: true,
   friends: true,
   /**
    * 评论（`src/features/comments`）

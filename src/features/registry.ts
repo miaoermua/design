@@ -1,5 +1,4 @@
 import type { FeatureKey } from '@/core/registry/features'
-import { aboutFeature } from './about/manifest'
 import { archivesFeature } from './archives/manifest'
 import { articlesFeature } from './articles/manifest'
 import { diariesFeature } from './diaries/manifest'
@@ -31,7 +30,6 @@ export const featureManifests: FeatureManifest[] = [
   archivesFeature,
   pagesFeature,
   searchFeature,
-  aboutFeature,
   friendsFeature,
   saysFeature,
   projectsFeature,

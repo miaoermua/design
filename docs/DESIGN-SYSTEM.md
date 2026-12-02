@@ -2,45 +2,8 @@
 
 > **Modern Reading first · Less is more.** Warm Paper 与 Lavender Blue 是克制的视觉气质，编辑排版与玻璃材质都只为阅读和操作服务。
 > 这份文档是「改之前先读、改之后要同步」的唯一设计口径。任何视觉决定若与本文冲突，以本文为准；本文没写的，先补文档再写代码。
->
-> **同步记录**：Phase 4A（自托管中文 Web Font：Noto Sans SC / Noto Serif SC）与 Phase 4B（Markdown 失效选择器删除、材质/媒体注释与契约测试）已并入主线，本文按两者的实际实现更新了 §2、§3.1、§5.2、§10（含 10.1/10.2）、§13、§14.1、§14.3、§14.5、§14.8、§14.9、§14.10。本次顶部玻璃参数调整为亮/暗均 24px blur，亮色 alpha 0.82 / saturate 1.4、暗色 tint 36 44 47 / saturate 1.25；并移除导航胶囊的内缘高光与描边。
->
-> **2026-11-13 视觉收敛**：导航入口标签成为唯一的菜单触发器（移除旁挂省略号按钮与装饰箭头，触屏改为「先展开、再导航」两段式），新增 `.glass-control` 让工具组四个圆按钮共用一套冰面参数，页脚收敛为两行并统一 `.footer-sep`。同步 §1、§5.2、§7、§9、§14.5。
->
-> **2026-11-13 友链卡片改为明信片 + 独立邮票**：`.friend-postcard` 取代原来的整卡邮票，卡片是暖纸明信片（桌面 312 × 144 ≈ 2.17:1，窄屏 312 × 140 ≈ 2.23:1，高度写死；桌面一行两枚、手机一列一张），右上角贴一枚 96px（窄屏 88px）的方形齿孔邮票（齿距 6px / 凹口 1.9px，四层 radial-gradient 取交集），邮票里是「同源模糊底 + 72px（窄屏 64px）圆形清晰头像」；日戳 76px（窄屏 68px），圆心落在邮票左下角，圆跨过邮票左缘与下缘形成骑缝，圆底 156 越过卡底 144、多的 12px 由 `overflow: hidden` 裁掉形成压边效果，且与 72px 主头像圆心相距 78.8px 只压模糊底、不盖主图；纸面用**卡片自建纸纹**（`--pc-grain`：0.62 的细颗粒 × 0.035 的疏密调制，`feComposite k1=1` 相乘），不再复用全站 `--material-grain-image`；纹理色走 `--pc-grain-ink` 的中性暖灰 / 暖白，刻意避开带青蓝的 `--text-heading`，纸底也不掺暗色下偏冷的 `--surface-sunk`，因此两种主题都不发蓝，也不会出现「一朵朵云」或斜纹网格。**卡片不再使用 `.glass-control`**，冰面恢复为只服务导航与浮标的材质，§1 的例外条款随之失效。样式从 `globals.css` 抽到 `src/features/friends/friend-postcard.css`，由 `globals.css` 顶部 `@import` 汇总。同步 §1、§2、§7。
->
-> **2026-11-14 明信片宽度锁定 + 纸色转白 + 纸纹减量**：① 宽度从 `width: 100%` + `max-width` 改为绝对值 `width: var(--pc-w)`（19.5rem = 312px）配 `margin-inline: auto`。原因是父级 `<li>` 在 `justify-items-center` 下会收缩到内容宽，百分比宽度成了循环依赖 —— 长站名的卡被撑到上限、短站名的卡只剩内容宽，几张信封并排宽度不一致；现在所有卡片一律同宽同高，`max-width: 100%` 只负责极窄视口不溢出。日戳左缘与文字右缘的相切关系也不受影响：两侧都以 `-pad - stamp - gap` 从各自方向对齐，与卡片宽度无关。② 纸色由「偏蓝」转「偏白」：纸底 `--surface-raised` 84% × `--surface-lift` 16% 改为 **55% × 45%**（读成白纸，只留一点米调托住暖纸气质）；纸纹墨色 `--pc-grain-ink` 从 `--text-primary` 58% × `--surface-lift`（纯白）改为 **46% × `--surface`**（暖纸底）—— 纯白会把颗粒的中性偏冷显出来，满屏细砂平均后整张纸发青；暗色下另给 `.friend-postcard__paper` 掺一成 `--text-primary`，把冷调深墨 `#1b1f21` 抬成深灰纸。合成后实测：亮色 `#f0f0eb`（B−R = −5，仍偏暖）、暗色 `#3b3f3f`（B−R = +4，从 +6 收窄）。③ 纸纹 `opacity` 由 0.32 降到 **0.26**（暗色 0.28，因为暗色下颗粒是提亮不是压暗），有效覆盖率由 15.2% 降到 12.4%，减量两成，颗粒仍可辨但不再像一层噪点壳。同步 §7。
->
-> **2026-11-15 右下工具组改用导航玻璃 + 光斑**：三枚独立圆形冰面按钮（`.glass-control`）改为**一整块与顶栏同源的玻璃胶囊**——`.toolbar-dock` 自己携带 `.nav-glass.glass-nav` 与 `.nav-spotlight` 两层，三个按钮退化为胶囊内的透明格子（`--radius-sm`、无边框、无独立 `backdrop-filter`）。材质参数一律走 `--nav-*`（实测两处 `backdrop-filter` 均为 `saturate(1.12) blur(22px)`、底色同为 `--nav-backdrop` 的 82% 暖纸），悬停/激活改用 `--nav-item-hover` / `--nav-item-active`，不再出现「顶栏偏蓝、浮标偏灰」。指针跟踪逻辑抽成 `useSpotlight(ref)` 一个 hook，顶栏卡片与工具胶囊共用，仍是 rAF + CSS 变量、不进 React 状态。光斑半径参数化为 `--nav-spotlight-size`：顶栏 11rem，胶囊收 5rem——48px 宽的宿主用 11rem 会整块均匀染色，看不出光点移动。`.glass-control` 因此退出消费（保留定义，与 `.glass-bar` 同例）。同步 §1、§5.2、§7、§9、§14.5、§14.8。
->
-> **2026-11-15 导航药丸化 + 选中态细线 + 模糊减量**：① 导航卡片 `.nav-card` 与工具胶囊 `.toolbar-dock` 的 `border-radius` 从 `--radius-md`（6px）改为 `--radius-pill`（999px），形成药丸/胶囊形态。卡片内部的 `.nav-link`、`.nav-menu-trigger`、`.nav-avatar` 的圆角也一并改为 `--radius-pill`，工具按钮 `ToolbarButton` 同步。② 顶栏选中态从 `background-color: --nav-item-active`（洗底）改为**底部 1px 细线**（`::after` 渐变横线，两端透明、中间 `--accent-strong`）+ 文字色 `--accent-strong`，hover 保持浅底不变。③ `--nav-blur` 从 22px/20px 降至 14px/12px，`--nav-backdrop` 补偿透明度从 82%/88% 提到 85%/90%。不引入 framer-motion 依赖——细线不做 layoutId 滑动。同步 §5.2、§6、§7。
->
-> **2026-11-15 主题配色实验：暖纸 × 薰衣草蓝（v1 Glacier → v2 Lavender Blue）**：只改调色板值、语义层与文档，组件层零改动。① 纸：`#f3f0e7`（L\* 94.8 / b\* +4.7 的牛皮米黄）→ `#fbfaf7`（L\* 98.3 / b\* +1.5，中性微暖），下沉面与更深面同步提亮。② 墨：正文 `#525650` → `#4a4a45`、次级 `#646760` → `#6b6b64`、装饰 `#85877f` → `#85857d`，全部中性化；**标题 `#344f58`（青绿）→ `#2c2a26`（中性深灰）** —— 标题与旧强调同族，是「强调不强调」的主因之一。③ 强调：`#63888e`（C\* 11–13，人眼读不出色相）→ `#586fa8`（C\* 34 / h 283°），三兄弟职责不变（`accent` 边界与填充 / `accent-strong` 唯一文字色 / 新增 `accent-active` 按下态预留），暗色一套同向反演。④ `--shadow-color` 由偏绿的 `34 40 38` 改为中性偏紫的 `43 40 48`。⑤ 导航玻璃 alpha 由 85% / 90% 收回 82% / 88%（**这是一次往返**：上一条「导航药丸化 + 模糊减量」先把 82/88 提到 85/90 补偿模糊下调，本轮再按 §4.1 的既有契约压回 82/88。最终值以源码为准 ＝ 82%/88%，两条记录方向相反不是笔误），与 `--nav-backdrop` 的既有契约和本文 §4.1 对齐（源码漂移，非配色决策）。⑥ 文档新增 §3.4，说明为什么**不**引入 `diary-*` 与 `rose-*`：前者的暗色五值与 accent 族逐字节相同、亮色唯一差异值 `#7188c7` 在 12px 日期行只有 3.33；后者无任何消费者。⑦ 顺带修掉三处既有红灯：友链明信片暗色块里三个 `rgb()` 字面量（其中 `rgb(198 215 217 / 0.12)` 是旧标题色的复制粘贴）、`.friend-postmark` 未声明的 `--postmark-rotate`（值由 TSX 内联注入，补默认值以消除静态扫描误报）、`say-grid.tsx` 用 `--text-tertiary` 承载 12px 日期（改 `--text-secondary`）。同步 §1、§3（含 3.1–3.4）、§11、§14.4。
->
-> **2026-11-15 博文日记页面样式重构**：① 文章详情页去掉 `reading-sheet`（无界、无白底纸面），正文直接铺在页面 surface 上，对齐 Shiro 无界做法。② 日记详情页保留 `reading-sheet` 白底纸面，正文用新 Token `--container-diary: 40rem`（≈36 汉字/行），比文章的 `--container-prose: 48rem` 窄 8rem，形成视觉区分。③ 博文列表页去掉 `border-t` 与 `divide-y` 虚线分隔，改为 `flex flex-col gap-4` 的无边框纯净预览。④ `--container-prose` 从 40rem 加宽到 48rem（对齐 Shiro `max-w-3xl`），`--container-wide` 从 68rem 加宽到 72rem。同步 §6。（**历史条目，勿照抄**：本段提到的 `--container-diary` / `--container-prose` 在后续「阅读宽度体系」改造中已改名为 `--measure-note` / `--measure-post` 并删除，现值见 §6。）
->
-> **2026-11-15 阅读辅助区样式重构**：参考 Shiro 侧栏做法，全面调整桌面端阅读辅助区的视觉和谐度。① `ReadingAside` 去掉虚线分隔（`border-t border-dashed`），改用间距分区；目录标题改为 `text-meta font-medium tracking-[0.06em] uppercase` 小型大写标签。② 阅读进度从桌面端圆环（`ReadingProgressRing`）改为竖向线性进度条（`ReadingProgressBar`）：高度 2rem、宽 1px、底色 `--edge`、填充色 `--accent` 从底部上升、旁边显示百分比数字。移动端折叠目录仍保留圆环进度。③ 目录列表活跃项竖线从 `w-px`（1px）改为 `w-[2px] rounded-full`，加强 accent 色可见性。④ `.action-rail-button` 的 `border-radius` 从 `--radius-sm` 改为 `--radius-pill`（药丸化），hover 色从 `--text-heading` 改为 `--accent-strong` + `--accent-wash` 底色。⑤ 桌面端（≥80rem）操作按钮隐藏文字标签只留图标（sr-only 方式），图标放大到 1.25rem，对齐 Shiro 纯图标竖排做法。同步 §7。
->
-> **2026-11-15 一言与项目页面**：新增 `/says` 一言页面与 `/projects` 项目页面，完成 Mix Space 云函数 says/projects 的前端对接。① 完整 API 层：contracts（`V2Say`、`V2Project`）→ domain → adapters → repositories，mock 数据与路由同步覆盖。② Feature Registry 新增 `says: true`、`projects: true`。③ 导航 `ALL_NAV` 新增两个 `section: 'more'` 入口，自动归入菜单「更多」分区。④ 一言页面设计：暖纸底 + 双列网格（`sm:grid-cols-2`）+ 左缘 3px 彩色竖线（色相由 id 哈希）+ `surface-raised` 卡片 + `shadow-raise` + 出处/作者/相对时间。⑤ 项目页面设计：三列响应式网格（1→2→3 列）+ 圆形头像/首字母 fallback（色相由 name 哈希）+ 药丸行动链接（GitHub / 预览 / 文档）+ hover 上浮 + `shadow-pop`。⑥ i18n 中英双语完整覆盖（zh-CN 12 键、en 12 键；`LOCALES` 只有这两种，不是"三语"）。同步 §9。
->
-> **2026-11-15 `.glass-control` 死链清理**：上一条「保留定义」的决定被本轮取代——颜色系统审计确认 `.glass-control` 在工具组改用 `.toolbar-dock` 的 `.glass-nav` 后已无任何 DOM 生产者（`toolbar-button.tsx` 只渲染胶囊内的透明格子，`tests/search-entry.test.tsx` 明确禁止按钮携带该类），遂按 `.glass-bar` 先例删除该类及其 `@supports` / `prefers-reduced-transparency` 分支，连同五个专用材质参数（tint 三元组、两档 alpha、blur、saturate，亮暗两套）。`--color-frost` 不受影响：仍经 `--edge-frost` 服务阅读纸面外框与 `.glass-panel` 边框；`--material-glass-rim` 保留（`.glass-panel` 顶缘高光）。契约测试改为反向断言：类与五个参数不得复活，tint/frost 逐通道同源断言随之移除。工具栏视觉零变化（删除的类本就没有消费者）。同步 §3.1、§3.3、§7、§14.5、§14.8。
 
-> **2026-11-16 设置入口统一迁到页脚**：右下工具胶囊只留「回到顶部」，主题与语言从浮标和导航菜单里全部撤出，改为页脚设置区——语言选择器（Languages 图标 + 当前语言名 + 向上弹出的菜单，`menu` / `menuitemradio` 语义）与三态主题（Sun → Monitor → Moon，原生 radio + `radiogroup`）紧挨成一组。语言仍写 `folio-lang` cookie + `router.refresh()`（唯一写入点搬到 `use-locale-switcher.ts`），主题仍走 `useThemePreference`（`system` = 删除键）。删除 `NavSettings`、`LanguageButton`、`ThemeToggle` 三个组件，连线上的 `--nav-settings-surface` 一并移除（失去全部消费者，登记表无需扩列）。契约测试同步：`theme-preference` / `footer-settings` 改为驱动三段单选，菜单测试新增「菜单里不再有 radio」，工具胶囊按钮数从 3 改为 1。同步 §7、§9、§14。
->
-> **2026-11-16 Footer 改为左右分区**：上一版把设置区横在信息区**上方**、整块 `flex flex-col`，结果所有内容都挤在左半边、右侧一大片空白；当时给 `.footer-settings` 加的 `padding-right: 4.5rem`（为 fixed 回顶浮标避让）对一条左对齐的 flex 行也根本不起作用。本轮改为两个**平级区域**：`.site-footer__info`（两行信息）与 `.site-footer__settings`（语言 + 主题），由 `.site-footer__inner` 的 grid 负责布局——≥48rem 为 `minmax(0,1fr) auto` + 设置区 `justify-content: flex-end` 贴右；<48rem 单列，信息在上、设置在下且都靠左。信息区第二行从「独立的一排链接 + 一行 Powered by」合并成**一条可换行的流**（`Powered by … Design.` / 备案 / `footer.links` 同处一个 `<p>`，链接 `nowrap`、间距由 `row-gap` 给），不再拆成多段。避让重新推导：设置区在桌面端已贴右，与浮标（`right: 1.5rem`、`bottom: 8rem`）水平重叠区被 233px 宽的控件组让开，实测五个视口 × 两主题相交面积为 0；手机端设置区落到最底下、靠左，页脚底部让出 4rem（原 6rem 是为「设置区在最上面」时的补偿，现在会留出无内容空白）。实测 390 / 768 / 1024 / 1280 / 1440：第二行在 ≥1024 为 1 行、768 为 2 行、390 为 2 行，五档 `scrollWidth - innerWidth` 均为 0（`scripts/visual/footer-layout.mjs`）。同步 §5.7、§7、§9、§14.2。
->
-> **2026-11-16 桌面导航双态（Editorial Bar / Floating Dock）**：桌面顶栏从「单态悬浮卡片」升级为**一套 DOM、三种状态**，由 `<header data-mode>` 切换：`top` 为通栏透明的 Editorial Bar（`--nav-topbar-height` 4.25rem、与 `Container` 的 `--container-wide` + `--spacing-gutter` 逐像素对齐、`.nav-glass` 与 `.nav-spotlight` 在该态 `opacity: 0` / `display: none`），`hidden` 整块滑出并按 `visibility: hidden` 真正离开可聚焦树，`floating` 收紧为居中 560 × 50px、16px 微圆角、带玻璃与光斑的 Dock。状态机重写为 `top / hidden / floating` 三态并集中阈值：离开顶部 72px、回到顶部 40px（迟滞死区）、下滚累计 96px 隐藏、上滚累计 40px 显示；初始位置、`pageshow`、`popstate` 按位置重新落定，恢复中段页面不会先画一帧顶部栏；菜单 / 搜索打开与下拉悬停期间冻结形态，解锁 / 下拉解除时按位置恢复成可见的 Dock（`restore()`，避免把刚落回焦点的按钮一起收走）。**不做双 DOM**：导航数据、菜单开关、`aria-controls` 的 ID 与 Tab 顺序都保持唯一。移动端零改动——三态规则全部写在 `@media (min-width: 48rem)` 内，`<48rem` 块里不出现 `data-mode`。占位块改用 `--nav-topbar-height`，两态切换正文不跳。新增 Token：`--nav-topbar-height` / `--nav-dock-height` / `--nav-dock-width` / `--nav-dock-radius` / `--nav-dock-offset`（布局值，非颜色）；`--nav-bar-height` / `--nav-gap` / `--nav-inset` / `--nav-panel-max` 从 `globals.css` 的 `:root` 迁入 `tokens.css`。滚动阈值**不进 Token**（JS 读不到 CSS 变量，写进去就是第二份事实）。实测：1024 / 1104 / 1280 / 1440 / 1920 五档三态与对齐、1440 下两态的下拉与菜单、320 / 375 / 390 / 430 四档手机回归、768 断点归属，全部通过（`scripts/visual/nav-dual-state.mjs`）。新增 `tests/nav-dual-state.test.tsx`（18 例）守护单 DOM、状态机、冻结与断点边界。同步 §4.1、§6、§7、§9。
->
-> **2026-11-16 文档与源码对齐（v0.2 合并前审计 T3）**：本轮只改文档与测试，**不动任何 Token 值、颜色、字号**。修掉六处会让"以本文为准"失效的错误：① §2 的「三层结构」改为**四层**（`@theme` / 语义别名 / 组件专属 `--nav-*`·`--note-*` / 材质 `--material-*`），并写清每层的消费权限——旧文把 `--material-*` 归进别名层、又规定"组件只消费第 2 层"，与 `--nav-*` 的实际消费自相矛盾；② §6 删掉三个**源码里已不存在**的 Token（`--container-prose` / `--container-diary` / `--spacing-gutter-lg`，它们被 `--measure-post` / `--measure-note` 与 `clamp()` 版 gutter 取代），补记 9 个从未进文档的布局 Token（`--measure-post|note|page|copy`、`--rail-toc|side`、`--shell-post|note|page`）与 `--gap-rail|side`、`--pad-paper-*`，并诚实标注 `--shell-page` **当前无消费者**；③ `--nav-blur` 的 §4.1 值 22/20 改为源码的 **14/12**（§7 本来就写 14/12，两处打架）；④ `--shadow-color` 的 34 40 38 改为 **43 40 48**；⑤ §5 仍把 `.nav-label` / `.nav-panel-link` 当现行类，实际早已由 `.nav-link` / `.nav-row` 取代，且 `.meta` 的行号引用已漂移 → 改为符号引用、不写行号；⑥ 断点表删掉不存在的 `--spacing-gutter-lg`、补上真实存在的 `md`（48rem，友链两列 + 导航双态起点）与 `69rem`（1104px 侧栏阈值），并把"没有 `md:` 使用"改成事实。另修：`--text-tertiary` 白名单 10 → **11 处**；「i18n 三语」→ **中英双语**（`LOCALES` 只有两种）；§9 的 `DiaryEntry` 描述从"多图 3 列缩略"改为**摘要 + 单张代表图**，`ArticleRow` 标题从"16→20px"改为实际的 `text-[1.625rem]`（26px，待 Token 化）；两条 2026-11-15 记录的先后按提交历史（`5856d6c` blur 14/alpha 85 → `291bfdd` alpha 82）**对调并注明这是一次往返**。§14.9 补 `nav-dual-state.test.tsx` 一行。配套修复：`tests/helpers/design-tokens.ts` 的路径分隔符与行尾归一（见 `.gitattributes`），此前 `design-color-system` 与 `markdown-css-contract` 的守卫在 Windows 上**恒不命中**。
-> **2026-11-16 第二/三组：体验与兼容性收敛**：① **正文图补宽高**（T4）：`renderMarkdown` 新增 `RenderOptions.imageSizes`，`imageSizeIndex()` 从 core 的附件元数据建 `src → 宽高` 索引，命中才输出 `width`/`height`（未命中一个属性都不加，不猜比例）；相册静态轨道与**客户端增强后的 `<img>`** 共用同一份索引（`media-enhancer` 从 DOM 属性回读，否则重建节点会丢掉尺寸）。实测最长日记 CLS 从 **0.9244 → 0**，尺寸覆盖 471/475。② **打印样式**（T5，新增 `print.css`）与 **系统高对比度**（T13，新增 `forced-colors.css`），见 §7.2。③ **`--text-rowtitle` 新档位**（T7）：文章列表行标题过去写成 `text-[1.625rem]`，实为缺一档；固定 26px（不能用 clamp 的 `--text-title`，桌面会爬到 32–34px）。④ `--shell-page` 从「零消费者」改为真实使用（`/about` 的 `max-w`），并写明 **1104px = 65rem + 双侧 gutter**。⑤ `--text-tertiary` 白名单唯一承载可读文字的那条（分页禁用项）补上了真正的判定依据。
-> **2026-11-18 首页编辑栅格（单列索引）**：上一轮 minimal 目录把文章区拉成通栏单列「表格」——每行右侧大片空白、行间虚线，与日记三列、More 居中各说各话。本轮全页统一到一套编辑栅格：≥lg 为 `--rail-home`（11rem，新增 Token）左轨 + 自适应内容列，轨距复用 `--gap-rail`；Hero 头像与区块标题（含 action 链接，竖排贴顶——`justify-between` 在拉伸高度下会把 action 推到轨底）落左轨，身份名、统计行、文章索引、日记栅格、More 按钮行落内容列，一条对齐线贯穿全页；<lg 退化单列（标题行在上、内容在下）。**文章区保持单列**：一行一篇，标题左、日期贴右缘同基线（≥sm；<sm 日期落标题下方），不做双列卡片阵（用户明确否决双列），行距 `gap-y-8` 与日记同族；日记区 <xl 单列（预览行宽收 `--measure-note`）、≥xl 三列，同样不经过双列阶段。`.home-more` 居中改左对齐。区块分隔统一「`--spacing-section` 留白 + 虚线 + `--spacing-stack` 内边距」，消掉旧版 pt-10 与 mt-5rem 叠加的双间距；Hero 经典布局去掉 pb，留白交给区块分隔。顺带删除上一轮相关阅读改版后零消费者的 `ArticleCard`（无消费者、无测试、§13 清单无引用），并修正 §5.1 / §9 对它和 `ArticleRow` 的过时描述。实测 390 / 768 / 1024 / 1280 亮色 + 1280 暗色：`scrollWidth - innerWidth` 均 0、无破图。真后端（`api.miaoer.net`，PORT=3000）复验又暴露两处并同批修掉：① 真站配置走**模板化 Hero**，它原先不进编辑栅格、上下各 160px 内边距与区块外距叠出约 240px 死留白——≥lg 整体缩进内容列（`lg:pl` = rail+gap）、头像贴版心右缘，竖向改顶 1.5×section、底部交给区块分隔，对齐线与留白节奏与经典布局一致；② GitHub 品牌黑作前景在暗色纸面上整枚不可见——`toSocialItems` 按 WCAG 相对亮度归一：L<0.05 或 L>0.95 的 hex 品牌色落回 null（语义次级色），中间亮度与 CSS var 色保留原值，新增 4 例单元测试覆盖拒绝与允许路径。真数据（6 篇长标题文章、3 日记、2 More 入口）五视口溢出 0、无破图；截图等待加长到 3s 以覆盖 Hero 逐字动画完成态。同步 §5.1、§6、§9。
-> **2026-11-25 页脚改为 Shiro 分类导航**：按用户要求不保留兼容层，删除旧 `footer.links`，只接受官方 `footer.linkSections[]`（`name` + `links[{name, href, external}]`）。页脚顺序改为「分类导航 → 版权/签名 → Powered by/ICP → 右下语言与主题」；<48rem 分类竖排，≥48rem 横排且可折行。链接地址允许根相对路径、http(s) 与 mailto；`external` 省略时按地址推导，显式声明与地址类型矛盾时丢弃该条。分类最多 6 组、每组最多 8 条，组内按 href 去重。同步 §5.2、§9。
->
-> **2026-11-26 友链明信片：列数改容器查询 + 字号下调一档**：克制的排版微调。卡片仍是 312 × 144（窄屏 312 × 140），邮票、邮戳、纸面装饰、背景 / 边框 / 阴影 / 圆角全部不动。① **列数不再看视口**：`friends/page.tsx` 的 `Container` 加 `@container`，网格改用 Tailwind 容器变体 —— `@min-[41.5rem]:`（664px = 2 × 312 + 40）转两列、`@min-[63.5rem]:`（1016px = 3 × 312 + 2 × 40）转三列，阈值取「刚好放得下、不压缩卡片」的最小可用宽度；原 `md:`（768px 视口）两列规则删除。因为 `--container-wide` 72rem 封顶，视口 ≥1080px 时容器可用宽度就 ≥1016px，笔记本与宽桌面得到同样的三列。② **名称 18px → 16px**（`--text-h3` → `1rem`；衬线、字重 500、行高 1.5 不变），**简介 13px → 12px**（`--text-caption` → `--text-meta`；颜色不变，行高仍取 1.6）。16px 在 Token 里没有对应角色，按用户明确要求写绝对值，不新增 Token。实测 44 条真实友链（三列）：两行标题 6 → 2 张，被两行截断的简介 2 → 0 条。同步 §5 / §5.1 / §6。
->
-> **2026-11-26 友链：已过期的单开一类**：`/friends` 在信封网格下方新增「已过期的友链」一段（间距 3rem），每条只有站名 + 描述两行文字，不做卡片。数据取 `state === 2`（`LinkState.Expired`）且未隐藏，与已通过的一类分开取（`listExpiredFriendLinks`）；审核中、已屏蔽、已拒绝仍然不展示。站名**不可点击**，但保留下划线：粗细 1px、抬升 0.22em 与 `.prose a` 一致，颜色转灰 —— 文字取 `--text-secondary`、下划线取 `--text-tertiary`（相对页面底色实测：文字 亮 5.14:1 / 暗 7.22:1，下划线 亮 3.56:1 / 暗 4.85:1），读成「失效的链接」而不是普通链接。**`--text-tertiary` 只用于这条装饰线，不用于文字**（浅色 3.56:1 不到 4.5:1）。字号沿用上一条的 16px / 12px；轨道与信封网格相同（`19.5rem` 定宽列、`2.5rem` 列距、同一组容器断点），两块逐列对齐。同步 §9 字重表。
->
-> **2026-11-25 阅读正文加宽（对照 Shiro）**：`--measure-post` 44 → **52rem**（704 → 832px，≈49 汉字/行 @17px），`--measure-note` 40 → **44rem**（640 → 704px，≈41 汉字/行），博文∶日记 = 1.18。依据是对 hoshiroko.com（Shiro，根字号 14px）的实测：博文正文 920px / 15.4px ≈ 60 字/行，日记纸面 840px（左右 padding 45）正文 748px ≈ 49 字/行，比例 1.23 —— 本主题取中间档，不追 60 字/行。派生 shell 需同时放得进 1280 视口的容器内容宽（1088）：`--shell-post` = 832 + 36 + 208 = **1076**，`--shell-note` = 704 + 2×56 + 36 + 208 = **1060**，都留有余量，因此 `--container-wide` 与 xl 断点不动。同步 §6。
+> **2026-12-01 Foundations 重建（v0.6）**：把「有 Token、没系统」这件事一次性收敛。① 配色从中性暖纸 + 薰衣草蓝改为**中性白 / 锌灰墨 + 靛蓝强调**，暗色独立取值；移除纸张颗粒与环境光，装饰只保留玻璃与友链明信片。② 字号重排为 display 36–56 / pageheading 32–40 / headline 28–34 / title 24–28 / rowtitle 20 / h2 24 / h3 18 / body 17 / lead 18 / small 14 / caption·meta 13 / code 14；**全站标题改无衬线 600**，衬线只留给首屏身份名、`.prose blockquote` 与明信片。③ 新增封闭尺度：间距 `--space-1…12`（4px 基数）、圆角 sm/md/full、阴影 flat/raised/overlay、层级 `--z-*`、动效 fast/base/slow、行高四档、字距三档、字重 400/500/600。④ 组件派生色（mark / inline-code / code-block / media / notice-banner）全部收进 tokens.css，组件 CSS 的 `color-mix()` 从 65 处降到 27 处，剩余为 notice tone、便利贴、文章封面、明信片与强制色五类参数化例外。⑤ 断点统一为 range 语法（`width >= / <`），CSS 里的 `640px`、`47.9375rem`、`39.999rem` 全部归到 40/48/80rem。⑥ 测试从逐值锁死改为「规则 + 基线」：新增 `design-scale.test.ts` 守间距网格、z-index、动效、断点与颜色派生。同步 §3–§6。
 
 ---
 
@@ -105,245 +68,204 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 
 ## 3. 色彩
 
-主题：**Warm Paper × Lavender Blue**（暖纸 × 薰衣草蓝）。三条轴向各管一件事，改色时不要串台：
-
-- **纸**中性微暖（`L* 98.3` / `b* +1.5`），暖意来自色相 `h≈97°`，不是把颜色调黄；
-- **墨**完全中性（`a*` / `b*` 都压在 4 以内），不再带青绿倾向；
-- **强调**只有一条薰衣草蓝（`h 283°` / `C* 34`），是页面里唯一的冷色。
-
-> 演进史：v1 的 `#63888e`（Glacier 灰青）彩度只有 `C* 11–13`，落在人眼读不出色相的中性区间 —— 这才是"说不出是什么颜色"的根因，而不是色相偏了。v1 同时存在四种温度（暖纸 + 冷青强调 + 青绿标题 + 冷灰墨），互相打架；v2 把标题与正文退回中性，只留一处冷色。
+亮色是**中性白 + 锌灰墨 + 靛蓝**，暗色是**近黑 + 柔白 + 提亮靛蓝**。两套独立取值，
+不是亮色反相：暗色底更接近黑、强调色更亮、阴影纯黑。旧版暖纸颗粒与薰衣草蓝已移除——
+颗粒让页面偏复古，与「现代的优质阅读」方向冲突。
 
 ### 3.1 亮色（默认，`:root`）
 
-| 角色       | Token                   | 值        | 用途                                                                                                                                                                               |
-| ---------- | ----------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 页面底     | `--color-paper`         | `#fbfaf7` | `body`、`--surface`。`L* 98.3` / `b* +1.5`（v1 是 94.8 / +4.7 的牛皮米黄）                                                                                                         |
-| 抬升面     | `--color-paper-raised`  | `#fdfcf9` | 卡片、浮层、`--reading-surface` 基色                                                                                                                                               |
-| 最高面     | `--color-paper-lift`    | `#ffffff` | 内缘高光、玻璃 rim                                                                                                                                                                 |
-| 下沉面     | `--color-paper-sunk`    | `#f3f1ea` | 代码块底、空状态、`--code-surface`                                                                                                                                                 |
-| 更深       | `--color-paper-deep`    | `#e7e4da` | 亮色下**没有组件消费者**；暗色值仍被暗色 `--material-ambient` 消费，是真实使用中的环境光基色。**不得因为亮色零消费者而删除**（`design-color-system.test.ts` 有反向守护，见 §14.8） |
-| 冰         | `--color-frost`         | `#e2e8f1` | 经 `--edge-frost` 服务阅读纸面外框与 `.glass-panel` 边框                                                                                                                           |
-| 正文       | `--color-ink`           | `#4a4a45` | 段落。纸面 8.54                                                                                                                                                                    |
-| 强正文     | `--color-ink-soft`      | `#35352f` | 强调段、`strong`。纸面 11.82                                                                                                                                                       |
-| 次级       | `--color-ink-muted`     | `#6b6b64` | 一切**需要读**的文字（含 12px meta）；在 paper/raised/lift/sunk/reading/wash 上均 ≥4.5:1（最差 wash 4.73）                                                                         |
-| 装饰       | `--color-ink-faint`     | `#85857d` | **装饰专用**：图标、分隔点、图表线、未激活控件（非文本 ≥3:1，最差 wash 3.28）。**禁止用作正文或 meta**（§11）                                                                      |
-| 标题       | `--color-heading`       | `#2c2a26` | h1–h6、卡片标题。**中性深灰**（v1 是青绿 `#344f58`）                                                                                                                               |
-| 边界       | `--color-line`          | `#e0dcd1` | 1px 分隔                                                                                                                                                                           |
-| 强边界     | `--color-line-strong`   | `#cec9bc` | 虚线分隔、引用左边线                                                                                                                                                               |
-| 主题色     | `--color-accent`        | `#586fa8` | 装饰与交互**边界**：焦点环、进度条、细线、指示点、下划线、按钮填充（非文本 ≥3:1，最差 wash 4.35）。**禁止用作文字色**（§3.3）                                                      |
-| 主题浅     | `--color-accent-soft`   | `#8296c8` | 下划线装饰、图表描边、导航光斑                                                                                                                                                     |
-| 主题深     | `--color-accent-strong` | `#465b91` | **唯一可用于文字的强调色**；全表面 ≥4.5:1（最差 wash 5.85）                                                                                                                        |
-| 主题洗     | `--color-accent-wash`   | `#eef0fc` | 选中底、标签底、`::selection`                                                                                                                                                      |
-| 主题线     | `--color-accent-line`   | `#bbc8e9` | kicker 前短横线、引线                                                                                                                                                              |
-| 主题按     | `--color-accent-active` | `#394b7c` | 按下态预留：比 `accent` 再深一档（`L* 33`）。**当前无别名、无消费者** —— 现有代码没有任何 `:active` 颜色规则，调色板层不受死 Token 检查约束，先留值以免将来加 pressed 态时再调色   |
-| 危险       | `--color-danger`        | `#a4503f` | 状态色，**组件必须经 `--state-danger` 消费**；Callout / Banner / ErrorState                                                                                                        |
-| 警告       | `--color-warning`       | `#7d5f28` | 经 `--state-warning` 消费；比 4D 基线深一档，保证 8% 底纹上标题 ≥4.5:1                                                                                                             |
-| 成功       | `--color-success`       | `#4a6b52` | 经 `--state-success` 消费；Callout / Banner / Ins / diff / 状态胶囊                                                                                                                |
-| 信息       | `--color-info`          | `#4a6a7c` | 经 `--state-info` 消费；Callout / Banner / Toaster                                                                                                                                 |
-| 便签鼠尾草 | `--color-note-sage`     | `#d8ddca` | Tags 索引签纸色（§14.12）                                                                                                                                                          |
-| 便签灰蓝   | `--color-note-blue`     | `#d2dde2` | 同上                                                                                                                                                                               |
-| 便签陶土   | `--color-note-clay`     | `#e6d2c6` | 同上                                                                                                                                                                               |
-| 便签麦芽   | `--color-note-ochre`    | `#e7dbbc` | 同上                                                                                                                                                                               |
-| 便签米色   | `--color-note-cream`    | `#efe6d3` | 同上                                                                                                                                                                               |
+| 角色       | Token                   | 值        | 用途                                                                       |
+| ---------- | ----------------------- | --------- | -------------------------------------------------------------------------- |
+| 页面底     | `--color-paper`         | `#ffffff` | `body`、`--surface`                                                        |
+| 抬升面     | `--color-paper-raised`  | `#fafafa` | 卡片、浮层、`--nav-backdrop` 基色                                          |
+| 最高面     | `--color-paper-lift`    | `#ffffff` | 阅读纸面、浮层内缘                                                         |
+| 下沉面     | `--color-paper-sunk`    | `#f4f4f5` | 代码块、空状态、`--code-surface`                                           |
+| 冰         | `--color-frost`         | `#e4e4e7` | 只服务 `--edge-frost`（阅读纸面外框、浮层描边）                            |
+| 正文       | `--color-ink`           | `#27272a` | 段落。纸面 14.89                                                           |
+| 强正文     | `--color-ink-soft`      | `#18181b` | 强调段、`strong`。纸面 17.72                                               |
+| 次级       | `--color-ink-muted`     | `#52525b` | 一切需要读的次级文字，含 13px meta；全表面 ≥ 4.5:1（最差 wash 6.91）       |
+| 装饰       | `--color-ink-faint`     | `#8b8b94` | 图标、分隔点、图表线、未激活控件（非文本 ≥ 3:1，最差 wash 3.02）           |
+| 标题       | `--color-heading`       | `#09090b` | h1–h6、卡片标题                                                            |
+| 边界       | `--color-line`          | `#e4e4e7` | 1px 实线分隔                                                               |
+| 强边界     | `--color-line-strong`   | `#d4d4d8` | 需要更清楚的分隔、输入描边                                                 |
+| 主题色     | `--color-accent`        | `#4f46e5` | 交互边界 / 填充（非文本 ≥ 3:1，纸面 6.29）                                |
+| 主题浅     | `--color-accent-soft`   | `#818cf8` | 下划线装饰、光斑、mark 背景                                                |
+| 主题深     | `--color-accent-strong` | `#4338ca` | **唯一可用于文字的强调色**；全表面 ≥ 4.5:1（最差 wash 7.07）              |
+| 主题洗     | `--color-accent-wash`   | `#eef2ff` | 选中底、标签底、`::selection`                                              |
+| 主题线     | `--color-accent-line`   | `#c7d2fe` | kicker 前短横线、引线                                                      |
+| 主题按     | `--color-accent-active` | `#3730a3` | 按下态预留，当前无消费者                                                  |
+| 危险       | `--color-danger`        | `#b91c1c` | 经 `--state-danger` 消费；纸面 6.47                                        |
+| 警告       | `--color-warning`       | `#854d0e` | 经 `--state-warning` 消费；纸面 6.85                                       |
+| 成功       | `--color-success`       | `#166534` | 经 `--state-success` 消费；纸面 7.13                                       |
+| 信息       | `--color-info`          | `#1d4ed8` | 经 `--state-info` 消费；纸面 6.70                                          |
+| 便签鼠尾草 | `--color-note-sage`     | `#d1fae5` | Tags 索引签纸色                                                            |
+| 便签灰蓝   | `--color-note-blue`     | `#dbeafe` | 同上                                                                       |
+| 便签陶土   | `--color-note-clay`     | `#ffe4e6` | 同上                                                                       |
+| 便签麦芽   | `--color-note-ochre`    | `#fef3c7` | 同上                                                                       |
+| 便签米色   | `--color-note-cream`    | `#ffedd5` | 同上                                                                       |
 
-### 3.2 暗色（`[data-theme='dark']`，夜间纸墨，不是反色）
+### 3.2 暗色（`[data-theme='dark']`，近黑，不是反色）
 
-暗色底是**暖灰紫黑**（`paper` 的色相 `h 303°`、`C* 2.1`），不是冷蓝黑，也不是纯黑。层级识别交给 `--edge*` 与阴影，不靠把每一层都提亮。
+| 角色       | 值                       | 说明                                                       |
+| ---------- | ------------------------ | ---------------------------------------------------------- |
+| 页面底     | `#0b0b0d`                | 近黑，避免 OLED 眩光                                       |
+| 抬升面     | `#18181b`                | 卡片、浮层、阅读纸面基色                                   |
+| 最高面     | `#27272a`                | 浮层内缘、代码块                                           |
+| 下沉面     | `#050507`                | 代码块。比页面更暗，与亮色同向                             |
+| 冰         | `#3f3f46`                | `--edge-frost` 的色相来源                                  |
+| 正文       | `#d4d4d8`                | 柔白，非 `#fff`；纸面 13.30                                |
+| 强正文     | `#e4e4e7`                | 纸面 15.50                                                 |
+| 次级       | `#a1a1aa`                | 最差 wash 6.17                                             |
+| 装饰       | `#8b8b94`                | 最差 frost 3.09（≥ 3:1），语义规则两套主题一致             |
+| 标题       | `#fafafa`                | 纸面 18.84                                                 |
+| 边界       | `#27272a`                | 1px 分隔                                                   |
+| 强边界     | `#3f3f46`                | 输入描边、浮层边                                           |
+| 主题色     | `#818cf8`                | 纸面 6.59；边界 / 填充                                     |
+| 主题浅     | `#6366f1`                | 光斑、下划线                                               |
+| 主题深     | `#a5b4fc`                | 文字色；纸面 9.86                                          |
+| 主题洗     | `#211f3d`                | 选中底；纸面 10.70                                         |
+| 主题线     | `#3730a3`                | kicker 横线                                                |
+| 主题按     | `#6366f1`                | 按下态预留                                                 |
+| 危险       | `#f87171`                | 纸面 7.11                                                  |
+| 警告       | `#fbbf24`                | 纸面 11.78                                                 |
+| 成功       | `#4ade80`                | 纸面 11.29                                                 |
+| 信息       | `#38bdf8`                | 纸面 9.18                                                  |
+| 便签鼠尾草 | `#0f2e22`                | 暗色便利贴                                                 |
+| 便签灰蓝   | `#172554`                | 同上                                                       |
+| 便签陶土   | `#3f1d1d`                | 同上                                                       |
+| 便签麦芽   | `#3b2f0b`                | 同上                                                       |
+| 便签米色   | `#3a2416`                | 同上                                                       |
 
-| 角色     | 值                       | 说明                                                       |
-| -------- | ------------------------ | ---------------------------------------------------------- |
-| 页面底   | `#141316`                | 暖灰紫黑，非纯黑，避免 OLED 眩光                           |
-| 抬升面   | `#1c1b1f`                | 阅读纸面                                                   |
-| 最高面   | `#252329`                | 浮层                                                       |
-| 下沉面   | `#0f0e11`                | 代码块。**比页面更暗**，与亮色同向（理由见下方警告）       |
-| 更深     | `#0a090c`                | 环境光基色。**必须最暗**，否则右下角环境光会发光而不是压暗 |
-| 正文     | `#d0cdd0`                | 柔白，非 `#fff`                                            |
-| 标题     | `#e4e1e8`                | 中性微紫白，不再带纸墨青调                                 |
-| 次级     | `#a4a0aa`                | AA，最差 wash 5.50                                         |
-| 装饰     | `#85818a`                | 装饰专用；最差 wash 3.70（≥3:1），语义规则两套主题一致     |
-| 主题色   | `#a8b8e4` / 深 `#8fa2d5` | 提亮以保证暗底 ≥4.5:1；`accent-strong` 是最差面 6.14       |
-| 阴影基色 | `0 0 0`                  | 暗色下阴影必须纯黑                                         |
+> 本表是 `[data-theme='dark']` 的节选。`tests/design-doc-sync.test.ts` 只校验「文档列出的暗色值与源码一致」。
 
-> **下沉面 / 更深 是本轮唯一没有照移植表取值的一对，不要"修正"回去。** 移植表给的是 `#2e2b32` / `#39353e`（比 `paper` 更亮，一套"越高越亮"的 Material 阶梯），但这两个 Token 在本仓库各有硬消费者，按表取值会产生两处可见回归：① `--code-surface` 等于 `paper-sunk`，代码块会比页面还亮、且亮过浮层；② 暗色 `--material-ambient` 用 `paper-deep` 画右下角环境光，角上会**发光**而不是压暗。因此保留移植表的色相与彩度，只把明度方向按角色收回。
+### 3.3 颜色职责总览
 
-> **Accent 三兄弟是主题适配策略，不是三个可各自调整的品牌色**：亮色"越深越强"、暗色"越亮越强"，方向相反但职责一致（`accent` 边界 / `accent-strong` 文字 / `accent-active` 按下）。改三者中任何一个，都必须同时验证另一主题的同名角色 —— `tokens.css` 文件头也写了同一条提醒，`design-color-system.test.ts` 会对亮暗两套分别跑完整矩阵。
+| 分类   | Token                                            | 设计职责                     | 禁止                            |
+| ------ | ------------------------------------------------ | ---------------------------- | ------------------------------- |
+| 表面   | `--surface` / `-raised` / `-lift` / `-sunk`      | 页面、卡片、浮层、代码底     | 组件自己调 `color-mix()` 造底色 |
+| 文字   | `--text-primary` / `-strong` / `-secondary`      | 正文 / 强调 / 次级           | 用 `-tertiary` 承载可读文字     |
+| 装饰   | `--text-tertiary`                                | 图标、分隔点、图表线         | 正文与 meta                     |
+| 线     | `--edge` / `-strong` / `-frost`                  | 实线、强分隔、纸面外框       | 用虚线做区块分隔                |
+| 强调   | `--accent` / `-soft` / `-strong` / `-wash`       | 边界 / 装饰 / 文字 / 选中底  | `--accent` 当文字色             |
+| 状态   | `--state-danger` / `-warning` / `-success` / `-info` | Callout / Banner / 表单  | 装饰性使用                      |
 
-> 本表是 `[data-theme='dark']` 的**节选**，不是完整覆盖清单：`--color-frost`、`--color-line*`、`--color-accent-wash/-line/-active`、四个功能色、五个便利贴色、`--material-*` 的暗色值都写在源码里但未列在这里。`tests/design-doc-sync.test.ts` 因此只校验"文档列出的暗色值与源码一致"，不要求两表相等。
+### 3.4 阅读纸面
 
-### 3.3 颜色职责总览（先看这张表，再看具体值）
+亮色阅读面直接取 `--color-paper-lift`（纯白）；暗色保留 `oklab 94/6(paper-raised, paper)` 配方，
+因为暗色 page→lift 的台阶本来就宽，取 lift 会让纸面亮成一块板。
 
-| 分类          | Token                                                                           | 设计职责                                                              | 允许的使用场景                                                          | 禁止的使用场景                                                        | 亮/暗主题要求                                                                  |
-| ------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| 核心 · 纸     | `--surface` / `--surface-raised` / `--surface-lift` / `--surface-sunk`          | 五级纸张层级：页面底 → 卡片 → 最高光 → 下沉 → 深层                    | body、卡片、浮层、代码块、骨架                                          | 不用于文字；`--color-paper-deep` 亮色不铺面                           | 亮色保持暖纸明暗层次；暗色保持低亮度，层级识别交给 `--edge*` 与阴影（§14.3）   |
-| 核心 · 纸     | `--reading-surface` / `--code-surface`                                          | 派生表面：阅读纸面（亮色=纯白，暗色=oklab 94/6 混合）/ 代码底         | 文章详情、代码块、搜索输入                                              | 不另造第四套底色                                                      | 两套主题配方不同：亮色页纸已到 L\* 98.3，raised 撑不出层次；暗色取 lift 会过亮 |
-| 核心 · 墨     | `--text-primary` / `--text-strong` / `--text-heading`                           | 正文、强调段、标题                                                    | 一切正文与标题                                                          | 不用于装饰线                                                          | 亮暗都 ≥4.5:1（暗色正文 ≥7:1）                                                 |
-| 核心 · 墨     | `--text-secondary`                                                              | **唯一可用于 12px meta 的次级文字色**                                 | 日期、说明、空态、页脚、kbd、placeholder、代码块行号/diff 头            | 五档便利贴纸、`paper-deep`、`frost` 上禁用（未达 4.5:1）              | 在 paper/raised/lift/sunk/reading/wash 上 ≥4.5:1，亮色最差 wash 4.73           |
-| 核心 · 墨     | `--text-tertiary`                                                               | **装饰色，不是更淡的灰**                                              | 图标、分隔点、图表连线、未激活控件                                      | 一切需要读的文字（尤其 12px）；`sunk` / `deep` / `frost` / 便利贴表面 | 非文本 ≥3:1；静态使用点由 `design-color-system.test.ts` 的装饰白名单逐项登记   |
-| 核心 · 强调   | `--accent`                                                                      | 装饰与交互边界、按钮填充                                              | 焦点环、1–2px 细线、进度条描边、指示点、下划线颜色、实心按钮底          | **文字色**（`color:` 与 `text-[...]`），有静态禁令                    | 非文本 ≥3:1；亮色最差 wash 4.35                                                |
-| 核心 · 强调   | `--accent-strong`                                                               | 需要读的强调文字                                                      | 链接、脚注角标、hover、mention、画廊箭头、导航焦点环                    | 大面积填充                                                            | 所有承载文字的表面 ≥4.5:1；亮色最差 wash 5.85                                  |
-| 核心 · 强调   | `--accent-soft` / `--accent-line` / `--accent-wash` / `--accent-active`         | 柔和装饰 / 强调细线 / 选中与 hover 浅底 / 按下态                      | 下划线装饰、kicker 短横线、选中底、pressed 态                           | 正文与链接文字                                                        | 装饰色不套用文字门限；`accent-active` 是调色板预留（无别名、无消费者）         |
-| 语义 · 状态   | `--state-danger` / `--state-warning` / `--state-success` / `--state-info`       | 功能色唯一入口                                                        | Callout / Banner 的 tone 与 ink、Ins、diff、状态胶囊、Toaster、表单错误 | 品牌装饰；组件直接取 `--color-danger` 等                              | 亮暗各一套值，标题在 8% 底纹上 ≥4.5:1（亮色最差 4.83）                         |
-| 语义 · 边框   | `--edge` / `--edge-strong` / `--edge-frost`                                     | 1px 边界（普通 / 强 / 冰面）                                          | 分隔线、虚线、阅读纸面外框                                              | 文字                                                                  | 装饰性发丝边不套 3:1；需要识别边界的控件另按非文本门限                         |
-| 组件 · 便利贴 | `--note-sage` / `--note-blue` / `--note-clay` / `--note-ochre` / `--note-cream` | Tags 索引签的五种纸色                                                 | 只服务 `.tag-note__body` 与其 hover 混色                                | 普通正文、链接、按钮                                                  | 纸面上的文字只用 `--text-heading` / `--text-primary`（§11）                    |
-| 组件 · 导航   | `--nav-*`                                                                       | 悬浮导航的角色色（背景、边框、hover、active、文字、图标、焦点、光斑） | `.nav-card` / 菜单 / 工具按钮                                           | 全站其它组件                                                          | 亮暗各一套；`--nav-ink` 在玻璃上 ≥4.5:1                                        |
-| 材质          | `--material-*`                                                                  | 颗粒、环境光、浮层顶缘高光（rim）                                     | `material.css`                                                          | 组件直接拿来当文字色                                                  | 玻璃 tint / alpha / blur / saturate 已随 `.glass-control` 删除，不得复活       |
-| 焦点 / 阴影   | `--focus-ring*` / `--shadow-*`                                                  | 全站唯一焦点样式与投影基色                                            | 焦点环、投影                                                            | 文字与底色                                                            | 焦点环按非文本 ≥3:1；亮色基色 `43 40 48`（中性偏紫）                           |
+### 3.5 标签与装饰色
 
-**读表两条铁律**：① 组件只消费第 2 层（语义）与第 3 层（组件专属），不直接取 `--color-*`（受控例外见 §14.3）；② 12px 文字只能用表里标了「≥4.5:1」的墨色，层级靠字号/字重/字距/布局表达，不靠压低对比度。
+`--note-*` 五档只服务 Tags 索引签与一言便利贴，不进入正文、按钮或导航。
+友链明信片是全站唯一的重装饰例外（纸纹、邮票、邮戳），它的颜色在 `friend-postcard.css`
+内由语义 Token 派生，不新增调色板色相。
 
-### 3.4 日记与装饰色：为什么没有 `diary-*` 与 `rose-*`
-
-**日记沿用品牌 accent 族，不新增独立 Token。** 依据是它自己的值：
-
-- 暗色下"日记五色"（accent / strong / soft / wash / line）与品牌 accent 族**逐字节相同**；
-- 亮色下唯一不同的只有 `#7188c7`（`diary-accent`），而它在 12px 日期行上只有 **3.33**，达不到 AA —— 承担不了"日记日期"这个文本角色；
-- 日记详情页（`src/app/diaries/[id]/page.tsx`）复用的是 `reading-sheet` / `meta` / `link-quiet` 这套共享组件，**本来就没有独立的日记颜色语义**。
-
-新增一套与 brand 同值的 `diary-*` 只会得到五个没有视觉差异的别名。按 §7 的边界（不要为了消灭死 Token 而制造无意义消费者、不要重做日记页），本轮**不新增**。日记的品牌识别由"共享组件 + 新 accent"自动获得：日期走 `--text-secondary`，链接与 hover 走 `--accent-strong`，与全站同一套规则。
-
-**装饰色（`rose-*` / `lavender-*`）同样不新增。** 头像衍生的粉、紫目前没有任何组件消费者；一旦加入就是四到五个死色板。若将来出现真实场景（徽章、插画配色），再按 §12 的流程引入，并同时给出消费者。粉**不得**用于链接、按钮、正文或大面积背景。
-
-### 3.5 阅读纸面：亮色为什么改成纯白，暗色为什么不动
-
-提亮页纸会**连带吃掉**阅读纸面的层次，这一点在只比色值时看不出来，必须实测渲染像素：
-
-| 场景                              | v1 分离度（纸面内 − 页面底，8bit） | v2 改前 | v2 现在 |
-| --------------------------------- | ---------------------------------- | ------- | ------- |
-| 亮色 `.reading-sheet`（日记详情） | `6,7,9`                            | `3,3,3` | `5,6,9` |
-| 暗色 `.reading-sheet`             | `4,5,5`                            | `6,6,6` | `6,6,6` |
-
-原因是数学上没空间了：v1 页纸 L\* 94.8、raised L\* 97.5，中间还有 2.7 个 L\* 可以铺纸面；v2 页纸提到 L\* 98.3 后，raised 只比它高 0.7 个 L\*，`94/6` 混合出来的纸面与页面底只差 3 级灰阶 —— 在 1280×900 截图里已经读不出"一张纸压在桌面上"，只剩一圈发丝边，而且 `--edge-frost` 对纸面只有 1.18，救不回来。
-
-因此**只改亮色**：`--reading-surface` 直接取 `--color-paper-lift`（纯白），分离度回到 5–9 级（≈ v1）。页纸仍是暖的、纸面是白的，"暖桌 + 白纸"比 v1 的"米黄桌 + 米白纸"关系更清楚。
-
-暗色**不跟**：暗色 page L\* 12 → lift L\* 20 台阶本来就宽，取 lift 会跳到 15–17 级，纸面从"浮起的一张纸"变成"一块亮板"，抢正文注意力。所以暗色保留 `94/6` 配方，且实测已比 v1 更清楚（6 对 4–5）。
-
-> 这两条配方必须一起看：`tests/design-color-system.test.ts` 的 `reading` 推导按主题分别取 lift / 混合，并由"配方与源码一致"那条断言钉住两端，避免改了 CSS 却仍在测旧底色。
+---
 
 ## 4. 语义变量（组件唯一可用层）
 
-| 变量                                                                                 | 代理到                                                     | 场景                                                                  | 消费者状态                                                              |
-| ------------------------------------------------------------------------------------ | ---------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `--surface`                                                                          | `--color-paper`                                            | 页面底                                                                | 有                                                                      |
-| `--surface-raised`                                                                   | `--color-paper-raised`                                     | 卡片/浮层、`.glass-panel`                                             | 有                                                                      |
-| `--surface-lift`                                                                     | `--color-paper-lift`                                       | 阅读层最高层：AI 摘要卡、AI 精读窗口                                  | 有                                                                      |
-| `--surface-sunk`                                                                     | `--color-paper-sunk`                                       | 代码块、空状态                                                        | 有                                                                      |
-| `--text-primary` / `--text-strong`                                                   | ink / ink-soft                                             | 正文 / 强调                                                           | 有                                                                      |
-| `--text-secondary`                                                                   | ink-muted                                                  | **一切要读的次级文字**，含 12px meta（全表面 ≥4.5:1）                 | 有                                                                      |
-| `--text-tertiary`                                                                    | ink-faint                                                  | **装饰专用**：图标 / 分隔点 / 图表线 / 未激活控件；禁止任何要读的文字 | 有（11 处白名单，逐条见 `design-color-system.test.ts` 的 `DECORATIVE`） |
-| `--text-heading`                                                                     | heading                                                    | 所有标题与卡片标题                                                    | 有                                                                      |
-| `--edge` / `--edge-strong`                                                           | line / line-strong                                         | 实线 / 虚线                                                           | 有                                                                      |
-| `--edge-frost`                                                                       | `color-mix(in srgb, frost 72% + ink 8%)`                   | 纸面外框、导航条下边                                                  | 有                                                                      |
-| `--accent` / `--accent-soft` / `--accent-strong` / `--accent-wash` / `--accent-line` | 见 §3.1                                                    | 交互与强调                                                            | 前四者有；`--accent-line` 仅经 Tailwind 工具类消费                      |
-| `--state-danger`                                                                     | `--color-danger`                                           | 功能色：危险状态（Callout / Banner / 表单错误）                       | 有                                                                      |
-| `--state-warning`                                                                    | `--color-warning`                                          | 功能色：警告状态                                                      | 有                                                                      |
-| `--state-success`                                                                    | `--color-success`                                          | 功能色：成功状态（含 Ins / diff）                                     | 有                                                                      |
-| `--state-info`                                                                       | `--color-info`                                             | 功能色：信息状态                                                      | 有                                                                      |
-| `--reading-surface`                                                                  | 亮色 `paper-lift` / 暗色 `oklab 94/6(paper-raised, paper)` | 阅读纸面（亮色取纯白、暗色取混合，理由见 §3.4）                       | 有                                                                      |
-| `--code-surface`                                                                     | `paper-sunk`                                               | 行内代码、代码块                                                      | 有                                                                      |
-| `--focus-ring-width`                                                                 | `2px`                                                      | 焦点环粗细的唯一来源                                                  | 有（`globals.css:62`、`media.css:299`）                                 |
-| `--focus-ring-offset`                                                                | `2px`                                                      | 焦点环外偏移                                                          | 有（`globals.css:63`）                                                  |
-| `--focus-ring-color`                                                                 | `--accent`                                                 | 焦点环颜色                                                            | 仅 tokens 内部（被 `--focus-ring` 消费）                                |
-| `--focus-ring`                                                                       | `var(--focus-ring-width) solid var(--focus-ring-color)`    | 全站唯一焦点样式                                                      | 有（globals + 4 个 styles 文件）                                        |
-| `--shadow-color`                                                                     | 亮 `43 40 48` / 暗 `0 0 0`                                 | 阴影基色（RGB 三元组，供 `rgb()` 组合）                               | 仅 tokens 内部（被 `--shadow-raise/pop` 消费）                          |
-| `--shadow-raise` / `--shadow-pop`                                                    | 基于 `--shadow-color`                                      | 纸面抬起 / 浮层                                                       | 有                                                                      |
+| 变量                                                                                 | 代理到                                                  | 场景                                      | 消费者状态                              |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------- | ----------------------------------------- | --------------------------------------- |
+| `--surface`                                                                          | `--color-paper`                                         | 页面底                                    | 有                                      |
+| `--surface-raised`                                                                   | `--color-paper-raised`                                  | 卡片 / 浮层、`.glass-panel`               | 有                                      |
+| `--surface-lift`                                                                     | `--color-paper-lift`                                    | 阅读层最高层                              | 有                                      |
+| `--surface-sunk`                                                                     | `--color-paper-sunk`                                    | 代码块、空状态                            | 有                                      |
+| `--text-primary` / `--text-strong`                                                   | ink / ink-soft                                          | 正文 / 强调                               | 有                                      |
+| `--text-secondary`                                                                   | ink-muted                                               | 一切要读的次级文字（含 13px meta）        | 有                                      |
+| `--text-tertiary`                                                                    | ink-faint                                               | 装饰专用：图标 / 分隔点 / 图表线          | 有（白名单见 `design-color-system`）    |
+| `--text-heading`                                                                     | heading                                                 | 所有标题                                  | 有                                      |
+| `--edge` / `--edge-strong`                                                           | line / line-strong                                      | 实线 / 强分隔                             | 有                                      |
+| `--edge-frost`                                                                       | `color-mix(in srgb, frost 72% + ink 8%)`                | 纸面外框、浮层描边                        | 有                                      |
+| `--accent` / `--accent-soft` / `--accent-strong` / `--accent-wash` / `--accent-line` | 见 §3.1                                                 | 交互与强调                                | 有                                      |
+| `--state-danger`                                                                     | `--color-danger`                                        | 危险状态                                  | 有                                      |
+| `--state-warning`                                                                    | `--color-warning`                                       | 警告状态                                  | 有                                      |
+| `--state-success`                                                                    | `--color-success`                                       | 成功状态                                  | 有                                      |
+| `--state-info`                                                                       | `--color-info`                                          | 信息状态                                  | 有                                      |
+| `--reading-surface`                                                                  | 亮色 `paper-lift` / 暗色 `oklab 94/6`                   | 阅读纸面                                  | 有                                      |
+| `--code-surface`                                                                     | `paper-sunk`                                            | 行内代码、代码块                          | 有                                      |
+| `--focus-ring-width`                                                                 | `2px`                                                   | 焦点环粗细                                | 有                                      |
+| `--focus-ring-offset`                                                                | `2px`                                                   | 焦点环外偏移                              | 有                                      |
+| `--focus-ring-color`                                                                 | `--accent`                                              | 焦点环颜色                                | 仅 tokens 内部                          |
+| `--focus-ring`                                                                       | `var(--focus-ring-width) solid var(--focus-ring-color)` | 全站唯一焦点样式                          | 有                                      |
+| `--shadow-color`                                                                     | 亮 `24 24 27` / 暗 `0 0 0`                              | 阴影基色（RGB 三元组）                    | 仅 tokens 内部                          |
+| `--shadow-raise` / `--shadow-pop`                                                    | `var(--shadow-raised)` / `var(--shadow-overlay)`        | 纸面抬起 / 浮层                           | 有                                      |
 
-「仅 tokens 内部」= 该变量不被组件直接引用，而是被 `tokens.css` 里另一条 Token 消费。这类 Token **不是死 Token**，删除会破坏定义链。
+「仅 tokens 内部」= 该变量只被 `tokens.css` 里另一条 Token 消费，不是死 Token。
 
 ### 4.1 导航组件语义变量（`--nav-*`）
 
-悬浮导航（`.nav-card` 与共用的 `.nav-panel`）专用的一组语义变量，亮暗各一套。**全部由 `--color-*` / `--accent-*` 混色派生，没有往调色板里加新颜色**；非选中项一律走墨色，Accent 只出现在选中底、hover 提示与 Spotlight 光斑三处。
+| 变量                    | 亮色               | 暗色               | 场景                     |
+| ----------------------- | ------------------ | ------------------ | ------------------------ |
+| `--nav-backdrop`        | `paper-raised` 82% | `paper-raised` 88% | 卡片与菜单底             |
+| `--nav-edge`            | `line-strong` 60%  | `line-strong` 72%  | 发丝边                   |
+| `--nav-shadow`          | `var(--shadow-overlay)` | 同亮色         | 悬浮投影                 |
+| `--nav-blur`            | 14px               | 14px               | 毛玻璃半径               |
+| `--nav-saturate`        | 1.12               | 1.12               | 毛玻璃饱和度             |
+| `--nav-ink`             | `ink-muted`        | `ink-muted`        | 非选中项文字与图标       |
+| `--nav-ink-strong`      | `color-heading`    | `color-ink-soft`   | 悬停 / 选中文字          |
+| `--nav-item-hover`      | `accent-soft` 12%  | `accent` 14%       | hover 底                 |
+| `--nav-item-active`     | `accent-wash`      | `accent-wash`      | 选中项底                 |
+| `--nav-item-active-ink` | `color-heading`    | `color-ink-soft`   | 选中项文字               |
+| `--nav-spotlight`       | `accent-soft` 20%  | `accent` 24%       | 指针光斑                 |
+| `--nav-divider`         | `line` 70%         | `line` 82%         | 快捷栏与菜单内分隔线     |
+| `--nav-focus`           | `accent-strong`    | 继承亮色           | 菜单项焦点环             |
 
-| 变量                    | 亮色               | 暗色               | 场景                                                                   |
-| ----------------------- | ------------------ | ------------------ | ---------------------------------------------------------------------- |
-| `--nav-backdrop`        | `paper-raised` 82% | `paper-raised` 88% | 卡片与菜单底（配 `--nav-blur`）                                        |
-| `--nav-edge`            | `line-strong` 42%  | `line-strong` 72%  | 发丝边                                                                 |
-| `--nav-shadow`          | 0.04 / 0.26 双层   | 0.5 / 0.72 双层    | 悬浮投影（暗色需更实）                                                 |
-| `--nav-blur`            | 14px               | 12px               | 毛玻璃半径（原 22/20，2026-11-15 模糊减量时下调）                      |
-| `--nav-saturate`        | 1.12               | 1.06               | 毛玻璃饱和度                                                           |
-| `--nav-ink`             | `ink-muted`        | `ink-muted`        | 非选中项文字、图标、分组标题、空态、说明（合并前两条后的唯一默认墨色） |
-| `--nav-ink-strong`      | `color-heading`    | `color-ink-soft`   | 悬停 / 选中文字                                                        |
-| `--nav-item-hover`      | `accent-soft` 15%  | `accent` 16%       | hover 底，仅轻微提示                                                   |
-| `--nav-item-active`     | `accent-wash`      | `accent-wash`      | 选中项底                                                               |
-| `--nav-item-active-ink` | `color-heading`    | `color-ink-soft`   | 选中项文字                                                             |
-| `--nav-spotlight`       | `accent-soft` 26%  | `accent` 30%       | 指针光斑                                                               |
-| `--nav-divider`         | `line` 68%         | `line` 82%         | 快捷栏与菜单内的分隔线                                                 |
-| `--nav-focus`           | `accent-strong`    | 继承亮色           | 菜单项与分段控件的焦点环                                               |
+**布局尺寸**（几何值，不是颜色）：
 
-**布局尺寸（第三层，随导航双态新增）**。下面是几何值，不是颜色：三种状态的所有尺寸都由这几个值派生，`globals.css` 只消费、不另写平行数值。
-
-| 变量                  | 值                  | 场景                                                        |
-| --------------------- | ------------------- | ----------------------------------------------------------- |
-| `--nav-bar-height`    | 3.5rem              | 移动端底部胶囊高度（双态不参与手机端）                      |
-| `--nav-topbar-height` | 4.25rem             | Editorial Bar 高度，也是 `.site-nav-spacer` 的占位高度      |
-| `--nav-dock-height`   | 3.125rem            | Floating Dock 高度                                          |
-| `--nav-dock-width`    | 35rem               | Floating Dock 宽度上限（560px，收缩动画的终点）             |
-| `--nav-dock-radius`   | 1rem                | Dock 圆角（16px 微圆角卡片，**不是** `--radius-pill` 药丸） |
-| `--nav-dock-offset`   | 0.875rem            | Dock 与视口顶边的距离                                       |
-| `--nav-gap`           | 0.5rem              | 卡片与菜单 / 下拉面板之间的缝                               |
-| `--nav-inset`         | 0.75rem             | 移动端与物理边缘的距离（不含安全区）                        |
-| `--nav-panel-max`     | `min(34rem, 72dvh)` | 菜单面板最大高度                                            |
-
-滚动阈值（离开顶部 72px / 回到顶部 40px / 下滚 96px 隐藏 / 上滚 40px 显示）**刻意不是 CSS 变量**：JS 读不到 CSS 变量，写进 Token 就成了第二份事实，阈值只存在于 `use-header-scroll.ts`。
-
-本轮合并了两条**没有独立视觉职责**的导航 Token：原 `nav-icon`（与 `nav-ink` 亮暗都同值）、原 `nav-ink-muted`（= `ink-faint`，在导航玻璃上只有 3.2–3.4:1，却承担 12px 分组标题与空态）。两者的消费者统一并入 `--nav-ink`，层级改由字号、字距与大写表达。历史判断保留在本段，不再单列 Token 行。
-
-这些变量**只在导航内部消费**（消费者是 `globals.css` 的 `.site-nav` 样式块与 `material.css` 的 `.glass-nav`），不替代 `--surface` / `--text-*` 等全站语义层；页脚、正文、卡片仍用 §4 主表那批变量。Tags 的多彩便利贴（§14.12）完全不读这一组，两条视觉线路互不影响。
+| 变量                  | 值                  | 场景                     |
+| --------------------- | ------------------- | ------------------------ |
+| `--nav-bar-height`    | 3.5rem              | 移动端底部胶囊高度       |
+| `--nav-topbar-height` | 4.25rem             | Editorial Bar 高度       |
+| `--nav-dock-height`   | 3rem                | Floating Dock 高度       |
+| `--nav-dock-width`    | 35rem               | Dock 宽度上限            |
+| `--nav-dock-radius`   | `var(--radius-md)`  | Dock 圆角（8px）         |
+| `--nav-dock-offset`   | `var(--space-3)`    | Dock 与视口顶边的距离    |
+| `--nav-gap`           | `var(--space-2)`    | 卡片与面板之间的缝       |
+| `--nav-inset`         | `var(--space-3)`    | 移动端与物理边缘的距离   |
+| `--nav-panel-max`     | `min(34rem, 72dvh)` | 菜单面板最大高度         |
 
 ---
 
 ## 5. 排版
 
-| 角色        | Token                | 值                                                                     | 用途                                                                                             |
-| ----------- | -------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Display     | `--text-display`     | `clamp(2.125rem, 1.9rem + 0.8vw, 2.5rem)`，lh **1.2**，ls **−0.024em** | 首页身份名（34–40px）                                                                            |
-| PageHeading | `--text-pageheading` | `clamp(1.625rem, 1.25rem + 1.4vw, 2.25rem)`，lh 1.26，ls **−0.02em**   | `PageHeader` 内页页头（26–36px）                                                                 |
-| Headline    | `--text-headline`    | `clamp(1.5rem, 1.125rem + 1.4vw, 2.125rem)`，lh 1.22，ls **−0.022em**  | 文章详情 h1、Markdown 样张 h1（24–34px）                                                         |
-| Title       | `--text-title`       | `clamp(1.5rem, 1.25rem + 0.9vw, 1.875rem)`，lh 1.26，ls **−0.014em**   | 日记详情 h1、卡片标题、错误页（24–30px）                                                         |
-| RowTitle    | `--text-rowtitle`    | 1.375rem（固定值 22px，不随视口变化）/ lh 1.3 / ls **−0.01em**         | 文章列表每一条的 h3。**不能用 `text-title`**：那是 clamp，行标题需固定在 22px 才不把一屏行数压掉 |
-| H2          | `--text-h2`          | 1.375rem / lh 1.4（无字距覆盖）                                        | 正文二级标题、区块标题                                                                           |
-| H3          | `--text-h3`          | 1.125rem / lh 1.5（无字距覆盖）                                        | 卡片标题、正文三级标题                                                                           |
-| Body        | `--text-body`        | 1.0625rem（= 17px @16px 根字号）/ lh **1.82**                          | `.prose` 阅读正文                                                                                |
-| Lead        | `--text-lead`        | 1.125rem / lh 1.8                                                      | 导语、摘要                                                                                       |
-| Small       | `--text-small`       | 0.9375rem / lh 1.7                                                     | 说明文                                                                                           |
-| Caption     | `--text-caption`     | 0.8125rem / lh 1.6                                                     | 图注、注释、表头                                                                                 |
-| Meta        | `--text-meta`        | 0.75rem / lh 1.5                                                       | 日期、阅读数、kicker、友链简介（行高另取 1.6）                                                   |
-| Code        | `--text-code`        | 0.875rem / lh 1.7                                                      | 行内与代码块                                                                                     |
+标题一律无衬线 600；衬线只保留给首屏身份名、`.prose blockquote` 与友链明信片。
+行高只有四档：tight 1.1 / snug 1.3 / normal 1.5 / relaxed 1.75。
+字距只有三档：`--tracking-tight` −0.02em / `--tracking-normal` 0 / `--tracking-wide` 0.06em。
+区块标签（`.section-label`）用 `--text-small` + 500 + `--tracking-wide` + 次级色，不与内容标题争字号。
 
-`lh` = 同族 `--text-*--line-height`；`ls` = `--text-*--letter-spacing`。display / pageheading / headline / title 四个标题档位都定义了字距，h2/h3 及更小层级没有字距变量 —— 组件若自行写 `tracking-*` 属于局部调整，不是 Token 缺失。
-
-**四个标题档位按「会不会折行」分层，不按页面重要性分层**：字越大越可能单行、行高可以越紧（display 1.2 → pageheading 1.26 → headline 1.22 → title 1.26）。之所以 headline 比 pageheading 更紧，是因为它虽然字号更大，但它是长句标题、经常折 2–3 行，需要把行与行压在一个语义块里；而 pageheading 几乎永远单行（2–6 字），松一点不影响密度。
-
-> 行高有两个基准，不要混淆：`.prose` 用 `--text-body--line-height` = 1.82（`prose.css:11`），而 `body` 元素默认是硬编码的 1.75（`globals.css:48-49`）。页面骨架（导航、页脚、空状态）落在 1.75 上，正文落在 1.82 上，是有意分工。
->
-> 移动端不再单独压正文：`prose.css` 的 `@media (max-width: 640px)` 曾把 `.prose` 降成 `1rem / 1.8`，使文章正文（16px）比全局 `body`（17px）更小，形成全站唯一的「正文比 UI 小」倒挂。现已在所有断点统一吃 `--text-body` + 伴生行高，窄屏只收紧标题间距。
-
-`.prose` 的垂直节奏（博文与日记共用）：普通段落间距 `1.35em` ≈ 23px；H2 上方桌面 `1.82em` ≈ 40px、≤640px `1.45em` ≈ 32px；H2 虚线到标题文字 `0.73em` ≈ 16px；H2 后首个非标题内容块 `1.12em` ≈ 19px；H3 上方 `1.78em` ≈ 32px。H2 的 `::before` 只在非首个子节点生成，首个子节点仍不显示分隔线。块间距按 CSS 相邻 margin 折叠取较大值，不相加；段落的 `margin-block: 0` 会覆盖通用兄弟间距，因此用 `.prose > * + p` 显式恢复段落间距，再由 H2 邻接规则覆盖为较紧的标题后间距。
+| 角色        | Token                | 值                                                                     | 用途                                   |
+| ----------- | -------------------- | ---------------------------------------------------------------------- | -------------------------------------- |
+| Display     | `--text-display`     | `clamp(2.25rem, 1.75rem + 2.5vw, 3.5rem)`，lh **1.1**，ls **−0.02em**  | 首屏身份名（36–56px）                  |
+| PageHeading | `--text-pageheading` | `clamp(2rem, 1.75rem + 1.25vw, 2.5rem)`，lh **1.3**，ls **−0.02em**    | 内页页头（32–40px）                    |
+| Headline    | `--text-headline`    | `clamp(1.75rem, 1.5rem + 1.25vw, 2.125rem)`，lh **1.3**，ls **−0.02em** | 文章详情 h1（28–34px）                 |
+| Title       | `--text-title`       | `clamp(1.5rem, 1.375rem + 0.6vw, 1.75rem)`，lh **1.3**，ls **−0.02em**  | 日记详情 h1、卡片标题（24–28px）       |
+| RowTitle    | `--text-rowtitle`    | 1.25rem（固定 20px）/ lh **1.3** / 无字距                              | 文章行、日记条目标题                   |
+| H2          | `--text-h2`          | 1.5rem / lh **1.3** / ls **−0.02em**                                   | 节标题、索引左轨标签                   |
+| H3          | `--text-h3`          | 1.125rem / lh **1.5** / 无字距                                         | 卡片标题、正文三级标题                 |
+| Body        | `--text-body`        | 1.0625rem / lh **1.75** / 无字距                                       | `.prose` 阅读正文（17px）              |
+| Lead        | `--text-lead`        | 1.125rem / lh **1.75** / 无字距                                        | 导语、摘要（18px）                     |
+| Small       | `--text-small`       | 0.875rem / lh **1.5** / 无字距                                         | 说明文、按钮、筛选（14px）             |
+| Caption     | `--text-caption`     | 0.8125rem / lh **1.5** / 无字距                                        | 图注、注释、表头（13px）               |
+| Meta        | `--text-meta`        | 0.8125rem / lh **1.5** / 无字距                                        | 日期、阅读数、kicker（13px）           |
+| Code        | `--text-code`        | 0.875rem / lh **1.5** / 无字距                                         | 行内与代码块（14px）                   |
 
 ### 5.1 字号角色 → 实际消费者
 
-只记录现有 Token 的语义映射，不新增平行字号。
-
-| Token                                             | 消费位置（节选）                                                               |
-| ------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `--text-display`                                  | 首页身份名 h1（`app/page.tsx`）                                                |
-| `--text-pageheading`                              | `PageHeader` 统一页头 h1（`ui/page-header.tsx`）                               |
-| `--text-headline`                                 | 文章详情 h1（`articles/[category]/[slug]/page.tsx`）、Markdown 视觉样张 h1     |
-| `--text-title`                                    | 日记详情 h1（`diaries/[id]/page.tsx`）、`error.tsx` / `not-found.tsx` / 分类页 |
-| `--text-rowtitle`                                 | 文章列表每一条的 h3（`ArticleRow` 完整与 minimal 变体）                        |
-| `--text-h2` / `--text-h3`                         | `.prose` 标题、卡片标题（日记卡、紧凑文章行、搜索结果）                        |
-| `--text-body`                                     | `body`、`.prose`（含移动端）、归档条目                                         |
-| `--text-lead`                                     | 首页导语（无衬线）、文章导语（衬线）                                           |
-| `--text-small` / `--text-caption` / `--text-meta` | 说明文、图注、`.meta`、友链简介                                                |
-| `--text-code`                                     | `.prose :code`                                                                 |
-
-同一 px 数值不代表同一语义。以下是**特殊排版用法**，尚未 Token 化，改动前请先确认是否值得升为 Token：
-
-- 40px 日记日号：`text-[2.5rem]` + `tabular-nums`（`features/diaries/components/diary-day-group.tsx:24`）。
-- 32px 归档年月标题：`text-[2rem]`（`app/archives/page.tsx:133`）。
-- 标签页按计数动态取字号：`1.25 / 1.0625 / 1rem / 0.9375rem` 四档（`app/tags/page.tsx:18-22`）。
-- 文章行标题（非 compact）：`text-[1.625rem]`（`features/articles/components/article-row.tsx:38`）。
-- `.prose` 内部相对字号（`0.82em`、`1.04em`、`0.7em` …）是相对正文的比例微调，属于组件内部尺寸，不是新的字号角色。
+| Token                                             | 消费者                                                                   |
+| ------------------------------------------------- | ------------------------------------------------------------------------ |
+| `--text-display`                                  | 首页 Hero 身份名（`components/home/hero.tsx`）                            |
+| `--text-pageheading`                              | `PageHeader` / `IndexPageHeader` 的 h1                                   |
+| `--text-headline`                                 | 文章详情 h1、Markdown 样张 h1                                            |
+| `--text-title`                                    | 日记详情 h1、错误页、密码门、分类名                                      |
+| `--text-rowtitle`                                 | `ArticleRow` 完整变体、`DiaryEntry` 标题、弹窗标题                       |
+| `--text-h2`                                       | 正文 h2、首页 / 索引页左轨标签、日记日期戳                               |
+| `--text-h3`                                       | 正文 h3、日记卡标题、搜索结果标题、友链分区标题                          |
+| `--text-body`                                     | `.prose` 正文、AI 摘要、空状态说明                                       |
+| `--text-lead`                                     | 页头导语、文章导语、搜索输入                                             |
+| `--text-small`                                    | 摘要、按钮、表单、筛选胶囊                                               |
+| `--text-caption`                                  | 图注、表头、页脚第二行                                                   |
+| `--text-meta`                                     | 日期、阅读数、kicker、页脚信息                                           |
+| `--text-code`                                     | 行内代码与代码块                                                         |
 
 ### 5.2 字体栈与排版规则
 
@@ -351,81 +273,127 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 
 | Token                  | 首选            | CJK 回退                                                                  | 拉丁回退                                                           | 关键字       |
 | ---------------------- | --------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------ |
-| `--font-serif`（标题） | `Noto Serif SC` | `Source Han Serif SC` → `Songti SC`（macOS）→ `SimSun`（Windows）         | `Georgia` → `Times New Roman`                                      | `serif`      |
-| `--font-sans`（正文）  | `Noto Sans SC`  | `PingFang SC`（macOS）→ `Hiragino Sans GB` → `Microsoft YaHei`（Windows） | `ui-sans-serif`、`-apple-system`、`Segoe UI`                       | `sans-serif` |
+| `--font-serif`（身份名） | `Noto Serif SC` | `Source Han Serif SC` → `Songti SC`（macOS）→ `SimSun`（Windows）         | `Georgia` → `Times New Roman`                                      | `serif`      |
+| `--font-sans`（正文与标题）  | `Noto Sans SC`  | `PingFang SC`（macOS）→ `Hiragino Sans GB` → `Microsoft YaHei`（Windows） | `ui-sans-serif`、`-apple-system`、`Segoe UI`                       | `sans-serif` |
 | `--font-mono`（代码）  | `ui-monospace`  | —                                                                         | `SFMono-Regular`、`JetBrains Mono`、`SF Mono`、`Menlo`、`Consolas` | `monospace`  |
 
 **字体来源与策略**（自托管，Phase 4A 起）：
 
-- 中文正文/UI 用 **Noto Sans SC**（可变 100–900），中文标题/引用/编辑排版用 **Noto Serif SC**（可变 200–900）。二者均为 **SIL Open Font License 1.1**，许可全文与版权、Reserved Font Name 声明随仓库分发（`src/assets/fonts/LICENSE-OFL-*.txt`）。
-- 字体文件来自 **Google Fonts 官方 CSS 接口分发的 WOFF2 切片**（`fonts.googleapis.com` / `fonts.gstatic.com` 一次性抓取），抓取后随仓库托管；**运行期不产生任何第三方字体请求**。
-- 使用官方 **101 片 `unicode-range` 子集**，`unicode-range` 原样保留、不手工改写。**不做语料驱动的二次子集化**：中文完整性优先于体积，避免"用户写进生僻字才缺字"。
-- 分片不覆盖的罕见字（如 `齉`）由回退栈里的系统字体渲染；这是有意的渐进降级，不是缺陷。
-- `--font-mono` **不参与**中文本地化，等宽仍是系统栈（`--font-mono` 的取值与 Phase 4A 之前完全一致）。
-- 职责分离：**`fonts.css` 只声明 `@font-face`**（202 条规则 + 分片 URL），**`tokens.css` 只定义语义字体栈**。字体栈 **不得** 在 `fonts.css` 里再用 `:root` 覆盖一次——同一变量两个来源会在 Cascade 里产生不可见的漂移。202 条 `@font-face` 也 **不得** 迁进 `tokens.css`。
-- 回退顺序不是装饰品：它决定了"同一篇文章在不同系统上的字重观感"，调整前先想清楚要的是设计意图还是可用性。
+- 中文正文/UI/标题用 **Noto Sans SC**（可变 100–900），首屏身份名与引用用 **Noto Serif SC**（可变 200–900）。二者均为 **SIL Open Font License 1.1**。
+- 字体文件来自 Google Fonts 官方 CSS 接口分发的 WOFF2 切片，抓取后随仓库托管；**运行期不产生第三方字体请求**。
+- 使用官方 **101 片 `unicode-range` 子集**，`unicode-range` 原样保留、不手工改写。
+- `--font-mono` 不参与中文本地化，等宽仍是系统栈。
+- 职责分离：**`fonts.css` 只声明 `@font-face`**，**`tokens.css` 只定义语义字体栈**。
 
 规则：
 
-- **标题衬线、正文无衬线**。`.prose` 正文用 `--font-sans`（`prose.css:9`），`.prose` 标题用 `--font-serif`（`prose.css:24`）。
-- 「正文用衬线」目前**已实现三处**：`.prose blockquote` 显式 `font-family: var(--font-serif)` + `font-style: normal`，文章页导语、首页 Hero 导语都带 `font-serif`。**同一个 `--text-lead` 在三处现在字体族一致**（此前首页是无衬线，属未统一状态，已收敛）。导语也不再各自写 `leading-[1.7]` / `leading-[1.75]`，统一吃 `--text-lead--line-height`（1.8）。
-- 中文标题不额外加字距；英文大标题靠 `--text-display--letter-spacing` / `--text-pageheading--letter-spacing` / `--text-headline--letter-spacing` / `--text-title--letter-spacing` 提供负字距。**四个标题档位的字距现在全部来自 Token**，组件不再用 `tracking-[-0.022em]` 之类的任意值覆盖（原文章 h1 与 PageHeader 的覆盖已并入 Token）。
-- **标题字号与行高必须成对消费**：正确写法是 `text-pageheading` / `text-headline`（一个类同时给出 font-size、line-height、letter-spacing），**禁止**再写 `text-[calc(var(--text-display)*0.78)] leading-[1.25]` 这种「自己算字号 + 手写行高」的组合 —— 前者的行高无处可查，后者在断点换系数时会跳变（原实现 640px 处跳 11.7px）。
-- `.meta` = `--text-meta` + `--text-secondary` + `letter-spacing: 0.04em` + `tabular-nums`（`globals.css` 的 `.meta`）；分隔点用 `.meta-sep`（`·` 前后 0.5em，颜色 `--text-tertiary`）。**不要在这里写行号**：这两个类在 `globals.css` 里的位置随导航段落一起漂移过。
-- **导航层级靠字重，不靠新字号**：`.nav-link`（顶栏与移动快捷栏的一级入口）用 `--text-small` + 字重 500 + lh 1.4 + 0.01em 字距；`.nav-row`（下拉与菜单子项）同字号、继承常规字重、lh 1.5。两者共用 `--text-small`，不新增平行字号 Token（见 §5.1）。旧的 `.nav-label` / `.nav-panel-link` 已随下拉选择器一起移除，不要再引用。
-- **页脚导航在上、信息在下**：`.site-footer__nav` 使用 Shiro 的 `linkSections` 分类结构（分类名 + 右向箭头 + 链接组），<48rem 分组竖排，≥48rem 横排并可折行；分类导航与版权/出处不共用一条流。
-- **信息与设置仍是左右两个平级区域**：`.site-footer__inner` 在 ≥48rem 用 `grid-template-columns: minmax(0, 1fr) auto`（信息区吃剩余宽度、设置区按内容收窄并贴右），<48rem 退化成单列（信息在上、设置在下，两者都靠左）。设置区**不再**横在信息区上方。
-- **信息区两行分工**：第一行 `© 年份区间`（`.meta`）+ 衬线名字（`--text-body`/500/`--text-heading`）+ 签名（`--text-small`/次级色）；第二行 `--text-meta`/次级色。分隔符统一用 `.footer-sep`（`｜`，前后 0.55em，`--text-tertiary`）。
-- **第二行是一条可换行的流**（`.site-footer__meta` = `flex-wrap`），不是若干段落：`Powered by … Design.` 与备案是流里的最小单元，链接自身 `nowrap`，宽度不足时整条单元换行而不是被劈开。分隔符是独立 flex item，所以只需 `row-gap`，不与 `.footer-sep` 的 `margin-inline` 叠加。
+- **标题无衬线、正文无衬线**；衬线只出现在首屏身份名、`.prose blockquote` 与友链明信片。
+- 标题字重统一 **600**（`globals.css` 的 h1–h6 与 `.prose` 标题），层级靠字号与颜色，不靠加粗。
+- 中文标题不额外加字距；大标题的负字距全部来自 `--text-*--letter-spacing`。
+- **标题字号与行高必须成对消费**：`text-pageheading` / `text-headline` 同时给出 font-size、line-height、letter-spacing，禁止 `text-[calc(...)] leading-[...]` 自算组合。
+- `.meta` = `--text-meta` + `--text-secondary` + `letter-spacing: var(--tracking-wide)` + `tabular-nums`；分隔点用 `.meta-sep`（`·`，颜色 `--text-tertiary`）。
+- 导航层级靠字重，不靠新字号：`.nav-link` 用 `--text-small` + 500；`.nav-row` 同字号、常规字重。
 
 ---
 
-## 6. 版心 / 间距 / 圆角 / 阴影 / 动效
+## 6. 版心 / 间距 / 圆角 / 阴影 / 层级 / 动效
 
-| 项            | Token                                               | 值                                                            | 说明                                                                                        |
-| ------------- | --------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| 文章正文宽    | `--measure-post`                                    | 52rem                                                         | 832px，文章详情正文；≈49 汉字/行 @17px                                                      |
-| 日记正文宽    | `--measure-note`                                    | 44rem                                                         | 704px，日记详情正文；≈41 汉字/行，比文章窄 8rem                                             |
-| 普通页正文宽  | `--measure-page`                                    | 44rem                                                         | 704px，普通页（`/about`、`/pages/:slug`）正文                                               |
-| 文案宽        | `--measure-copy`                                    | 48rem                                                         | 768px，导语、摘要、搜索与错误页文案                                                         |
-| 目录轨        | `--rail-toc`                                        | 13rem                                                         | 208px，文章 / 日记右侧目录，**独立占位、不挤正文**                                          |
-| 侧栏轨        | `--rail-side`                                       | 17rem                                                         | 272px，普通页左侧身份卡                                                                     |
-| 首页左轨      | `--rail-home`                                       | 11rem                                                         | 176px，首页区块标题 / Hero 头像轨（≥lg），轨距复用 `--gap-rail`                             |
-| 正文—目录间距 | `--gap-rail`                                        | 2.25rem                                                       | 正文与目录轨之间                                                                            |
-| 侧栏—正文间距 | `--gap-side`                                        | 4rem                                                          | 侧栏与正文之间                                                                              |
-| 纸张内边距    | `--pad-paper-inline`                                | `clamp(0px, 8vw - 3rem, 3.5rem)`                              | `.reading-sheet` 左右留白，连续响应式                                                       |
-| 纸张上下留白  | `--pad-paper-block-start` / `--pad-paper-block-end` | `clamp(0.5rem, 3vw, 3.5rem)` / `clamp(1rem, 3.5vw, 4rem)`     | 纸面首尾留白                                                                                |
-| 文章 shell    | `--shell-post`                                      | `calc(measure-post + gap-rail + rail-toc)`                    | 文章详情桌面外壳宽度                                                                        |
-| 日记 shell    | `--shell-note`                                      | `calc(measure-note + 2×pad-paper + gap-rail + rail-toc)`      | 日记详情桌面外壳宽度                                                                        |
-| 普通页 shell  | `--shell-page`                                      | `calc(rail-side + gap-side + measure-page)` = 65rem（1040px） | `/about` 的两栏网格上限。**侧栏显示阈值 1104px = 这个值 + 双侧 gutter**（1040 + 64）        |
-| 页面版心      | `--container-wide`                                  | 72rem                                                         | 首页、列表页                                                                                |
-| 窄栏          | `--container-narrow`                                | 30rem                                                         | 搜索空态等                                                                                  |
-| 页边距        | `--spacing-gutter`                                  | `clamp(1.25rem, 0.189rem + 4.528vw, 2rem)`                    | 连续变化：375px→20px、640px 起封顶 32px（**没有 `-lg` 变体**）                              |
-| 区块间距      | `--spacing-section`                                 | 5rem                                                          | 首页各 section 上下                                                                         |
-| 区块内部      | `--spacing-stack`                                   | 2rem                                                          | 标题与内容之间                                                                              |
-| 圆角          | `--radius-xs/sm/md/pill`                            | 2 / 4 / 6 / 999px                                             | 纸面用 xs，浮层用 md，移动端导航与工具胶囊用 pill；桌面 Dock 用 `--nav-dock-radius`（16px） |
-| 描边          | `--border-hairline` / `--border-rule`               | 1px                                                           | 实线 / 虚线                                                                                 |
-| 阴影          | `--shadow-raise` / `--shadow-pop`                   | 双层极浅                                                      | 全部走 `--shadow-color`                                                                     |
-| 动效          | `--duration-fast`                                   | 140ms                                                         | 导航、链接下划线、代码底、预览层与错峰间隔                                                  |
-| 动效          | `--duration-base` / `--duration-slow`               | 240 / 420ms                                                   | 页面 / 面板过渡与首页内容淡入                                                               |
-| 缓动          | `--ease-out-soft`                                   | `cubic-bezier(0.22, 0.61, 0.36, 1)`                           | 默认，全部 `transition`/`animation` 用它                                                    |
-| 缓动          | `--ease-in-out-soft`                                | `cubic-bezier(0.4, 0, 0.2, 1)`                                | **当前无消费者**，见 §14.8                                                                  |
+### 6.1 间距尺度（4px 基数 12 档）
 
-断点（实测口径）：
+| 档位        | Token       | 值       | px  | 用途                     |
+| ----------- | ----------- | -------- | --- | ------------------------ |
+| 1           | `--space-1` | 0.25rem  | 4   | 图标与文字的缝           |
+| 2           | `--space-2` | 0.5rem   | 8   | 紧凑内边距               |
+| 3           | `--space-3` | 0.75rem  | 12  | 标签、胶囊内边距         |
+| 4           | `--space-4` | 1rem     | 16  | 卡片内边距               |
+| 5           | `--space-5` | 1.25rem  | 20  | 列表行间距               |
+| 6           | `--space-6` | 1.5rem   | 24  | 区块内部 / 摘要与标题    |
+| 7           | `--space-7` | 2rem     | 32  | 大块间距                 |
+| 8           | `--space-8` | 2.5rem   | 40  | 区块内大间距             |
+| 9           | `--space-9` | 3rem     | 48  | 日记跨天间距             |
+| 10          | `--space-10` | 4rem    | 64  | 页头上下                 |
+| 11          | `--space-11` | 5rem    | 80  | 区块之间（section）      |
+| 12          | `--space-12` | 7.5rem  | 120 | 首屏留白                 |
 
-| 断点     | 等宽                                | 承担                                                    | 实现方式                                                                                     |
-| -------- | ----------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `sm`     | 40rem（640px）                      | 纸面起铺、阅读纸面上色                                  | Tailwind `sm:` + `material.css` 的 `@media (min-width: 40rem)`                               |
-| `md`     | 48rem（768px）                      | **桌面导航双态的起点**；文章行 meta 的分隔间距          | Tailwind `md:`（仅 `article-row.tsx`）+ `globals.css` 导航段落的 `@media (min-width: 48rem)` |
-| 容器查询 | 41.5rem（664px）/ 63.5rem（1016px） | 友链卡片转两列 / 三列（按内容容器的可用宽度，不看视口） | Tailwind `@min-[…]`（仅 `friends/page.tsx`），查询容器是 `Container` 上的 `@container`       |
-| `lg`     | 64rem（1024px）                     | 阅读区加宽（纸张内边距 3.5rem）                         | Tailwind `lg:` + `material.css:63` `@media (min-width: 64rem)`                               |
-| `xl`     | 80rem（1280px）                     | 文章 / 日记 TOC 侧栏加列、`<details>` 折叠版收起        | Tailwind `xl:`（文章/日记详情、阅读工具、项目网格等多处）                                    |
-| `69rem`  | 1104px                              | 普通页左侧身份卡显示阈值：低于它侧栏收起、正文单列      | 任意值断点 `min-[69rem]:`，仅 `about/page.tsx`（4 处）                                       |
+语义别名：`--spacing-gutter`（页面左右，20–32px 连续）、`--spacing-section`（`--space-11`）、
+`--spacing-stack`（`--space-6`）。**所有间距必须落在 4px 网格上**；小于 4px 的光学微调
+（发丝缝、图标对齐）允许 `0` / `0.125rem`，但不参与节奏。
 
-- Tailwind v4 走 CSS-first 配置：仓库里没有 `tailwind.config.*`，`tokens.css` 也没有覆盖 `--breakpoint-*`，所以 `sm/md/lg/xl` 就是 Tailwind 默认值。**没有 `2xl:` 使用**；Tailwind `md:` 只有 `article-row.tsx` 一处（meta 分隔间距），导航双态的 48rem 断点走 `globals.css` 的 `@media`，两者是同一个值，改其中一个要同时看另一个。容器查询只有友链一处的任意值 `@min-[…]`，没有使用 `@md:` 这类具名容器档位；它量的是 `Container` 的内容盒宽度，与视口断点无关。`69rem` 是唯一一个任意值断点（1104px），它不在 Tailwind 档位里，**修改前先想清楚为什么不复用 `xl`**。
-- 断点处数会随功能增减，本文不再写死"共 N 处"——写死的那一刻就开始过期。要看当前分布，直接在 `src` 下搜 `sm:` / `md:` / `lg:` / `xl:` / `min-[69rem]:` 这几个前缀。
-- 与断点区分开：**组件内部局部尺寸条件**不算断点。`prose.css` 中现存两个 `@media (max-width: 640px)`，调整的是正文内部节奏，不要为了"统一"把它们改写成 `min-width`。
-- 材质/无障碍类查询（`prefers-reduced-motion` 6 处、`prefers-reduced-transparency` 1 处）与 `@supports not (backdrop-filter)` 属于能力探测，也不属于断点。
+### 6.2 版心与语义间距
+
+| 名称      | Token                     | 值                                | 用途                     |
+| --------- | ------------------------- | --------------------------------- | ------------------------ |
+| 页面版心  | `--container-wide`        | 72rem                             | 首页、列表页、导航       |
+| 窄栏      | `--container-narrow`      | 30rem                             | 搜索空态等               |
+| 页边距    | `--spacing-gutter`        | `clamp(1.25rem, 0.189rem + 4.528vw, 2rem)` | 页面左右           |
+| 区块间距  | `--spacing-section`       | `var(--space-11)`                 | 区块之间                 |
+| 区块内部  | `--spacing-stack`         | `var(--space-6)`                  | 标题与内容之间           |
+| 正文      | `--measure-post`          | 52rem                             | 文章正文（≈49 汉字/行）  |
+| 日记      | `--measure-note`          | 44rem                             | 日记正文（≈41 汉字/行）  |
+| 导语      | `--measure-copy`          | 48rem                             | 导语 / 摘要 / 说明       |
+| 目录轨    | `--rail-toc`              | 13rem                             | 文章/日记目录轨          |
+| 标签轨    | `--rail-home`             | 11rem                             | 索引页标签轨             |
+| 轨距      | `--gap-rail`              | 2.25rem                           | 内容与标签轨之间         |
+| 纸面左右  | `--pad-paper-inline`      | `clamp(0px, 8vw - 3rem, 3.5rem)`  | 阅读纸面左右内边距       |
+| 纸面顶部  | `--pad-paper-block-start` | `clamp(0.5rem, 3vw, 3.5rem)`      | 阅读纸面顶部内边距       |
+| 纸面底部  | `--pad-paper-block-end`   | `clamp(1rem, 3.5vw, 4rem)`        | 阅读纸面底部内边距       |
+
+### 6.3 圆角 / 边框 / 阴影
+
+| 类别        | Token               | 值                                                                                                   | 用途                   |
+| ----------- | ------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------- |
+| 小圆角      | `--radius-sm`       | 4px                                                                                                  | 输入、缩略图、代码块   |
+| 中圆角      | `--radius-md`       | 8px                                                                                                  | 卡片、弹窗、Dock       |
+| 全圆角      | `--radius-full`     | 999px                                                                                                | 胶囊、头像             |
+| 兼容别名    | `--radius-xs`       | `var(--radius-sm)`                                                                                   | 旧消费者               |
+| 兼容别名    | `--radius-pill`     | `var(--radius-full)`                                                                                 | 旧消费者               |
+| 发丝边      | `--border-hairline` | 1px                                                                                                  | 纸面外框               |
+| 分隔线      | `--border-rule`     | 1px                                                                                                  | 区块分隔               |
+| 平面        | `--shadow-flat`     | `none`                                                                                               | 无阴影                 |
+| 抬起        | `--shadow-raised`   | `0 1px 2px rgb(var(--shadow-color) / 0.06), 0 8px 24px -12px rgb(var(--shadow-color) / 0.12)`        | 纸面抬起               |
+| 浮层        | `--shadow-overlay`  | `0 4px 12px rgb(var(--shadow-color) / 0.08), 0 24px 48px -16px rgb(var(--shadow-color) / 0.24)`       | 弹窗、下拉             |
+| 兼容别名    | `--shadow-raise`    | `var(--shadow-raised)`                                                                               | 旧消费者               |
+| 兼容别名    | `--shadow-pop`      | `var(--shadow-overlay)`                                                                              | 旧消费者               |
+
+### 6.4 层级
+
+| 名称     | Token         | 值  | 用途                 |
+| -------- | ------------- | --- | -------------------- |
+| 基础     | `--z-base`    | 0   | 普通内容             |
+| 吸顶     | `--z-sticky`  | 10  | 吸顶元素、卡片内层级 |
+| 悬浮     | `--z-dock`    | 30  | 悬浮导航、工具胶囊   |
+| 通知     | `--z-toast`   | 40  | Toast                |
+| 浮层     | `--z-overlay` | 50  | 下拉、搜索面板       |
+| 媒体     | `--z-media`   | 80  | 图片预览             |
+| 模态     | `--z-modal`   | 90  | 对话框               |
+
+组件只能消费这些 Token，不得写 `z-index: 数字`。
+
+### 6.5 动效
+
+| 名称     | Token                | 值                                   | 用途             |
+| -------- | -------------------- | ------------------------------------ | ---------------- |
+| 快       | `--duration-fast`    | 150ms                                | hover、焦点      |
+| 中       | `--duration-base`    | 240ms                                | 面板、主题切换   |
+| 慢       | `--duration-slow`    | 420ms                                | 页面入场         |
+| 缓出     | `--ease-out-soft`    | `cubic-bezier(0.22, 0.61, 0.36, 1)`  | 进入             |
+| 缓入缓出 | `--ease-in-out-soft` | `cubic-bezier(0.4, 0, 0.2, 1)`       | 状态切换         |
+| 逐字延迟 | `--stagger-char`     | 50ms                                 | 首屏标题         |
+
+CSS 中不得出现除 `0ms` / `0.01ms`（reduced-motion 兜底）以外的时长字面量。
+
+### 6.6 断点
+
+Tailwind 默认四档，全部 rem，CSS 里统一使用 range 语法：
+
+| 名称 | 范围             | 用途                     |
+| ---- | ---------------- | ------------------------ |
+| sm   | `width >= 40rem` | 单列 → 双列、阅读纸面    |
+| md   | `width >= 48rem` | 导航双态、页脚横排       |
+| lg   | `width >= 64rem` | 索引左轨、三列日记       |
+| xl   | `width >= 80rem` | 宽屏版心                 |
+
+组件内部的局部尺寸条件（如导航 22rem、代码块 43.75rem）不属于断点系统，必须写在组件 CSS 里并注明原因。
 
 ---
 
@@ -559,8 +527,8 @@ Frost 的去向：`--color-frost` 不再以 RGB 三元组形式服务玻璃 tint
 | `Dialog` / `InsightsDialog`                  | `ui/dialog.tsx`、`features/ai-insights/...` | portal + 遮罩模糊 + 滚动锁 + 焦点陷阱与归还；精读窗口桌面居中、移动近全屏，头部固定、内容区自滚                                                                                                                                                                                             |
 | `Comments`                                   | `features/comments/...`                     | 编辑式版面：标题 → 无外框匿名表单 → 列表（缩进 + 细线，不套卡片）→ 回复 → 加载更多；正文非空后才显示发送与悄悄话选项，悄悄话说明通过问号提示查看；根评论与回复共用表单组件                                                                                                                                 |
 | `Toc` / `TocList`                            | `ui/toc.tsx` / `ui/toc-list.tsx`            | ≥1280 sticky 右栏；<1280 折叠 `<details>`，`aria-current="location"` 跟随滚动；活跃项 `w-[2px] rounded-full bg-accent` 竖线指示                                                                                                                                                             |
-| `DiaryDayGroup`                              | `features/diaries/...`                      | 40px 衬线日号 + `2026.11` + 星期                                                                                                                                                                                                                                                            |
-| `DiaryEntry`                                 | 同上                                        | **列表条目 = 摘要，不是正文**：左 60px 时间列 + 纯文本摘要（`excerpt()`，140 字，`line-clamp-3/4`）+ **最多一张**代表图（`firstImageSource()`，正文优先、再退附件；命中附件时带原始宽高占位）+ 「继续阅读」。不跑 Markdown 渲染、不输出全部附件；完整正文与 Shiki/KaTeX 只在 `/diaries/:id` |
+| `DiaryDayGroup`                              | `features/diaries/...`                      | 编辑索引栅格的一节：左轨 `IndexRailLabel`（`MM.DD` 衬线 `text-h2` + 「年 · 星期」meta，≥lg 吸顶），内容列放当天条目 |
+| `DiaryEntry`                                 | 同上                                        | **列表条目 = 摘要，不是正文**：文字列（时刻 · 状态 · 阅读数 → 标题 → 纯文本摘要 `excerpt()` 140 字 `line-clamp-3`）+ 右侧**最多一张**代表图缩略框（`firstImageSource()`，正文优先、再退附件；固定 4:3，窄屏 72px / ≥sm 144px，`object-cover`）。标题链接扩展为整条入口。不跑 Markdown 渲染、不输出全部附件；完整正文与 Shiki/KaTeX 只在 `/diaries/:id` |
 | `Pagination`                                 | `ui/pagination.tsx`                         | 方形页码，当前页实底 `--text-heading`                                                                                                                                                                                                                                                       |
 | `EmptyState` / `ErrorState`                  | `ui/*`                                      | 虚线框 + 衬线标题 + 一句说明 + 一个出口                                                                                                                                                                                                                                                     |
 

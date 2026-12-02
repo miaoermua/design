@@ -83,7 +83,7 @@ export default async function TagsPage() {
                   href={categoryPath(category.slug)}
                   className="group flex items-center gap-3 border-b border-dashed border-[var(--edge)] py-3"
                 >
-                  <span className="shrink-0 font-serif text-lead leading-[1.4] text-[var(--text-heading)] transition-colors duration-[var(--duration-fast)] group-hover:text-[var(--accent-strong)]">
+                  <span className="text-lead shrink-0 font-sans leading-[1.4] text-[var(--text-heading)] transition-colors duration-[var(--duration-fast)] group-hover:text-[var(--accent-strong)]">
                     {category.name}
                   </span>
                   {category.count !== null ? (
@@ -92,7 +92,7 @@ export default async function TagsPage() {
                         aria-hidden="true"
                         className="mt-1 h-px flex-1 border-b border-dotted border-[var(--edge-strong)]"
                       />
-                      <span className="text-meta tabular-nums text-[var(--text-secondary)]">
+                      <span className="text-meta text-[var(--text-secondary)] tabular-nums">
                         {tf(locale, 'categories.countArticles', { count: category.count })}
                       </span>
                     </>

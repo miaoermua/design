@@ -166,7 +166,9 @@ const secret = 1
 
 describe('ArticleRow：正文概览与 summary 的关系', () => {
   it('summary 为 null 但 text 有内容 → 正文概览正常显示', () => {
-    const { container } = renderRow(makeArticle({ summary: null, text: '这是列表返回的正文内容。' }))
+    const { container } = renderRow(
+      makeArticle({ summary: null, text: '这是列表返回的正文内容。' }),
+    )
     const textP = container.querySelector('[data-excerpt="text"]')
     expect(textP).not.toBeNull()
     expect(textP?.textContent).toBe('这是列表返回的正文内容。')
@@ -199,14 +201,19 @@ describe('ArticleRow：正文概览与 summary 的关系', () => {
     const cases = [null, '', '   ', '```js\ncode\n```', '![img](x.png)', '<!-- 注释 -->']
     for (const text of cases) {
       const { container, unmount } = renderRow(makeArticle({ text }))
-      expect(container.querySelector('[data-excerpt="text"]'), `text=${JSON.stringify(text)}`).toBeNull()
+      expect(
+        container.querySelector('[data-excerpt="text"]'),
+        `text=${JSON.stringify(text)}`,
+      ).toBeNull()
       unmount()
     }
   })
 
   it('Markdown 语法不进入 DOM 概览', () => {
     const { container } = renderRow(
-      makeArticle({ text: '# 标题\n\n**粗体** [链接](https://x) ![图](y.png)\n\n```js\nsecret\n```' }),
+      makeArticle({
+        text: '# 标题\n\n**粗体** [链接](https://x) ![图](y.png)\n\n```js\nsecret\n```',
+      }),
     )
     const text = container.querySelector('[data-excerpt="text"]')?.textContent ?? ''
     expect(text).toContain('标题')
@@ -249,7 +256,7 @@ describe('ArticleRow：正文概览与 summary 的关系', () => {
     expect(article.className).toContain('py-6')
     // 日期只在元信息行里出现一次，不再有第二个日期节点
     expect(container.querySelectorAll('time')).toHaveLength(1)
-    expect(article.querySelector('[data-excerpt="text"]')?.className).toContain('mt-2.5')
+    expect(article.querySelector('[data-excerpt="text"]')?.className).toContain('mt-3')
     expect(article.querySelector('[data-excerpt="text"]')?.className).toContain(
       'text-[var(--text-secondary)]',
     )

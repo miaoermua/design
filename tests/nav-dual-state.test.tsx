@@ -5,7 +5,7 @@
  * 这一组钉住三件事：
  *   1. **一棵 DOM**——两态不是两套导航轮流出现，导航链接、菜单 ID、
  *      Tab 顺序都只有一份；
- *   2. **状态机**——顶部 / 隐藏 / 悬浮的进入条件，以及 40 ↔ 72 的迟滞；
+ *   2. **状态机**——顶部 / 隐藏 / 悬浮的进入条件，以及回到顶部的切换；
  *   3. **手机不受影响**——三态的视觉规则全部在桌面断点里，移动端那段
  *      CSS 里不出现 `data-mode`。
  *
@@ -178,16 +178,20 @@ describe('状态机：top / hidden / floating', () => {
   it('回到顶部恢复 Editorial Bar', async () => {
     renderHeader()
 
-    setScrollY(900)
+    setScrollY(360)
     await waitFor(() => expect(mode()).toBe('hidden'))
-    setScrollY(700)
+    setScrollY(240)
     await waitFor(() => expect(mode()).toBe('floating'))
 
     setScrollY(20)
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    expect(mode()).toBe('floating')
+
+    setScrollY(0)
     await waitFor(() => expect(mode()).toBe('top'))
   })
 
-  it('40–72px 之间是迟滞死区：不因为「快到顶了」就换回顶部栏', async () => {
+  it('接近顶部时保持悬浮，直到真正回到顶部才换回顶部栏', async () => {
     renderHeader()
 
     setScrollY(200)
@@ -198,13 +202,15 @@ describe('状态机：top / hidden / floating', () => {
     await new Promise((resolve) => setTimeout(resolve, 30))
     expect(mode()).toBe('hidden')
 
-    // 一路回到 60px：已经越过离开阈值的反方向，但还在死区（>40），
-    // 所以给的是 Dock，而不是那条通栏透明的 Editorial Bar
+    // 回到 60px 时仍显示 Dock，而不是通栏
     setScrollY(60)
     await waitFor(() => expect(mode()).toBe('floating'))
 
-    // 越过内侧阈值 40 才回 top
-    setScrollY(39)
+    setScrollY(1)
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    expect(mode()).toBe('floating')
+
+    setScrollY(0)
     await waitFor(() => expect(mode()).toBe('top'))
   })
 
@@ -315,7 +321,7 @@ describe('CSS 契约：两态的视觉与断点边界', () => {
   }
 
   it('手机断点里不出现 data-mode：双态逻辑碰不到移动端', () => {
-    const blocks = [...css.matchAll(/@media \(max-width: 47\.9375rem\)/g)].map((match) =>
+    const blocks = [...css.matchAll(/@media \(width < 48rem\)/g)].map((match) =>
       blockAt(match.index ?? 0),
     )
 
@@ -324,7 +330,7 @@ describe('CSS 契约：两态的视觉与断点边界', () => {
   })
 
   it('三种状态都在桌面断点里定义', () => {
-    const desktop = blockAt(css.indexOf('@media (min-width: 48rem)'))
+    const desktop = blockAt(css.indexOf('@media (width >= 48rem)'))
 
     expect(desktop).toContain('.nav-card {')
     expect(desktop).toContain("[data-mode='floating'] .nav-card")
@@ -335,10 +341,10 @@ describe('CSS 契约：两态的视觉与断点边界', () => {
     expect(css).toMatch(/\[data-mode='top'\] \.nav-glass \{[\s\S]*?opacity: 0/)
     expect(css).toMatch(/\[data-mode='top'\] \.nav-spotlight \{[\s\S]*?display: none/)
     expect(css).toMatch(
-      /\[data-mode='floating'\] \.nav-card \{[\s\S]*?border-radius: var\(--nav-dock-radius\)/,
+      /\[data-mode='floating'\] \.nav-card,\s*\.site-nav\[data-mode='hidden'\] \.nav-card \{[^}]*max-width: var\(--nav-dock-width\);[^}]*height: var\(--nav-dock-height\);[^}]*border-radius: var\(--nav-dock-radius\)/,
     )
     // 圆角是微圆角卡片，不是药丸
-    expect(tokens).toContain('--nav-dock-radius: 1rem')
+    expect(tokens).toContain('--nav-dock-radius: var(--radius-md)')
     expect(tokens).toContain('--nav-dock-width: 35rem')
   })
 

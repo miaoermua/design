@@ -226,8 +226,8 @@ describe('通知：队列策略在渲染层的体现', () => {
  * 这里退一步，直接钉住源码里的层级声明、挂载位置与几个必要属性。
  */
 
-const Z_40 = new RegExp('z-index:\\s*40')
-const Z_30_TOOLBAR = new RegExp('\\.toolbar-dock[\\s\\S]{0,700}?z-index:\\s*30')
+const Z_40 = new RegExp('z-index:\\s*var\\(--z-toast\\)')
+const Z_30_TOOLBAR = new RegExp('\\.toolbar-dock[\\s\\S]{0,700}?z-index:\\s*var\\(--z-dock\\)')
 const OFFSET_DESKTOP = new RegExp('bottom:\\s*24 \\+ \\(capsuleVisible')
 const OFFSET_MOBILE = new RegExp('bottom:\\s*16 \\+ \\(capsuleVisible')
 

@@ -55,7 +55,7 @@ export function ArticleRow({
   if (minimal) {
     return (
       <article className="article-row group flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-        <h3 className="text-rowtitle min-w-0 font-serif text-[var(--text-heading)]">
+        <h3 className="text-rowtitle min-w-0 font-sans text-[var(--text-heading)]">
           {href ? (
             <Link href={href} className="article-row__title-link link-quiet">
               {article.title}
@@ -81,7 +81,7 @@ export function ArticleRow({
       <div className="min-w-0">
         <h3
           className={cn(
-            'font-serif text-[var(--text-heading)]',
+            'font-sans text-[var(--text-heading)]',
             compact ? 'text-h3 leading-[1.45]' : 'text-rowtitle',
           )}
         >
@@ -99,7 +99,7 @@ export function ArticleRow({
              只占一行：summary 长度不可控，用 line-clamp-1 而不是 JS 截断。 */
           <p
             data-excerpt="summary"
-            className="mt-2.5 line-clamp-1 max-w-[var(--measure-copy)] text-small text-[var(--text-secondary)]"
+            className="text-small mt-3 line-clamp-1 max-w-[var(--measure-copy)] text-[var(--text-secondary)]"
           >
             {article.summary}
           </p>
@@ -111,7 +111,7 @@ export function ArticleRow({
              CSS line-clamp-1，中英文与标点都由浏览器排版后省略。 */
           <p
             data-excerpt="text"
-            className="mt-2.5 line-clamp-1 max-w-[var(--measure-copy)] text-small text-[var(--text-secondary)]"
+            className="text-small mt-3 line-clamp-1 max-w-[var(--measure-copy)] text-[var(--text-secondary)]"
           >
             {excerpt}
           </p>
@@ -121,7 +121,7 @@ export function ArticleRow({
             桌面用 `·` 把四类信息分开（点打在分类、首个标签、阅读数上）；
             窄屏由 `article-row.css` 撤掉点、改用更宽的栏距，避免换行后
             `·` 落在行首像列表符号。 */}
-        <div className="meta article-row-meta mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 md:gap-x-2.5">
+        <div className="meta article-row-meta mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 md:gap-x-3">
           <time dateTime={article.createdAt}>{formatCompact(article.createdAt, timeZone)}</time>
           {article.category ? (
             <Link

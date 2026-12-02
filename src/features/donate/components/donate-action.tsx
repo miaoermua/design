@@ -144,7 +144,7 @@ export function DonateAction({ label, qrcodes, className, variant = 'inline' }: 
         className={
           variant === 'rail'
             ? 'action-rail-button'
-            : 'meta inline-flex items-center gap-1.5 text-[var(--text-secondary)] transition-colors duration-200 hover:text-[var(--text-primary)] focus-visible:outline focus-visible:outline-offset-[var(--focus-ring-offset)] focus-visible:outline-[var(--focus-ring-color)] focus-visible:outline-[var(--focus-ring-width)]'
+            : 'meta inline-flex items-center gap-2 text-[var(--text-secondary)] transition-colors duration-200 hover:text-[var(--text-primary)] focus-visible:outline focus-visible:outline-offset-[var(--focus-ring-offset)] focus-visible:outline-[var(--focus-ring-color)] focus-visible:outline-[var(--focus-ring-width)]'
         }
       >
         <MingCuteIcon
@@ -161,14 +161,14 @@ export function DonateAction({ label, qrcodes, className, variant = 'inline' }: 
           aria-label={tf(locale, 'donate.qrAlt', { name: label })}
           // pb-2 是「鼠标从入口移向浮层」的过渡带：没有它，两者之间的空隙
           // 会触发 pointerleave，浮层闪烁关闭。
-          className="absolute bottom-full left-0 z-30 w-max max-w-[calc(100vw-2.5rem)] pb-2"
+          className="absolute bottom-full left-0 z-[var(--z-dock)] w-max max-w-[calc(100vw-2.5rem)] pb-2"
         >
           <ul className="flex flex-wrap gap-4 border border-[var(--edge)] bg-[var(--surface-raised)] p-3 shadow-[var(--shadow-pop)]">
             {qrcodes.map((qrcode) => {
               const failed = failedUrls.has(qrcode.url)
 
               return (
-                <li key={qrcode.url} className="flex w-[7rem] flex-col items-center gap-1.5">
+                <li key={qrcode.url} className="flex w-[7rem] flex-col items-center gap-2">
                   {failed ? (
                     <span className="text-meta flex size-28 items-center justify-center border border-dashed border-[var(--edge)] bg-[var(--surface-sunk)] px-2 text-center text-[var(--text-secondary)]">
                       {t(locale, 'donate.qrFailed')}

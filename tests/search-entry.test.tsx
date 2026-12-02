@@ -66,6 +66,24 @@ beforeEach(() => {
 
 afterEach(cleanup)
 
+describe('工具组：页面顶部不显示回顶', () => {
+  it('滚动位置在顶部时 dock 标记 data-at-top，离开顶部的规则由顶栏状态机决定', () => {
+    renderHeader()
+    // jsdom 初始 scrollY = 0：顶栏处于 top 态，回顶按钮无处可去
+    expect(dock().getAttribute('data-at-top')).toBe('true')
+  })
+
+  it('样式表把 data-at-top 与菜单让位放在同一条隐藏规则里（visibility 隐藏、不可聚焦）', () => {
+    const css = readFileSync(join(process.cwd(), 'src/app/globals.css'), 'utf8')
+    const rule = css.match(
+      /\.toolbar-dock\[data-at-top='true'\],\s*\.toolbar-dock\[data-nav-open='true'\]\s*\{[^}]*\}/,
+    )?.[0]
+    expect(rule, '缺少 data-at-top 隐藏规则').toBeDefined()
+    expect(rule).toMatch(/visibility:\s*hidden/)
+    expect(rule).toMatch(/pointer-events:\s*none/)
+  })
+})
+
 describe('工具组：搜索入口已移除', () => {
   it('右下角只剩回顶一个按钮（主题与语言已迁到页脚）', () => {
     renderHeader()

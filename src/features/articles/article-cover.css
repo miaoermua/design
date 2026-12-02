@@ -35,7 +35,7 @@
 
   position: relative;
   /* 背景叠在 <img> 之上：网格项按树序绘制，不提升层级会被图片盖住 */
-  z-index: 1;
+  z-index: var(--z-sticky);
   align-self: end;
   padding-block: var(--article-hero-lead) var(--article-hero-tail);
   background-image: linear-gradient(
@@ -47,7 +47,7 @@
   );
 }
 
-@media (min-width: 40rem) {
+@media (width >= 40rem) {
   .article-hero {
     --article-hero-bg: var(--reading-surface);
   }

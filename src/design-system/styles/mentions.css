@@ -30,7 +30,7 @@
   font-family: var(--font-sans);
   font-size: 0.71em;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-wide);
   color: var(--text-secondary);
   vertical-align: 0.04em;
 }

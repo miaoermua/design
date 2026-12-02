@@ -1,7 +1,7 @@
 'use client'
 
 import type { MouseEvent, RefObject } from 'react'
-import { Dialog, DialogClose } from '@/components/ui/dialog'
+import { Dialog, DialogHeader } from '@/components/ui/dialog'
 import { Prose } from '@/components/ui/prose'
 import { languageLabel } from '@/lib/i18n/config'
 import { useLocale } from '@/lib/i18n/client'
@@ -49,9 +49,7 @@ export function InsightsDialog({
   const { meta, refs, isFallback, isTranslation, lang } = insights
 
   const facts = [
-    meta.readingMinutes
-      ? tf(locale, 'insights.minutes', { count: meta.readingMinutes })
-      : null,
+    meta.readingMinutes ? tf(locale, 'insights.minutes', { count: meta.readingMinutes }) : null,
     meta.difficulty ? t(locale, DIFFICULTY_KEY[meta.difficulty]) : null,
     isTranslation
       ? t(locale, 'insights.translation')
@@ -91,20 +89,19 @@ export function InsightsDialog({
     <Dialog
       labelledBy={titleId}
       onClose={onClose}
+      size="lg"
       className="ai-insights"
       returnFocusRef={returnFocusRef}
     >
-      <header className="ai-insights__head">
-        <div>
-          <h2 id={titleId} className="ai-insights__title">
-            {t(locale, 'insights.title')}
-          </h2>
-          {facts.length > 0 ? <p className="ai-insights__facts">{facts.join(' · ')}</p> : null}
-        </div>
-        <DialogClose label={t(locale, 'insights.close')} onClose={onClose} />
-      </header>
+      <DialogHeader
+        titleId={titleId}
+        title={t(locale, 'insights.title')}
+        intro={facts.length > 0 ? facts.join(' · ') : null}
+        closeLabel={t(locale, 'insights.close')}
+        onClose={onClose}
+      />
 
-      <div className="ai-insights__body" onClick={handleBodyClick}>
+      <div className="folio-dialog__body ai-insights__body" onClick={handleBodyClick}>
         <Prose html={insights.leadHtml} className="prose--compact" />
         {insights.restHtml ? (
           <div className="ai-insights__rest">
@@ -113,7 +110,7 @@ export function InsightsDialog({
         ) : null}
       </div>
 
-      <p className="ai-insights__foot">
+      <p className="folio-dialog__foot">
         {t(locale, 'insights.source')}
         {refs.total > 0 ? tf(locale, 'insights.references', { count: refs.total }) : null}
         {unresolved > 0 ? tf(locale, 'insights.unresolved', { count: unresolved }) : null}

@@ -30,7 +30,7 @@ export function PasswordGate({ locale, wrong }: { locale: Locale; wrong: boolean
     <Container width="narrow">
       <div className="py-24">
         <p className="meta">{t(locale, 'diary.meta')}</p>
-        <h1 className="text-title mt-3 font-serif text-[var(--text-heading)]">
+        <h1 className="text-title mt-3 font-sans text-[var(--text-heading)]">
           {t(locale, 'diary.protectedHeading')}
         </h1>
         <p className="text-small mt-3 text-[var(--text-secondary)]">

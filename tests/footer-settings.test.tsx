@@ -64,6 +64,15 @@ function option(name: string): HTMLElement {
 }
 
 describe('语言选择器：默认外观与菜单', () => {
+  it('语言菜单与在线浮层共享动画并支持减少动态效果', () => {
+    const css = readFileSync(join(import.meta.dirname, '../src/app/globals.css'), 'utf8')
+    expect(css).toMatch(/\.footer-presence__card \{[^}]*animation: footer-pop-in/)
+    expect(css).toMatch(/\.footer-lang__menu \{[^}]*animation: footer-pop-in/)
+    expect(css).toMatch(
+      /@media \(prefers-reduced-motion: reduce\) \{\s*\.footer-presence__card,\s*\.footer-lang__menu \{\s*animation: none;/,
+    )
+  })
+
   it('默认显示当前语言名，菜单收起', () => {
     render(<FooterSettings />)
     expect(trigger().textContent).toContain('中文')

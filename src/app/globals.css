@@ -9,6 +9,7 @@
 @import '../design-system/styles/footnotes.css';
 @import '../design-system/styles/mentions.css';
 @import '../design-system/styles/reading.css';
+@import '../design-system/styles/controls.css';
 /* 通知（Sonner）适配：层级、Token 映射、方角。见文件头说明 */
 @import '../design-system/styles/sonner.css';
 /* 系统高对比度与增强对比：只在对应的媒体查询里生效，常规浏览零影响 */
@@ -20,6 +21,7 @@
    因此放在各自的 feature / components 目录、由这里汇总引入。
    新增时保持「一个组件一个文件」，不要在 globals.css 里续写组件规则。 */
 @import '../features/taxonomy/tag-note.css';
+@import '../features/says/say-note.css';
 @import '../features/articles/article-cover.css';
 @import '../features/articles/article-row.css';
 @import '../features/diaries/diary-card.css';
@@ -64,7 +66,7 @@
     color: var(--text-primary);
     font-family: var(--font-sans);
     font-size: var(--text-body);
-    line-height: 1.75;
+    line-height: var(--text-body--line-height);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -80,7 +82,7 @@
   :focus-visible {
     outline: var(--focus-ring);
     outline-offset: var(--focus-ring-offset);
-    border-radius: var(--radius-xs);
+    border-radius: var(--radius-sm);
   }
 
   h1,
@@ -90,6 +92,7 @@
   h5,
   h6 {
     margin: 0;
+    /* 标题统一 600 无衬线：层级交给字号阶梯与颜色，见 tokens.css §3 */
     font-weight: 600;
     color: var(--text-heading);
     text-wrap: balance;
@@ -142,10 +145,10 @@
 
 /* 纸张颗粒与环境光已迁到 material.css，由 --material-* 参数驱动 */
 
-/* 内容层需要高于材质层 */
+/* 内容层：材质层已移除，保留最小层级即可 */
 .site-shell {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-base);
 }
 
 /* 编辑式细虚线分隔：用于页头、区块之间 */
@@ -180,7 +183,7 @@
 
 .site-nav {
   position: fixed;
-  z-index: 40;
+  z-index: var(--z-dock);
   right: 0;
   bottom: calc(var(--nav-inset) + env(safe-area-inset-bottom, 0px));
   left: 0;
@@ -217,13 +220,13 @@
   --nav-pointer-y: 50%;
 }
 
-@media (min-width: 40rem) {
+@media (width >= 40rem) {
   .site-nav {
     padding-inline: var(--spacing-gutter);
   }
 }
 
-@media (min-width: 48rem) {
+@media (width >= 48rem) {
   /*
    * 横向内边距从容器挪到卡片：`.site-nav` 只负责铺满视口，卡片自己取
    * Container 的宽度（`--container-wide`）与内边距（`--spacing-gutter`），
@@ -242,9 +245,8 @@
    * 玻璃层与光斑层在这一态被关掉（见下方 .nav-glass / .nav-spotlight 规则），
    * 所以「轻盈、融入页面」不是再叠一层样式，而是**什么都不画**。
    *
-   * 过渡列表里 `visibility` 排在最后一位，隐藏态按位次给它一个延迟
-   * （见 `[data-mode='hidden']`）：退场要等滑出动画走完才真正不可见，
-   * 进场则立刻可见。位次与 transition-property 一一对应，改列表必须同步改那里。
+   * 隐藏态单独延迟 `visibility`：退场要等滑出动画走完才真正不可见，
+   * 进场则立刻可见。
    */
   .nav-card {
     --nav-pad: var(--spacing-gutter);
@@ -282,7 +284,8 @@
    * 链接整组贴右、菜单键收尾）一个元素都不变——这正是「同一个导航系统在
    * 不同滚动状态下换了个形态」，而不是两套导航轮流出现。
    */
-  .site-nav[data-mode='floating'] .nav-card {
+  .site-nav[data-mode='floating'] .nav-card,
+  .site-nav[data-mode='hidden'] .nav-card {
     --nav-pad: 0.5rem;
     max-width: var(--nav-dock-width);
     height: var(--nav-dock-height);
@@ -294,6 +297,7 @@
    * 状态 C：隐藏。
    *
    * 整块（含已展开的下拉）滑出视口上缘并淡出，不改变页面布局。
+   * 隐藏时立即切到 Dock 尺寸，重新出现时便不会从通栏缩小。
    * `visibility: hidden` 让这块不再进入 Tab 顺序、也不被屏幕阅读器读成
    * 可用入口；延迟量与动画等长，所以退场动画不会被它截断。
    */
@@ -302,12 +306,16 @@
     visibility: hidden;
     pointer-events: none;
     transform: translate3d(0, calc(-100% - var(--nav-gap)), 0);
-    transition-delay: 0s, 0s, 0s, 0s, 0s, var(--duration-base);
+    transition:
+      transform var(--duration-base) var(--ease-out-soft),
+      opacity var(--duration-base) var(--ease-out-soft),
+      visibility 0s linear var(--duration-base);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nav-card {
+  .nav-card,
+  .site-nav[data-mode='hidden'] .nav-card {
     transition: none;
     will-change: auto;
   }
@@ -320,7 +328,7 @@
   height: 0;
 }
 
-@media (min-width: 48rem) {
+@media (width >= 48rem) {
   .site-nav-spacer {
     height: var(--nav-topbar-height);
   }
@@ -328,7 +336,7 @@
 
 /* 移动端底部悬浮栏：给页面留出与栏高等量的下边距，
    min-height:100dvh + border-box 会把这段内边距算进首屏，短页面不会因此多出滚动条。 */
-@media (max-width: 47.9375rem) {
+@media (width < 48rem) {
   .site-shell {
     padding-bottom: calc(
       var(--nav-bar-height) + var(--nav-gap) + var(--nav-inset) + env(safe-area-inset-bottom, 0px)
@@ -352,7 +360,7 @@
 .nav-glass {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: var(--z-base);
   border-radius: inherit;
   pointer-events: none;
   transition: opacity var(--duration-base) var(--ease-out-soft);
@@ -372,7 +380,7 @@
 .nav-spotlight {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: var(--z-base);
   border-radius: inherit;
   /*
    * 光斑半径按宿主尺寸给：`--nav-spotlight-size` 默认 11rem 是为导航卡片
@@ -414,7 +422,7 @@
 
 .nav-quick {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-sticky);
   min-width: 0;
 }
 
@@ -459,7 +467,7 @@
 /* 右侧动作区：分隔线 + 菜单按钮。桌面（≥48rem）整块收起，见下方断点规则 */
 .nav-actions {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-sticky);
   display: flex;
   align-items: center;
   gap: 0.125rem;
@@ -467,7 +475,7 @@
 
 .nav-rule {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-sticky);
   width: 1px;
   height: 1.25rem;
   margin-inline: 0.15rem;
@@ -476,16 +484,18 @@
 
 /* 快捷导航项：默认次级墨色，选中才用 Accent 洗底 */
 .nav-link {
+  --nav-link-pad: 0.7rem;
+
   display: inline-flex;
   align-items: center;
   height: 2.25rem;
-  padding-inline: 0.7rem;
+  padding-inline: var(--nav-link-pad);
   border-radius: var(--radius-pill);
   font-family: var(--font-sans);
   font-size: var(--text-small);
   font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: 0.01em;
+  line-height: 1.3;
+  letter-spacing: var(--tracking-normal);
   color: var(--nav-ink);
   transition:
     color var(--duration-fast) var(--ease-out-soft),
@@ -507,15 +517,21 @@
  * 选中态底部细线：两端渐隐到透明，中间是主题色。
  * 不依赖 framer-motion 做位置滑动——每个选中项独立有自己的线，
  * 切换时由 React 卸载/挂载完成，transition 给 opacity 一个淡入。
+ *
+ * 长度跟随**文字宽度**，不跟随整个按钮盒：旧写法 left/right 20% 是按含内边距的
+ * 盒宽算的，两字标签（「首页」50px 盒、28px 字）的线反而比字还长，看起来像溢出。
+ * 现在取「盒宽 − 左右内边距」= 文字宽，再取其 56% 居中——任何标签长度下线都
+ * 短于文字、按比例伸缩。内边距与 .nav-link 的 padding-inline 同一个变量。
  */
 .nav-link[data-active='true']::after {
   content: '';
   position: absolute;
   bottom: 0.125rem;
-  left: 20%;
-  right: 20%;
+  left: 50%;
+  width: calc((100% - 2 * var(--nav-link-pad)) * 0.56);
+  transform: translateX(-50%);
   height: 1px;
-  border-radius: 1px;
+  border-radius: var(--radius-xs);
   background: linear-gradient(
     to right,
     transparent,
@@ -531,7 +547,7 @@
  * 收起而不是删除：菜单里仍有这条入口的完整一份。放在这里是为了让「哪些
  * 入口两端都可见」只由数据决定，组件里不做视口判断、不产生第二棵 DOM。
  */
-@media (max-width: 47.9375rem) {
+@media (width < 48rem) {
   .nav-link[data-compact='hide'],
   .nav-flyout[data-compact='hide'],
   .nav-quick__list > li[data-compact='hide'] {
@@ -555,7 +571,7 @@
   position: absolute;
   top: 100%;
   left: 0;
-  z-index: 3;
+  z-index: var(--z-sticky);
   /* 与卡片之间留出的缝用内边距补上：鼠标穿过去时不会掉出悬停区 */
   padding-top: var(--nav-gap);
   opacity: 0;
@@ -597,7 +613,7 @@
   /* 预留滚动条宽度避免内容跳动；用细滚动条减少视觉干扰 */
   scrollbar-gutter: stable;
   scrollbar-width: thin;
-  padding: 0.4rem;
+  padding: 0.5rem;
   border: var(--border-hairline) solid var(--nav-edge);
   border-radius: var(--radius-md);
   /* 与菜单面板同一判断：浮层压在正文上，优先可读性，不做毛玻璃 */
@@ -615,7 +631,7 @@
 }
 
 .nav-flyout__empty {
-  padding: 0.3rem 0.6rem;
+  padding: 0.25rem 0.5rem;
   font-size: var(--text-meta);
   line-height: 1.5;
   color: var(--nav-ink);
@@ -626,9 +642,13 @@
  * 「还有一层」只在悬停后由下拉面板呈现，或进菜单抽屉里看折叠箭头
  * （`.nav-group__chevron`）。装饰性符号会让人以为必须点开才能跳转。
  */
-@media (min-width: 48rem) {
+@media (width >= 48rem) {
   .nav-flyout {
     display: flex;
+  }
+
+  .nav-flyout__card {
+    min-width: 9.5rem;
   }
 }
 
@@ -638,7 +658,7 @@
   }
 }
 
-@media (max-width: 47.9375rem) {
+@media (width < 48rem) {
   /* 手机上「文章 / 日记」只是一条会跳转的链接：下拉面板不出现 */
   .nav-flyout__panel {
     display: none;
@@ -647,7 +667,7 @@
 
 .nav-menu-trigger {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-sticky);
   display: grid;
   place-items: center;
   width: 2.5rem;
@@ -694,7 +714,7 @@
   display: block;
   width: 100%;
   height: 1.5px;
-  border-radius: 1px;
+  border-radius: var(--radius-xs);
   background-color: currentColor;
   transition: transform var(--duration-base) var(--ease-out-soft);
 }
@@ -713,7 +733,7 @@
  * 把这段挪到前面，桌面就会重新退回手机那套紧凑值（36px 热区、0.7rem
  * 内边距）——实测卡片宽了、里面却还是挤的，正是要修的那个毛病。
  */
-@media (min-width: 48rem) {
+@media (width >= 48rem) {
   /*
    * 头像两端都在（它是站点身份，也是最快的一条回首页路径）。
    * 桌面此时同时有「首页」文字入口，两者指向同一路由是刻意的：
@@ -726,8 +746,9 @@
 
   /* 链接与菜单键同高：一行里没有高低差，边框样式也才看起来一致 */
   .nav-link {
+    --nav-link-pad: 1rem;
+
     height: 2.5rem;
-    padding-inline: 1rem;
   }
 
   .nav-actions {
@@ -753,7 +774,7 @@
  * 一言与项目就会没有任何入口。这类设备把菜单键放回去，抽屉承担同一批
  * 入口——菜单本来就是同一棵树的另一种呈现，不是第二份清单。
  */
-@media (min-width: 48rem) and (hover: none) {
+@media (width >= 48rem) and (hover: none) {
   .nav-actions {
     display: flex;
   }
@@ -768,7 +789,7 @@
     var(--nav-bar-height) + var(--nav-gap) + var(--nav-inset) + env(safe-area-inset-bottom, 0px)
   );
   left: var(--spacing-gutter);
-  z-index: 2;
+  z-index: var(--z-sticky);
   display: flex;
   flex-direction: column;
   max-height: var(--nav-panel-max);
@@ -785,7 +806,7 @@
   box-shadow: var(--nav-shadow);
 }
 
-@media (min-width: 48rem) {
+@media (width >= 48rem) {
   .nav-panel {
     display: none;
   }
@@ -850,7 +871,7 @@
   pointer-events: none;
 }
 
-@media (min-width: 48rem) {
+@media (width >= 48rem) {
   .nav-panel[data-motion='enter'] {
     animation-name: nav-panel-down-in;
   }
@@ -885,8 +906,8 @@
 .nav-identity {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.45rem 0.5rem;
+  gap: 0.5rem;
+  padding: 0.5rem 0.5rem;
   border-radius: var(--radius-sm);
   transition: background-color var(--duration-fast) var(--ease-out-soft);
 }
@@ -919,7 +940,7 @@
   overflow: hidden;
   font-size: var(--text-small);
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.3;
   color: var(--nav-ink-strong);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -927,24 +948,24 @@
 
 .nav-identity__hint {
   font-size: var(--text-meta);
-  line-height: 1.4;
-  letter-spacing: 0.04em;
+  line-height: 1.3;
+  letter-spacing: var(--tracking-wide);
   color: var(--nav-ink);
 }
 
 .nav-panel__label {
-  padding: 0.25rem 0.6rem 0.35rem;
+  padding: 0.25rem 0.5rem 0.25rem;
   font-size: var(--text-meta);
   font-weight: 500;
   line-height: var(--text-meta--line-height);
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
   color: var(--text-secondary);
 }
 
 .nav-toc {
-  margin-top: 0.375rem;
-  padding-top: 0.625rem;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
   padding-inline: 0.25rem;
   border-top: var(--border-hairline) dashed var(--edge-strong);
 }
@@ -952,7 +973,7 @@
 .nav-toc__list {
   max-height: 14rem;
   overflow-y: auto;
-  padding-inline: 0.35rem;
+  padding-inline: 0.25rem;
   scrollbar-width: thin;
 }
 
@@ -965,7 +986,7 @@
 
 .nav-section[data-has-toc='true'] {
   margin-top: 0.5rem;
-  padding-top: 0.625rem;
+  padding-top: 0.5rem;
   border-top: var(--border-hairline) dashed var(--edge-strong);
 }
 
@@ -980,7 +1001,7 @@
 
 .nav-row {
   display: block;
-  padding: 0.45rem 0.6rem;
+  padding: 0.5rem 0.5rem;
   border-radius: var(--radius-sm);
   font-size: var(--text-small);
   line-height: 1.5;
@@ -1001,12 +1022,12 @@
 }
 
 .nav-row--child {
-  padding-left: 1.35rem;
+  padding-left: 1.25rem;
   font-size: var(--text-caption);
 }
 
 .nav-flyout__card .nav-row--child {
-  padding-block: 0.35rem;
+  padding-block: 0.25rem;
 }
 
 /* 分组：原生 details —— 触屏没有 hover，折叠列表是唯一能让
@@ -1020,7 +1041,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.45rem 0.6rem;
+  padding: 0.5rem 0.5rem;
   border-radius: var(--radius-sm);
   font-size: var(--text-small);
   line-height: 1.5;
@@ -1069,7 +1090,7 @@ details[open] > .nav-group__summary .nav-group__chevron {
 }
 
 .nav-group__empty {
-  padding: 0.3rem 0.6rem 0.5rem 1.35rem;
+  padding: 0.25rem 0.5rem 0.5rem 1.25rem;
   font-size: var(--text-meta);
   line-height: 1.5;
   color: var(--nav-ink);
@@ -1108,7 +1129,7 @@ details[open] > .nav-group__summary .nav-group__chevron {
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(root),
   ::view-transition-new(root) {
-    animation-duration: 240ms;
+    animation-duration: var(--duration-base);
     animation-timing-function: var(--ease-out-soft);
   }
 }
@@ -1122,7 +1143,7 @@ details[open] > .nav-group__summary .nav-group__chevron {
 
 /* 搜索片段高亮：只由后端插入的 <mark> 触发 */
 .search-snippet mark {
-  background: color-mix(in srgb, var(--accent-soft) 42%, transparent);
+  background: var(--mark-bg);
   color: var(--text-heading);
   padding: 0.04em 0.12em;
 }
@@ -1132,7 +1153,7 @@ details[open] > .nav-group__summary .nav-group__chevron {
 .meta {
   font-family: var(--font-sans);
   font-size: var(--text-meta);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-wide);
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
@@ -1165,7 +1186,7 @@ details[open] > .nav-group__summary .nav-group__chevron {
    * 违背「模态打开时通知退到遮罩之下」。通知层必须低于所有模态，
    * 而浮标是常驻便利控件、优先级低于瞬时提示，所以该让位的是浮标。
    */
-  z-index: 30;
+  z-index: var(--z-dock);
   /*
    * 与导航卡片同一块玻璃：材质层 `.nav-glass.glass-nav` 与光斑层
    * `.nav-spotlight` 都是导航用的那两个类，由这个盒子提供尺寸与圆角
@@ -1201,6 +1222,11 @@ details[open] > .nav-group__summary .nav-group__chevron {
  * 用 visibility 而非 display，避免浮标瞬间消失造成的布局判断跳变；
  * 同时撤掉指针事件，防止点穿到看不见的按钮。
  */
+/*
+ * 页面顶部不显示「回到顶部」：data-at-top 由顶栏状态机的 top 态驱动。
+ * 与菜单让位同一套隐藏方式——visibility 让按钮真正离开 Tab 顺序与无障碍树。
+ */
+.toolbar-dock[data-at-top='true'],
 .toolbar-dock[data-nav-open='true'] {
   visibility: hidden;
   opacity: 0;
@@ -1213,7 +1239,7 @@ details[open] > .nav-group__summary .nav-group__chevron {
   }
 }
 
-@media (min-width: 40rem) {
+@media (width >= 40rem) {
   .toolbar-dock {
     right: max(1.5rem, env(safe-area-inset-right, 0px));
     bottom: calc(8rem + env(safe-area-inset-bottom, 0px));
@@ -1237,6 +1263,20 @@ details[open] > .toc-summary .toc-chevron {
   transform: rotate(90deg);
 }
 
+/*
+ * 区块标签：首页「最近写的 / 日记 / 更多」、友链「已过期的友链」。
+ * 标签只负责分区，不与内容标题争同一档字号——14px、500、次级色、字距放宽。
+ * 日期轨（IndexRailLabel）不在此列：它是内容的一部分，保持 text-h2。
+ */
+.section-label {
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: var(--tracking-wide);
+  color: var(--text-secondary);
+}
+
 /* 链接悬停：下划线从细到实，不做位移动画 */
 .link-quiet {
   text-decoration: underline;
@@ -1258,7 +1298,6 @@ details[open] > .toc-summary .toc-chevron {
   margin-inline-end: 0.45em;
   color: var(--text-tertiary);
   font-size: var(--text-meta);
-  font-weight: 300;
 }
 
 /* ── Footer 布局：分类导航在上，信息区在左、设置区在右 ────────────
@@ -1287,7 +1326,7 @@ details[open] > .toc-summary .toc-chevron {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.3rem 0.85rem;
+  gap: 0.25rem 0.75rem;
   min-width: 0;
   max-width: 100%;
 }
@@ -1309,7 +1348,7 @@ details[open] > .toc-summary .toc-chevron {
 }
 
 .site-footer__nav-links {
-  gap: 0.1rem 0.85rem;
+  gap: 0.1rem 0.75rem;
 }
 
 .site-footer__nav-link {
@@ -1368,7 +1407,7 @@ details[open] > .toc-summary .toc-chevron {
   flex-wrap: wrap;
   align-items: center;
   column-gap: 0.55em;
-  row-gap: 0.3rem;
+  row-gap: 0.25rem;
 }
 
 /*
@@ -1411,7 +1450,7 @@ details[open] > .toc-summary .toc-chevron {
 .footer-presence__dot {
   width: 0.375rem;
   height: 0.375rem;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: var(--state-success);
 }
 
@@ -1426,7 +1465,7 @@ details[open] > .toc-summary .toc-chevron {
   position: absolute;
   bottom: 100%;
   left: 0;
-  z-index: 30;
+  z-index: var(--z-dock);
   padding-bottom: 0.5rem;
   width: max-content;
   max-width: min(17rem, calc(100vw - 2.5rem));
@@ -1435,10 +1474,10 @@ details[open] > .toc-summary .toc-chevron {
 .footer-presence__card {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.25rem;
   /* 「读取中…」只有几个字，没有下限的话浮层会先缩成一条再撑开 */
   min-width: 11rem;
-  padding: 0.55rem 0.7rem;
+  padding: 0.5rem 0.75rem;
   border: 1px solid var(--edge);
   border-radius: var(--radius-md);
   background: var(--surface-raised);
@@ -1446,6 +1485,7 @@ details[open] > .toc-summary .toc-chevron {
   color: var(--text-secondary);
   font-size: var(--text-meta);
   line-height: 1.5;
+  animation: footer-pop-in var(--duration-fast) var(--ease-out-soft) both;
 }
 
 .footer-presence__heading,
@@ -1468,7 +1508,7 @@ details[open] > .toc-summary .toc-chevron {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.9rem;
+  gap: 1rem;
   min-width: 0;
 }
 
@@ -1498,7 +1538,7 @@ details[open] > .toc-summary .toc-chevron {
   }
 }
 
-@media (min-width: 48rem) {
+@media (width >= 48rem) {
   .site-footer__nav {
     padding-bottom: var(--spacing-stack);
   }
@@ -1509,13 +1549,31 @@ details[open] > .toc-summary .toc-chevron {
   }
 
   .site-footer__nav-group {
-    gap: 0.3rem 0.7rem;
+    gap: 0.25rem 0.75rem;
   }
 
   .site-footer__inner {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 1.5rem 3rem;
+    gap: 0.5rem 3rem;
+  }
+
+  .site-footer__info {
+    display: contents;
+  }
+
+  .site-footer__line {
+    grid-column: 1;
+  }
+
+  .site-footer__meta {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .site-footer__settings {
+    grid-column: 2;
+    grid-row: 2;
   }
 
   /*
@@ -1556,7 +1614,7 @@ details[open] > .toc-summary .toc-chevron {
  * 不沿用 6rem：那是设置区排在信息区**上方**时的补偿，现在设置区在最底下，
  * 6rem 会在页脚底部留一大块没有内容的空白。
  */
-@media (max-width: 39.999rem) {
+@media (width < 40rem) {
   .site-footer__inner {
     padding-bottom: 3.5rem;
   }
@@ -1572,7 +1630,7 @@ details[open] > .toc-summary .toc-chevron {
  * 本来就是 `flex-wrap`）。不是把控件改小、也不动浮标的定位。
  * 360px 以上控件右缘（274px）已经小于浮标左缘，无需处理。
  */
-@media (max-width: 22rem) {
+@media (width < 22rem) {
   .site-footer__settings {
     max-inline-size: calc(100% - 4.5rem);
   }
@@ -1591,7 +1649,7 @@ details[open] > .toc-summary .toc-chevron {
   align-items: center;
   /* 两者是一组的两个控件，不是同一个控件：间距要够读出「这是两个」，
      又不能大到像分居两处 */
-  gap: 0.375rem 0.75rem;
+  gap: 0.5rem 0.75rem;
 }
 
 .footer-lang {
@@ -1607,10 +1665,10 @@ details[open] > .toc-summary .toc-chevron {
 .footer-lang__trigger {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.25rem;
   max-width: 100%;
   min-height: 2rem;
-  padding: 0.125rem 0.375rem;
+  padding: 0.125rem 0.5rem;
   border: var(--border-hairline) solid transparent;
   border-radius: var(--radius-sm);
   font-size: var(--text-small);
@@ -1669,7 +1727,7 @@ details[open] > .toc-summary .toc-chevron {
  */
 .footer-lang__menu {
   position: absolute;
-  z-index: 20;
+  z-index: var(--z-overlay);
   bottom: calc(100% + 0.3rem);
   left: 0;
   display: flex;
@@ -1682,6 +1740,25 @@ details[open] > .toc-summary .toc-chevron {
   border-radius: var(--radius-md);
   background-color: var(--surface-lift);
   box-shadow: var(--shadow-pop);
+  animation: footer-pop-in var(--duration-fast) var(--ease-out-soft) both;
+}
+
+@keyframes footer-pop-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-presence__card,
+  .footer-lang__menu {
+    animation: none;
+  }
 }
 
 .footer-lang__option {
@@ -1792,7 +1869,7 @@ details[open] > .toc-summary .toc-chevron {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.375rem;
+  gap: 0.5rem;
   padding: 0.5rem 0.5rem;
   border-radius: var(--radius-pill);
   font-family: var(--font-sans);
@@ -1819,7 +1896,7 @@ details[open] > .toc-summary .toc-chevron {
 }
 
 /* 桌面端（≥80rem）：纯图标，隐藏文字标签，图标放大 */
-@media (min-width: 80rem) {
+@media (width >= 80rem) {
   .action-rail-button span {
     position: absolute;
     width: 1px;
@@ -1844,115 +1921,19 @@ details[open] > .toc-summary .toc-chevron {
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-start;
-  gap: 0.6rem;
+  gap: 0.5rem;
 }
 
-.home-more__entry {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.38rem 0.85rem;
-  border: 1px solid var(--edge-strong);
-  border-radius: var(--radius-pill);
-  font-family: var(--font-sans);
-  font-size: var(--text-meta);
-  color: var(--text-secondary);
-  transition:
-    color var(--duration-fast) var(--ease-out-soft),
-    border-color var(--duration-fast) var(--ease-out-soft),
-    background var(--duration-fast) var(--ease-out-soft);
-}
-
-.home-more__entry:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent-strong);
-  background: color-mix(in oklab, var(--accent) 6%, transparent);
-}
-
-.home-more__entry:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-ring-offset);
-}
-
-.home-more__entry:disabled {
-  opacity: 0.55;
-}
-
-.home-more__entry[aria-pressed='true'] {
-  border-color: var(--accent);
-  color: var(--accent-strong);
-}
-
-/* 计数是附属信息：等宽数字 + 略淡，避免和入口标题抢注意力 */
-.home-more__count {
-  font-variant-numeric: tabular-nums;
-  font-size: 0.95em;
-  color: var(--text-secondary);
-}
-
+/* 入口外观来自 controls.css 的 .folio-btn--secondary（与弹窗、表单按钮同一套），
+   这里只保留「更多」行自己的东西：已点赞态与计数。 */
 .home-more__entry[aria-pressed='true'] .home-more__count {
   color: var(--accent-strong);
-  opacity: 0.75;
 }
 
-/* 订阅入口：展开两条渠道。absolute 弹出，不参与这一行的布局，
-   所以面板再高也不会把「更多」整排推下去。 */
-.home-more__subscribe {
-  position: relative;
-  display: inline-flex;
-}
-
-.home-more__panel {
-  position: absolute;
-  bottom: calc(100% + 0.5rem);
-  left: 0;
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  width: min(18rem, calc(100vw - 2rem));
-  padding: 0.35rem;
-  border: 1px solid var(--edge);
-  border-radius: var(--radius-md);
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-pop);
-}
-
-.home-more__panel-row {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  padding: 0.5rem 0.55rem;
-  border-radius: var(--radius-sm);
-  text-align: left;
-  transition: background var(--duration-fast) var(--ease-out-soft);
-}
-
-.home-more__panel-row:hover:not(:disabled) {
-  background: color-mix(in oklab, var(--accent) 6%, transparent);
-}
-
-.home-more__panel-row:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: calc(var(--focus-ring-offset) * -1);
-}
-
-.home-more__panel-row:disabled {
-  cursor: not-allowed;
-}
-
-.home-more__panel-title {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-family: var(--font-sans);
+/* 计数是附属信息：等宽数字 + meta 档（12px，按钮文字是 14px）+ 次级墨色 */
+.home-more__count {
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-meta);
-  color: var(--text-primary);
-}
-
-.home-more__panel-hint {
-  font-family: var(--font-sans);
-  font-size: var(--text-meta);
-  line-height: 1.5;
   color: var(--text-secondary);
 }
 

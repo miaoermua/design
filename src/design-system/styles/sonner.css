@@ -19,7 +19,7 @@
 /* ── 容器 ─────────────────────────────────────────────────────── */
 
 .folio-toaster[data-sonner-toaster][data-sonner-toaster] {
-  z-index: 40;
+  z-index: var(--z-toast);
   font-family: var(--font-sans);
 
   /* 底色选用 DESIGN-SYSTEM.md 的抬升面 --surface-raised（#fdfcf9，专用于浮层与卡片） */

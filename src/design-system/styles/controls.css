@@ -1,0 +1,230 @@
+/*
+ * 控件：按钮 · 输入框 · 二级窗口（Dialog）
+ *
+ * 全站只有这一套。2026-11-30 之前，订阅弹窗、友链申请弹窗、AI 精读窗口各写了一份
+ * head / title / body，按钮有六种互不相干的写法（墨色方块、描边方块、墨色药丸、
+ * 描边药丸、下划线、透明格子）。组件现在只挂这里的类，再用自己的 BEM 类补「布局」，
+ * 不再补「外观」。
+ *
+ * 按钮三种外观，一种尺寸修饰：
+ *   .folio-btn--primary    墨色实底：表单提交、确认（每个窗口最多一个）
+ *   .folio-btn--secondary  描边：并列的普通操作、首页「更多」入口
+ *   .folio-btn--ghost      无边框：工具栏、排序切换等低权重操作
+ *   .folio-btn--sm         紧凑尺寸（行内、筛选条）
+ * 形状统一药丸（--radius-pill），与导航、工具胶囊同族。
+ * 选中 / 按下态统一 aria-pressed="true"：accent 描边 + accent-wash 底 + accent-strong 字。
+ */
+
+.folio-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  line-height: 1.3;
+  white-space: nowrap;
+  transition:
+    color var(--duration-fast) var(--ease-out-soft),
+    border-color var(--duration-fast) var(--ease-out-soft),
+    background-color var(--duration-fast) var(--ease-out-soft),
+    opacity var(--duration-fast) var(--ease-out-soft);
+}
+
+.folio-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.folio-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.folio-btn svg {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+
+.folio-btn--primary {
+  border-color: var(--text-heading);
+  background: var(--text-heading);
+  color: var(--surface);
+}
+
+.folio-btn--primary:hover:not(:disabled) {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+}
+
+.folio-btn--secondary {
+  border-color: var(--edge-strong);
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.folio-btn--secondary:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  color: var(--accent-strong);
+}
+
+.folio-btn--ghost {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.folio-btn--ghost:hover:not(:disabled) {
+  background: var(--accent-wash);
+  color: var(--accent-strong);
+}
+
+.folio-btn[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  color: var(--accent-strong);
+}
+
+.folio-btn--sm {
+  min-height: 1.875rem;
+  padding: 0.25rem 0.75rem;
+  font-size: var(--text-caption);
+}
+
+/* ── 输入框 ─────────────────────────────────────────────────────── */
+
+.folio-input {
+  display: block;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  color: var(--text-heading);
+  outline: none;
+  transition: border-color var(--duration-fast) var(--ease-out-soft);
+}
+
+.folio-input::placeholder {
+  color: var(--text-secondary);
+}
+
+.folio-input:focus {
+  border-color: var(--accent);
+}
+
+.folio-input:disabled {
+  opacity: 0.65;
+}
+
+/* ── 二级窗口：结构件 ─────────────────────────────────────────────
+ * 遮罩、面板、关闭按钮、窄屏全屏规则在 reading.css（.folio-dialog 原语）；
+ * 这里只定义面板内部的四个结构件与三档宽度：
+ *   head  标题 + 一行说明 + 关闭按钮（固定在顶，不随内容滚动）
+ *   body  唯一的滚动区
+ *   foot  可选：署名 / 次要信息（固定在底）
+ *   section + label  body 里的分组：分组之间一条虚线
+ */
+
+.folio-dialog__panel--sm {
+  max-width: 26rem;
+}
+
+.folio-dialog__panel--md {
+  max-width: 34rem;
+}
+
+.folio-dialog__panel--lg {
+  max-width: 46rem;
+}
+
+.folio-dialog__head {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1rem 1rem 1.5rem;
+  border-bottom: 1px solid var(--edge);
+}
+
+.folio-dialog__title {
+  font-family: var(--font-sans);
+  font-size: var(--text-rowtitle);
+  font-weight: 500;
+  line-height: var(--text-rowtitle--line-height);
+  letter-spacing: normal;
+  color: var(--text-heading);
+}
+
+.folio-dialog__intro {
+  margin-top: 0.25rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.folio-dialog__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1.5rem 1.5rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.folio-dialog__foot {
+  flex: none;
+  padding: 0.75rem 1.5rem max(1rem, env(safe-area-inset-bottom));
+  border-top: 1px dashed var(--edge);
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.folio-dialog__section + .folio-dialog__section {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--edge);
+}
+
+.folio-dialog__label {
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: var(--text-heading);
+}
+
+.folio-dialog__hint {
+  margin-top: 0.25rem;
+  font-size: var(--text-meta);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+@media (width < 40rem) {
+  .folio-dialog__head {
+    padding-top: max(1.25rem, env(safe-area-inset-top));
+  }
+
+  .folio-dialog__body {
+    padding-inline: var(--spacing-gutter);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folio-btn,
+  .folio-input {
+    transition: none;
+  }
+}

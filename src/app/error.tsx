@@ -31,10 +31,10 @@ export default function ErrorBoundary({
     <Container>
       <div className="py-24">
         <p className="meta">{t(locale, 'error.kicker')}</p>
-        <h1 className="mt-3 font-serif text-title text-[var(--text-heading)]">
+        <h1 className="text-title mt-3 font-sans text-[var(--text-heading)]">
           {t(locale, 'error.title')}
         </h1>
-        <p className="mt-4 max-w-[var(--measure-copy)] font-mono text-caption break-words text-[var(--text-secondary)]">
+        <p className="text-caption mt-4 max-w-[var(--measure-copy)] font-mono break-words text-[var(--text-secondary)]">
           {describeError(error)}
         </p>
         {error.digest ? <p className="meta mt-2">digest: {error.digest}</p> : null}
@@ -43,7 +43,7 @@ export default function ErrorBoundary({
           <button
             type="button"
             onClick={reset}
-            className="border border-[var(--text-primary)] bg-[var(--text-primary)] px-4 py-2 text-small text-[var(--surface)]"
+            className="text-small border border-[var(--text-primary)] bg-[var(--text-primary)] px-4 py-2 text-[var(--surface)]"
           >
             {t(locale, 'action.retry')}
           </button>

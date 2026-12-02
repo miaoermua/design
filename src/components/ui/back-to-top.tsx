@@ -32,7 +32,7 @@ export function BackToTop({ label, className }: BackToTopProps) {
       type="button"
       onClick={handleClick}
       className={cn(
-        'group text-meta inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] text-[var(--text-secondary)] transition-colors duration-[var(--duration-fast)] hover:text-[var(--text-heading)] focus-visible:outline focus-visible:outline-offset-[var(--focus-ring-offset)] focus-visible:outline-[var(--focus-ring-color)]',
+        'group text-meta inline-flex items-center gap-2 rounded-[var(--radius-sm)] text-[var(--text-secondary)] transition-colors duration-[var(--duration-fast)] hover:text-[var(--text-heading)] focus-visible:outline focus-visible:outline-offset-[var(--focus-ring-offset)] focus-visible:outline-[var(--focus-ring-color)]',
         className,
       )}
     >

@@ -1,1 +1,0 @@
-export { aboutFeature } from './manifest'

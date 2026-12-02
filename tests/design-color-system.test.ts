@@ -81,7 +81,6 @@ function bundle(theme: Theme): Bundle {
   const raised = c('--color-paper-raised')
   const lift = c('--color-paper-lift')
   const sunk = c('--color-paper-sunk')
-  const deep = c('--color-paper-deep')
   const frost = c('--color-frost')
   const wash = c('--color-accent-wash')
   const primary = c('--color-ink')
@@ -112,7 +111,7 @@ function bundle(theme: Theme): Bundle {
   ) as Record<string, string>
 
   // --nav-backdrop = paper-raised @ 82%(亮)/88%(暗)，背后是可滚动的页面内容
-  const behinds = [paper, raised, lift, sunk, deep]
+  const behinds = [paper, raised, lift, sunk]
   const navAlpha = theme === 'light' ? 0.82 : 0.88
   const nav = behinds.map((behind) => composite(raised, navAlpha, behind))
 
@@ -125,8 +124,8 @@ function bundle(theme: Theme): Bundle {
       accent: c('--color-accent'),
       accentStrong: c('--color-accent-strong'),
     },
-    surfaces: { paper, raised, lift, sunk, deep, reading, code: sunk, wash, frost },
-    // secondary / accent-strong 被允许落在的表面。deep / frost / 便利贴不在其中。
+    surfaces: { paper, raised, lift, sunk, reading, code: sunk, wash, frost },
+    // secondary / accent-strong 被允许落在的表面。frost / 便利贴不在其中。
     texts: [paper, raised, lift, sunk, reading, wash],
     notes,
     noteHovers,
@@ -165,7 +164,7 @@ describe('颜色对比度矩阵（OKLab 混色，亮暗两套）', () => {
       const allowed =
         theme === 'light'
           ? ['paper', 'raised', 'lift', 'reading', 'wash']
-          : ['paper', 'raised', 'lift', 'sunk', 'deep', 'wash', 'frost']
+          : ['paper', 'raised', 'lift', 'sunk', 'wash', 'frost']
       for (const name of allowed) {
         assertMin(problems, `${theme}/${name}/tertiary`, b.inks.tertiary, b.surfaces[name], 3)
       }
@@ -306,8 +305,7 @@ describe('Token 架构：调色板不得被组件绕过', () => {
    * 功能色（danger/warning/success/info）不在此例外内：它们已全部改走 --state-*。
    */
   const ALLOWED: Record<string, string[]> = {
-    'src/design-system/styles/media.css': ['--color-ink', '--color-paper'],
-    'src/design-system/styles/reading.css': ['--color-ink'],
+    'src/design-system/styles/media.css': ['--color-paper'],
   }
 
   it('组件层 var(--color-*) 只剩受控例外，且例外清单没有失效项', () => {
@@ -395,11 +393,6 @@ describe('Token 架构：调色板不得被组件绕过', () => {
     )
     expect(material, '--edge-frost 失去了材质层消费者').toContain('var(--edge-frost)')
   })
-
-  it('--color-paper-deep 因暗色环境光而保留，不得因亮色零消费者删除', () => {
-    expect(darkBlock).toContain('var(--color-paper-deep)')
-    expect(color('light', '--color-paper-deep')).toBe('#e7e4da')
-  })
 })
 
 /* ──────────────────────────────────────────────────────────────────────────── */
@@ -421,11 +414,6 @@ describe('文字颜色使用纪律（静态可识别范围）', () => {
       file: 'src/app/globals.css',
       match: '.site-footer__nav-chevron',
       reason: '页脚分类导航右向箭头，SVG aria-hidden，纯装饰',
-    },
-    {
-      file: 'src/app/about/page.tsx',
-      match: 'group-hover:translate-x-0.5',
-      reason: '链接尾部箭头图标',
     },
     { file: 'src/app/search/page.tsx', match: 'size-[1.15rem]', reason: '搜索框放大镜图标' },
     {

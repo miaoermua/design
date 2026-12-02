@@ -1,10 +1,9 @@
 /**
  * Folio — 材质层（Material）
  *
- * 三种材质，全部由 --material-* 驱动，参数集中在 tokens.css：
- *   1. 纸张颗粒  .paper-grain     —— 单一全局噪点层，固定不随内容滚动
- *   2. 环境光    .paper-ambient   —— 顶部受光 + 右下阴影，极低对比度
- *   3. 冰面      .glass-nav / .glass-panel —— 浮标与浮层专用
+ * 只保留一种材质：玻璃（.glass-nav / .glass-panel），用于压住滚动内容的浮层。
+ * 纸张颗粒（.paper-grain）与环境光（.paper-ambient）已随「暖纸 × 复古」方向
+ * 一并移除：噪点与受光渐变会让页面偏旧，且是纯装饰、没有信息职责。
  *
  * 冰面的分工：
  *   - .glass-nav       悬浮导航与菜单（纸面底 + 模糊，暖纸而非冰蓝）；
@@ -20,32 +19,12 @@
  * 生产者，已连同其专用材质参数（tint / alpha / blur / saturate）一并删除。
  * 工具按钮的材质由宿主胶囊的 .glass-nav 统一承担，不要复活这个空类。
  *
- * 关闭方式：不 @import 本文件即可，页面仍完整（纸色与排版都在 typography/base 层）。
- * 约束：全站只有一层颗粒、一层环境光；材质层的 backdrop-filter 只出现在 .glass-* 上，
- *       取值来自 --nav-blur 等导航语义参数。
+ * 关闭方式：不 @import 本文件即可，页面仍完整（底色与排版都在 base 层）。
+ * 约束：backdrop-filter 只出现在 .glass-* 上，取值来自 --nav-blur 等导航语义参数。
  *
  * media.css 另有两处组件专属的局部模糊（相册翻页按钮 6px、图片预览遮罩 8px）：它们
  * 服务于图片交互而非玻璃材质，背景透明度与用途都不同，因此不复用 --material-glass-*。
  */
-
-.paper-grain {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: var(--material-grain-opacity);
-  background-image: var(--material-grain-image);
-  background-repeat: repeat;
-  background-size: var(--material-grain-size);
-}
-
-.paper-ambient {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: var(--material-ambient);
-}
 
 /* 内容纸面：比页面底色亮一级，用于正文与外层卡片 */
 .paper-sheet {
@@ -68,7 +47,7 @@
   background: transparent;
 }
 
-@media (min-width: 40rem) {
+@media (width >= 40rem) {
   .reading-sheet {
     padding: var(--pad-paper-block-start) var(--pad-paper-inline) var(--pad-paper-block-end);
     background-color: var(--reading-surface);

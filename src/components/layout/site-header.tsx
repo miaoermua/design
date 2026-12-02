@@ -102,7 +102,7 @@ export async function SiteHeader({ identity }: { identity: SiteIdentity | null }
 
     branches['/pages'] = {
       // 没有 entryLabel：独立页面没有索引页，抽屉里不画「全部页面」那一行。
-      // 子项就是全部可去的目的地，各自指向 `/pages/:slug`（about 特例走 `/about`）。
+      // 子项就是全部可去的目的地，各自指向 `/pages/:slug`。
       emptyLabel: 'nav.noPages',
       errorLabel: 'nav.pagesUnavailable',
       status: pages.status === 'rejected' ? 'error' : items.length > 0 ? 'ok' : 'empty',

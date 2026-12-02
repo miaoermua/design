@@ -67,10 +67,10 @@ describe('前置：单位解析', () => {
 
   it('Token 取真实值；clamp 取下限（窄屏最保守）', () => {
     expect(tokenFontSizePx('--text-caption')).toBe(13)
-    expect(tokenFontSizePx('--text-meta')).toBe(12)
+    expect(tokenFontSizePx('--text-meta')).toBe(13)
     expect(tokenFontSizePx('--text-body')).toBe(17)
-    // display 是 clamp(2.125rem, …, 3.25rem) → 取 2.125rem = 34
-    expect(tokenFontSizePx('--text-display')).toBe(34)
+    // display 是 clamp(2.25rem, …, 3.5rem) → 取 2.25rem = 36
+    expect(tokenFontSizePx('--text-display')).toBe(36)
   })
 
   it('inherit / unset 被识别为「跟随父级」，不是可疑值', () => {

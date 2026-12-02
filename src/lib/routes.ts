@@ -5,10 +5,7 @@
  * v2 的文章详情路由是 /posts/:category/:slug，因此分类缺失的文章没有可访问地址。
  */
 
-export function articlePath(
-  categorySlug: string | null | undefined,
-  slug: string,
-): string | null {
+export function articlePath(categorySlug: string | null | undefined, slug: string): string | null {
   if (!categorySlug) return null
   return `/articles/${encodeURIComponent(categorySlug)}/${encodeURIComponent(slug)}`
 }
@@ -54,11 +51,10 @@ export function categoryPath(slug: string): string {
 /**
  * 独立页面详情。
  *
- * slug 为 `about` 时指向既有的 `/about`——那是主题的固定入口，
- * 避免同一个页面出现两个地址（也保证旧链接继续有效）。
+ * 所有独立页面（含 slug=about）都走同一条 `/pages/:slug`。旧地址 `/about`
+ * 由 next.config.ts 的 308 重定向到 `/pages/about`，外部链接与收藏继续有效。
  */
 export function pagePath(slug: string): string {
-  if (slug === 'about') return '/about'
   return `/pages/${encodeURIComponent(slug)}`
 }
 

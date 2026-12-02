@@ -45,7 +45,7 @@ export function ArchiveFilter({ active, label, labels }: ArchiveFilterProps) {
           href={buildHref(filter)}
           aria-current={active === filter ? 'page' : undefined}
           className={cn(
-            'text-small rounded-full px-3.5 py-1 transition-colors duration-[var(--duration-fast)]',
+            'text-small rounded-full px-4 py-1 transition-colors duration-[var(--duration-fast)]',
             active === filter
               ? 'bg-[var(--accent-wash)] text-[var(--accent-strong)]'
               : 'bg-[var(--surface-sunk)] text-[var(--text-secondary)] hover:text-[var(--text-heading)]',

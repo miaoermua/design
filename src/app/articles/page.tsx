@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Container } from '@/components/ui/container'
 import { EmptyState } from '@/components/ui/empty-state'
-import { PageHeader } from '@/components/ui/page-header'
+import { INDEX_CONTENT_OFFSET, IndexPageHeader } from '@/components/ui/index-grid'
 import { Pagination } from '@/components/ui/pagination'
 import { LIST_PAGE_SIZE } from '@/core/config/site'
 import { requireFeature } from '@/core/registry/guard'
@@ -11,6 +11,7 @@ import { t, tf } from '@/lib/i18n/dictionary'
 import { getLocale } from '@/lib/i18n/server'
 import { getSiteTimezone, listArticles } from '@/lib/api'
 import { pageHref } from '@/lib/routes'
+import { cn } from '@/lib/utils/cn'
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale()
@@ -20,6 +21,13 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
+/**
+ * 文章列表：编辑索引栅格的页头 + 内容列里的一条连续列表。
+ *
+ * 博文**不按年份分组**：文章是主题性的，读者按标题与摘要挑，不按「哪一年写的」挑；
+ * 年份只作为每行元信息里的日期出现。年份分组只留给日记（按天的时间流）与探索归档。
+ * 列表整体落在内容列（让出左轨），与页头标题、首页文章索引同一条左缘。
+ */
 interface ArticlesPageProps {
   searchParams: Promise<{ page?: string }>
 }
@@ -43,8 +51,10 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
 
   return (
     <Container>
-      <PageHeader
-        title={t(locale, 'articles.title')}
+      <IndexPageHeader
+        kicker={t(locale, 'articles.kicker')}
+        title={t(locale, 'articles.heading')}
+        description={t(locale, 'articles.description')}
         meta={
           <p className="meta">
             {tf(locale, 'meta.listSummary', {
@@ -57,7 +67,8 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
       />
 
       {result.items.length > 0 ? (
-        <div className="flex flex-col gap-4">
+        /* 行自带 py-6：首行去掉上内边距，让第一条标题与页头之间只隔页头自己的留白 */
+        <div className={cn('flex flex-col [&>article:first-child]:pt-0', INDEX_CONTENT_OFFSET)}>
           {result.items.map((article) => (
             <ArticleRow
               key={article.id}
@@ -82,6 +93,7 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
       <Pagination
         pagination={result.pagination}
         locale={locale}
+        className={cn('mt-16', INDEX_CONTENT_OFFSET)}
         buildHref={(target) => pageHref('/articles', target)}
       />
     </Container>

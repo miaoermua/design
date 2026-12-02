@@ -1,5 +1,11 @@
 import Link from 'next/link'
 import { EmptyState } from '@/components/ui/empty-state'
+import {
+  INDEX_CONTENT_OFFSET,
+  INDEX_RULE,
+  IndexRailLabel,
+  IndexSection,
+} from '@/components/ui/index-grid'
 import type { Article, Diary } from '@/lib/api'
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config'
 import { t, tf, type MessageKey } from '@/lib/i18n/dictionary'
@@ -125,66 +131,80 @@ export function ArchiveSection({
     )
   }
 
+  /*
+   * 编辑索引栅格：年份落左轨（≥lg 吸顶，下方一行「N 篇」），月份 + 条目落内容列。
+   * 与日记列表的「日期落左轨」是同一套版式；年份之间用 INDEX_RULE 分隔。
+   * 年份快速索引放在内容列顶部，与左轨对齐线一致。
+   */
   return (
     <>
-      <p className="meta">{tf(locale, 'archive.summary', { total, years: years.length })}</p>
-
-      {years.length > 1 ? (
-        <nav
-          aria-label={t(locale, 'archive.yearIndex')}
-          className="meta mt-4 flex flex-wrap gap-x-5 gap-y-2"
-        >
-          {years.map((group) => (
-            <a key={group.year} href={`#${idPrefix}-${group.year}`} className="link-quiet">
-              {group.year}（{group.count}）
-            </a>
-          ))}
-        </nav>
-      ) : null}
+      <div className={INDEX_CONTENT_OFFSET}>
+        <p className="meta">{tf(locale, 'archive.summary', { total, years: years.length })}</p>
+        {years.length > 1 ? (
+          <nav
+            aria-label={t(locale, 'archive.yearIndex')}
+            className="meta mt-3 flex flex-wrap gap-x-5 gap-y-2"
+          >
+            {years.map((group) => (
+              <a key={group.year} href={`#${idPrefix}-${group.year}`} className="link-quiet">
+                {group.year}（{group.count}）
+              </a>
+            ))}
+          </nav>
+        ) : null}
+      </div>
 
       {years.map((group, yearIndex) => (
-        <section
+        <div
           key={group.year}
           id={`${idPrefix}-${group.year}`}
-          className={cn(
-            'scroll-mt-28',
-            yearIndex === 0
-              ? 'pt-10'
-              : 'mt-10 border-t border-dashed border-[var(--edge-strong)] pt-8',
-          )}
+          className={cn('scroll-mt-28', yearIndex === 0 ? 'mt-12' : INDEX_RULE)}
         >
-          <h3 className="font-serif text-[1.75rem] leading-none text-[var(--text-heading)]">
-            {group.year}
-          </h3>
-
-          {group.months.map((month) => (
-            <div key={month.key} className="mt-6 grid gap-3 sm:grid-cols-[5.5rem_1fr] sm:gap-7">
-              <p className="meta">{month.label}</p>
-              <ul className="flex flex-col gap-2.5">
-                {month.entries.map((entry) => (
-                  <li key={entry.key} className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <time className="meta tabular-nums" dateTime={entry.date}>
-                      {entry.day}
-                    </time>
-                    <span className="text-meta text-[var(--text-secondary)]">
-                      {t(locale, entry.kind)}
-                    </span>
-                    {entry.href ? (
-                      <Link
-                        href={entry.href}
-                        className="link-quiet text-body font-serif leading-[1.5]"
-                      >
-                        {entry.title}
-                      </Link>
-                    ) : (
-                      <span className="text-body font-serif">{entry.title}</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
+          <IndexSection
+            stickyRail
+            aria-labelledby={`${idPrefix}-${group.year}-label`}
+            rail={
+              <IndexRailLabel
+                id={`${idPrefix}-${group.year}-label`}
+                title={group.year}
+                sub={tf(locale, 'archive.yearCount', { count: group.count })}
+              />
+            }
+          >
+            <div className="flex flex-col gap-8">
+              {group.months.map((month) => (
+                <div
+                  key={month.key}
+                  className="grid gap-2 sm:grid-cols-[4rem_minmax(0,1fr)] sm:gap-6"
+                >
+                  <p className="meta pt-1">{month.label}</p>
+                  <ul className="flex flex-col gap-2">
+                    {month.entries.map((entry) => (
+                      <li key={entry.key} className="flex items-baseline gap-3">
+                        <time className="meta w-6 shrink-0 tabular-nums" dateTime={entry.date}>
+                          {entry.day}
+                        </time>
+                        <span className="min-w-0 flex-1">
+                          {entry.href ? (
+                            <Link
+                              href={entry.href}
+                              className="link-quiet text-[var(--text-heading)]"
+                            >
+                              {entry.title}
+                            </Link>
+                          ) : (
+                            <span className="text-[var(--text-heading)]">{entry.title}</span>
+                          )}
+                        </span>
+                        <span className="meta shrink-0">{t(locale, entry.kind)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </div>
-          ))}
-        </section>
+          </IndexSection>
+        </div>
       ))}
     </>
   )
@@ -215,13 +235,13 @@ export function TagCluster({ tags, className }: TagClusterProps) {
           <Link
             href={`/tags/${encodeURIComponent(tag.name)}`}
             className={cn(
-              'link-quiet font-serif leading-[1.4] text-[var(--text-heading)]',
+              'link-quiet font-sans leading-[1.4] text-[var(--text-heading)]',
               tagSizeClass(tag.count, maxCount),
             )}
           >
             #{tag.name}
             {tag.count !== null ? (
-              <span className="text-meta ml-1.5 align-middle text-[var(--text-secondary)] tabular-nums">
+              <span className="text-meta ml-2 align-middle text-[var(--text-secondary)] tabular-nums">
                 {tag.count}
               </span>
             ) : null}

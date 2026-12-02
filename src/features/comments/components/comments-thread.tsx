@@ -174,7 +174,7 @@ export function CommentsThread({ refId, timeZone, allowGuest, initial }: Comment
                 type="button"
                 onClick={() => changeSort(item.value)}
                 aria-pressed={sort === item.value}
-                className="comments__sort-button"
+                className="folio-btn folio-btn--ghost folio-btn--sm"
               >
                 {t(locale, item.labelKey)}
               </button>

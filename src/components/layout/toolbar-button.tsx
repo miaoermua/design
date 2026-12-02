@@ -55,7 +55,7 @@ export function ToolbarButton({
       <span
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute top-1/2 right-[calc(100%+0.5rem)] z-10 -translate-y-1/2',
+          'pointer-events-none absolute top-1/2 right-[calc(100%+0.5rem)] z-[var(--z-sticky)] -translate-y-1/2',
           'hidden rounded-[var(--radius-xs)] border border-[var(--edge)] whitespace-nowrap',
           'text-meta bg-[var(--surface-raised)] px-2 py-1 text-[var(--text-secondary)]',
           'shadow-[var(--shadow-pop)]',
@@ -72,13 +72,13 @@ export function ToolbarButton({
 /**
  * 工具组容器：三个格子竖排在玻璃胶囊里。
  *
- * `relative z-[1]` 是必须的：玻璃层是 `inset: 0` 的定位元素，会盖住同一
+ * `relative z-[var(--z-sticky)]` 是必须的：玻璃层是 `inset: 0` 的定位元素，会盖住同一
  * 层叠上下文里未定位的内容，按钮必须抬到它上面才点得到。
  */
 export function ToolbarGroup({ children, label }: { children: ReactNode; label: string }) {
   return (
     <div
-      className="relative z-[1] flex flex-col items-center gap-1"
+      className="relative z-[var(--z-sticky)] flex flex-col items-center gap-1"
       role="group"
       aria-label={label}
     >

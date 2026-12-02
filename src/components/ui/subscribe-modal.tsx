@@ -5,7 +5,7 @@ import Link from 'next/link'
 import type { SubscribeType } from '@/lib/api/contracts/v2/interaction'
 import type { SubscribeChannel } from '@/features/interactions'
 import { SocialIcon } from '@/components/ui/social-icon'
-import { Dialog, DialogClose } from '@/components/ui/dialog'
+import { Dialog, DialogHeader } from '@/components/ui/dialog'
 import { useLocale } from '@/lib/i18n/client'
 import type { Locale } from '@/lib/i18n/config'
 import { t, type MessageKey } from '@/lib/i18n/dictionary'
@@ -63,21 +63,19 @@ export function SubscribeModal({
       labelledBy={titleId}
       onClose={onClose}
       returnFocusRef={returnFocusRef}
+      size="sm"
       className="subscribe-modal"
     >
-      {/* 头部 */}
-      <div className="subscribe-modal__head">
-        <div>
-          <h2 id={titleId} className="subscribe-modal__title">
-            {t(locale, 'subscribe.heading')}
-          </h2>
-          <p className="subscribe-modal__intro">{t(locale, 'subscribe.intro')}</p>
-        </div>
-        <DialogClose label={t(locale, 'subscribe.close')} onClose={onClose} />
-      </div>
+      <DialogHeader
+        titleId={titleId}
+        title={t(locale, 'subscribe.heading')}
+        intro={t(locale, 'subscribe.intro')}
+        closeLabel={t(locale, 'subscribe.close')}
+        onClose={onClose}
+      />
 
-      {/* 内容区：可滚动 */}
-      <div className="subscribe-modal__body">
+      {/* 内容区：唯一的滚动区 */}
+      <div className="folio-dialog__body">
         {/* ── 邮件订阅 ── */}
         {types.length > 0 ? <EmailSection types={types} locale={locale} /> : null}
 
@@ -140,8 +138,8 @@ function EmailSection({ types, locale }: { types: SubscribeType[]; locale: Local
   )
 
   return (
-    <section className="subscribe-modal__section">
-      <p className="subscribe-modal__section-label">{t(locale, 'subscribe.emailLabel')}</p>
+    <section className="folio-dialog__section">
+      <p className="folio-dialog__label">{t(locale, 'subscribe.emailLabel')}</p>
       <form onSubmit={handleSubmit}>
         <label htmlFor={`${formId}-email`} className="sr-only">
           {t(locale, 'subscribe.emailPlaceholder')}
@@ -154,7 +152,7 @@ function EmailSection({ types, locale }: { types: SubscribeType[]; locale: Local
           autoComplete="off"
           placeholder="name@example.com"
           disabled={status === 'sent'}
-          className="subscribe-modal__input"
+          className="folio-input mt-2"
         />
 
         <fieldset className="subscribe-modal__types">
@@ -175,7 +173,7 @@ function EmailSection({ types, locale }: { types: SubscribeType[]; locale: Local
         <button
           type="submit"
           disabled={status === 'submitting' || status === 'sent'}
-          className="subscribe-modal__submit"
+          className="folio-btn folio-btn--primary mt-3 w-full"
         >
           {status === 'submitting'
             ? t(locale, 'subscribe.sending')
@@ -204,8 +202,8 @@ function EmailSection({ types, locale }: { types: SubscribeType[]; locale: Local
 
 function RssSection({ locale }: { locale: Locale }) {
   return (
-    <section className="subscribe-modal__section">
-      <p className="subscribe-modal__section-label">{t(locale, 'subscribe.rssTitle')}</p>
+    <section className="folio-dialog__section">
+      <p className="folio-dialog__label">{t(locale, 'subscribe.rssTitle')}</p>
       <Link
         href="/feed"
         target="_blank"
@@ -215,7 +213,7 @@ function RssSection({ locale }: { locale: Locale }) {
         /feed
         <span aria-hidden="true">↗</span>
       </Link>
-      <p className="subscribe-modal__hint">{t(locale, 'subscribe.rssHint')}</p>
+      <p className="folio-dialog__hint">{t(locale, 'subscribe.rssHint')}</p>
     </section>
   )
 }
@@ -261,21 +259,18 @@ function NotifySection({ locale }: { locale: Locale }) {
   const disabled = state === 'blocked' || state === 'unsupported'
 
   return (
-    <section className="subscribe-modal__section">
+    <section className="folio-dialog__section">
       <div className="subscribe-modal__notify-row">
         <div className="subscribe-modal__notify-info">
-          <p className="subscribe-modal__section-label">{t(locale, 'subscribe.notifyTitle')}</p>
-          <p className="subscribe-modal__hint">{t(locale, 'subscribe.notifyHint')}</p>
+          <p className="folio-dialog__label">{t(locale, 'subscribe.notifyTitle')}</p>
+          <p className="folio-dialog__hint">{t(locale, 'subscribe.notifyHint')}</p>
         </div>
         <button
           type="button"
           onClick={handleToggle}
           disabled={disabled}
           aria-pressed={state === 'on'}
-          className={cn(
-            'subscribe-modal__notify-toggle',
-            state === 'on' && 'subscribe-modal__notify-toggle--on',
-          )}
+          className="folio-btn folio-btn--secondary folio-btn--sm shrink-0"
         >
           {stateLabel}
         </button>
@@ -288,8 +283,8 @@ function NotifySection({ locale }: { locale: Locale }) {
 
 function ChannelSection({ channels, locale }: { channels: SubscribeChannel[]; locale: Locale }) {
   return (
-    <section className="subscribe-modal__section">
-      <p className="subscribe-modal__section-label">{t(locale, 'subscribe.channelsLabel')}</p>
+    <section className="folio-dialog__section">
+      <p className="folio-dialog__label">{t(locale, 'subscribe.channelsLabel')}</p>
       <ul className="subscribe-modal__channels">
         {channels.map((channel) => (
           <li key={channel.id}>
@@ -309,7 +304,7 @@ function ChannelSection({ channels, locale }: { channels: SubscribeChannel[]; lo
           </li>
         ))}
       </ul>
-      <p className="subscribe-modal__hint">{t(locale, 'subscribe.channelNote')}</p>
+      <p className="folio-dialog__hint">{t(locale, 'subscribe.channelNote')}</p>
     </section>
   )
 }

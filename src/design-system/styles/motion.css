@@ -90,7 +90,7 @@
   opacity: 0;
   animation: char-rise 0.4s var(--ease-out-soft) both;
   /* --char-index 由内联 style 注入，实现逐字错峰 */
-  animation-delay: calc(var(--char-index, 0) * 50ms);
+  animation-delay: calc(var(--char-index, 0) * var(--stagger-char));
 }
 
 .hero-block-rise {

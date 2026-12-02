@@ -64,7 +64,7 @@ export function StatusCapsule({ locale = DEFAULT_LOCALE }: StatusCapsuleProps) {
       onPointerCancel={() => {
         pointerStartX.current = null
       }}
-      className="pointer-events-auto flex max-w-full cursor-grab touch-pan-y select-none items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--edge)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--text-secondary)] shadow-[var(--shadow-raise)] active:cursor-grabbing"
+      className="pointer-events-auto flex max-w-full cursor-grab touch-pan-y items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--edge)] bg-[var(--surface-raised)] px-3 py-2 text-[var(--text-secondary)] shadow-[var(--shadow-raise)] select-none active:cursor-grabbing"
     >
       <span
         aria-hidden="true"

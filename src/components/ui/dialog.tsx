@@ -44,7 +44,9 @@ export interface DialogProps {
   describedBy?: string
   onClose: () => void
   children: ReactNode
-  /** 面板附加类（宽度、高度、滚动等尺寸约束由使用方决定） */
+  /** 面板宽度档：sm 26rem（订阅）/ md 34rem（表单）/ lg 46rem（长内容）。默认 md */
+  size?: 'sm' | 'md' | 'lg'
+  /** 面板附加类：只放该窗口特有的布局，外观由 controls.css 的结构件提供 */
   className?: string
   /** 点击遮罩是否关闭；默认 true */
   closeOnBackdrop?: boolean
@@ -61,6 +63,7 @@ export function Dialog({
   describedBy,
   onClose,
   children,
+  size = 'md',
   className,
   closeOnBackdrop = true,
   returnFocusRef,
@@ -156,7 +159,9 @@ export function Dialog({
           aria-describedby={describedBy}
           tabIndex={-1}
           onKeyDown={trapFocus}
-          className={className ? `folio-dialog__panel ${className}` : 'folio-dialog__panel'}
+          className={['folio-dialog__panel', `folio-dialog__panel--${size}`, className]
+            .filter(Boolean)
+            .join(' ')}
         >
           {children}
         </div>
@@ -172,5 +177,43 @@ export function DialogClose({ label, onClose }: { label: string; onClose: () => 
     <button type="button" className="folio-dialog__close" aria-label={label} onClick={onClose}>
       <MingCuteIcon name="mingcute:close-line" />
     </button>
+  )
+}
+/**
+ * 二级窗口的标准头部：标题 + 可选说明 + 关闭按钮。
+ *
+ * 所有窗口共用这一个头部，标题字号（--text-rowtitle）、说明字号（--text-caption）、
+ * 内边距与分隔线都由 controls.css 统一。`titleId` / `introId` 由调用方生成并同时
+ * 传给 `Dialog` 的 labelledBy / describedBy，保证可访问名称与可见标题是同一段文字。
+ */
+export function DialogHeader({
+  titleId,
+  title,
+  intro,
+  introId,
+  closeLabel,
+  onClose,
+}: {
+  titleId: string
+  title: ReactNode
+  intro?: ReactNode
+  introId?: string
+  closeLabel: string
+  onClose: () => void
+}) {
+  return (
+    <header className="folio-dialog__head">
+      <div className="min-w-0">
+        <h2 id={titleId} className="folio-dialog__title">
+          {title}
+        </h2>
+        {intro ? (
+          <p id={introId} className="folio-dialog__intro">
+            {intro}
+          </p>
+        ) : null}
+      </div>
+      <DialogClose label={closeLabel} onClose={onClose} />
+    </header>
   )
 }

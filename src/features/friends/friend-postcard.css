@@ -195,7 +195,7 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  border-radius: 1px;
+  border-radius: var(--radius-xs);
   /* 亮色下是比卡面略亮一档的暖白纸边；暗色在下面用 data-theme 覆盖，
      两种主题都靠纸色差读出齿孔，组件层不出现色值字面量 */
   background-color: color-mix(in oklab, var(--surface-lift) 88%, var(--surface-raised));
@@ -213,7 +213,7 @@
   inset: 0.25rem;
   z-index: 1;
   overflow: hidden;
-  border-radius: 1px;
+  border-radius: var(--radius-xs);
   background-color: var(--surface-sunk);
 }
 
@@ -319,7 +319,7 @@
   min-width: 0;
   flex-direction: column;
   justify-content: center;
-  gap: 0.375rem;
+  gap: 0.5rem;
 }
 
 /* 站点名称：衬线 + 字重 500，字号 16px（1rem）、行高沿用 H3 的 1.5。
@@ -451,7 +451,7 @@
    圆底 150 越过卡底 10px 被裁掉（桌面那套「压出纸边」在手机上保留）。
    圆心 (212, 116) 与主头像圆心 (254, 48) 相距 √(42² + 68²) ≈ 79.9px，
    大于 32 + 34 = 66，只压模糊底不盖主图。 */
-@media (max-width: 43.75rem) {
+@media (width < 43.75rem) {
   .friend-postcard {
     --pc-pad: 0.875rem;
     --pc-pad-block: 0.375rem;
