@@ -98,6 +98,7 @@ export const HERO_TEMPLATE_CLASS_MAX = 256
 export const HERO_DESCRIPTION_MAX = 256
 
 export const DEFAULT_THEME_CONFIG: ThemeConfig = {
+  site: { favicon: null },
   footer: {
     since: null,
     icp: { enabled: false, label: null, url: null },

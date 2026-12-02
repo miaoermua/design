@@ -15,6 +15,17 @@
  * 所有字段都是可选的：Snippet 缺失、字段缺失、字段非法，都退化为默认值。
  */
 
+/**
+ * 站点级配置。
+ *
+ * `favicon` 与 Kami 的 `site.favicon` 同形：可以是 http(s) 绝对地址
+ * （例：`https://cdn.example.com/logo/favicon.ico`），也可以是站内根路径
+ * （例：`/favicon.svg`）。null 表示未配置，退回 theme 自带的 `icon.svg`。
+ */
+export interface ThemeSite {
+  favicon: string | null
+}
+
 export interface ThemeIcp {
   enabled: boolean
   label: string | null
@@ -223,6 +234,7 @@ export interface ThemeDonate {
 }
 
 export interface ThemeConfig {
+  site: ThemeSite
   footer: ThemeFooter
   social: ThemeSocial
   custom: ThemeCustom

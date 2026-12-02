@@ -33,11 +33,21 @@ import { loadSiteContext, siteBaseUrl, siteDescription, siteTitle } from '@/lib/
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [{ identity }, locale] = await Promise.all([loadSiteContext(), getLocale()])
+  const [{ identity }, locale, theme] = await Promise.all([
+    loadSiteContext(),
+    getLocale(),
+    getThemeConfig(),
+  ])
   const title = siteTitle(identity)
   const description = siteDescription(identity)
   const base = siteBaseUrl(identity)
-  const icon = identity?.icon ?? undefined
+  /*
+   * favicon 优先级：theme snippet 的 `site.favicon` > 后端 seo.icon > 不设置。
+   * 不设置时 Next 会自动用 `src/app/icon.svg`（见该文件的 file convention）。
+   * 两者都来自远端配置，可能带查询串，因此先收窄为非空字符串再输出——
+   * 空串（线上 seo.icon 实测就是 ""）不能进 metadata，否则浏览器拿到空 href。
+   */
+  const icon = theme.site.favicon || identity?.icon || undefined
 
   return {
     ...(base ? { metadataBase: base } : {}),

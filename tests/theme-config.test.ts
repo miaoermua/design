@@ -15,6 +15,7 @@ import {
   parseFooter,
   parseHomepage,
   parseThemeConfig,
+  safeFaviconUrl,
   safeHttpUrl,
 } from '@/core/config/theme'
 
@@ -35,6 +36,56 @@ describe('Theme：safeHttpUrl', () => {
     expect(safeHttpUrl('not a url')).toBeNull()
     expect(safeHttpUrl(42)).toBeNull()
     expect(safeHttpUrl(null)).toBeNull()
+  })
+})
+
+describe('Theme：safeFaviconUrl', () => {
+  it('接受 http(s) 绝对地址并归一化', () => {
+    expect(safeFaviconUrl('https://cdn.example.com/logo/favicon.ico')).toBe(
+      'https://cdn.example.com/logo/favicon.ico',
+    )
+    expect(safeFaviconUrl('http://example.com/favicon.svg')).toBe('http://example.com/favicon.svg')
+    expect(safeFaviconUrl('  https://example.com/favicon.svg  ')).toBe(
+      'https://example.com/favicon.svg',
+    )
+  })
+
+  it('接受站内根路径（Kami 的 site.favicon 默认形态）', () => {
+    expect(safeFaviconUrl('/favicon.svg')).toBe('/favicon.svg')
+    expect(safeFaviconUrl('/logo/favicon.ico')).toBe('/logo/favicon.ico')
+  })
+
+  it('拒绝协议相对、伪协议、相对路径与非字符串', () => {
+    expect(safeFaviconUrl('//evil.example/x.ico')).toBeNull()
+    expect(safeFaviconUrl('javascript:alert(1)')).toBeNull()
+    expect(safeFaviconUrl('data:image/svg+xml,<svg/>')).toBeNull()
+    expect(safeFaviconUrl('ftp://example.com/favicon.ico')).toBeNull()
+    // 不带 / 的相对路径在嵌套路由下会解析错位置
+    expect(safeFaviconUrl('favicon.svg')).toBeNull()
+    expect(safeFaviconUrl('')).toBeNull()
+    expect(safeFaviconUrl(42)).toBeNull()
+    expect(safeFaviconUrl(null)).toBeNull()
+  })
+})
+
+describe('Theme：site.favicon', () => {
+  it('parseThemeConfig 解析 site.favicon，与 Kami 的 site.favicon 同形', () => {
+    const config = parseThemeConfig({ site: { favicon: 'https://cdn.example.com/favicon.ico' } })
+    expect(config.site.favicon).toBe('https://cdn.example.com/favicon.ico')
+  })
+
+  it('未配置时 favicon 为 null，由调用方退回默认 icon.svg', () => {
+    expect(parseThemeConfig({}).site.favicon).toBeNull()
+    expect(DEFAULT_THEME_CONFIG.site.favicon).toBeNull()
+  })
+
+  it('非法 favicon 降级为 null，不影响其它配置', () => {
+    const config = parseThemeConfig({
+      site: { favicon: 'javascript:alert(1)' },
+      footer: { since: 2021 },
+    })
+    expect(config.site.favicon).toBeNull()
+    expect(config.footer.since).toBe(2021)
   })
 })
 

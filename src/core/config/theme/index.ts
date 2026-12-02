@@ -22,6 +22,7 @@ export {
   parseFooter,
   parseHomepage,
   parseDonateQrcodes,
+  safeFaviconUrl,
   safeHttpUrl,
   safeNavHref,
 } from './parser'
@@ -81,6 +82,7 @@ export type {
   ThemeHomepageMoreItem,
   ThemeHomepageSection,
   ThemeIcp,
+  ThemeSite,
   ThemeSocial,
   ThemeSocialIcon,
   ThemeSocialItem,

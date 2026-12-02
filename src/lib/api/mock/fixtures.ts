@@ -552,6 +552,8 @@ export const mockPages: V2PageRow[] = [
  * 让离线预览能验证 Footer 链接、ICP、Social 顺序、首页数量、Donate 与自定义 CSS。
  */
 export const mockThemeSnippet: Record<string, unknown> = {
+  // 与线上 theme snippet 同形：site.favicon 指向站点 CDN 的真实图标
+  site: { favicon: 'https://cdn.miaoer.net/logo/favicon.ico' },
   footer: {
     since: 2021,
     linkSections: [

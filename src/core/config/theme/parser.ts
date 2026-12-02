@@ -108,6 +108,39 @@ export function safeHttpUrl(value: unknown): string | null {
   }
 }
 
+/* ── site ──────────────────────────────────────────────────── */
+
+/**
+ * favicon 地址校验。
+ *
+ * 与 `safeHttpUrl` 不同，这里额外接受站内根路径（`/favicon.svg`）——这是 Kami
+ * `site.favicon` 的默认值形态。仍然拒绝：
+ *   - 协议相对 `//host`：会继承当前协议，多域名部署下指向意外主机；
+ *   - `javascript:` / `data:` 等伪协议：favicon 里没有任何合法用途；
+ *   - 相对路径 `favicon.svg`（不带 `/`）：在嵌套路由下会解析到错误路径。
+ */
+export function safeFaviconUrl(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const trimmed = value.trim()
+  if (!trimmed) return null
+  if (trimmed.startsWith('//')) return null
+  if (/^[a-z][a-z\d+.-]*:/i.test(trimmed)) {
+    try {
+      const url = new URL(trimmed)
+      if (url.protocol === 'http:' || url.protocol === 'https:') return url.toString()
+    } catch {
+      return null
+    }
+    return null
+  }
+  if (trimmed.startsWith('/')) return trimmed
+  return null
+}
+
+function parseSite(value: unknown): { favicon: string | null } {
+  return { favicon: safeFaviconUrl(record(value).favicon) }
+}
+
 /* ── footer ─────────────────────────────────────────────────── */
 
 function parseSince(value: unknown, currentYear: number): number | null {
@@ -467,6 +500,7 @@ export function parseThemeConfig(
   if (!isRecord(input)) return fallback
 
   return {
+    site: parseSite(input.site),
     footer: parseFooter(input.footer, currentYear),
     social: parseSocial(input.social),
     custom: parseCustom(input.custom),
