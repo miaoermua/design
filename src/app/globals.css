@@ -599,10 +599,6 @@
   right: 0;
 }
 
-.nav-quick__list > li.nav-flyout:last-child > .nav-flyout__panel > .nav-flyout__card {
-  min-width: 9.5rem;
-}
-
 .nav-flyout__card {
   min-width: 12.5rem;
   max-width: 18rem;
@@ -644,6 +640,10 @@
 @media (width >= 48rem) {
   .nav-flyout {
     display: flex;
+  }
+
+  .nav-flyout__card {
+    min-width: 9.5rem;
   }
 }
 

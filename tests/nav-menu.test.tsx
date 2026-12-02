@@ -318,6 +318,9 @@ describe('桌面悬停下拉：也是同一棵树的另一种展示', () => {
       /@media \(width < 48rem\) \{[\s\S]*?\.nav-flyout__panel \{[\s\S]*?display: none/,
     )
     expect(css).toMatch(/@media \(width >= 48rem\) \{[\s\S]*?\.nav-flyout \{[\s\S]*?display: flex/)
+    expect(css).toMatch(
+      /@media \(width >= 48rem\) \{\s*\.nav-flyout \{[^}]*\}\s*\.nav-flyout__card \{\s*min-width: 9\.5rem;/,
+    )
     // 键盘可达：焦点进入时同样展开
     expect(css).toContain(':focus-within > .nav-flyout__panel')
     // 顶栏不再有箭头图标
