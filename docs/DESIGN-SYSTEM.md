@@ -328,8 +328,8 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | 页边距    | `--spacing-gutter`        | `clamp(1.25rem, 0.189rem + 4.528vw, 2rem)` | 页面左右           |
 | 区块间距  | `--spacing-section`       | `var(--space-11)`                 | 区块之间                 |
 | 区块内部  | `--spacing-stack`         | `var(--space-6)`                  | 标题与内容之间           |
-| 正文      | `--measure-post`          | 52rem                             | 文章正文（≈49 汉字/行）  |
-| 日记      | `--measure-note`          | 44rem                             | 日记正文（≈41 汉字/行）  |
+| 正文      | `--measure-post`          | `clamp(44rem, 31.2rem + 16vw, 50rem)` | 文章正文，流式 704–800px（≈41–47 汉字/行） |
+| 日记      | `--measure-note`          | 40rem                             | 日记正文（≈37 汉字/行），稳定不随宽屏扩展 |
 | 导语      | `--measure-copy`          | 48rem                             | 导语 / 摘要 / 说明       |
 | 目录轨    | `--rail-toc`              | 13rem                             | 文章/日记目录轨          |
 | 标签轨    | `--rail-home`             | 11rem                             | 索引页标签轨             |
@@ -470,7 +470,7 @@ Frost 的去向：`--color-frost` 不再以 RGB 三元组形式服务玻璃 tint
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | `display: none`       | `.site-nav`、`.site-nav-spacer`、`.toolbar-dock`、`.reading-aside`、`.reading-inline`、`.search-panel`、`.nav-panel`、`.nav-flyout`、`.comments`、`footer`、`.paper-grain`、`.paper-ambient` | 固定定位的导航会盖住每页顶部；占位块必须跟着隐藏，否则每页空一条导航的高度 |
 | 去底去边去影          | `.reading-sheet`                                                                                                                                                                             | 屏幕上的白纸 + 发丝边在纸上是灰框                                          |
-| `max-width: none`     | `.prose`、`main`                                                                                                                                                                             | 704px 的固定行宽在 A4 上是浪费                                             |
+| `max-width: none`     | `.prose`、`main`                                                                                                                                                                             | 屏幕版心的行宽约束在 A4 上是浪费                                           |
 | `break-inside: avoid` | `figure` / `blockquote` / `.md-callout` / `.md-banner`                                                                                                                                       | 图与图注不该被拆到两页                                                     |
 | `break-inside: auto`  | `pre` / `table`                                                                                                                                                                              | 长代码与宽表**允许**跨页，强行不拆会切掉内容                               |
 | 不展开 URL            | `a`                                                                                                                                                                                          | 中文排版里「正文 + 括号里的长 URL」比省略更难读                            |

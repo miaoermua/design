@@ -147,8 +147,9 @@
   --spacing-stack: var(--space-6);
 
   /* ══ 5. 版心 ════════════════════════════════════════════════════ */
-  --measure-post: 52rem; /* 832px · 文章正文 */
-  --measure-note: 44rem; /* 704px · 日记正文 */
+  /* 文章流式版心：随视口在 704–800px 间扩展（1440≈710 / 1600≈753 / 1920≈787），不另设断点 */
+  --measure-post: clamp(44rem, 31.2rem + 16vw, 50rem); /* 704–800px · 文章正文 */
+  --measure-note: 40rem; /* 640px · 日记正文，保持稳定不随宽屏扩展 */
   --measure-copy: 48rem; /* 768px · 导语 / 摘要 / 说明 */
   --rail-toc: 13rem; /* 208px · 目录轨 */
   --rail-home: 11rem; /* 176px · 索引页标签轨 */
