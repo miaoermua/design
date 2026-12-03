@@ -28,7 +28,7 @@ vi.mock('@/components/layout/use-header-scroll', () => ({
 }))
 
 import { SiteHeaderClient } from '@/components/layout/site-header-client'
-import { ArticleSearchTrigger } from '@/features/articles/components/article-search-trigger'
+import { SearchTrigger } from '@/components/layout/search-trigger'
 import { ArticleSidebar } from '@/features/articles/components/article-sidebar'
 
 const messages = dictionary('zh-CN')
@@ -140,7 +140,7 @@ describe('搜索能力本身未受影响', () => {
 
   it('文章页入口打开同一个全局搜索弹窗，关闭后返回入口', async () => {
     renderHeader()
-    render(<ArticleSearchTrigger label="搜索" />)
+    render(<SearchTrigger label="搜索" />)
     const trigger = screen.getByRole('link', { name: '搜索' })
     expect(trigger.getAttribute('href')).toBe('/search')
     trigger.focus()

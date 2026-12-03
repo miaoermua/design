@@ -3,7 +3,7 @@
 import { MingCuteIcon } from '@/components/ui/mingcute-icon'
 import { OPEN_SEARCH_EVENT } from '@/lib/search-events'
 
-export function ArticleSearchTrigger({ label }: { label: string }) {
+export function SearchTrigger({ label }: { label: string }) {
   return (
     <a
       href="/search"

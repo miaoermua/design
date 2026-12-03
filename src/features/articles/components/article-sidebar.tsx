@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArticleSearchTrigger } from './article-search-trigger'
+import { SearchTrigger } from '@/components/layout/search-trigger'
 import type { Tag } from '@/lib/api'
 import type { Locale } from '@/lib/i18n/config'
 import { t } from '@/lib/i18n/dictionary'
@@ -29,7 +29,7 @@ export function ArticleSidebar({
       aria-label={t(locale, 'tags.sectionTags')}
       className="rounded-[var(--radius-md)] border border-[var(--edge)] bg-[var(--surface-raised)] p-5 sm:p-6"
     >
-      {searchEnabled ? <ArticleSearchTrigger label={t(locale, 'search.submit')} /> : null}
+      {searchEnabled ? <SearchTrigger label={t(locale, 'search.submit')} /> : null}
       {taxonomyEnabled && popularTags.length > 0 ? (
         <div className={searchEnabled ? 'mt-4 border-t border-[var(--edge)] pt-5' : undefined}>
           <h2 className="meta mb-3">{t(locale, 'tags.sectionTags')}</h2>
