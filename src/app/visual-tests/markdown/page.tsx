@@ -46,7 +46,7 @@ export default async function MarkdownVisualTestsPage() {
                 覆盖 Folio 实际支持的全部 Markdown
                 扩展。正文按「喵二」博客的题材重写过，仍是演示样张而不是站上文章，仅用于截图比对。
               </p>
-              <p className="meta mt-7 flex flex-wrap items-center gap-x-1 border-t border-dashed border-[var(--edge)] pt-4">
+              <p className="meta rounded-rule-top mt-7 flex flex-wrap items-center gap-x-1 border-t border-dashed border-[var(--edge)] pt-4">
                 <span>来源 src/visual-tests/fixtures/markdown-full.md</span>
                 <span className="meta-sep">{rendered.toc.length} 个目录项</span>
               </p>

@@ -43,10 +43,10 @@ export function ExploreTabs({ active, label, labels, archives, tags }: ExploreTa
 
   const tabClass = (isActive: boolean) =>
     cn(
-      'relative -mb-px border-b-2 pb-3 text-small transition-colors duration-[var(--duration-fast)]',
+      'relative -mb-px border-b-2 border-transparent pb-3 text-small transition-colors duration-[var(--duration-fast)] after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded-[var(--radius-full)] after:bg-[var(--accent)] after:content-[\'\']',
       isActive
-        ? 'border-[var(--accent)] text-[var(--text-heading)]'
-        : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-heading)]',
+        ? 'text-[var(--text-heading)]'
+        : 'text-[var(--text-secondary)] after:opacity-0 hover:text-[var(--text-heading)]',
     )
 
   return (
@@ -54,7 +54,7 @@ export function ExploreTabs({ active, label, labels, archives, tags }: ExploreTa
       <div
         role="tablist"
         aria-label={label}
-        className={cn('flex gap-7 border-b border-[var(--edge)]', INDEX_CONTENT_OFFSET)}
+        className={cn('rounded-rule-bottom flex gap-7 border-b border-[var(--edge)]', INDEX_CONTENT_OFFSET)}
       >
         <Link
           href={buildHref('archives')}

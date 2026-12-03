@@ -168,7 +168,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           <div className="mx-auto w-full max-w-[var(--measure-post)] min-w-0 xl:col-start-1 xl:row-start-1">
             <header className="pt-10 sm:pt-0">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <span aria-hidden="true" className="h-px w-7 shrink-0 bg-[var(--accent-line)]" />
+                <span aria-hidden="true" className="h-px w-7 shrink-0 rounded-[var(--radius-full)] bg-[var(--accent-line)]" />
                 <nav
                   aria-label={t(locale, 'article.breadcrumb')}
                   className="meta flex items-center gap-2"
@@ -223,7 +223,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
               {/* 元信息行：只留时间与阅读数据。喜欢 / 分享 / 订阅 / 赞赏在操作栏，
                   这里再放一个赞赏入口会让同一动作出现两次。 */}
-              <div className="meta mt-7 flex flex-wrap items-center gap-x-1 border-t border-dashed border-[var(--edge)] pt-4">
+              <div className="meta rounded-rule-top mt-7 flex flex-wrap items-center gap-x-1 border-t border-dashed border-[var(--edge)] pt-4">
                 <time dateTime={article.createdAt}>{formatDate(article.createdAt, timeZone)}</time>
                 {estimate ? (
                   <span className="meta-sep">
@@ -294,7 +294,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 <h3 className="text-small flex items-center gap-2 font-medium text-[var(--text-heading)]">
                   <span
                     aria-hidden="true"
-                    className="inline-block h-px w-5 bg-[var(--accent-line)]"
+                    className="inline-block h-px w-5 rounded-[var(--radius-full)] bg-[var(--accent-line)]"
                   />
                   <span>{t(locale, 'article.related')}</span>
                 </h3>
@@ -321,9 +321,9 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             ) : null}
 
             <div aria-hidden="true" className="mt-16 flex items-center justify-center gap-3">
-              <span className="h-px w-10 bg-[var(--edge)]" />
+              <span className="h-px w-10 rounded-[var(--radius-full)] bg-[var(--edge)]" />
               <span className="size-1.5 rotate-45 bg-[var(--accent-soft)]" />
-              <span className="h-px w-10 bg-[var(--edge)]" />
+              <span className="h-px w-10 rounded-[var(--radius-full)] bg-[var(--edge)]" />
             </div>
 
             <AiDisclosure disclosure={article.aiDisclosure} locale={locale} />
@@ -340,7 +340,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 showLicense={article.copyright}
               />
 
-              <div className="mt-10 flex items-center justify-between border-t border-dashed border-[var(--edge)] pt-6">
+              <div className="rounded-rule-top mt-10 flex items-center justify-between border-t border-dashed border-[var(--edge)] pt-6">
                 <Link
                   href="/articles"
                   className="link-quiet text-small text-[var(--text-secondary)]"

@@ -46,6 +46,7 @@
   display: block;
   width: 3.5rem;
   border-top: 1px dashed var(--edge-strong);
+  border-radius: var(--radius-full);
   margin-bottom: 0.73em;
 }
 
@@ -203,6 +204,7 @@
 .prose hr {
   border: 0;
   border-top: 1px dashed var(--edge-strong);
+  border-radius: var(--radius-full);
   margin-block: 3em;
 }
 

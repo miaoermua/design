@@ -77,7 +77,7 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
         ) : null}
 
         <section aria-label={t(locale, 'articles.title')} className="min-w-0 lg:col-start-1">
-          <p className="meta border-b border-[var(--edge)] pb-4">
+          <p className="meta rounded-rule-bottom border-b border-[var(--edge)] pb-4">
             {tf(locale, 'articles.count', { total })}
           </p>
           {result.items.length > 0 ? (

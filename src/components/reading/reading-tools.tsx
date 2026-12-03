@@ -80,7 +80,7 @@ export function ReadingInline({ items, targetId, locale = DEFAULT_LOCALE }: Read
     <div className="reading-inline mt-10 xl:hidden">
       <TocSync items={items} />
       {hasToc ? (
-        <details className="border-t border-dashed border-[var(--edge)] pt-4">
+        <details className="rounded-rule-top border-t border-dashed border-[var(--edge)] pt-4">
           <summary className="toc-summary meta flex cursor-pointer items-center justify-between gap-3 select-none">
             <span>{t(locale, 'toc.title')}</span>
             <span className="flex items-center gap-2">
@@ -95,7 +95,7 @@ export function ReadingInline({ items, targetId, locale = DEFAULT_LOCALE }: Read
           </div>
         </details>
       ) : (
-        <div className="flex justify-end border-t border-dashed border-[var(--edge)] pt-4">
+        <div className="rounded-rule-top flex justify-end border-t border-dashed border-[var(--edge)] pt-4">
           <ReadingProgressRing targetId={targetId} />
         </div>
       )}

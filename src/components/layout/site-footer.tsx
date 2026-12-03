@@ -44,7 +44,7 @@ export async function SiteFooter({ identity }: { identity: SiteIdentity | null }
   return (
     <footer
       className={cn(
-        'mt-[var(--spacing-section)] border-t border-[var(--edge)]',
+        'rounded-rule-top mt-[var(--spacing-section)] border-t border-[var(--edge)]',
         linkSections.length > 0 && 'site-footer--has-nav',
       )}
     >

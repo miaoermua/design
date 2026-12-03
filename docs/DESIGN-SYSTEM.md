@@ -348,7 +348,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | 兼容别名    | `--radius-xs`       | `var(--radius-sm)`                                                                                   | 旧消费者               |
 | 兼容别名    | `--radius-pill`     | `var(--radius-full)`                                                                                 | 旧消费者               |
 | 发丝边      | `--border-hairline` | 1px                                                                                                  | 纸面外框               |
-| 分隔线      | `--border-rule`     | 1px                                                                                                  | 区块分隔               |
+| 分隔线      | `--border-rule`     | 1px                                                                                                  | 区块分隔；端点使用 `--radius-full` |
 | 平面        | `--shadow-flat`     | `none`                                                                                               | 无阴影                 |
 | 抬起        | `--shadow-raised`   | `0 1px 2px rgb(var(--shadow-color) / 0.06), 0 8px 24px -12px rgb(var(--shadow-color) / 0.12)`        | 纸面抬起               |
 | 浮层        | `--shadow-overlay`  | `0 4px 12px rgb(var(--shadow-color) / 0.08), 0 24px 48px -16px rgb(var(--shadow-color) / 0.24)`       | 弹窗、下拉             |

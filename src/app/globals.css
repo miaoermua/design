@@ -155,6 +155,153 @@
 .rule-dashed {
   border: 0;
   border-top: var(--border-rule) dashed var(--edge-strong);
+  border-radius: var(--radius-full);
+}
+
+/* 将独立分隔边绘制为同尺寸的圆角线条，不改变内容容器的边框或布局。 */
+.rounded-rule-top,
+.rounded-rule-bottom,
+.md-details,
+.md-details[open] > .md-details__summary,
+.ai-summary__content,
+.ai-insights__rest,
+.comments__head,
+.comments__list > .comment:not(:first-child),
+.comment-composer--reply,
+.article-info,
+.friend-application,
+.folio-dialog__head,
+.folio-dialog__foot,
+.folio-dialog__section + .folio-dialog__section,
+.prose .footnotes,
+.nav-toc,
+.nav-section[data-has-toc='true'] {
+  position: relative;
+}
+
+.rounded-rule-top,
+.md-details,
+.ai-summary__content,
+.ai-insights__rest,
+.comments__list > .comment:not(:first-child),
+.comment-composer--reply,
+.article-info,
+.friend-application,
+.folio-dialog__foot,
+.folio-dialog__section + .folio-dialog__section,
+.prose .footnotes,
+.nav-toc,
+.nav-section[data-has-toc='true'] {
+  border-top-color: transparent;
+}
+
+.rounded-rule-top::before,
+.md-details::before,
+.ai-summary__content::before,
+.ai-insights__rest::before,
+.comments__list > .comment:not(:first-child)::before,
+.comment-composer--reply::before,
+.article-info::before,
+.friend-application::before,
+.folio-dialog__foot::before,
+.folio-dialog__section + .folio-dialog__section::before,
+.prose .footnotes::before,
+.nav-toc::before,
+.nav-section[data-has-toc='true']::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: calc(-1 * var(--border-rule));
+  height: var(--border-rule);
+  border-top: inherit;
+  border-top-color: var(--rounded-rule-color, var(--edge));
+  border-radius: var(--radius-full);
+  pointer-events: none;
+}
+
+.rounded-rule-bottom,
+.md-details,
+.md-details[open] > .md-details__summary,
+.comments__head,
+.folio-dialog__head {
+  border-bottom-color: transparent;
+}
+
+.rounded-rule-bottom::after,
+.md-details::after,
+.md-details[open] > .md-details__summary::after,
+.comments__head::after,
+.folio-dialog__head::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(-1 * var(--border-rule));
+  height: var(--border-rule);
+  border-bottom: inherit;
+  border-bottom-color: var(--rounded-rule-color, var(--edge));
+  border-radius: var(--radius-full);
+  pointer-events: none;
+}
+
+.rounded-rule-strong,
+.prose .footnotes,
+.nav-toc,
+.nav-section[data-has-toc='true'] {
+  --rounded-rule-color: var(--edge-strong);
+}
+
+.rounded-rule-list > :not(:last-child) {
+  position: relative;
+  border-bottom-color: transparent;
+}
+
+.rounded-rule-list > :not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(-1 * var(--border-rule));
+  height: var(--border-rule);
+  border-bottom: inherit;
+  border-bottom-color: var(--edge);
+  border-radius: var(--radius-full);
+  pointer-events: none;
+}
+
+.rounded-rule-left,
+.prose blockquote,
+.ai-gen,
+.comment__replies {
+  position: relative;
+  border-left-color: transparent;
+}
+
+.rounded-rule-left::before,
+.prose blockquote::before,
+.ai-gen::before,
+.comment__replies::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: calc(-1 * var(--line-width, var(--border-hairline)));
+  width: var(--line-width, var(--border-hairline));
+  border-left: inherit;
+  border-left-color: var(--line-color, var(--edge));
+  border-radius: var(--radius-full);
+  pointer-events: none;
+}
+
+.prose blockquote {
+  --line-width: 2px;
+  --line-color: var(--accent-soft);
+}
+
+.ai-gen {
+  --line-width: 2px;
+  --line-color: var(--accent-line);
+}
+
+.comment__replies .comment__replies::before {
+  content: none;
 }
 
 /* ══ 导航：桌面双态（Editorial Bar / Floating Dock）═════════════════
@@ -482,6 +629,7 @@
   width: 1px;
   height: 1.25rem;
   margin-inline: 0.15rem;
+  border-radius: var(--radius-full);
   background-color: var(--nav-divider);
 }
 
@@ -976,6 +1124,7 @@
   padding-top: 0.5rem;
   padding-inline: 0.25rem;
   border-top: var(--border-hairline) dashed var(--edge-strong);
+  border-top-color: transparent;
 }
 
 .nav-toc__list {
@@ -996,6 +1145,7 @@
   margin-top: 0.5rem;
   padding-top: 0.5rem;
   border-top: var(--border-hairline) dashed var(--edge-strong);
+  border-top-color: transparent;
 }
 
 .nav-list {
@@ -1923,7 +2073,7 @@ details[open] > .toc-summary .toc-chevron {
 /* 冰面玻璃由 material.css 提供（.glass-nav / .glass-panel） */
 
 /* ── 首页「更多」入口行 ──
-   药丸按钮，图标 + 文字，accent hover，与设计系统的药丸风格一致。 */
+   图标 + 文字，圆角与站点卡片和悬浮导航统一。 */
 .home-more {
   display: flex;
   flex-wrap: wrap;
@@ -1932,8 +2082,11 @@ details[open] > .toc-summary .toc-chevron {
   gap: 0.5rem;
 }
 
-/* 入口外观来自 controls.css 的 .folio-btn--secondary（与弹窗、表单按钮同一套），
-   这里只保留「更多」行自己的东西：已点赞态与计数。 */
+.home-more__entry {
+  border-radius: var(--radius-md);
+}
+
+/* 入口沿用 .folio-btn--secondary 的颜色与交互，单独统一 More 区域的圆角。 */
 .home-more__entry[aria-pressed='true'] .home-more__count {
   color: var(--accent-strong);
 }
