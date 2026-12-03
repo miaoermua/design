@@ -10,11 +10,13 @@ export function ArticleSidebar({
   locale,
   searchEnabled,
   taxonomyEnabled,
+  exploreEnabled,
 }: {
   tags: Tag[]
   locale: Locale
   searchEnabled: boolean
   taxonomyEnabled: boolean
+  exploreEnabled: boolean
 }) {
   const popularTags = [...tags]
     .sort((a, b) => (b.count ?? 0) - (a.count ?? 0) || a.name.localeCompare(b.name, locale))
@@ -36,6 +38,7 @@ export function ArticleSidebar({
               <li key={tag.name}>
                 <Link
                   href={tagPath(tag.name)}
+                  aria-label={tag.count !== null ? `${tag.name} (${tag.count})` : tag.name}
                   className="text-small inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--edge)] bg-[var(--surface-sunk)] px-2 py-1 text-[var(--text-heading)] transition-colors hover:border-[var(--edge-strong)] hover:text-[var(--accent-strong)]"
                 >
                   {tag.name}
@@ -46,12 +49,14 @@ export function ArticleSidebar({
               </li>
             ))}
           </ul>
-          <Link
-            href="/tags"
-            className="text-small mt-5 inline-block text-[var(--text-secondary)] underline underline-offset-4 hover:text-[var(--accent-strong)]"
-          >
-            {t(locale, 'category.allTags')}
-          </Link>
+          {exploreEnabled ? (
+            <Link
+              href="/explore?tab=tags"
+              className="text-small mt-5 inline-block text-[var(--text-secondary)] underline underline-offset-4 hover:text-[var(--accent-strong)]"
+            >
+              {t(locale, 'category.allTags')}
+            </Link>
+          ) : null}
         </div>
       ) : null}
     </aside>

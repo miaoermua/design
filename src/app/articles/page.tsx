@@ -71,6 +71,7 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
               locale={locale}
               searchEnabled={searchEnabled}
               taxonomyEnabled={taxonomyEnabled}
+              exploreEnabled={isFeatureEnabled('archives')}
             />
           </div>
         ) : null}
