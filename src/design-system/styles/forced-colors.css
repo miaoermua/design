@@ -125,7 +125,7 @@
   }
 
   .nav-link[data-active='true']::after {
-    /* 选中细线从 1px 加到 2px：颜色不变，只让它更明确 */
-    height: 2px;
+    /* 增强对比度时让当前页指示线更明确。 */
+    height: 3px;
   }
 }

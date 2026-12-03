@@ -213,7 +213,7 @@
   height: var(--nav-bar-height);
   padding-block: 0.25rem;
   padding-inline: var(--nav-pad);
-  border-radius: var(--radius-pill);
+  border-radius: var(--nav-dock-radius);
   pointer-events: auto;
   /* Spotlight 的默认落点：鼠标进入前光斑停在卡片中央，不闪烁 */
   --nav-pointer-x: 50%;
@@ -366,8 +366,10 @@
   transition: opacity var(--duration-base) var(--ease-out-soft);
 }
 
-.site-nav[data-mode='top'] .nav-glass {
-  opacity: 0;
+@media (width >= 48rem) {
+  .site-nav[data-mode='top'] .nav-glass {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -441,19 +443,14 @@
   width: 2.25rem;
   height: 2.25rem;
   overflow: hidden;
-  border-radius: var(--radius-pill);
+  border-radius: var(--nav-dock-radius);
   background-color: var(--surface-sunk);
-  transition: box-shadow var(--duration-fast) var(--ease-out-soft);
-}
-
-.nav-avatar:hover {
-  box-shadow: 0 0 0 1px var(--nav-edge);
 }
 
 .nav-avatar__image {
   width: 100%;
   height: 100%;
-  border-radius: var(--radius-pill);
+  border-radius: inherit;
   object-fit: cover;
 }
 
@@ -482,10 +479,11 @@
   background-color: var(--nav-divider);
 }
 
-/* 快捷导航项：默认次级墨色，选中才用 Accent 洗底 */
+/* 快捷导航项：用底部短线标记悬停与当前页，不铺按钮底色。 */
 .nav-link {
   --nav-link-pad: 0.7rem;
 
+  position: relative;
   display: inline-flex;
   align-items: center;
   height: 2.25rem;
@@ -497,48 +495,45 @@
   line-height: 1.3;
   letter-spacing: var(--tracking-normal);
   color: var(--nav-ink);
-  transition:
-    color var(--duration-fast) var(--ease-out-soft),
-    background-color var(--duration-fast) var(--ease-out-soft);
+  transition: color var(--duration-fast) var(--ease-out-soft);
 }
 
 .nav-link:hover {
   color: var(--nav-ink-strong);
-  background-color: var(--nav-item-hover);
 }
 
 .nav-link[data-active='true'] {
   color: var(--accent-strong);
-  background-color: transparent;
-  position: relative;
 }
 
-/*
- * 选中态底部细线：两端渐隐到透明，中间是主题色。
- * 不依赖 framer-motion 做位置滑动——每个选中项独立有自己的线，
- * 切换时由 React 卸载/挂载完成，transition 给 opacity 一个淡入。
- *
- * 长度跟随**文字宽度**，不跟随整个按钮盒：旧写法 left/right 20% 是按含内边距的
- * 盒宽算的，两字标签（「首页」50px 盒、28px 字）的线反而比字还长，看起来像溢出。
- * 现在取「盒宽 − 左右内边距」= 文字宽，再取其 56% 居中——任何标签长度下线都
- * 短于文字、按比例伸缩。内边距与 .nav-link 的 padding-inline 同一个变量。
- */
-.nav-link[data-active='true']::after {
+.nav-link::after {
   content: '';
   position: absolute;
   bottom: 0.125rem;
   left: 50%;
-  width: calc((100% - 2 * var(--nav-link-pad)) * 0.56);
+  width: 1.25rem;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background-color: currentColor;
+  opacity: 0;
   transform: translateX(-50%);
-  height: 1px;
-  border-radius: var(--radius-xs);
-  background: linear-gradient(
-    to right,
-    transparent,
-    var(--accent-strong) 30%,
-    var(--accent-strong) 70%,
-    transparent
-  );
+  transition: opacity var(--duration-fast) var(--ease-out-soft);
+}
+
+.nav-link[data-active='true']::after {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .nav-link:hover::after {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-link::after {
+    transition: none;
+  }
 }
 
 /*
@@ -923,7 +918,7 @@
   width: 2rem;
   height: 2rem;
   overflow: hidden;
-  border-radius: var(--radius-sm);
+  border-radius: var(--nav-dock-radius);
   background-color: var(--surface-sunk);
   font-size: var(--text-small);
   font-weight: 600;
