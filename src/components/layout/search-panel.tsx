@@ -192,6 +192,7 @@ export function SearchPanel({ open, onClose, labels }: SearchPanelProps) {
             onKeyDown={(event) => {
               // 只在回车时跳转；Esc 交给全局处理器
               if (event.key === 'Enter') {
+                if (event.nativeEvent.isComposing || event.keyCode === 229) return
                 event.preventDefault()
                 submit()
               }

@@ -1,17 +1,18 @@
 import type { Metadata } from 'next'
 import { Container } from '@/components/ui/container'
 import { EmptyState } from '@/components/ui/empty-state'
-import { INDEX_CONTENT_OFFSET, IndexPageHeader } from '@/components/ui/index-grid'
+import { PageHeader } from '@/components/ui/page-header'
 import { Pagination } from '@/components/ui/pagination'
 import { LIST_PAGE_SIZE } from '@/core/config/site'
+import { isFeatureEnabled } from '@/core/registry/features'
 import { requireFeature } from '@/core/registry/guard'
 import { ArticleRow } from '@/features/articles'
+import { ArticleSidebar } from '@/features/articles/components/article-sidebar'
 import { toContentLang } from '@/lib/i18n/config'
 import { t, tf } from '@/lib/i18n/dictionary'
 import { getLocale } from '@/lib/i18n/server'
-import { getSiteTimezone, listArticles } from '@/lib/api'
+import { getSiteTimezone, listArticleIndex, listTags } from '@/lib/api'
 import { pageHref } from '@/lib/routes'
-import { cn } from '@/lib/utils/cn'
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale()
@@ -21,13 +22,6 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-/**
- * 文章列表：编辑索引栅格的页头 + 内容列里的一条连续列表。
- *
- * 博文**不按年份分组**：文章是主题性的，读者按标题与摘要挑，不按「哪一年写的」挑；
- * 年份只作为每行元信息里的日期出现。年份分组只留给日记（按天的时间流）与探索归档。
- * 列表整体落在内容列（让出左轨），与页头标题、首页文章索引同一条左缘。
- */
 interface ArticlesPageProps {
   searchParams: Promise<{ page?: string }>
 }
@@ -39,63 +33,84 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
   const page = Math.max(1, Number.parseInt(pageParam ?? '1', 10) || 1)
   const timeZone = getSiteTimezone()
   const locale = await getLocale()
-
-  const result = await listArticles({
-    page,
-    size: LIST_PAGE_SIZE,
-    sortBy: 'createdAt',
-    sortOrder: -1,
-    // 列表里的标题与摘要同样是后端内容，跟随界面语言
-    lang: toContentLang(locale),
-  })
+  const taxonomyEnabled = isFeatureEnabled('taxonomy')
+  const searchEnabled = isFeatureEnabled('search')
+  const [{ pinned, result, total }, tags] = await Promise.all([
+    listArticleIndex({ page, size: LIST_PAGE_SIZE, lang: toContentLang(locale) }),
+    taxonomyEnabled ? listTags().catch(() => []) : Promise.resolve([]),
+  ])
 
   return (
     <Container>
-      <IndexPageHeader
-        kicker={t(locale, 'articles.kicker')}
-        title={t(locale, 'articles.heading')}
-        description={t(locale, 'articles.description')}
-        meta={
-          <p className="meta">
-            {tf(locale, 'meta.listSummary', {
-              total: result.pagination.total,
-              page: result.pagination.page,
-              pages: result.pagination.totalPages,
-            })}
-          </p>
-        }
-      />
+      <PageHeader kicker={t(locale, 'articles.kicker')} title={t(locale, 'articles.heading')} />
 
-      {result.items.length > 0 ? (
-        /* 行自带 py-6：首行去掉上内边距，让第一条标题与页头之间只隔页头自己的留白 */
-        <div className={cn('flex flex-col [&>article:first-child]:pt-0', INDEX_CONTENT_OFFSET)}>
-          {result.items.map((article) => (
-            <ArticleRow
-              key={article.id}
-              article={article}
-              timeZone={timeZone}
-              withExcerpt
+      <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-x-16">
+        {page === 1 && pinned.length > 0 ? (
+          <section
+            aria-label={t(locale, 'article.pinned')}
+            className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1"
+          >
+            {pinned.map((article) => (
+              <div
+                key={article.id}
+                className="rounded-[var(--radius-md)] border border-[var(--edge)] bg-[var(--surface-raised)] p-5 sm:p-6 [&>.article-row]:pt-3 [&>.article-row]:pb-0"
+              >
+                <p className="text-small font-medium text-[var(--accent-strong)]">
+                  {t(locale, 'article.pinned')}
+                </p>
+                <ArticleRow article={article} timeZone={timeZone} withExcerpt locale={locale} />
+              </div>
+            ))}
+          </section>
+        ) : null}
+
+        {searchEnabled || (taxonomyEnabled && tags.length > 0) ? (
+          <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
+            <ArticleSidebar
+              tags={tags}
               locale={locale}
+              searchEnabled={searchEnabled}
+              taxonomyEnabled={taxonomyEnabled}
             />
-          ))}
-        </div>
-      ) : (
-        <EmptyState
-          title={t(locale, 'articles.emptyTitle')}
-          description={
-            result.pagination.total > 0
-              ? t(locale, 'articles.emptyOutOfRange')
-              : t(locale, 'articles.emptyNone')
-          }
-        />
-      )}
+          </div>
+        ) : null}
 
-      <Pagination
-        pagination={result.pagination}
-        locale={locale}
-        className={cn('mt-16', INDEX_CONTENT_OFFSET)}
-        buildHref={(target) => pageHref('/articles', target)}
-      />
+        <section aria-label={t(locale, 'articles.title')} className="min-w-0 lg:col-start-1">
+          <p className="meta border-b border-[var(--edge)] pb-4">
+            {tf(locale, 'articles.count', { total })}
+          </p>
+          {result.items.length > 0 ? (
+            <div className="flex flex-col">
+              {result.items.map((article) => (
+                <ArticleRow
+                  key={article.id}
+                  article={article}
+                  timeZone={timeZone}
+                  withExcerpt
+                  locale={locale}
+                />
+              ))}
+            </div>
+          ) : page > 1 || pinned.length === 0 ? (
+            <div className="pt-8">
+              <EmptyState
+                title={t(locale, 'articles.emptyTitle')}
+                description={
+                  total > 0
+                    ? t(locale, 'articles.emptyOutOfRange')
+                    : t(locale, 'articles.emptyNone')
+                }
+              />
+            </div>
+          ) : null}
+          <Pagination
+            pagination={{ ...result.pagination, total }}
+            locale={locale}
+            className="mt-12"
+            buildHref={(target) => pageHref('/articles', target)}
+          />
+        </section>
+      </div>
     </Container>
   )
 }

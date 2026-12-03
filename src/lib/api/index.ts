@@ -18,7 +18,7 @@ export * from './domain/presence'
 
 export * from './errors'
 
-export { listArticles, getArticle } from './repositories/posts'
+export { listArticles, listArticleIndex, getArticle } from './repositories/posts'
 export {
   listDiaries,
   listDiariesByTopic,

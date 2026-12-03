@@ -12,6 +12,7 @@ import {
 } from '@/core/navigation'
 import type { MessageKey } from '@/lib/i18n/dictionary'
 import { useTocItems } from '@/lib/reading/use-toc'
+import { OPEN_SEARCH_EVENT } from '@/lib/search-events'
 import { CoverImage } from '@/components/ui/cover-image'
 import { MingCuteIcon } from '@/components/ui/mingcute-icon'
 import { TocList } from '@/components/ui/toc-list'
@@ -207,8 +208,13 @@ export function SiteHeaderClient({
       if (event.key === 'Escape') setSearchOpen(false)
     }
 
+    const openSearch = () => setSearchOpen(true)
     window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    window.addEventListener(OPEN_SEARCH_EVENT, openSearch)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener(OPEN_SEARCH_EVENT, openSearch)
+    }
   }, [searchEnabled])
 
   /** 解除下拉冻结：冻结期间页面挪动过就按新位置落定，别让旧形态留在屏幕上 */
