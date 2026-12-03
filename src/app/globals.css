@@ -438,23 +438,29 @@
 }
 
 .nav-avatar {
+  position: relative;
   display: grid;
   place-items: center;
   width: 2.25rem;
   height: 2.25rem;
-  overflow: hidden;
   border-radius: var(--nav-dock-radius);
+}
+
+.nav-avatar__image,
+.nav-avatar__fallback {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: inherit;
   background-color: var(--surface-sunk);
 }
 
 .nav-avatar__image {
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
   object-fit: cover;
 }
 
 .nav-avatar__fallback {
+  display: grid;
+  place-items: center;
   font-size: var(--text-small);
   font-weight: 600;
   line-height: 1;
@@ -521,6 +527,7 @@
 }
 
 .nav-link[data-active='true']::after {
+  color: var(--accent-strong);
   opacity: 1;
 }
 
@@ -737,6 +744,12 @@
   .nav-avatar {
     width: 2.5rem;
     height: 2.5rem;
+  }
+
+  .nav-avatar__image,
+  .nav-avatar__fallback {
+    width: 1.75rem;
+    height: 1.75rem;
   }
 
   /* 链接与菜单键同高：一行里没有高低差，边框样式也才看起来一致 */

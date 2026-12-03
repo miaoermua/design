@@ -447,7 +447,7 @@ Frost 的去向：`--color-frost` 不再以 RGB 三元组形式服务玻璃 tint
 - **`hidden` 必须真的离开可聚焦树**：只写 `opacity: 0` 会让键盘 Tab 走进看不见的链接。`visibility: hidden` 的过渡延迟与滑出动画等长（`transition-delay` 第 6 位对应 `transition-property` 第 6 项），退场才不会被截断。
 - **占位块只有一种高度**（`--nav-topbar-height`）：两态切换不改变文档流，正文不跳。
 - **移动端完全不参与**：三态规则全部写在 `@media (min-width: 48rem)` 里，`max-width: 47.9375rem` 块里不出现任何 `data-mode`，`tests/nav-dual-state.test.tsx` 守护这条边界。手机导航贴底、始终可见，与导航头像和桌面悬浮 Dock 统一使用 `--nav-dock-radius`。
-- **主导航标记**：链接不铺悬停底色或投影，悬停与当前页通过底部居中的圆角短线表示。
+- **主导航标记**：链接不铺悬停底色或投影，悬停与当前页通过底部居中的圆角短线表示。头像保留与导航链接等高的点击区域，头像本体居中且不添加装饰线。
 - `prefers-reduced-motion: reduce` 时 `.nav-card` 与 `.nav-glass` 的过渡归零，状态切换瞬时完成，不播放位移与淡入。
 
 退化路径：`@supports not (backdrop-filter)` → 实色纸面（`.glass-nav`）；`prefers-reduced-transparency: reduce` → 实色且关闭模糊。

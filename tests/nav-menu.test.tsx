@@ -428,8 +428,10 @@ describe('桌面顶栏的排布契约', () => {
     expect(hover).not.toContain('box-shadow')
     expect(indicator).toContain('width: 1.25rem')
     expect(indicator).toContain('border-radius: var(--radius-pill)')
-    expect(css).toMatch(/\.nav-link\[data-active='true'\]::after \{\s*opacity: 1/)
+    expect(css).toMatch(/\.nav-link\[data-active='true'\]::after \{[^}]*opacity: 1/)
     expect(css).toMatch(/\.nav-link:hover::after \{\s*opacity: 1/)
+    expect(css).not.toContain('.nav-avatar::after')
+    expect(css).not.toContain(".nav-avatar[aria-current='page']::after")
   })
 
   it('移动导航和两处头像使用同一圆角', () => {
@@ -437,7 +439,7 @@ describe('桌面顶栏的排布契约', () => {
       const rule = css.match(new RegExp(`\\.${selector} \\{([\\s\\S]*?)\\}`))?.[1] ?? ''
       expect(rule).toContain('border-radius: var(--nav-dock-radius)')
     }
-    expect(css).toMatch(/\.nav-avatar__image \{[^}]*border-radius: inherit/)
+    expect(css).toMatch(/\.nav-avatar__image,\s*\.nav-avatar__fallback \{[^}]*border-radius: inherit/)
     expect(css).toMatch(
       /@media \(width >= 48rem\) \{\s*\.site-nav\[data-mode='top'\] \.nav-glass \{\s*opacity: 0/,
     )
