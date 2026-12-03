@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { SearchTrigger } from '@/components/layout/search-trigger'
 import { Container } from '@/components/ui/container'
 import { EmptyState } from '@/components/ui/empty-state'
 import {
@@ -8,6 +9,7 @@ import {
   IndexRailLabel,
   IndexSection,
 } from '@/components/ui/index-grid'
+import { isFeatureEnabled } from '@/core/registry/features'
 import { requireFeature } from '@/core/registry/guard'
 import { ArchiveSection, ExploreTabs, buildYears, type ExploreTab } from '@/features/explore'
 import { ArchiveFilter, type ArchiveFilterType } from '@/features/explore/components/archive-filter'
@@ -78,11 +80,13 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
 
   return (
     <Container>
-      <IndexPageHeader
-        kicker={t(locale, 'explore.title')}
-        title={t(locale, 'explore.heading')}
-        description={t(locale, 'explore.pageDescription')}
-      />
+      <IndexPageHeader kicker={t(locale, 'explore.title')} title={t(locale, 'explore.heading')}>
+        {isFeatureEnabled('search') ? (
+          <div className="mt-5 max-w-40">
+            <SearchTrigger label={t(locale, 'search.submit')} />
+          </div>
+        ) : null}
+      </IndexPageHeader>
 
       <ExploreTabs
         active={active}
@@ -150,7 +154,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                     <li key={category.id}>
                       <Link
                         href={categoryPath(category.slug)}
-                        className="group flex items-center gap-3 border-b border-dashed border-[var(--edge)] py-3"
+                        className="group rounded-rule-bottom flex items-center gap-3 border-b border-dashed border-[var(--edge)] py-3"
                       >
                         <span className="text-h3 shrink-0 font-sans text-[var(--text-heading)] transition-colors duration-[var(--duration-fast)] group-hover:text-[var(--accent-strong)]">
                           {category.name}
@@ -159,7 +163,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                           <>
                             <span
                               aria-hidden="true"
-                              className="mt-1 h-px flex-1 border-b border-dotted border-[var(--edge-strong)]"
+                              className="mt-1 h-px flex-1 rounded-[var(--radius-full)] border-b border-dotted border-[var(--edge-strong)]"
                             />
                             <span className="text-meta text-[var(--text-secondary)] tabular-nums">
                               {tf(locale, 'explore.countArticles', { count: category.count })}

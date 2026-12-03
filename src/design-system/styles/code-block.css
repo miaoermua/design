@@ -293,6 +293,7 @@
   inset-block: 0;
   left: 0;
   width: 2px;
+  border-radius: var(--radius-full);
   content: '';
 }
 

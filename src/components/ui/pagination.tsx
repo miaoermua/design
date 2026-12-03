@@ -38,7 +38,7 @@ export function Pagination({
     <nav
       aria-label={t(locale, 'pagination.label')}
       className={cn(
-        'mt-10 flex items-center justify-between gap-4 border-t border-[var(--edge)] pt-5',
+        'rounded-rule-top mt-10 flex items-center justify-between gap-4 border-t border-[var(--edge)] pt-5',
         className,
       )}
     >

@@ -175,7 +175,7 @@ export function SearchPanel({ open, onClose, labels }: SearchPanelProps) {
           'animate-[panel-in_var(--duration-base)_var(--ease-out-soft)]',
         )}
       >
-        <div className="flex items-center gap-3 border-b border-[var(--edge)] px-4 py-3">
+        <div className="rounded-rule-bottom flex items-center gap-3 border-b border-[var(--edge)] px-4 py-3">
           <MingCuteIcon
             name="mingcute:search-line"
             className="size-[1.05rem] shrink-0 text-[var(--text-tertiary)]"
@@ -192,6 +192,7 @@ export function SearchPanel({ open, onClose, labels }: SearchPanelProps) {
             onKeyDown={(event) => {
               // 只在回车时跳转；Esc 交给全局处理器
               if (event.key === 'Enter') {
+                if (event.nativeEvent.isComposing || event.keyCode === 229) return
                 event.preventDefault()
                 submit()
               }
@@ -212,7 +213,7 @@ export function SearchPanel({ open, onClose, labels }: SearchPanelProps) {
           ) : state?.failed ? (
             <p className="text-small px-4 py-6 text-[var(--text-secondary)]">{labels.failed}</p>
           ) : state && state.hits.length > 0 ? (
-            <ul className="divide-y divide-[var(--edge)]">
+            <ul className="rounded-rule-list divide-y divide-[var(--edge)]">
               {state.hits.map((hit) => (
                 <li key={`${hit.kind}-${hit.id}`}>
                   <a
@@ -245,7 +246,7 @@ export function SearchPanel({ open, onClose, labels }: SearchPanelProps) {
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-[var(--edge)] px-4 py-3">
+        <div className="rounded-rule-top flex items-center justify-between gap-3 border-t border-[var(--edge)] px-4 py-3">
           <p className="meta text-[var(--text-secondary)]">{labels.hint}</p>
           <button
             type="button"

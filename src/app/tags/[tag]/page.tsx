@@ -70,7 +70,7 @@ export default async function TagPage({ params, searchParams }: TagPageProps) {
       />
 
       {items.length > 0 ? (
-        <div className="divide-y divide-dashed divide-[var(--edge)] border-t border-dashed border-[var(--edge-strong)]">
+        <div className="rounded-rule-top rounded-rule-strong rounded-rule-list divide-y divide-dashed divide-[var(--edge)] border-t border-dashed border-[var(--edge-strong)]">
           {items.map((article) => (
             <ArticleRow key={article.id} article={article} timeZone={timeZone} locale={locale} />
           ))}

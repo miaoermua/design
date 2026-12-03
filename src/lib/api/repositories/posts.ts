@@ -45,6 +45,69 @@ export async function listArticles(query: ArticleListQuery = {}): Promise<PageRe
   return toPageResult(body, toArticle)
 }
 
+const INDEX_BATCH_SIZE = 20
+
+/** 文章索引将置顶项单独呈现，普通列表仍按发布时间倒序且不重复。 */
+export async function listArticleIndex(options: {
+  page?: number
+  size?: number
+  lang?: string
+} = {}): Promise<{ pinned: Article[]; result: PageResult<Article>; total: number }> {
+  const page = Math.max(1, options.page ?? 1)
+  const size = Math.max(1, Math.min(50, options.size ?? 10))
+  const batches = new Map<number, PageResult<Article>>()
+  const getBatch = async (batch: number) => {
+    const cached = batches.get(batch)
+    if (cached) return cached
+    const result = await listArticles({ page: batch, size: INDEX_BATCH_SIZE, lang: options.lang })
+    batches.set(batch, result)
+    return result
+  }
+
+  // Core 默认按 pin_at 降序（空值在后），再按 created_at 降序。
+  const first = await getBatch(1)
+  const pinned: Article[] = []
+  let batch = first
+  let batchNumber = 1
+  while (true) {
+    const firstUnpinned = batch.items.findIndex((article) => !article.isPinned)
+    pinned.push(...batch.items.slice(0, firstUnpinned === -1 ? undefined : firstUnpinned))
+    if (firstUnpinned !== -1 || batch.items.length === 0 || !batch.pagination.hasNext) break
+    batch = await getBatch(++batchNumber)
+  }
+
+  const total = first.pagination.total
+  const regularTotal = Math.max(0, total - pinned.length)
+  const totalPages = Math.max(1, Math.ceil(regularTotal / size))
+  const offset = pinned.length + (page - 1) * size
+  const startBatch = Math.floor(offset / INDEX_BATCH_SIZE) + 1
+  const endBatch = Math.floor((offset + size - 1) / INDEX_BATCH_SIZE) + 1
+  const items: Article[] = []
+  if (offset < total) {
+    for (let index = startBatch; index <= endBatch && (index - 1) * INDEX_BATCH_SIZE < total; index++) {
+      const chunk = await getBatch(index)
+      const start = Math.max(0, offset - (index - 1) * INDEX_BATCH_SIZE)
+      items.push(...chunk.items.slice(start, start + size - items.length))
+    }
+  }
+
+  return {
+    pinned,
+    total,
+    result: {
+      items,
+      pagination: {
+        page,
+        size,
+        total: regularTotal,
+        totalPages,
+        hasPrev: page > 1,
+        hasNext: page < totalPages,
+      },
+    },
+  }
+}
+
 /**
  * GET /posts/:category/:slug
  *

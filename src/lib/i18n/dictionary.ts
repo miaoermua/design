@@ -117,8 +117,9 @@ const zhCN = {
   // ── 文章列表 ───────────────────────────────────────────────────
   'articles.title': '文章',
   'articles.kicker': '文章',
-  'articles.heading': '全部文章',
+  'articles.heading': '文章',
   'articles.description': '长文与笔记，按发布时间从新到旧排列。',
+  'articles.count': '共 {total} 篇',
   'articles.emptyTitle': '这一页没有文章',
   'articles.emptyOutOfRange': '请求的页码超出了范围，请回到第 1 页。',
   'articles.emptyNone': '还没有发布任何文章。',
@@ -641,8 +642,9 @@ const en: Record<MessageKey, string> = {
 
   'articles.title': 'Articles',
   'articles.kicker': 'Articles',
-  'articles.heading': 'All articles',
+  'articles.heading': 'Articles',
   'articles.description': 'Long reads and notes, newest first.',
+  'articles.count': '{total} articles',
   'articles.emptyTitle': 'No articles on this page',
   'articles.emptyOutOfRange': 'That page is past the end of the results. Go back to page 1.',
   'articles.emptyNone': 'Nothing has been published yet.',

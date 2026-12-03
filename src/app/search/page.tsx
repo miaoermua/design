@@ -101,7 +101,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           </p>
 
           {result.items.length > 0 ? (
-            <ul className="mt-8 divide-y divide-dashed divide-[var(--edge)] border-t border-dashed border-[var(--edge-strong)]">
+            <ul className="rounded-rule-top rounded-rule-strong rounded-rule-list mt-8 divide-y divide-dashed divide-[var(--edge)] border-t border-dashed border-[var(--edge-strong)]">
               {result.items.map((hit) => {
                 // 搜索是文章 + 日记混合流：文章靠 category/slug，日记靠 id
                 const href =
@@ -166,7 +166,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           />
         </>
       ) : (
-        <div className="mt-10 flex items-center gap-3 border-t border-dashed border-[var(--edge)] pt-6">
+        <div className="rounded-rule-top mt-10 flex items-center gap-3 border-t border-dashed border-[var(--edge)] pt-6">
           <span aria-hidden="true" className="size-1.5 rotate-45 bg-[var(--accent-soft)]" />
           <p className="meta">{t(locale, 'search.prompt')}</p>
         </div>

@@ -28,6 +28,8 @@ vi.mock('@/components/layout/use-header-scroll', () => ({
 }))
 
 import { SiteHeaderClient } from '@/components/layout/site-header-client'
+import { SearchTrigger } from '@/components/layout/search-trigger'
+import { ArticleSidebar } from '@/features/articles/components/article-sidebar'
 
 const messages = dictionary('zh-CN')
 const ROOT = join(import.meta.dirname, '..')
@@ -130,6 +132,26 @@ describe('工具组：搜索入口已移除', () => {
 })
 
 describe('搜索能力本身未受影响', () => {
+  it('文章侧栏的全部标签链接复用探索页标签云', () => {
+    render(<ArticleSidebar tags={[{ name: 'React', count: 3 }]} locale="zh-CN" searchEnabled={true} taxonomyEnabled={true} exploreEnabled={true} />)
+    expect(screen.getByRole('link', { name: messages['category.allTags'] }).getAttribute('href')).toBe('/explore?tab=tags')
+    expect(screen.getByRole('link', { name: 'React (3)' }).getAttribute('href')).toBe('/tags/React')
+  })
+
+  it('文章页入口打开同一个全局搜索弹窗，关闭后返回入口', async () => {
+    renderHeader()
+    render(<SearchTrigger label="搜索" />)
+    const trigger = screen.getByRole('link', { name: '搜索' })
+    expect(trigger.getAttribute('href')).toBe('/search')
+    trigger.focus()
+    fireEvent.click(trigger)
+    expect(screen.getAllByRole('dialog')).toHaveLength(1)
+    expect(screen.getByRole('dialog').getAttribute('aria-label')).toBe(messages['action.search'])
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.activeElement).toBe(trigger)
+  })
+
   it('Ctrl+K 仍能打开搜索面板', () => {
     renderHeader()
     expect(screen.queryByRole('dialog')).toBeNull()

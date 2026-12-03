@@ -348,7 +348,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | 兼容别名    | `--radius-xs`       | `var(--radius-sm)`                                                                                   | 旧消费者               |
 | 兼容别名    | `--radius-pill`     | `var(--radius-full)`                                                                                 | 旧消费者               |
 | 发丝边      | `--border-hairline` | 1px                                                                                                  | 纸面外框               |
-| 分隔线      | `--border-rule`     | 1px                                                                                                  | 区块分隔               |
+| 分隔线      | `--border-rule`     | 1px                                                                                                  | 区块分隔；端点使用 `--radius-full` |
 | 平面        | `--shadow-flat`     | `none`                                                                                               | 无阴影                 |
 | 抬起        | `--shadow-raised`   | `0 1px 2px rgb(var(--shadow-color) / 0.06), 0 8px 24px -12px rgb(var(--shadow-color) / 0.12)`        | 纸面抬起               |
 | 浮层        | `--shadow-overlay`  | `0 4px 12px rgb(var(--shadow-color) / 0.08), 0 24px 48px -16px rgb(var(--shadow-color) / 0.24)`       | 弹窗、下拉             |
@@ -446,11 +446,12 @@ Frost 的去向：`--color-frost` 不再以 RGB 三元组形式服务玻璃 tint
 - **对齐靠容器，不靠第二套版心**：`.site-nav` 在桌面只负责铺满视口（`padding-inline: 0`），卡片自己取 `--container-wide` + `--spacing-gutter`，与 `Container` 组件逐像素一致（实测 1024/1104/1280/1440/1920 五档左缘全部对齐）。
 - **`hidden` 必须真的离开可聚焦树**：只写 `opacity: 0` 会让键盘 Tab 走进看不见的链接。`visibility: hidden` 的过渡延迟与滑出动画等长（`transition-delay` 第 6 位对应 `transition-property` 第 6 项），退场才不会被截断。
 - **占位块只有一种高度**（`--nav-topbar-height`）：两态切换不改变文档流，正文不跳。
-- **移动端完全不参与**：三态规则全部写在 `@media (min-width: 48rem)` 里，`max-width: 47.9375rem` 块里不出现任何 `data-mode`，`tests/nav-dual-state.test.tsx` 守护这条边界。手机仍是贴底药丸、始终可见。
+- **移动端完全不参与**：三态规则全部写在 `@media (min-width: 48rem)` 里，`max-width: 47.9375rem` 块里不出现任何 `data-mode`，`tests/nav-dual-state.test.tsx` 守护这条边界。手机导航贴底、始终可见，与导航头像和桌面悬浮 Dock 统一使用 `--nav-dock-radius`。
+- **主导航标记**：链接不铺悬停底色或投影，悬停与当前页通过底部居中的圆角短线表示。头像保留与导航链接等高的点击区域，头像本体居中且不添加装饰线。
 - `prefers-reduced-motion: reduce` 时 `.nav-card` 与 `.nav-glass` 的过渡归零，状态切换瞬时完成，不播放位移与淡入。
 
 退化路径：`@supports not (backdrop-filter)` → 实色纸面（`.glass-nav`）；`prefers-reduced-transparency: reduce` → 实色且关闭模糊。
-工具按钮的激活态走 `--nav-item-active` + `--nav-item-active-ink`（与 `.nav-link[data-active='true']` 同一对语义 Token），按钮自身不再携带任何材质或 `[data-active]` 底色规则。
+菜单按钮的激活态走 `--nav-item-active` + `--nav-item-active-ink`；主导航链接则以 `--accent-strong` 和底部短线标记当前页。
 友链明信片的邮戳不属于材质层：它是 SVG 墨迹（`currentColor` + 语义 Token 混色），不加模糊、不加投影，避免变成第二枚玻璃按钮。**邮戳只有一个图案，卡片之间的差异只有旋转角**（`Postmark` 的 `seedRotation()`：`seed` 的 UTF-16 code unit 求和后映射到 −7°~+7°，`seed` 取 `link.id`）。早期版本用 FNV-1a 从 `id + url` 派生五组变体（墨色 / 透明度 / 线宽 / 虚线），`520ec32` 按「简化 + 性能」收敛成单一图案；这是**当前的设计决定**，不是遗漏——不要再按「变体」去描述或实现它。邮戳允许压过邮票左缘与下缘、也允许盖在模糊底上，圆底还会越过卡底 12px 由根节点 `overflow: hidden` 裁掉（`--pc-mark-ox` / `--pc-mark-dy` 把它定位到 164–240 / 80–156），但不覆盖 72px 主头像（圆心距 78.8px ≥ 36 + 38）—— 这里**没有**齿孔 alpha mask 参与（齿孔 mask 只作用于邮票的 `__stamp-paper`）。双层头像的底层是同一张头像的 `blur()` 副本（组件内 `filter` + 透明度），同样不算材质 Token；邮票纸边的 `drop-shadow` 是组件级细节，不得提升为材质参数。
 明信片的纸面与纸纹同样不进材质层：卡片自建 `--pc-grain`（两层频率相乘）、底色与墨色都在 `friend-postcard.css` 里用语义 Token 混色，**不消费 `--material-grain-*`**。全站材质关掉后这张卡仍是一张完整的暖纸明信片；反过来，改 `--material-grain-opacity` 也不会影响它 —— 两者的颗粒是刻意分开的（全站那张 240px / SVG 内 0.05 不透明度，贴到 312px 小卡上会被压平到看不出纸）。
 **关闭全部材质**：删掉 `globals.css` 顶部对 `material.css` 的 `@import`，站点仍是完整的纸色排版。

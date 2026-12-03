@@ -25,7 +25,7 @@ export function PageHeader({
     <header className={cn('pt-12 pb-8 sm:pt-16', className)}>
       {kicker ? (
         <p className="meta flex items-center gap-3">
-          <span aria-hidden="true" className="h-px w-7 shrink-0 bg-[var(--accent-line)]" />
+          <span aria-hidden="true" className="h-px w-7 shrink-0 rounded-[var(--radius-full)] bg-[var(--accent-line)]" />
           {kicker}
         </p>
       ) : null}

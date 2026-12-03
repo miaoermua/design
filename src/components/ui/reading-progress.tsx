@@ -157,9 +157,9 @@ export function ReadingProgressBar({ targetId, className }: ReadingProgressRingP
   return (
     <div className={cn('flex items-center gap-2', className)} data-reading-progress={percent}>
       {/* 竖向进度线：底色 edge，填充色 accent，高度 2rem */}
-      <div className="relative h-[2rem] w-px overflow-hidden bg-[var(--edge)]">
+      <div className="relative h-[2rem] w-px overflow-hidden rounded-[var(--radius-full)] bg-[var(--edge)]">
         <div
-          className="absolute bottom-0 left-0 w-full bg-[var(--accent)] motion-safe:transition-[height] motion-safe:duration-150"
+          className="absolute bottom-0 left-0 w-full rounded-[var(--radius-full)] bg-[var(--accent)] motion-safe:transition-[height] motion-safe:duration-150"
           style={{ height: `${percent}%` }}
         />
       </div>

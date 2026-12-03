@@ -421,16 +421,27 @@ describe('桌面顶栏的排布契约', () => {
     expect(css).toMatch(/\.site-nav-spacer \{[\s\S]*?height: var\(--nav-topbar-height\)/)
   })
 
-  it('菜单键与导航链接同一套外观：都是常态无边框、hover 才铺底', () => {
-    const trigger = css.match(/\.nav-menu-trigger \{([\s\S]*?)\}/)?.[1] ?? ''
-    // 不再给菜单键单独加一圈发丝边
-    expect(trigger).not.toContain('box-shadow: inset')
-    expect(trigger).not.toMatch(/(^|\n)\s*border:/)
-    // 与 .nav-link 相同的药丸圆角与 hover 底色
-    expect(trigger).toContain('border-radius: var(--radius-pill)')
-    expect(css).toMatch(/\.nav-link:hover \{[\s\S]*?background-color: var\(--nav-item-hover\)/)
+  it('导航链接用圆角短线标记悬停和当前页，不铺按钮底色', () => {
+    const hover = css.match(/\.nav-link:hover \{([\s\S]*?)\}/)?.[1] ?? ''
+    const indicator = css.match(/\.nav-link::after \{([\s\S]*?)\}/)?.[1] ?? ''
+    expect(hover).not.toContain('background')
+    expect(hover).not.toContain('box-shadow')
+    expect(indicator).toContain('width: 1.25rem')
+    expect(indicator).toContain('border-radius: var(--radius-pill)')
+    expect(css).toMatch(/\.nav-link\[data-active='true'\]::after \{[^}]*opacity: 1/)
+    expect(css).toMatch(/\.nav-link:hover::after \{\s*opacity: 1/)
+    expect(css).not.toContain('.nav-avatar::after')
+    expect(css).not.toContain(".nav-avatar[aria-current='page']::after")
+  })
+
+  it('移动导航和两处头像使用同一圆角', () => {
+    for (const selector of ['nav-card', 'nav-avatar', 'nav-identity__avatar']) {
+      const rule = css.match(new RegExp(`\\.${selector} \\{([\\s\\S]*?)\\}`))?.[1] ?? ''
+      expect(rule).toContain('border-radius: var(--nav-dock-radius)')
+    }
+    expect(css).toMatch(/\.nav-avatar__image,\s*\.nav-avatar__fallback \{[^}]*border-radius: inherit/)
     expect(css).toMatch(
-      /\.nav-menu-trigger:hover \{[\s\S]*?background-color: var\(--nav-item-hover\)/,
+      /@media \(width >= 48rem\) \{\s*\.site-nav\[data-mode='top'\] \.nav-glass \{\s*opacity: 0/,
     )
   })
 })

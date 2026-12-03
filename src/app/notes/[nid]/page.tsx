@@ -252,7 +252,7 @@ export default async function DiaryPage({ params, searchParams }: DiaryPageProps
 
           <AiDisclosure disclosure={diary.aiDisclosure} locale={locale} />
 
-          <footer className="mt-14 border-t border-dashed border-[var(--edge-strong)] pt-6">
+          <footer className="rounded-rule-top rounded-rule-strong mt-14 border-t border-dashed border-[var(--edge-strong)] pt-6">
             <ArticleInfo
               title={diary.title}
               author={identity?.owner.name ?? null}
