@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useSyncExternalStore } from 'react'
 import type { SubscribeOptions } from '@/features/interactions'
 import { useLocale } from '@/lib/i18n/client'
 import { t } from '@/lib/i18n/dictionary'
@@ -20,9 +20,51 @@ export interface ActionRailProps {
   /** 订阅能力与频道：两者都没有时入口不渲染 */
   subscribe: SubscribeOptions
   className?: string
+  /** 排列方向：horizontal（默认，文末横排）｜ vertical（悬浮辅助栏竖排） */
+  orientation?: 'horizontal' | 'vertical'
+  /**
+   * 透传给每个操作按钮的类名。移动端文末把 Like/Share/Subscribe 与赞赏
+   * 排成等宽一行时，用它给按钮加 `flex-1 justify-center`。
+   */
+  buttonClassName?: string
 }
 
 type LikeState = 'idle' | 'pending' | 'done'
+
+/**
+ * 点赞状态的模块级共享 store。
+ *
+ * 同一组操作会渲染两份（阅读中竖排在侧栏、读到底横排在页底浮层）——
+ * 状态若留在组件里，在底部点赞后滚回上方会看到「未点赞」的旧相，
+ * 甚至诱发重复请求。以 `${type}:${id}` 为键集中存放，两份实例同相。
+ */
+const likeStates = new Map<string, LikeState>()
+const likeListeners = new Set<() => void>()
+
+function setSharedLikeState(key: string, next: LikeState): void {
+  if (likeStates.get(key) === next) return
+  likeStates.set(key, next)
+  for (const listener of likeListeners) listener()
+}
+
+function useSharedLikeState(key: string): LikeState {
+  return useSyncExternalStore(
+    (listener) => {
+      likeListeners.add(listener)
+      return () => {
+        likeListeners.delete(listener)
+      }
+    },
+    () => likeStates.get(key) ?? 'idle',
+    () => 'idle' as LikeState,
+  )
+}
+
+/** 仅测试用：模块级 store 会跨用例存活，测试之间要清场 */
+export function resetLikeStates(): void {
+  likeStates.clear()
+  likeListeners.clear()
+}
 
 /**
  * 详情页操作栏（Blog / Note 共用）
@@ -40,13 +82,16 @@ export function ActionRail({
   like: likeEnabled,
   subscribe,
   className,
+  orientation = 'horizontal',
+  buttonClassName,
 }: ActionRailProps) {
   const locale = useLocale()
-  const [like, setLike] = useState<LikeState>('idle')
+  const likeKey = `${type}:${id}`
+  const like = useSharedLikeState(likeKey)
 
   const handleLike = async () => {
     if (like !== 'idle') return
-    setLike('pending')
+    setSharedLikeState(likeKey, 'pending')
 
     try {
       const response = await fetch('/api/interactions/like', {
@@ -56,14 +101,14 @@ export function ActionRail({
       })
       if (!response.ok) throw new Error(String(response.status))
 
-      setLike('done')
+      setSharedLikeState(likeKey, 'done')
       notify({
         level: 'success',
         title: t(locale, 'notify.likeSaved'),
         description: t(locale, 'notify.likeSavedHint'),
       })
     } catch {
-      setLike('idle')
+      setSharedLikeState(likeKey, 'idle')
       notify({
         level: 'error',
         title: t(locale, 'notify.likeFailed'),
@@ -102,7 +147,11 @@ export function ActionRail({
 
   return (
     <div
-      className={cn('flex flex-row items-center justify-between gap-1', className)}
+      className={cn(
+        'flex items-center gap-1',
+        orientation === 'vertical' ? 'flex-col items-start' : 'flex-row justify-between',
+        className,
+      )}
       aria-label={t(locale, 'article.actions')}
       role="group"
     >
@@ -112,20 +161,24 @@ export function ActionRail({
           onClick={handleLike}
           disabled={like === 'pending'}
           aria-pressed={liked}
-          className="action-rail-button"
+          className={cn('action-rail-button', buttonClassName)}
         >
           <HeartIcon filled={liked} />
           <span>{liked ? t(locale, 'article.liked') : t(locale, 'article.like')}</span>
         </button>
       ) : null}
 
-      <button type="button" onClick={handleShare} className="action-rail-button">
+      <button type="button" onClick={handleShare} className={cn('action-rail-button', buttonClassName)}>
         <ShareIcon />
         <span>{t(locale, 'article.share')}</span>
       </button>
 
       {subscribe.enabled || subscribe.channels.length > 0 ? (
-        <SubscribePanel types={subscribe.types} channels={subscribe.channels} />
+        <SubscribePanel
+          types={subscribe.types}
+          channels={subscribe.channels}
+          buttonClassName={buttonClassName}
+        />
       ) : null}
     </div>
   )

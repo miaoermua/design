@@ -10,7 +10,7 @@ vi.mock('@/lib/notifications/store', async (importOriginal) => {
   return { ...actual, notify }
 })
 
-import { ActionRail, type ActionRailProps } from '@/components/reading/action-rail'
+import { ActionRail, resetLikeStates, type ActionRailProps } from '@/components/reading/action-rail'
 import type { SubscribeOptions } from '@/features/interactions'
 
 /**
@@ -36,6 +36,7 @@ function renderRail(overrides: Partial<ActionRailProps> = {}) {
 }
 
 beforeEach(() => {
+  resetLikeStates()
   notify.mockReset()
 })
 
