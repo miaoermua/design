@@ -4,7 +4,6 @@ import { notFound } from 'next/navigation'
 import { Container } from '@/components/ui/container'
 import { CoverImage } from '@/components/ui/cover-image'
 import { Prose } from '@/components/ui/prose'
-import { ActionRail } from '@/components/reading/action-rail'
 import { AiDisclosure } from '@/components/reading/ai-disclosure'
 import { ArticleInfo } from '@/components/reading/article-info'
 import { ReadingAside, ReadingInline } from '@/components/reading/reading-tools'
@@ -361,15 +360,13 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           <ReadingAside
             items={rendered?.toc ?? []}
             targetId="article-content"
-            actions={
-              <ActionRail
-                id={article.id}
-                type="Post"
-                shareUrl={canonical}
-                like={isInteractionEnabled()}
-                subscribe={subscribe}
-              />
-            }
+            actionRail={{
+              id: article.id,
+              type: 'Post',
+              shareUrl: canonical,
+              like: isInteractionEnabled(),
+              subscribe,
+            }}
             donate={donate}
           />
         </div>

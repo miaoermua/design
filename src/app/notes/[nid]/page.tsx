@@ -4,7 +4,6 @@ import { notFound } from 'next/navigation'
 import { Container } from '@/components/ui/container'
 import { CoverImage } from '@/components/ui/cover-image'
 import { Prose } from '@/components/ui/prose'
-import { ActionRail } from '@/components/reading/action-rail'
 import { AiDisclosure } from '@/components/reading/ai-disclosure'
 import { ArticleInfo } from '@/components/reading/article-info'
 import { ReadingAside, ReadingInline } from '@/components/reading/reading-tools'
@@ -352,15 +351,14 @@ export default async function DiaryPage({ params, searchParams }: DiaryPageProps
           <ReadingAside
             items={rendered?.toc ?? []}
             targetId="diary-content"
-            actions={
-              <ActionRail
-                id={diary.id}
-                type="Note"
-                like={isInteractionEnabled()}
-                subscribe={subscribe}
-                shareUrl={canonical}
-              />
-            }
+            shellWidth="var(--shell-note-nav)"
+            actionRail={{
+              id: diary.id,
+              type: 'Note',
+              like: isInteractionEnabled(),
+              subscribe,
+              shareUrl: canonical,
+            }}
             donate={donate}
           />
         </div>
