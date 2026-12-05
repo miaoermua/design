@@ -30,10 +30,9 @@
 .explore-tabs__search {
   display: flex;
   flex: 0 0 auto;
+  /* 搜索按钮底部与 tab 底边线对齐，图标居中于按钮内，与 tab 文字同高度 */
   align-items: center;
-  /* 搜索图标与便签/胶囊保持同一条下边线，不贴 tab 底 */
-  align-self: stretch;
-  align-items: end;
+  align-self: end;
   margin-inline-start: auto;
 }
 

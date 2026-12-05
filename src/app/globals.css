@@ -1463,11 +1463,23 @@ details[open] > .nav-group__summary .nav-group__chevron {
  * 页面顶部不显示「回到顶部」：data-at-top 由顶栏状态机的 top 态驱动。
  * 与菜单让位同一套隐藏方式——visibility 让按钮真正离开 Tab 顺序与无障碍树。
  */
+/*
+ * 阅读详情页（博客 / 日记）桌面端整块让位：右侧阅读辅助栏常驻 sticky，
+ * 底部的进度环回顶按钮已经跟随视口，右下角再驻留一个回顶是重复入口。
+ * 只在 ≥80rem（辅助栏存在的断点）隐藏；移动端辅助区在文末、不跟随视口，
+ * 快速回顶仍靠这块浮标（是否换形态待研究，见 DESIGN-SYSTEM §阅读辅助）。
+ */
 .toolbar-dock[data-at-top='true'],
 .toolbar-dock[data-nav-open='true'] {
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
+}
+
+@media (width >= 80rem) {
+  .toolbar-dock[data-has-reading-aside='true'] {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

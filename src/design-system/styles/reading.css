@@ -560,6 +560,7 @@
   font-family: var(--font-sans);
   font-size: var(--text-small);
   color: var(--text-secondary);
+  text-align: center;
 }
 
 .comments__list {

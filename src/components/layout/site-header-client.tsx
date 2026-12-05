@@ -538,12 +538,20 @@ export function SiteHeaderClient({
         位于页面顶部时同样不显示：已经在最顶上，「回到顶部」没有可去之处。
         「是否在顶部」直接复用顶栏状态机的 `top` 态（离开 72px / 回到 40px 的迟滞），
         不另起一套 scroll 监听——两者因此同时切换，不会一个先变一个后变。
+
+        阅读详情页（博客 / 日记）桌面端整块隐藏：右侧阅读辅助栏常驻 sticky，
+        底部的进度环回顶按钮已经跟随视口，右下角再驻留一个回顶是重复入口。
+        移动端（<80rem）保留：辅助区跟随只覆盖桌面，手机的快速回顶仍靠这块浮标
+        （是否要换形态——比如并入底部操作排——待研究，见 DESIGN-SYSTEM §阅读辅助）。
       */}
       <div
         ref={dockRef}
         className="toolbar-dock"
         data-nav-open={open ? 'true' : undefined}
         data-at-top={mode === 'top' ? 'true' : undefined}
+        data-has-reading-aside={
+          /^\/(posts|notes)\/[^/]+/.test(pathname) ? 'true' : undefined
+        }
       >
         {/*
          * 与顶栏同一块玻璃：材质层 `.glass-nav` 与光斑层 `.nav-spotlight` 都是
