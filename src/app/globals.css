@@ -721,13 +721,14 @@
 .nav-flyout__panel {
   position: absolute;
   top: 100%;
-  left: 0;
+  /* 水平居中于触发入口：left:0 贴左展开会让面板相对入口偏右一截 */
+  left: 50%;
   z-index: var(--z-sticky);
   /* 与卡片之间留出的缝用内边距补上：鼠标穿过去时不会掉出悬停区 */
   padding-top: var(--nav-gap);
   opacity: 0;
   visibility: hidden;
-  transform: translate3d(0, -4px, 0);
+  transform: translate3d(-50%, -4px, 0);
   transition:
     opacity var(--duration-fast) var(--ease-out-soft),
     transform var(--duration-fast) var(--ease-out-soft),
@@ -738,31 +739,27 @@
 .nav-flyout:focus-within > .nav-flyout__panel {
   opacity: 1;
   visibility: visible;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(-50%, 0, 0);
 }
 
 /*
- * 栏内最后一个入口（「更多」）的下拉右对齐。
+ * 面板统一水平居中于触发入口（见 .nav-flyout__panel 的 left: 50%）。
  *
- * 面板默认 `left: 0`，贴着触发器的左边缘向右展开。这在栏中段的入口上没问题，
- * 但最后一个入口本身就贴着内容区右缘，再向右展开就会跑出视口——实测 768px
- * 溢出 106px、1280px 仍是 42px，一言与项目被裁掉一半。
- *
- * 只改对齐方向，不改宽度：`right: 0` 让它从触发器的右边缘向左展开。
+ * 旧版最后一个入口（「更多」）单独 right:0 右对齐：面板贴左展开时它向右
+ * 伸出会跑出视口。现在面板居中且收窄（min-width 7.5rem），居中后向右
+ * 只伸出「(面板宽 - 入口宽) / 2」，实测 1280 视口不再溢出，特例随之删除。
  */
-.nav-quick__list > li.nav-flyout:last-child > .nav-flyout__panel {
-  left: auto;
-  right: 0;
-}
 
 .nav-flyout__card {
-  min-width: 12.5rem;
+  min-width: 7.5rem;
   max-width: 18rem;
   max-height: min(24rem, calc(100dvh - 8rem));
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* 预留滚动条宽度避免内容跳动；用细滚动条减少视觉干扰 */
-  scrollbar-gutter: stable;
+  /* 不用 scrollbar-gutter: stable：Windows 上滚动条占宽度，会在卡片右侧
+     常驻留出一条空槽，行高亮块变成「右宽左窄」，下拉看起来不整齐
+     （Mac 的 overlay 滚动条不占位，差异只在 Windows 显形）。
+     溢出时细滚动条临时挤占内容宽度，打开哪个下拉是稳定状态，不会来回跳。 */
   scrollbar-width: thin;
   padding: 0.5rem;
   border: var(--border-hairline) solid var(--nav-edge);
@@ -796,10 +793,6 @@
 @media (width >= 48rem) {
   .nav-flyout {
     display: flex;
-  }
-
-  .nav-flyout__card {
-    min-width: 9.5rem;
   }
 }
 
@@ -1055,8 +1048,10 @@
   padding: 0.5rem;
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* 预留滚动条宽度避免内容跳动；用细滚动条减少视觉干扰 */
-  scrollbar-gutter: stable;
+  /* 不用 scrollbar-gutter: stable：Windows 上滚动条占宽度，会在卡片右侧
+     常驻留出一条空槽，行高亮块变成「右宽左窄」，下拉看起来不整齐
+     （Mac 的 overlay 滚动条不占位，差异只在 Windows 显形）。
+     溢出时细滚动条临时挤占内容宽度，打开哪个下拉是稳定状态，不会来回跳。 */
   scrollbar-width: thin;
 }
 
@@ -1186,7 +1181,11 @@
 }
 
 .nav-flyout__card .nav-row--child {
-  padding-block: 0.25rem;
+  /* 下拉里子项文字居中：`--child` 的 1.25rem 左缩进是抽屉的层级语义，
+     在窄下拉面板里只会把文字推到左侧、右边留一条空。
+     这里把左右 padding 收回对称的 0.5rem，文字水平居中。 */
+  padding: 0.25rem 0.5rem;
+  text-align: center;
 }
 
 /* 分组：原生 details —— 触屏没有 hover，折叠列表是唯一能让

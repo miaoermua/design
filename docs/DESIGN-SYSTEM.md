@@ -76,10 +76,11 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 
 | 角色       | Token                   | 值        | 用途                                                                       |
 | ---------- | ----------------------- | --------- | -------------------------------------------------------------------------- |
-| 页面底     | `--color-paper`         | `#ffffff` | `body`、`--surface`                                                        |
+| 页面底     | `--color-paper`         | `#fbfaf7` | `body`、`--surface`                                                        |
 | 抬升面     | `--color-paper-raised`  | `#fafafa` | 卡片、浮层、`--nav-backdrop` 基色                                          |
 | 最高面     | `--color-paper-lift`    | `#ffffff` | 阅读纸面、浮层内缘                                                         |
 | 下沉面     | `--color-paper-sunk`    | `#f4f4f5` | 代码块、空状态、`--code-surface`                                           |
+| 信封纸     | `--color-friend-paper`  | `#f4f1ea` | 友链明信片专用暖纸（`--pc-paper-bg`），比页面底更暖一档                    |
 | 冰         | `--color-frost`         | `#e4e4e7` | 只服务 `--edge-frost`（阅读纸面外框、浮层描边）                            |
 | 正文       | `--color-ink`           | `#27272a` | 段落。纸面 14.89                                                           |
 | 强正文     | `--color-ink-soft`      | `#18181b` | 强调段、`strong`。纸面 17.72                                               |
@@ -112,6 +113,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | 抬升面     | `#18181b`                | 卡片、浮层、阅读纸面基色                                   |
 | 最高面     | `#27272a`                | 浮层内缘、代码块                                           |
 | 下沉面     | `#050507`                | 代码块。比页面更暗，与亮色同向                             |
+| 信封纸     | `#241d16`                | 友链明信片暖纸（暗色），比抬升面更暖一档                   |
 | 冰         | `#3f3f46`                | `--edge-frost` 的色相来源                                  |
 | 正文       | `#d4d4d8`                | 柔白，非 `#fff`；纸面 13.30                                |
 | 强正文     | `#e4e4e7`                | 纸面 15.50                                                 |
@@ -170,6 +172,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | `--surface-raised`                                                                   | `--color-paper-raised`                                  | 卡片 / 浮层、`.glass-panel`               | 有                                      |
 | `--surface-lift`                                                                     | `--color-paper-lift`                                    | 阅读层最高层                              | 有                                      |
 | `--surface-sunk`                                                                     | `--color-paper-sunk`                                    | 代码块、空状态                            | 有                                      |
+| `--surface-friend`                                                                   | `--color-friend-paper`                                  | 友链明信片信封纸（亮暗同源）              | 有                                      |
 | `--text-primary` / `--text-strong`                                                   | ink / ink-soft                                          | 正文 / 强调                               | 有                                      |
 | `--text-secondary`                                                                   | ink-muted                                               | 一切要读的次级文字（含 13px meta）        | 有                                      |
 | `--text-tertiary`                                                                    | ink-faint                                               | 装饰专用：图标 / 分隔点 / 图表线          | 有（白名单见 `design-color-system`）    |

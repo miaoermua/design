@@ -59,7 +59,7 @@
      刻意避开 --text-heading：那是标题色，铺满整张会压成一层雾。
      （v2 起标题已退回中性深灰，不再带青蓝；这条约束仍然成立 —— 标题比正文更重。）
      亮色：以正文墨为主、掺暖纸；暗色在文件末尾覆盖成暖白。 */
-  --pc-grain-ink: color-mix(in oklab, var(--text-primary) 46%, var(--surface));
+  --pc-grain-ink: color-mix(in oklab, var(--text-primary) 23%, var(--surface));
   /* 纸纹：明信片自带，不复用全站的 --material-grain-image。
      两层不同频率 feTurbulence 通过 arithmetic 相乘，产出有呼吸感的细砂。
      只保留 alpha（RGB 恒为 0），颜色在 CSS 里另给 —— 见 __paper::after。
@@ -127,11 +127,12 @@
   contain-intrinsic-size: var(--pc-w) 9rem;
 }
 
-/* 明信片纸面：暖白纸 + 极轻的顶部受光 + 发丝边，只有一层极轻的投影。
-   底色在 --surface-raised（米白）与 --surface-lift（纯白）之间取，
-   纯白占 45% —— 卡片本身要读成「白纸」，只剩一点点米调托住暖纸的气质；
-   再压就更接近页面底色，白与米并排时反而显出一层青灰。
-   **不掺 --surface-sunk**：那一级在暗色下比页面还暗一档（v2 起为 #0f0e11），
+/* 明信片纸面：暖纸底 + 极轻的顶部受光 + 发丝边，只有一层极轻的投影。
+   底色是信封专属的暖纸 Token `--color-friend-paper`（亮 #f4f1ea）——
+   比页面底（#fbfaf7）暗半档、比阅读纸面（纯白）更暖，读成「压在桌面上的一张暖纸」。
+   之前在 raised/lift 之间做 color-mix 调米白，用户定为 #F4F1EA 后改为直取 Token；
+   暗色在文件末尾覆盖成同名的深暖褐（#241d16）。
+   **不掺 --surface-sunk**：那一级在暗色下比页面还暗一档，
    掺进去会把卡面压到页面之下，卡片就从「浮起的一张纸」变成「挖下去的一个洞」，
    方向与 --shadow-raise 直接打架。 */
 .friend-postcard__paper {
@@ -140,7 +141,7 @@
   inset: 0;
   overflow: hidden;
   border-radius: inherit;
-  background-color: color-mix(in oklab, var(--surface-raised) 55%, var(--surface-lift));
+  background-color: var(--surface-friend);
   background-image: linear-gradient(
     156deg,
     color-mix(in oklab, var(--surface-lift) 30%, transparent) 0%,
@@ -156,8 +157,8 @@
    铺到整张纸上会压成一层雾，卡片上的字就没有「印在纸上」的层次了。
    这里取 --text-primary（中性暖灰墨）+ --surface 的暖调混色 ——
    落在暖灰上，不带色相，只压亮度。
-   opacity 0.26（原 0.32，减两成）：颗粒层的平均墨量从约一成半降到一成二，
-   近看仍是细砂，退到一个手臂的距离就只剩「纸不平」的感觉，不再是一层噪点壳。 */
+   opacity 0.13（原 0.26）：应用户要求整体底噪减为原来的一半 ——
+   墨色 mix 与层 opacity 两个旋钮各降 50%，近看只剩「纸不平」的质感。 */
 .friend-postcard__paper::after {
   content: '';
   position: absolute;
@@ -167,7 +168,7 @@
   mask-image: var(--pc-grain);
   -webkit-mask-size: 400px;
   mask-size: 400px;
-  opacity: 0.26;
+  opacity: 0.13;
   pointer-events: none;
 }
 
@@ -400,8 +401,8 @@
    好处：主题切换时浏览器只需重算一组变量、触发一轮重绘，
    不需要逐元素展开 color-mix() —— 65 张卡片同时切主题时差别明显。 */
 [data-theme='dark'] .friend-postcard {
-  --pc-grain-ink: color-mix(in oklab, var(--text-primary) 60%, var(--surface-lift));
-  --pc-paper-bg: color-mix(in oklab, var(--surface-raised) 82%, var(--text-primary));
+  --pc-grain-ink: color-mix(in oklab, var(--text-primary) 30%, var(--surface-lift));
+  --pc-paper-bg: var(--surface-friend);
   --pc-paper-grad: color-mix(in oklab, var(--surface-lift) 18%, transparent);
   --pc-paper-edge: color-mix(in srgb, var(--edge-strong) 40%, var(--edge));
   --pc-stamp-bg: color-mix(in oklab, var(--surface-lift) 62%, var(--text-primary));
@@ -427,7 +428,7 @@
 }
 
 [data-theme='dark'] .friend-postcard__paper::after {
-  opacity: 0.14;
+  opacity: 0.07;
 }
 
 [data-theme='dark'] .friend-postcard__stamp-inner {

@@ -26,11 +26,13 @@
 @theme {
   /* ══ 1. 调色板 ══════════════════════════════════════════════════ */
 
-  /* 纸：页面底 → 浮层 → 下沉面，四级中性灰 */
-  --color-paper: #ffffff;
+  /* 纸：页面底 → 浮层 → 下沉面，四级中性灰（页面底为暖米，阅读纸面 lift 保持纯白） */
+  --color-paper: #fbfaf7;
   --color-paper-raised: #fafafa;
   --color-paper-lift: #ffffff;
   --color-paper-sunk: #f4f4f5;
+  /* 友链信封专用暖纸：亮色比页面底略暗一档，读成「压住的一张纸」 */
+  --color-friend-paper: #f4f1ea;
   /* 冰：只服务阅读纸面外框与浮层描边，不再带蓝调 */
   --color-frost: #e4e4e7;
 
@@ -219,6 +221,8 @@
   --surface-raised: var(--color-paper-raised);
   --surface-lift: var(--color-paper-lift);
   --surface-sunk: var(--color-paper-sunk);
+  /* 友链信封专属暖纸：组件消费这一层别名，不直接引用调色板 */
+  --surface-friend: var(--color-friend-paper);
 
   /* 派生表面：组件不得再自己写 color-mix 调这几类底色 */
 
@@ -362,6 +366,8 @@
   --color-note-clay: #3f1d1d;
   --color-note-ochre: #3b2f0b;
   --color-note-cream: #3a2416;
+  /* 友链信封暖纸（暗色）：比表面 raised 更暖一档，保留「暖纸压在深色桌面」 */
+  --color-friend-paper: #241d16;
 
   --reading-surface: color-mix(in oklab, var(--color-paper-raised) 94%, var(--color-paper));
 
