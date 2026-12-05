@@ -75,7 +75,7 @@ export interface ThemeSocialItem {
   title: string
   /** 已校验：http(s) 绝对地址或 mailto: */
   url: string
-  /** null 表示不指定图标，由渲染层按 URL 猜一个兜底图形 */
+  /** null 表示不指定图标，由渲染层显示通用兜底图形 */
   icon: ThemeSocialIcon | null
   /** 已校验为安全的颜色字面量（hex 或 var(--accent-strong)）；null 表示用主题默认色 */
   color: string | null
@@ -91,10 +91,8 @@ export interface ThemeSocialItem {
 export interface ThemeSocial {
   enabled: boolean
   /**
-   * 自定义社交项目，顺序即展示顺序。
-   *
-   * 这些项目会与 `/aggregate` 的 `user.social_ids` 合并：
-   * URL 相同的视为同一个项目，以这里的配置为准；其余追加在后面。
+   * 社交项目的唯一展示来源，顺序即展示顺序。
+   * 后端用户资料中的 `social_ids` 只保留在 API 数据模型中，不自动补出社交图标或链接。
    */
   items: ThemeSocialItem[]
   /**

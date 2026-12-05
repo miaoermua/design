@@ -4,7 +4,7 @@
  * 相册 / 轮播（同一个组件，两种交互形态）
  *
  * 相册与轮播共用一套图片数据结构、一套横向轨道、一套预览入口；
- * 差别只在交互：轮播多出「上一张 / 下一张」按钮，并且默认铺满一屏一张。
+ * 轮播默认铺满一屏一张；两者都提供 MingCute 上一张 / 下一张按钮。
  * 因此不另建「第二套解析系统」，也不建 Carousel 组件。
  *
  * 服务端已经产出可用的静态轨道（无 JS 也能横向滚动、点开原图），
@@ -20,6 +20,7 @@ import {
   type ReactElement,
 } from 'react'
 import { useLocale } from '@/lib/i18n/client'
+import { MingCuteIcon } from '@/components/ui/mingcute-icon'
 import { t, tf } from '@/lib/i18n/dictionary'
 import type { GalleryImage, GalleryVariant } from '@/lib/content/gallery'
 import { openPreview } from './image-preview'
@@ -194,76 +195,78 @@ export function Gallery({
       onPointerDown={stopAutoplay}
       onWheel={stopAutoplay}
     >
-      <ul ref={trackRef} className="md-gallery__track" onScroll={handleScroll}>
-        {images.map((image, position) => (
-          <li className="md-gallery__item" key={`${image.src}#${position}`}>
-            {failed.has(position) ? (
-              <span className="md-gallery__broken">
-                {image.alt || t(locale, 'gallery.broken')}
-              </span>
-            ) : (
-              <a
-                className="md-gallery__link"
-                href={image.src}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(event) => {
-                  event.preventDefault()
-                  stopAutoplay()
-                  openPreview(images, position)
-                }}
-              >
-                <img
-                  src={image.src}
-                  alt={image.alt}
-                  title={image.title}
-                  /* 宽高来自服务端静态轨道上的同名属性（media-enhancer 回读）。
-                     带上它们，浏览器在下载前就能算出 aspect-ratio 并占位。 */
-                  width={image.width}
-                  height={image.height}
-                  loading="lazy"
-                  decoding="async"
-                  draggable={false}
-                  onError={() =>
-                    setFailed((previous) => {
-                      const next = new Set(previous)
-                      next.add(position)
-                      return next
-                    })
-                  }
-                />
-              </a>
-            )}
-          </li>
-        ))}
-      </ul>
+      <div className="md-gallery__stage">
+        <ul ref={trackRef} className="md-gallery__track" onScroll={handleScroll}>
+          {images.map((image, position) => (
+            <li className="md-gallery__item" key={`${image.src}#${position}`}>
+              {failed.has(position) ? (
+                <span className="md-gallery__broken">
+                  {image.alt || t(locale, 'gallery.broken')}
+                </span>
+              ) : (
+                <a
+                  className="md-gallery__link"
+                  href={image.src}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(event) => {
+                    event.preventDefault()
+                    stopAutoplay()
+                    openPreview(images, position)
+                  }}
+                >
+                  <img
+                    src={image.src}
+                    alt={image.alt}
+                    title={image.title}
+                    /* 宽高来自服务端静态轨道上的同名属性（media-enhancer 回读）。
+                       带上它们，浏览器在下载前就能算出 aspect-ratio 并占位。 */
+                    width={image.width}
+                    height={image.height}
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                    onError={() =>
+                      setFailed((previous) => {
+                        const next = new Set(previous)
+                        next.add(position)
+                        return next
+                      })
+                    }
+                  />
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
 
-      {isCarousel && total > 1 ? (
-        <>
-          <button
-            type="button"
-            className="md-gallery__nav md-gallery__nav--prev"
-            aria-label={t(locale, 'gallery.previous')}
-            onClick={() => {
-              stopAutoplay()
-              step(-1)
-            }}
-          >
-            ‹
-          </button>
-          <button
-            type="button"
-            className="md-gallery__nav md-gallery__nav--next"
-            aria-label={t(locale, 'gallery.next')}
-            onClick={() => {
-              stopAutoplay()
-              step(1)
-            }}
-          >
-            ›
-          </button>
-        </>
-      ) : null}
+        {total > 1 ? (
+          <>
+            <button
+              type="button"
+              className="md-gallery__nav md-gallery__nav--prev"
+              aria-label={t(locale, 'gallery.previous')}
+              onClick={() => {
+                stopAutoplay()
+                step(-1)
+              }}
+            >
+              <MingCuteIcon name="mingcute:right-line" className="size-5 rotate-180" />
+            </button>
+            <button
+              type="button"
+              className="md-gallery__nav md-gallery__nav--next"
+              aria-label={t(locale, 'gallery.next')}
+              onClick={() => {
+                stopAutoplay()
+                step(1)
+              }}
+            >
+              <MingCuteIcon name="mingcute:right-line" className="size-5" />
+            </button>
+          </>
+        ) : null}
+      </div>
 
       <p className="md-gallery__counter">
         {total === 0 ? 0 : index + 1} / {total}

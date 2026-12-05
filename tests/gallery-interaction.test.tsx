@@ -50,14 +50,27 @@ describe('相册与轮播的共有行为', () => {
     expect(container.querySelectorAll('.md-gallery__dot')).toHaveLength(3)
   })
 
-  it('相册没有上一张/下一张按钮，轮播有', () => {
-    const gallery = render(<Gallery images={images} />)
-    expect(gallery.queryByLabelText('上一张')).toBeNull()
-    gallery.unmount()
+  it('相册与轮播都提供 MingCute 上一张 / 下一张按钮', () => {
+    for (const variant of ['gallery', 'carousel'] as const) {
+      const view = render(<Gallery images={images} variant={variant} />)
+      const previous = view.getByLabelText('上一张')
+      const next = view.getByLabelText('下一张')
 
-    const carousel = render(<Gallery images={images} variant="carousel" />)
-    expect(carousel.getByLabelText('上一张')).toBeTruthy()
-    expect(carousel.getByLabelText('下一张')).toBeTruthy()
+      expect(previous.querySelector('svg')).toBeTruthy()
+      expect(next.querySelector('svg')).toBeTruthy()
+      view.unmount()
+    }
+  })
+
+  it('相册翻页按钮切换图片并保持索引同步', () => {
+    const { container } = render(<Gallery images={images} />)
+    stubGeometry(getTrack(container))
+
+    fireEvent.click(screen.getByLabelText('下一张'))
+    expect(container.querySelector('.md-gallery__counter')?.textContent).toBe('2 / 3')
+
+    fireEvent.click(screen.getByLabelText('上一张'))
+    expect(container.querySelector('.md-gallery__counter')?.textContent).toBe('1 / 3')
   })
 
   it('点击圆点切换索引', () => {
@@ -183,7 +196,9 @@ describe('图片预览', () => {
   it('关闭按钮与背景点击都能关闭', () => {
     render(<ImageViewer />)
     act(() => openPreview(images, 0))
-    fireEvent.click(screen.getByLabelText('关闭预览'))
+    const closeButton = screen.getByLabelText('关闭预览')
+    expect(closeButton.querySelector('svg')).toBeTruthy()
+    fireEvent.click(closeButton)
     expect(getPreviewState()).toBeNull()
 
     act(() => openPreview(images, 0))
@@ -191,10 +206,12 @@ describe('图片预览', () => {
     expect(getPreviewState()).toBeNull()
   })
 
-  it('左右切换在集合内循环', () => {
+  it('左右切换按钮使用对齐的 MingCute 图标并在集合内循环', () => {
     render(<ImageViewer />)
     act(() => openPreview(images, 0))
 
+    expect(screen.getByLabelText('上一张').querySelector('svg')).toBeTruthy()
+    expect(screen.getByLabelText('下一张').querySelector('svg')).toBeTruthy()
     fireEvent.keyDown(window, { key: 'ArrowRight' })
     expect(screen.getByRole('dialog').querySelector('img')?.getAttribute('src')).toBe('/b.webp')
 

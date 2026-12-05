@@ -120,9 +120,7 @@ export default async function HomePage() {
   ])
 
   const owner = identity?.owner
-  const socials = theme.social.enabled
-    ? toSocialItems(owner?.socialIds, { theme: theme.social })
-    : []
+  const socials = theme.social.enabled ? toSocialItems(theme.social) : []
   const name = owner?.name ?? siteTitle(identity)
 
   // 「更多」区块里只要出现 `like` 入口，才去读站点总赞数：
