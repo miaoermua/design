@@ -23,12 +23,14 @@ describe('装饰分隔线与 More 按钮', () => {
     expect(read('src/design-system/styles/controls.css')).toContain('.folio-btn--secondary')
   })
 
-  it('阅读页短线与进度线使用全局圆角', () => {
+  it('阅读页短线与进度环使用全局圆角', () => {
     const article = read('src/app/posts/[category]/[slug]/page.tsx')
     expect(article).toContain('h-px w-5 rounded-[var(--radius-full)]')
     expect(article.match(/h-px w-10 rounded-\[var\(--radius-full\)\]/g)).toHaveLength(2)
-    expect(read('src/components/ui/reading-progress.tsx')).toContain(
-      'w-px overflow-hidden rounded-[var(--radius-full)]',
-    )
+    // 竖向进度条已由「回到顶部」的进度环顶替：环用 stroke-linecap 圆角，
+    // 不再有 w-px 的线性条
+    const progress = read('src/components/ui/reading-progress.tsx')
+    expect(progress).toContain('strokeLinecap="round"')
+    expect(progress).not.toContain('w-px overflow-hidden')
   })
 })
