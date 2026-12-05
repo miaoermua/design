@@ -35,7 +35,7 @@ export async function PageLoading({ variant = 'rows', rows = 4 }: PageLoadingPro
         <div className="h-3 w-16 bg-[var(--surface-sunk)]" />
         <div className="mt-5 h-9 w-2/3 bg-[var(--surface-sunk)]" />
         <div className="mt-3 h-3 w-1/2 bg-[var(--surface-sunk)]" />
-        <div className="mt-12 space-y-6 border-t border-dashed border-[var(--edge)] pt-8">
+        <div className="rounded-rule-top mt-12 space-y-6 border-t border-dashed border-[var(--edge)] pt-8">
           {Array.from({ length: rows }, (_, index) => (
             <div
               key={index}

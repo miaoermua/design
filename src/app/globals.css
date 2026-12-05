@@ -24,6 +24,7 @@
 @import '../features/says/say-note.css';
 @import '../features/articles/article-cover.css';
 @import '../features/articles/article-row.css';
+@import '../features/explore/explore.css';
 @import '../features/diaries/diary-card.css';
 @import '../features/friends/friend-postcard.css';
 @import '../features/friends/friend-application.css';
@@ -155,6 +156,153 @@
 .rule-dashed {
   border: 0;
   border-top: var(--border-rule) dashed var(--edge-strong);
+  border-radius: var(--radius-full);
+}
+
+/* 将独立分隔边绘制为同尺寸的圆角线条，不改变内容容器的边框或布局。 */
+.rounded-rule-top,
+.rounded-rule-bottom,
+.md-details,
+.md-details[open] > .md-details__summary,
+.ai-summary__content,
+.ai-insights__rest,
+.comments__head,
+.comments__list > .comment:not(:first-child),
+.comment-composer--reply,
+.article-info,
+.friend-application,
+.folio-dialog__head,
+.folio-dialog__foot,
+.folio-dialog__section + .folio-dialog__section,
+.prose .footnotes,
+.nav-toc,
+.nav-section[data-has-toc='true'] {
+  position: relative;
+}
+
+.rounded-rule-top,
+.md-details,
+.ai-summary__content,
+.ai-insights__rest,
+.comments__list > .comment:not(:first-child),
+.comment-composer--reply,
+.article-info,
+.friend-application,
+.folio-dialog__foot,
+.folio-dialog__section + .folio-dialog__section,
+.prose .footnotes,
+.nav-toc,
+.nav-section[data-has-toc='true'] {
+  border-top-color: transparent;
+}
+
+.rounded-rule-top::before,
+.md-details::before,
+.ai-summary__content::before,
+.ai-insights__rest::before,
+.comments__list > .comment:not(:first-child)::before,
+.comment-composer--reply::before,
+.article-info::before,
+.friend-application::before,
+.folio-dialog__foot::before,
+.folio-dialog__section + .folio-dialog__section::before,
+.prose .footnotes::before,
+.nav-toc::before,
+.nav-section[data-has-toc='true']::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: calc(-1 * var(--border-rule));
+  height: var(--border-rule);
+  border-top: inherit;
+  border-top-color: var(--rounded-rule-color, var(--edge));
+  border-radius: var(--radius-full);
+  pointer-events: none;
+}
+
+.rounded-rule-bottom,
+.md-details,
+.md-details[open] > .md-details__summary,
+.comments__head,
+.folio-dialog__head {
+  border-bottom-color: transparent;
+}
+
+.rounded-rule-bottom::after,
+.md-details::after,
+.md-details[open] > .md-details__summary::after,
+.comments__head::after,
+.folio-dialog__head::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(-1 * var(--border-rule));
+  height: var(--border-rule);
+  border-bottom: inherit;
+  border-bottom-color: var(--rounded-rule-color, var(--edge));
+  border-radius: var(--radius-full);
+  pointer-events: none;
+}
+
+.rounded-rule-strong,
+.prose .footnotes,
+.nav-toc,
+.nav-section[data-has-toc='true'] {
+  --rounded-rule-color: var(--edge-strong);
+}
+
+.rounded-rule-list > :not(:last-child) {
+  position: relative;
+  border-bottom-color: transparent;
+}
+
+.rounded-rule-list > :not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(-1 * var(--border-rule));
+  height: var(--border-rule);
+  border-bottom: inherit;
+  border-bottom-color: var(--edge);
+  border-radius: var(--radius-full);
+  pointer-events: none;
+}
+
+.rounded-rule-left,
+.prose blockquote,
+.ai-gen,
+.comment__replies {
+  position: relative;
+  border-left-color: transparent;
+}
+
+.rounded-rule-left::before,
+.prose blockquote::before,
+.ai-gen::before,
+.comment__replies::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: calc(-1 * var(--line-width, var(--border-hairline)));
+  width: var(--line-width, var(--border-hairline));
+  border-left: inherit;
+  border-left-color: var(--line-color, var(--edge));
+  border-radius: var(--radius-full);
+  pointer-events: none;
+}
+
+.prose blockquote {
+  --line-width: 2px;
+  --line-color: var(--accent-soft);
+}
+
+.ai-gen {
+  --line-width: 2px;
+  --line-color: var(--accent-line);
+}
+
+.comment__replies .comment__replies::before {
+  content: none;
 }
 
 /* ══ 导航：桌面双态（Editorial Bar / Floating Dock）═════════════════
@@ -213,7 +361,7 @@
   height: var(--nav-bar-height);
   padding-block: 0.25rem;
   padding-inline: var(--nav-pad);
-  border-radius: var(--radius-pill);
+  border-radius: var(--nav-dock-radius);
   pointer-events: auto;
   /* Spotlight 的默认落点：鼠标进入前光斑停在卡片中央，不闪烁 */
   --nav-pointer-x: 50%;
@@ -366,8 +514,10 @@
   transition: opacity var(--duration-base) var(--ease-out-soft);
 }
 
-.site-nav[data-mode='top'] .nav-glass {
-  opacity: 0;
+@media (width >= 48rem) {
+  .site-nav[data-mode='top'] .nav-glass {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -436,28 +586,29 @@
 }
 
 .nav-avatar {
+  position: relative;
   display: grid;
   place-items: center;
   width: 2.25rem;
   height: 2.25rem;
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background-color: var(--surface-sunk);
-  transition: box-shadow var(--duration-fast) var(--ease-out-soft);
+  border-radius: var(--nav-dock-radius);
 }
 
-.nav-avatar:hover {
-  box-shadow: 0 0 0 1px var(--nav-edge);
+.nav-avatar__image,
+.nav-avatar__fallback {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: inherit;
+  background-color: var(--surface-sunk);
 }
 
 .nav-avatar__image {
-  width: 100%;
-  height: 100%;
-  border-radius: var(--radius-pill);
   object-fit: cover;
 }
 
 .nav-avatar__fallback {
+  display: grid;
+  place-items: center;
   font-size: var(--text-small);
   font-weight: 600;
   line-height: 1;
@@ -479,13 +630,15 @@
   width: 1px;
   height: 1.25rem;
   margin-inline: 0.15rem;
+  border-radius: var(--radius-full);
   background-color: var(--nav-divider);
 }
 
-/* 快捷导航项：默认次级墨色，选中才用 Accent 洗底 */
+/* 快捷导航项：用底部短线标记悬停与当前页，不铺按钮底色。 */
 .nav-link {
   --nav-link-pad: 0.7rem;
 
+  position: relative;
   display: inline-flex;
   align-items: center;
   height: 2.25rem;
@@ -497,48 +650,46 @@
   line-height: 1.3;
   letter-spacing: var(--tracking-normal);
   color: var(--nav-ink);
-  transition:
-    color var(--duration-fast) var(--ease-out-soft),
-    background-color var(--duration-fast) var(--ease-out-soft);
+  transition: color var(--duration-fast) var(--ease-out-soft);
 }
 
 .nav-link:hover {
   color: var(--nav-ink-strong);
-  background-color: var(--nav-item-hover);
 }
 
 .nav-link[data-active='true'] {
   color: var(--accent-strong);
-  background-color: transparent;
-  position: relative;
 }
 
-/*
- * 选中态底部细线：两端渐隐到透明，中间是主题色。
- * 不依赖 framer-motion 做位置滑动——每个选中项独立有自己的线，
- * 切换时由 React 卸载/挂载完成，transition 给 opacity 一个淡入。
- *
- * 长度跟随**文字宽度**，不跟随整个按钮盒：旧写法 left/right 20% 是按含内边距的
- * 盒宽算的，两字标签（「首页」50px 盒、28px 字）的线反而比字还长，看起来像溢出。
- * 现在取「盒宽 − 左右内边距」= 文字宽，再取其 56% 居中——任何标签长度下线都
- * 短于文字、按比例伸缩。内边距与 .nav-link 的 padding-inline 同一个变量。
- */
-.nav-link[data-active='true']::after {
+.nav-link::after {
   content: '';
   position: absolute;
   bottom: 0.125rem;
   left: 50%;
-  width: calc((100% - 2 * var(--nav-link-pad)) * 0.56);
+  width: 1.25rem;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background-color: currentColor;
+  opacity: 0;
   transform: translateX(-50%);
-  height: 1px;
-  border-radius: var(--radius-xs);
-  background: linear-gradient(
-    to right,
-    transparent,
-    var(--accent-strong) 30%,
-    var(--accent-strong) 70%,
-    transparent
-  );
+  transition: opacity var(--duration-fast) var(--ease-out-soft);
+}
+
+.nav-link[data-active='true']::after {
+  color: var(--accent-strong);
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .nav-link:hover::after {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-link::after {
+    transition: none;
+  }
 }
 
 /*
@@ -570,13 +721,14 @@
 .nav-flyout__panel {
   position: absolute;
   top: 100%;
-  left: 0;
+  /* 水平居中于触发入口：left:0 贴左展开会让面板相对入口偏右一截 */
+  left: 50%;
   z-index: var(--z-sticky);
   /* 与卡片之间留出的缝用内边距补上：鼠标穿过去时不会掉出悬停区 */
   padding-top: var(--nav-gap);
   opacity: 0;
   visibility: hidden;
-  transform: translate3d(0, -4px, 0);
+  transform: translate3d(-50%, -4px, 0);
   transition:
     opacity var(--duration-fast) var(--ease-out-soft),
     transform var(--duration-fast) var(--ease-out-soft),
@@ -587,31 +739,27 @@
 .nav-flyout:focus-within > .nav-flyout__panel {
   opacity: 1;
   visibility: visible;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(-50%, 0, 0);
 }
 
 /*
- * 栏内最后一个入口（「更多」）的下拉右对齐。
+ * 面板统一水平居中于触发入口（见 .nav-flyout__panel 的 left: 50%）。
  *
- * 面板默认 `left: 0`，贴着触发器的左边缘向右展开。这在栏中段的入口上没问题，
- * 但最后一个入口本身就贴着内容区右缘，再向右展开就会跑出视口——实测 768px
- * 溢出 106px、1280px 仍是 42px，一言与项目被裁掉一半。
- *
- * 只改对齐方向，不改宽度：`right: 0` 让它从触发器的右边缘向左展开。
+ * 旧版最后一个入口（「更多」）单独 right:0 右对齐：面板贴左展开时它向右
+ * 伸出会跑出视口。现在面板居中且收窄（min-width 7.5rem），居中后向右
+ * 只伸出「(面板宽 - 入口宽) / 2」，实测 1280 视口不再溢出，特例随之删除。
  */
-.nav-quick__list > li.nav-flyout:last-child > .nav-flyout__panel {
-  left: auto;
-  right: 0;
-}
 
 .nav-flyout__card {
-  min-width: 12.5rem;
+  min-width: 7.5rem;
   max-width: 18rem;
   max-height: min(24rem, calc(100dvh - 8rem));
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* 预留滚动条宽度避免内容跳动；用细滚动条减少视觉干扰 */
-  scrollbar-gutter: stable;
+  /* 不用 scrollbar-gutter: stable：Windows 上滚动条占宽度，会在卡片右侧
+     常驻留出一条空槽，行高亮块变成「右宽左窄」，下拉看起来不整齐
+     （Mac 的 overlay 滚动条不占位，差异只在 Windows 显形）。
+     溢出时细滚动条临时挤占内容宽度，打开哪个下拉是稳定状态，不会来回跳。 */
   scrollbar-width: thin;
   padding: 0.5rem;
   border: var(--border-hairline) solid var(--nav-edge);
@@ -645,10 +793,6 @@
 @media (width >= 48rem) {
   .nav-flyout {
     display: flex;
-  }
-
-  .nav-flyout__card {
-    min-width: 9.5rem;
   }
 }
 
@@ -727,6 +871,85 @@
   transform: translateY(-3.25px) rotate(-45deg);
 }
 
+/* ── 移动端 Dock：App 式圆润悬浮胶囊 ─────────────────────────────
+ *
+ * 手机断点把底部导航收紧成一颗轻毛玻璃胶囊：外框全圆（--radius-pill，
+ * 不动 --radius-sm/md 基础档），内部头像 / 导航项 / 菜单键统一 44px 热区，
+ * 外框 60px - 上下 8px 内边距 = 内切圆，内外曲率同心、无「外圆内方」。
+ *
+ * 材质参数只在这一断点覆盖（作用域 .site-nav，右下工具胶囊与桌面不受影响），
+ * color-mix 派生集中在 tokens.css 的 --nav-dock-* 组件参数里，此处只引用：
+ * 背景跟随主题页面底（82% 不透明），模糊提到 16px/140%，
+ * 边框与阴影换成更轻的一档（亮暗各自跟随 --color-ink / --shadow-color）。
+ */
+@media (width < 48rem) {
+  .site-nav {
+    --nav-backdrop: var(--nav-dock-backdrop);
+    --nav-edge: var(--nav-dock-edge);
+    --nav-shadow: var(--nav-dock-shadow);
+    --nav-blur: 16px;
+    --nav-saturate: 1.4;
+    /* 比默认值多抬 5px：小屏上给手势条区域再多留一点呼吸感 */
+    bottom: calc(var(--nav-inset) + 5px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .nav-card {
+    height: 3.75rem;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-pill);
+  }
+
+  .nav-avatar {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-pill);
+  }
+
+  .nav-avatar__image,
+  .nav-avatar__fallback {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .nav-link {
+    --nav-link-pad: 1.25rem;
+
+    height: 2.75rem;
+  }
+
+  .nav-actions {
+    gap: 0.5rem;
+  }
+
+  /* 分隔线左右各让 4px：与前后元素的视觉间隙纳入同一节奏 */
+  .nav-rule {
+    margin-inline: 0.25rem;
+  }
+
+  .nav-menu-trigger {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  /* 横线加宽到 24px：菜单键的视觉重心与头像图（32px）平衡，
+     左右两端的边缘余空也接近对称（22px / 24px） */
+  .nav-menu-glyph {
+    width: 1.5rem;
+    height: 1.25rem;
+  }
+
+  /* 触屏没有悬停：激活态用全圆浅靛胶囊底 + 强调色文字，
+     底部短线是桌面悬停的指示器，在胶囊里与底色叠加显得重复，退场 */
+  .nav-link::after {
+    display: none;
+  }
+
+  .nav-link[data-active='true'] {
+    background-color: var(--nav-item-active);
+  }
+}
+
 /* ── 桌面：热区尺寸 ───────────────────────────────────────────────
  *
  * 必须写在基线规则之后：媒体查询不提高优先级，同权重下只按源码顺序取胜。
@@ -742,6 +965,12 @@
   .nav-avatar {
     width: 2.5rem;
     height: 2.5rem;
+  }
+
+  .nav-avatar__image,
+  .nav-avatar__fallback {
+    width: 1.75rem;
+    height: 1.75rem;
   }
 
   /* 链接与菜单键同高：一行里没有高低差，边框样式也才看起来一致 */
@@ -898,8 +1127,10 @@
   padding: 0.5rem;
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* 预留滚动条宽度避免内容跳动；用细滚动条减少视觉干扰 */
-  scrollbar-gutter: stable;
+  /* 不用 scrollbar-gutter: stable：Windows 上滚动条占宽度，会在卡片右侧
+     常驻留出一条空槽，行高亮块变成「右宽左窄」，下拉看起来不整齐
+     （Mac 的 overlay 滚动条不占位，差异只在 Windows 显形）。
+     溢出时细滚动条临时挤占内容宽度，打开哪个下拉是稳定状态，不会来回跳。 */
   scrollbar-width: thin;
 }
 
@@ -923,7 +1154,7 @@
   width: 2rem;
   height: 2rem;
   overflow: hidden;
-  border-radius: var(--radius-sm);
+  border-radius: var(--nav-dock-radius);
   background-color: var(--surface-sunk);
   font-size: var(--text-small);
   font-weight: 600;
@@ -968,6 +1199,7 @@
   padding-top: 0.5rem;
   padding-inline: 0.25rem;
   border-top: var(--border-hairline) dashed var(--edge-strong);
+  border-top-color: transparent;
 }
 
 .nav-toc__list {
@@ -988,6 +1220,7 @@
   margin-top: 0.5rem;
   padding-top: 0.5rem;
   border-top: var(--border-hairline) dashed var(--edge-strong);
+  border-top-color: transparent;
 }
 
 .nav-list {
@@ -1027,7 +1260,11 @@
 }
 
 .nav-flyout__card .nav-row--child {
-  padding-block: 0.25rem;
+  /* 下拉里子项文字居中：`--child` 的 1.25rem 左缩进是抽屉的层级语义，
+     在窄下拉面板里只会把文字推到左侧、右边留一条空。
+     这里把左右 padding 收回对称的 0.5rem，文字水平居中。 */
+  padding: 0.25rem 0.5rem;
+  text-align: center;
 }
 
 /* 分组：原生 details —— 触屏没有 hover，折叠列表是唯一能让
@@ -1226,11 +1463,23 @@ details[open] > .nav-group__summary .nav-group__chevron {
  * 页面顶部不显示「回到顶部」：data-at-top 由顶栏状态机的 top 态驱动。
  * 与菜单让位同一套隐藏方式——visibility 让按钮真正离开 Tab 顺序与无障碍树。
  */
+/*
+ * 阅读详情页（博客 / 日记）桌面端整块让位：右侧阅读辅助栏常驻 sticky，
+ * 底部的进度环回顶按钮已经跟随视口，右下角再驻留一个回顶是重复入口。
+ * 只在 ≥80rem（辅助栏存在的断点）隐藏；移动端辅助区在文末、不跟随视口，
+ * 快速回顶仍靠这块浮标（是否换形态待研究，见 DESIGN-SYSTEM §阅读辅助）。
+ */
 .toolbar-dock[data-at-top='true'],
 .toolbar-dock[data-nav-open='true'] {
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
+}
+
+@media (width >= 80rem) {
+  .toolbar-dock[data-has-reading-aside='true'] {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1915,7 +2164,7 @@ details[open] > .toc-summary .toc-chevron {
 /* 冰面玻璃由 material.css 提供（.glass-nav / .glass-panel） */
 
 /* ── 首页「更多」入口行 ──
-   药丸按钮，图标 + 文字，accent hover，与设计系统的药丸风格一致。 */
+   图标 + 文字，圆角与站点卡片和悬浮导航统一。 */
 .home-more {
   display: flex;
   flex-wrap: wrap;
@@ -1924,8 +2173,11 @@ details[open] > .toc-summary .toc-chevron {
   gap: 0.5rem;
 }
 
-/* 入口外观来自 controls.css 的 .folio-btn--secondary（与弹窗、表单按钮同一套），
-   这里只保留「更多」行自己的东西：已点赞态与计数。 */
+.home-more__entry {
+  border-radius: var(--radius-md);
+}
+
+/* 入口沿用 .folio-btn--secondary 的颜色与交互，单独统一 More 区域的圆角。 */
 .home-more__entry[aria-pressed='true'] .home-more__count {
   color: var(--accent-strong);
 }

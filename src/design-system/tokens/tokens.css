@@ -26,11 +26,13 @@
 @theme {
   /* ══ 1. 调色板 ══════════════════════════════════════════════════ */
 
-  /* 纸：页面底 → 浮层 → 下沉面，四级中性灰 */
-  --color-paper: #ffffff;
+  /* 纸：页面底 → 浮层 → 下沉面，四级中性灰（页面底为暖米，阅读纸面 lift 保持纯白） */
+  --color-paper: #fbfaf7;
   --color-paper-raised: #fafafa;
   --color-paper-lift: #ffffff;
   --color-paper-sunk: #f4f4f5;
+  /* 友链信封专用暖纸：亮色比页面底略暗一档，读成「压住的一张纸」 */
+  --color-friend-paper: #f4f1ea;
   /* 冰：只服务阅读纸面外框与浮层描边，不再带蓝调 */
   --color-frost: #e4e4e7;
 
@@ -147,11 +149,13 @@
   --spacing-stack: var(--space-6);
 
   /* ══ 5. 版心 ════════════════════════════════════════════════════ */
-  --measure-post: 52rem; /* 832px · 文章正文 */
-  --measure-note: 44rem; /* 704px · 日记正文 */
+  /* 文章流式版心：随视口在 704–800px 间扩展（1440≈710 / 1600≈753 / 1920≈787），不另设断点 */
+  --measure-post: clamp(44rem, 31.2rem + 16vw, 50rem); /* 704–800px · 文章正文 */
+  --measure-note: 40rem; /* 640px · 日记正文，保持稳定不随宽屏扩展 */
   --measure-copy: 48rem; /* 768px · 导语 / 摘要 / 说明 */
   --rail-toc: 13rem; /* 208px · 目录轨 */
   --rail-home: 11rem; /* 176px · 索引页标签轨 */
+  --rail-note-nav: 11rem; /* 176px · 日记详情左侧的历史日记 / 专栏导航轨 */
   --gap-rail: 2.25rem; /* 36px · 内容与标签轨之间 */
 
   --container-wide: 72rem;
@@ -165,6 +169,11 @@
   --shell-note: calc(
     var(--measure-note) + var(--pad-paper-inline) + var(--pad-paper-inline) + var(--gap-rail) +
       var(--rail-toc)
+  );
+  /* 日记详情：左侧历史日记 / 专栏导航轨 + 正文 + 右侧目录轨 */
+  --shell-note-nav: calc(
+    var(--rail-note-nav) + var(--gap-rail) + var(--measure-note) + var(--pad-paper-inline) +
+      var(--pad-paper-inline) + var(--gap-rail) + var(--rail-toc)
   );
 
   /* ══ 6. 圆角 / 边框 / 阴影 ═════════════════════════════════════ */
@@ -212,6 +221,8 @@
   --surface-raised: var(--color-paper-raised);
   --surface-lift: var(--color-paper-lift);
   --surface-sunk: var(--color-paper-sunk);
+  /* 友链信封专属暖纸：组件消费这一层别名，不直接引用调色板 */
+  --surface-friend: var(--color-friend-paper);
 
   /* 派生表面：组件不得再自己写 color-mix 调这几类底色 */
 
@@ -298,6 +309,17 @@
   --nav-blur: 14px;
   --nav-saturate: 1.12;
 
+  /* 移动端底部 Dock 的轻毛玻璃参数（globals.css 的 <48rem 断点覆盖
+     --nav-backdrop / --nav-edge / --nav-shadow 时引用）。
+     背景跟随主题页面底（--color-paper，暗色自动变深色纸）、
+     边框用墨色 6% 极淡半透明（暗色 --color-ink 是柔白，自动变成柔白 8%）、
+     阴影两层柔和扩散，比桌面 dock 的 overlay 投影更轻。 */
+  --nav-dock-backdrop: color-mix(in srgb, var(--color-paper) 82%, transparent);
+  --nav-dock-edge: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  --nav-dock-shadow:
+    0 2px 6px rgb(var(--shadow-color) / 0.03),
+    0 10px 28px -6px rgb(var(--shadow-color) / 0.08);
+
   --nav-ink: var(--color-ink-muted);
   --nav-ink-strong: var(--color-heading);
   --nav-item-hover: color-mix(in srgb, var(--color-accent-soft) 12%, transparent);
@@ -355,6 +377,8 @@
   --color-note-clay: #3f1d1d;
   --color-note-ochre: #3b2f0b;
   --color-note-cream: #3a2416;
+  /* 友链信封暖纸（暗色）：比表面 raised 更暖一档，保留「暖纸压在深色桌面」 */
+  --color-friend-paper: #241d16;
 
   --reading-surface: color-mix(in oklab, var(--color-paper-raised) 94%, var(--color-paper));
 

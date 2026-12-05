@@ -143,6 +143,184 @@
   overflow-wrap: anywhere;
 }
 
+/* ── 赞赏二维码层 ──────────────────────────────────────────────
+ * 桌面使用整页遮罩；触屏设备用贴底托盘，二维码与说明共用一套内容。
+ */
+
+.donate-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+}
+
+.donate-layer__backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 5vh, 2.5rem);
+  background: var(--inline-code-ink);
+  backdrop-filter: blur(8px);
+  animation: fade-in var(--duration-fast) var(--ease-out-soft);
+}
+
+.donate-layer__panel {
+  position: relative;
+  width: min(100%, 52rem);
+  max-height: min(86dvh, 50rem);
+  overflow: auto;
+  padding: 1.5rem;
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-pop);
+  animation: rise-in var(--duration-base) var(--ease-out-soft);
+}
+
+.donate-layer__panel:focus {
+  outline: none;
+}
+
+.donate-layer__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--edge);
+}
+
+.donate-layer__title {
+  font-family: var(--font-sans);
+  font-size: var(--text-h3);
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
+  color: var(--text-heading);
+}
+
+.donate-layer__hint,
+.donate-layer__pages-hint {
+  margin-top: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  line-height: 1.75;
+  color: var(--text-secondary);
+}
+
+.donate-layer__close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+  transition:
+    color var(--duration-fast) var(--ease-out-soft),
+    background-color var(--duration-fast) var(--ease-out-soft);
+}
+
+.donate-layer__close:hover {
+  color: var(--text-heading);
+  background: var(--accent-wash);
+}
+
+.donate-layer__close svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.donate-layer__qrcodes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem;
+  padding-top: 1.25rem;
+}
+
+.donate-layer__qrcode {
+  display: flex;
+  width: 10rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  color: var(--text-secondary);
+}
+
+.donate-layer__image,
+.donate-layer__failed {
+  width: 10rem;
+  height: 10rem;
+  background: var(--surface-sunk);
+  object-fit: contain;
+}
+
+.donate-layer__failed {
+  display: grid;
+  place-items: center;
+  padding: 0.75rem;
+  border: 1px dashed var(--edge-strong);
+  text-align: center;
+}
+
+.donate-layer__name {
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.donate-layer__pages-link {
+  color: var(--text-heading);
+  text-decoration: underline;
+  text-decoration-color: var(--edge-strong);
+  text-underline-offset: 0.2em;
+}
+
+.donate-layer__pages-link:hover {
+  color: var(--accent-strong);
+  text-decoration-color: var(--accent);
+}
+
+.donate-layer--tray .donate-layer__backdrop {
+  place-items: end center;
+  padding: 0;
+  background: var(--inline-code-ink);
+}
+
+.donate-layer--tray .donate-layer__panel {
+  width: min(100%, 40rem);
+  max-height: min(82dvh, 44rem);
+  padding: 1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
+  border-bottom: 0;
+  border-radius: var(--radius-md);
+  animation: rise-in var(--duration-base) var(--ease-out-soft);
+}
+
+.donate-layer--tray .donate-layer__pages-hint {
+  margin-top: 1rem;
+}
+
+.donate-layer--tray .donate-layer__qrcode {
+  width: min(8rem, 40vw);
+}
+
+.donate-layer--tray .donate-layer__image,
+.donate-layer--tray .donate-layer__failed {
+  width: min(8rem, 40vw);
+  height: min(8rem, 40vw);
+}
+
+@media (width < 40rem) {
+  .donate-layer--overlay .donate-layer__backdrop {
+    padding: 1rem;
+  }
+
+  .donate-layer--overlay .donate-layer__panel {
+    padding: 1.25rem 1rem;
+  }
+}
+
 /* ── 通用模态窗口 ──────────────────────────────────────────────
  * 视觉与 ImagePreview 的灯箱同源（ink 遮罩 + 8px 虚化），
  * 但 blur 仍写在这里而不是升格成 material.css 的材质参数：
@@ -382,6 +560,7 @@
   font-family: var(--font-sans);
   font-size: var(--text-small);
   color: var(--text-secondary);
+  text-align: center;
 }
 
 .comments__list {

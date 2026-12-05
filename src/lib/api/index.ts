@@ -18,13 +18,14 @@ export * from './domain/presence'
 
 export * from './errors'
 
-export { listArticles, getArticle } from './repositories/posts'
+export { listArticles, listArticleIndex, getArticle } from './repositories/posts'
 export {
   listDiaries,
   listDiariesByTopic,
   getDiary,
   getDiaryByNid,
   getLatestDiary,
+  getNoteMiddleList,
   type LatestDiaryResult,
   NOTE_LATEST_SCAN_MAX_PAGES,
   NOTE_LATEST_SCAN_PAGE_SIZE,

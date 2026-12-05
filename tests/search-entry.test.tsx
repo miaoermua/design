@@ -28,6 +28,8 @@ vi.mock('@/components/layout/use-header-scroll', () => ({
 }))
 
 import { SiteHeaderClient } from '@/components/layout/site-header-client'
+import { SearchTrigger } from '@/components/layout/search-trigger'
+import { ArticleSidebar } from '@/features/articles/components/article-sidebar'
 
 const messages = dictionary('zh-CN')
 const ROOT = join(import.meta.dirname, '..')
@@ -130,6 +132,27 @@ describe('工具组：搜索入口已移除', () => {
 })
 
 describe('搜索能力本身未受影响', () => {
+  it('文章侧栏的全部标签链接复用探索页标签云', () => {
+    render(<ArticleSidebar tags={[{ name: 'React', count: 3 }]} locale="zh-CN" searchEnabled={true} taxonomyEnabled={true} exploreEnabled={true} />)
+    expect(screen.getByRole('link', { name: messages['category.allTags'] }).getAttribute('href')).toBe('/explore?tab=tags')
+    expect(screen.getByRole('link', { name: 'React (3)' }).getAttribute('href')).toBe('/tags/React')
+  })
+
+  it('文章页入口打开同一个全局搜索弹窗，关闭后返回入口', async () => {
+    renderHeader()
+    render(<SearchTrigger label="搜索" />)
+    const trigger = screen.getByRole('button', { name: '搜索' })
+    // 搜索已全部收敛到面板：入口是按钮，没有可跳转的地址
+    expect(trigger.tagName).toBe('BUTTON')
+    trigger.focus()
+    fireEvent.click(trigger)
+    expect(screen.getAllByRole('dialog')).toHaveLength(1)
+    expect(screen.getByRole('dialog').getAttribute('aria-label')).toBe(messages['action.search'])
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.activeElement).toBe(trigger)
+  })
+
   it('Ctrl+K 仍能打开搜索面板', () => {
     renderHeader()
     expect(screen.queryByRole('dialog')).toBeNull()
@@ -163,22 +186,24 @@ describe('搜索能力本身未受影响', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('文章页与探索页的搜索入口仍在源码里', () => {
-    // 路由与页面没有随右下角入口一起被删
-    expect(existsSync(join(ROOT, 'src/app/search/page.tsx'))).toBe(true)
+  it('搜索已全部收敛到面板：独立页面与 searchPath 都不再存在', () => {
+    // 搜索能力没被拆掉：接口仍在，只是没有独立页面与跳转地址了
     expect(existsSync(join(ROOT, 'src/app/api/search/route.ts'))).toBe(true)
+    expect(existsSync(join(ROOT, 'src/app/search/page.tsx'))).toBe(false)
 
     const routes = readFileSync(join(ROOT, 'src/lib/routes.ts'), 'utf8')
-    expect(routes).toMatch(/export function searchPath/)
+    expect(routes).not.toMatch(/export function searchPath/)
 
+    // 404 页的搜索入口走面板触发器，不再是死链
     const notFound = readFileSync(join(ROOT, 'src/app/not-found.tsx'), 'utf8')
-    expect(notFound).toContain('/search')
+    expect(notFound).toContain('SearchTrigger')
+    expect(notFound).not.toContain('href="/search"')
   })
 
-  it('无 JS 时仍有 /search 普通链接兜底', () => {
+  it('无 JS 兜底里不再给搜索留死链', () => {
     const source = readFileSync(join(ROOT, 'src/components/layout/site-header-client.tsx'), 'utf8')
     expect(source).toContain('noscript')
-    expect(source).toContain('href="/search"')
+    expect(source).not.toContain('href="/search"')
   })
 
   it('工具组的固定定位样式保留（主题/语言/回顶仍在用）', () => {

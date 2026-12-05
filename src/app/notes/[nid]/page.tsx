@@ -4,7 +4,6 @@ import { notFound } from 'next/navigation'
 import { Container } from '@/components/ui/container'
 import { CoverImage } from '@/components/ui/cover-image'
 import { Prose } from '@/components/ui/prose'
-import { ActionRail } from '@/components/reading/action-rail'
 import { AiDisclosure } from '@/components/reading/ai-disclosure'
 import { ArticleInfo } from '@/components/reading/article-info'
 import { ReadingAside, ReadingInline } from '@/components/reading/reading-tools'
@@ -18,9 +17,11 @@ import { isDonateVisible, readDonateConfig } from '@/features/donate'
 import { isInteractionEnabled, readSubscribeOptions } from '@/features/interactions'
 import {
   getDiaryByNid,
+  getNoteMiddleList,
   getSiteTimezone,
   isNotFound,
   isPasswordRequired,
+  listDiariesByTopic,
   type Diary,
 } from '@/lib/api'
 import { absoluteUrl, loadSiteContext } from '@/lib/site'
@@ -32,6 +33,7 @@ import { getLocale } from '@/lib/i18n/server'
 import { NOTE_LIST_PATH, notePath } from '@/lib/routes'
 import { isRealtimeEnabled } from '@/lib/realtime/config'
 import { PasswordGate } from '@/features/diaries/components/password-gate'
+import { NoteLeftSidebar, pickTopicNotes } from '@/features/diaries'
 import { cn } from '@/lib/utils/cn'
 import { formatDate, formatTime, formatWeekday } from '@/lib/utils/date'
 import { excerpt } from '@/lib/utils/text'
@@ -164,18 +166,77 @@ export default async function DiaryPage({ params, searchParams }: DiaryPageProps
   const subscribe = await readSubscribeOptions(theme.social)
   const donateConfig = readDonateConfig(theme)
   const donate = isDonateVisible(donateConfig)
-    ? { label: donateConfig.label, qrcodes: donateConfig.qrcodes }
+    ? {
+        label: donateConfig.label,
+        qrcodes: donateConfig.qrcodes,
+        pagesUrl: donateConfig.pagesUrl,
+      }
     : null
   const canonical = absoluteUrl(identity, notePath(diary.nid))
 
+  /*
+   * 左侧导航（历史日记 + 专栏）——与 Shiro 的 `NoteLeftSidebar` / Kami 的
+   * `NoteTimelineList` 同一套取数，全部**附加信息**：任何一块失败都只影响
+   * 自己的那一块，正文与评论不受影响。
+   *
+   *   - 历史日记：`GET /notes/list/:id`，当前这篇的上下各 n/2 篇（含自己）。
+   *     端点用**雪花 id** 定位，而页面路由是 nid，所以这里传 `diary.id`。
+   *   - 专栏：`diary.topic` 已在详情里；同专栏的其他日记走
+   *     `GET /notes/topics/:id` 取一页后剔除当前篇（Shiro 的 `filteredNotes`）。
+   *
+   * 受密码保护的日记正文已被上游拦下（403），但时间线端点对受保护日记返回
+   * 空数组而不是报错，因此这一块会安静地不渲染。
+   */
+  const [timeline, topicNotes] = await Promise.all([
+    getNoteMiddleList(diary.id, 10, { lang: contentLang }).catch(() => []),
+    diary.topic
+      ? listDiariesByTopic(diary.topic.id, {
+          page: 1,
+          size: 6,
+          sortBy: 'createdAt',
+          sortOrder: -1,
+          lang: contentLang,
+        })
+          .then((result) =>
+            pickTopicNotes(
+              result.items.map((item) => ({
+                id: item.id,
+                title: item.title,
+                nid: item.nid,
+                slug: item.slug,
+                isPublished: true,
+                createdAt: item.publishedAt,
+              })),
+              diary.id,
+            ),
+          )
+          .catch(() => [])
+      : Promise.resolve([]),
+  ])
+
   return (
-    <Container width="wide">
+    <Container width="note-nav">
       {/* 只加入房间、不订阅事件：日记也要能被页脚的「谁在读」统计到 */}
       {isRealtimeEnabled() ? <ArticleRoomJoin articleId={diary.id} /> : null}
-      <div className="mx-auto mt-10 grid max-w-[calc(var(--measure-note)+var(--pad-paper-inline)+var(--pad-paper-inline))] gap-10 sm:mt-14 xl:max-w-[var(--shell-note)] xl:grid-cols-[minmax(0,calc(var(--measure-note)+var(--pad-paper-inline)+var(--pad-paper-inline)))_var(--rail-toc)] xl:gap-x-[var(--gap-rail)]">
+      {/*
+        三列栅格：左侧历史日记 / 专栏导航 → 正文 → 右侧阅读辅助。
+
+        左轨只在 ≥xl 出现（窄屏正文优先）；`<NoteLeftSidebar>` 自己带
+        `hidden xl:block`，因此这里不需要再做一次视口判断，也不会有水合差异。
+        它在 DOM 里排在正文之前，读屏与 tab 顺序都是「导航 → 正文」，
+        与 Shiro / Kami 的 DOM 顺序一致。
+      */}
+      <div className="mx-auto mt-10 grid max-w-[calc(var(--measure-note)+var(--pad-paper-inline)+var(--pad-paper-inline))] gap-10 sm:mt-14 xl:max-w-[var(--shell-note-nav)] xl:grid-cols-[var(--rail-note-nav)_minmax(0,calc(var(--measure-note)+var(--pad-paper-inline)+var(--pad-paper-inline)))_var(--rail-toc)] xl:gap-x-[var(--gap-rail)]">
+        <NoteLeftSidebar
+          currentNid={diary.nid}
+          timeline={timeline}
+          topic={diary.topic}
+          topicNotes={topicNotes}
+        />
+
         <article
           id="diary-content"
-          className="reading-sheet mx-auto w-full max-w-[calc(var(--measure-note)+var(--pad-paper-inline)+var(--pad-paper-inline))] min-w-0 xl:col-start-1 xl:row-start-1"
+          className="reading-sheet mx-auto w-full max-w-[calc(var(--measure-note)+var(--pad-paper-inline)+var(--pad-paper-inline))] min-w-0 xl:col-start-2 xl:row-start-1"
         >
           <header>
             <p className="meta flex flex-wrap items-center gap-x-1">
@@ -252,7 +313,7 @@ export default async function DiaryPage({ params, searchParams }: DiaryPageProps
 
           <AiDisclosure disclosure={diary.aiDisclosure} locale={locale} />
 
-          <footer className="mt-14 border-t border-dashed border-[var(--edge-strong)] pt-6">
+          <footer className="rounded-rule-top rounded-rule-strong mt-14 border-t border-dashed border-[var(--edge-strong)] pt-6">
             <ArticleInfo
               title={diary.title}
               author={identity?.owner.name ?? null}
@@ -285,24 +346,25 @@ export default async function DiaryPage({ params, searchParams }: DiaryPageProps
           </footer>
         </article>
 
-        {/* 移动端跟在文末，桌面端落在右侧目录列表下方 */}
-        <ReadingAside
-          items={rendered?.toc ?? []}
-          targetId="diary-content"
-          actions={
-            <ActionRail
-              id={diary.id}
-              type="Note"
-              shareUrl={canonical}
-              like={isInteractionEnabled()}
-              subscribe={subscribe}
-              donate={donate}
-            />
-          }
-        />
+        {/* 移动端跟在文末，桌面端落在右侧目录列表下方（第三列） */}
+        <div className="xl:col-start-3 xl:row-start-1">
+          <ReadingAside
+            items={rendered?.toc ?? []}
+            targetId="diary-content"
+            shellWidth="var(--shell-note-nav)"
+            actionRail={{
+              id: diary.id,
+              type: 'Note',
+              like: isInteractionEnabled(),
+              subscribe,
+              shareUrl: canonical,
+            }}
+            donate={donate}
+          />
+        </div>
 
-        {/* 评论区在 grid 内左列：侧栏空间自然延伸至旁边 */}
-        <div className="xl:col-start-1">
+        {/* 评论区在 grid 内正文那一列：侧栏空间自然延伸至旁边 */}
+        <div className="xl:col-start-2">
           <CommentsSection refId={diary.id} timeZone={timeZone} />
         </div>
       </div>

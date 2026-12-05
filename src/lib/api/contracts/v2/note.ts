@@ -53,3 +53,19 @@ export interface V2NoteRow {
 export interface V2NoteDetail extends V2NoteRow {
   liked?: boolean | null
 }
+
+/**
+ * `GET /notes/list/:id` 的条目 —— 当前日记的「上下各 n/2 篇」。
+ *
+ * 端点与字段名跟随上游 core（`NoteController.getNoteList`）与 Shiro / Kami：
+ * core 只回 `id / title / nid / slug / isPublished / createdAt`，**不含正文**，
+ * 因此这条时间线可以放心在详情页渲染，不会有额外的 Markdown 成本。
+ */
+export interface V2NoteTimelineItem {
+  id: EntityId
+  title: string
+  nid: number
+  slug?: string | null
+  is_published?: boolean
+  created_at: IsoDateString
+}

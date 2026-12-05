@@ -91,7 +91,7 @@ export default async function PageDetailPage({ params }: PageDetailProps) {
         }
       />
 
-      <div className="border-t border-dashed border-[var(--edge-strong)] pt-10">
+      <div className="rounded-rule-top rounded-rule-strong border-t border-dashed border-[var(--edge-strong)] pt-10">
         {rendered ? (
           <Prose html={rendered.html} />
         ) : (

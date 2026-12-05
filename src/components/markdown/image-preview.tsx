@@ -17,6 +17,7 @@ import { useEffect, useRef, useSyncExternalStore, type ReactElement } from 'reac
 import { createPortal } from 'react-dom'
 import type { GalleryImage } from '@/lib/content/gallery'
 import { useLocale } from '@/lib/i18n/client'
+import { MingCuteIcon } from '@/components/ui/mingcute-icon'
 import { t, tf } from '@/lib/i18n/dictionary'
 
 export interface PreviewState {
@@ -171,7 +172,7 @@ export function ImagePreview({ images, index, onClose, onStep }: ImagePreviewPro
           aria-label={t(locale, 'image.close')}
           onClick={onClose}
         >
-          ×
+          <MingCuteIcon name="mingcute:close-line" className="size-5" />
         </button>
 
         {total > 1 ? (
@@ -182,7 +183,7 @@ export function ImagePreview({ images, index, onClose, onStep }: ImagePreviewPro
               aria-label={t(locale, 'gallery.previous')}
               onClick={() => onStep(-1)}
             >
-              ‹
+              <MingCuteIcon name="mingcute:right-line" className="size-5 rotate-180" />
             </button>
             <button
               type="button"
@@ -190,7 +191,7 @@ export function ImagePreview({ images, index, onClose, onStep }: ImagePreviewPro
               aria-label={t(locale, 'gallery.next')}
               onClick={() => onStep(1)}
             >
-              ›
+              <MingCuteIcon name="mingcute:right-line" className="size-5" />
             </button>
           </>
         ) : null}

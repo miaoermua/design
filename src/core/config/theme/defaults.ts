@@ -133,6 +133,7 @@ export const DEFAULT_THEME_CONFIG: ThemeConfig = {
     enabled: false,
     label: '赞赏',
     qrcode: [],
+    pagesUrl: null,
   },
   bandevtool: { enabled: false },
 }

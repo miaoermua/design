@@ -138,6 +138,7 @@ const COLOR_MIX_EXCEPTIONS = new Set([
   'src/design-system/tokens/tokens.css',
   'src/design-system/styles/containers.css', // notice tone
   'src/features/taxonomy/tag-note.css', // --note-bg
+  'src/features/explore/explore.css', // 筛选便签纸色 hover/active 派生（同 tag-note 的 --note-bg）
   'src/features/articles/article-cover.css', // --article-hero-bg
   'src/features/friends/friend-postcard.css', // 明信片装饰
   'src/features/friends/postmark.tsx', // 邮戳颜色

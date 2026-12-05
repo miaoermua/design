@@ -15,5 +15,11 @@ export const diariesFeature: FeatureManifest = {
    * `tests/feature-manifest.test.ts` 的覆盖率检查失败。
    */
   routes: ['/notes', '/notes/list', '/notes/[nid]', '/diaries', '/diaries/[id]'],
-  endpoints: ['GET /notes', 'GET /notes/nid/:nid', 'GET /aggregate'],
+  endpoints: [
+    'GET /notes',
+    'GET /notes/nid/:nid',
+    'GET /notes/list/:id',
+    'GET /notes/topics/:id',
+    'GET /aggregate',
+  ],
 }

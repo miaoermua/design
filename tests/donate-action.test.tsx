@@ -31,10 +31,11 @@ function stubHover(capable: boolean) {
   })
 }
 
-function renderAction() {
-  const view = render(<DonateAction label="赞赏" qrcodes={QRCODES} />)
+function renderAction(options: { pagesUrl?: string | null } = {}) {
+  const view = render(<DonateAction label="赞赏" qrcodes={QRCODES} {...options} />)
   const root = view.container.firstElementChild as HTMLElement
-  const trigger = screen.getByRole('button', { name: '赞赏' })
+  const trigger =
+    screen.queryByRole('button', { name: '赞赏' }) ?? screen.getByRole('link', { name: '赞赏' })
   return { ...view, root, trigger }
 }
 
@@ -58,6 +59,7 @@ describe('点击交互（触摸 / 无 hover 环境）', () => {
 
     fireEvent.click(trigger)
     expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(document.body.querySelector('.donate-layer--tray')).toBeTruthy()
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
 
     fireEvent.click(trigger)
@@ -87,7 +89,8 @@ describe('点击交互（触摸 / 无 hover 环境）', () => {
     fireEvent.click(trigger)
     expect(screen.getByRole('dialog')).toBeTruthy()
 
-    fireEvent.pointerDown(document.body)
+    const backdrop = document.body.querySelector('.donate-layer__backdrop') as HTMLElement
+    fireEvent.mouseDown(backdrop)
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
@@ -102,32 +105,47 @@ describe('点击交互（触摸 / 无 hover 环境）', () => {
   })
 })
 
-describe('hover 交互（桌面指针设备）', () => {
-  it('移入展开、移出关闭', () => {
+describe('移动端托盘与 Pages URL 说明', () => {
+  it('配置 Pages URL 后，触屏点击打开托盘并显示指定说明与页面链接', () => {
+    stubHover(false)
+    renderAction({ pagesUrl: 'https://support.example.com/donate' })
+
+    fireEvent.click(screen.getByRole('link', { name: '赞赏' }))
+
+    expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(document.body.querySelector('.donate-layer--tray')).toBeTruthy()
+    expect(screen.getByRole('dialog').textContent).toContain(
+      '如果你想了解更多可以到这个页面查看更多信息支持我们~',
+    )
+    expect(screen.getByRole('link', { name: '这个页面' }).getAttribute('href')).toBe(
+      'https://support.example.com/donate',
+    )
+  })
+})
+
+describe('桌面遮罩交互', () => {
+  it('鼠标悬停打开整页二维码遮罩，指针离开遮罩后关闭', () => {
     stubHover(true)
-    const { root, trigger } = renderAction()
+    const { root } = renderAction()
 
     fireEvent.pointerEnter(root, { pointerType: 'mouse' })
     expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(document.body.querySelector('.donate-layer--overlay')).toBeTruthy()
 
-    fireEvent.pointerLeave(root, { pointerType: 'mouse' })
+    const layer = document.body.querySelector('.donate-layer') as HTMLElement
+    fireEvent.pointerLeave(layer, { pointerType: 'mouse' })
     expect(screen.queryByRole('dialog')).toBeNull()
-    // hover 仅展开，不改变 aria 语义之外的其它状态
-    expect(trigger.getAttribute('aria-expanded')).toBe('false')
   })
 
-  it('hover 展开后点击会钉住浮层，移出鼠标不关闭', () => {
+  it('Pages URL 配置下，桌面入口保留跳转链接，悬停仍展示二维码遮罩', () => {
     stubHover(true)
-    const { root, trigger } = renderAction()
+    const { root } = renderAction({ pagesUrl: 'https://support.example.com/donate' })
+    const trigger = screen.getByRole('link', { name: '赞赏' })
+    expect(trigger.getAttribute('href')).toBe('https://support.example.com/donate')
 
     fireEvent.pointerEnter(root, { pointerType: 'mouse' })
-    fireEvent.click(trigger)
-    fireEvent.pointerLeave(root, { pointerType: 'mouse' })
-
     expect(screen.getByRole('dialog')).toBeTruthy()
-
-    fireEvent.pointerDown(document.body)
-    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.body.querySelector('.donate-layer--overlay')).toBeTruthy()
   })
 
   it('触摸设备不会因为合成 pointerEnter 而展开', () => {
@@ -215,8 +233,8 @@ describe('赞赏入口的归属：列表不给，详情页给', () => {
     expect(read('src/features/articles/components/article-row.tsx')).not.toContain('Donate')
   })
 
-  it('文章详情与日记详情都经 ActionRail 提供赞赏', () => {
-    const articlePage = read('src/app/articles/[category]/[slug]/page.tsx')
+  it('文章详情与日记详情都把赞赏交给阅读辅助栏', () => {
+    const articlePage = read('src/app/posts/[category]/[slug]/page.tsx')
     const diaryPage = read('src/app/notes/[nid]/page.tsx')
 
     for (const [name, page] of [
@@ -225,24 +243,33 @@ describe('赞赏入口的归属：列表不给，详情页给', () => {
     ] as const) {
       // 配置在页面侧读，可见性判定同一入口
       expect(page, `${name} 缺少 donate 配置读取`).toContain('isDonateVisible')
-      expect(page, `${name} 缺少 ActionRail`).toContain('<ActionRail')
-      // 赞赏必须作为 prop 交给 ActionRail，而不是页面自己渲染一个浮层
-      expect(page, `${name} 没把 donate 传给 ActionRail`).toContain('donate={donate}')
+      // 操作入口以数据形态交给 ReadingAside（actionRail prop），由它统一渲染多份实例
+      expect(page, `${name} 缺少 actionRail 数据`).toContain('actionRail={{')
+      // 赞赏作为独立 prop 交给 ReadingAside，不混入 actionRail 数据
+      expect(page, `${name} 没把 donate 传给 ReadingAside`).toContain('donate={donate}')
+      const railStart = page.indexOf('actionRail={{')
+      const railEnd = page.indexOf('}}', railStart)
+      expect(page.slice(railStart, railEnd)).not.toContain('donate')
+      expect(page, `${name} 未传递 Pages URL`).toContain('pagesUrl: donateConfig.pagesUrl')
       expect(page, `${name} 不该自己渲染弹层`).not.toContain('role="dialog"')
     }
   })
 
   it('赞赏实现仍然只有一套：浮层只在 donate 模块里', () => {
     const actionRail = read('src/components/reading/action-rail.tsx')
+    const readingTools = read('src/components/reading/reading-tools.tsx')
 
-    // 唯一的浮层实现经 DonateAction 暴露，ActionRail 只做挂载
-    expect(actionRail).toContain("from '@/features/donate'")
-    expect(actionRail).toContain('<DonateAction')
-    expect(actionRail).not.toContain('role="dialog"')
+    // 唯一的浮层实现经 DonateAction 暴露；阅读辅助栏独立挂载，ActionRail 不处理赞赏
+    expect(readingTools).toContain("from '@/features/donate/components/donate-action'")
+    expect(readingTools).toContain('<DonateAction')
+    expect(readingTools).toContain('pagesUrl={donate.pagesUrl}')
+    expect(readingTools).not.toContain('role="dialog"')
+    expect(actionRail).not.toContain('DonateAction')
+    expect(actionRail).not.toContain('donate')
 
     // 页面与列表都不得自行拼出赞赏弹层
     for (const path of [
-      'src/app/articles/[category]/[slug]/page.tsx',
+      'src/app/posts/[category]/[slug]/page.tsx',
       'src/app/notes/[nid]/page.tsx',
       'src/features/diaries/components/diary-entry.tsx',
     ]) {

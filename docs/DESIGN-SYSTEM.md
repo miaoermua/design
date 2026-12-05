@@ -76,10 +76,11 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 
 | 角色       | Token                   | 值        | 用途                                                                       |
 | ---------- | ----------------------- | --------- | -------------------------------------------------------------------------- |
-| 页面底     | `--color-paper`         | `#ffffff` | `body`、`--surface`                                                        |
+| 页面底     | `--color-paper`         | `#fbfaf7` | `body`、`--surface`                                                        |
 | 抬升面     | `--color-paper-raised`  | `#fafafa` | 卡片、浮层、`--nav-backdrop` 基色                                          |
 | 最高面     | `--color-paper-lift`    | `#ffffff` | 阅读纸面、浮层内缘                                                         |
 | 下沉面     | `--color-paper-sunk`    | `#f4f4f5` | 代码块、空状态、`--code-surface`                                           |
+| 信封纸     | `--color-friend-paper`  | `#f4f1ea` | 友链明信片专用暖纸（`--pc-paper-bg`），比页面底更暖一档                    |
 | 冰         | `--color-frost`         | `#e4e4e7` | 只服务 `--edge-frost`（阅读纸面外框、浮层描边）                            |
 | 正文       | `--color-ink`           | `#27272a` | 段落。纸面 14.89                                                           |
 | 强正文     | `--color-ink-soft`      | `#18181b` | 强调段、`strong`。纸面 17.72                                               |
@@ -112,6 +113,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | 抬升面     | `#18181b`                | 卡片、浮层、阅读纸面基色                                   |
 | 最高面     | `#27272a`                | 浮层内缘、代码块                                           |
 | 下沉面     | `#050507`                | 代码块。比页面更暗，与亮色同向                             |
+| 信封纸     | `#241d16`                | 友链明信片暖纸（暗色），比抬升面更暖一档                   |
 | 冰         | `#3f3f46`                | `--edge-frost` 的色相来源                                  |
 | 正文       | `#d4d4d8`                | 柔白，非 `#fff`；纸面 13.30                                |
 | 强正文     | `#e4e4e7`                | 纸面 15.50                                                 |
@@ -170,6 +172,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | `--surface-raised`                                                                   | `--color-paper-raised`                                  | 卡片 / 浮层、`.glass-panel`               | 有                                      |
 | `--surface-lift`                                                                     | `--color-paper-lift`                                    | 阅读层最高层                              | 有                                      |
 | `--surface-sunk`                                                                     | `--color-paper-sunk`                                    | 代码块、空状态                            | 有                                      |
+| `--surface-friend`                                                                   | `--color-friend-paper`                                  | 友链明信片信封纸（亮暗同源）              | 有                                      |
 | `--text-primary` / `--text-strong`                                                   | ink / ink-soft                                          | 正文 / 强调                               | 有                                      |
 | `--text-secondary`                                                                   | ink-muted                                               | 一切要读的次级文字（含 13px meta）        | 有                                      |
 | `--text-tertiary`                                                                    | ink-faint                                               | 装饰专用：图标 / 分隔点 / 图表线          | 有（白名单见 `design-color-system`）    |
@@ -218,7 +221,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | `--nav-topbar-height` | 4.25rem             | Editorial Bar 高度       |
 | `--nav-dock-height`   | 3rem                | Floating Dock 高度       |
 | `--nav-dock-width`    | 35rem               | Dock 宽度上限            |
-| `--nav-dock-radius`   | `var(--radius-md)`  | Dock 圆角（8px）         |
+| `--nav-dock-radius`   | `var(--radius-md)`  | Dock 圆角（8px）；移动端底部胶囊在 `<48rem` 断点单独覆盖为 `--radius-pill`，`--radius-sm/md` 基础档不动 |
 | `--nav-dock-offset`   | `var(--space-3)`    | Dock 与视口顶边的距离    |
 | `--nav-gap`           | `var(--space-2)`    | 卡片与面板之间的缝       |
 | `--nav-inset`         | `var(--space-3)`    | 移动端与物理边缘的距离   |
@@ -328,11 +331,12 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | 页边距    | `--spacing-gutter`        | `clamp(1.25rem, 0.189rem + 4.528vw, 2rem)` | 页面左右           |
 | 区块间距  | `--spacing-section`       | `var(--space-11)`                 | 区块之间                 |
 | 区块内部  | `--spacing-stack`         | `var(--space-6)`                  | 标题与内容之间           |
-| 正文      | `--measure-post`          | 52rem                             | 文章正文（≈49 汉字/行）  |
-| 日记      | `--measure-note`          | 44rem                             | 日记正文（≈41 汉字/行）  |
+| 正文      | `--measure-post`          | `clamp(44rem, 31.2rem + 16vw, 50rem)` | 文章正文，流式 704–800px（≈41–47 汉字/行） |
+| 日记      | `--measure-note`          | 40rem                             | 日记正文（≈37 汉字/行），稳定不随宽屏扩展 |
 | 导语      | `--measure-copy`          | 48rem                             | 导语 / 摘要 / 说明       |
 | 目录轨    | `--rail-toc`              | 13rem                             | 文章/日记目录轨          |
 | 标签轨    | `--rail-home`             | 11rem                             | 索引页标签轨             |
+| 日记导航轨 | `--rail-note-nav`        | 11rem                             | 日记详情左侧的历史日记 / 专栏导航轨（≥xl） |
 | 轨距      | `--gap-rail`              | 2.25rem                           | 内容与标签轨之间         |
 | 纸面左右  | `--pad-paper-inline`      | `clamp(0px, 8vw - 3rem, 3.5rem)`  | 阅读纸面左右内边距       |
 | 纸面顶部  | `--pad-paper-block-start` | `clamp(0.5rem, 3vw, 3.5rem)`      | 阅读纸面顶部内边距       |
@@ -348,7 +352,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | 兼容别名    | `--radius-xs`       | `var(--radius-sm)`                                                                                   | 旧消费者               |
 | 兼容别名    | `--radius-pill`     | `var(--radius-full)`                                                                                 | 旧消费者               |
 | 发丝边      | `--border-hairline` | 1px                                                                                                  | 纸面外框               |
-| 分隔线      | `--border-rule`     | 1px                                                                                                  | 区块分隔               |
+| 分隔线      | `--border-rule`     | 1px                                                                                                  | 区块分隔；端点使用 `--radius-full` |
 | 平面        | `--shadow-flat`     | `none`                                                                                               | 无阴影                 |
 | 抬起        | `--shadow-raised`   | `0 1px 2px rgb(var(--shadow-color) / 0.06), 0 8px 24px -12px rgb(var(--shadow-color) / 0.12)`        | 纸面抬起               |
 | 浮层        | `--shadow-overlay`  | `0 4px 12px rgb(var(--shadow-color) / 0.08), 0 24px 48px -16px rgb(var(--shadow-color) / 0.24)`       | 弹窗、下拉             |
@@ -404,7 +408,7 @@ Tailwind 默认四档，全部 rem，CSS 里统一使用 range 语法：
 | `.paper-grain`   | 单层 `feTurbulence` SVG 噪点，`position: fixed`，`opacity var(--material-grain-opacity)`                                                                                                | 全站 1 层，不随内容滚动                                                                                                |
 | `.paper-ambient` | 两组径向渐变（顶部受光 + 右下阴影），对比度极低                                                                                                                                         | 全站 1 层                                                                                                              |
 | `.reading-sheet` | `<640` 无底色；`≥640` 铺 `--reading-surface` + `--edge-frost` 细边 + `--shadow-raise`；`≥1024` 内边距 3.5rem                                                                            | 文章/日记详情各 1 个                                                                                                   |
-| `.glass-nav`     | 纸面底 `--nav-backdrop` + `backdrop-filter: saturate(var(--nav-saturate)) blur(var(--nav-blur))`（亮 14px / 暗 12px）+ `--nav-edge` 发丝边 + `--nav-shadow`。**底色调是暖纸，不是冰色** | Floating Dock、右下工具胶囊、移动端底部胶囊（三处都挂在宿主的 `.nav-glass` 层）；Editorial Bar 状态下该层 `opacity: 0` |
+| `.glass-nav`     | 纸面底 `--nav-backdrop` + `backdrop-filter: saturate(var(--nav-saturate)) blur(var(--nav-blur))`（亮 14px / 暗 12px）+ `--nav-edge` 发丝边 + `--nav-shadow`。**底色调是暖纸，不是冰色**。移动端底部胶囊（`<48rem`）通过 `--nav-dock-*` 参数换成更轻的一档：页面底 82%、blur 16px / saturate 140%、墨色 6% 发丝边（暗色自动为柔白）、两层柔和扩散阴影，外框 `--radius-pill` 全圆（高 60px、左右内边距 12px）、内部头像 / 导航项 / 菜单键统一 44px 热区同心 | Floating Dock、右下工具胶囊、移动端底部胶囊（三处都挂在宿主的 `.nav-glass` 层）；Editorial Bar 状态下该层 `opacity: 0` |
 | `.glass-panel`   | 实色 `--surface-raised` + 边框 + `--shadow-pop`（**刻意不做玻璃**，避免菜单下正文与菜单文字叠加）                                                                                       | 搜索面板                                                                                                               |
 
 `.glass-nav` 用 `--nav-backdrop`（暖纸），是全站唯一的玻璃材质。`.glass-bar` 曾是一块「大面积冰色薄片」的预留类，全站从没有 DOM 生产者，`scripts/visual/contrast.mjs` 里 `.glass-bar a` 的采样目标也一直匹配不到元素；已删除该类及其专用 alpha 参数。它**没有**被并入导航。将来若真需要整行玻璃，必须连同真实生产者一起新增。
@@ -446,11 +450,12 @@ Frost 的去向：`--color-frost` 不再以 RGB 三元组形式服务玻璃 tint
 - **对齐靠容器，不靠第二套版心**：`.site-nav` 在桌面只负责铺满视口（`padding-inline: 0`），卡片自己取 `--container-wide` + `--spacing-gutter`，与 `Container` 组件逐像素一致（实测 1024/1104/1280/1440/1920 五档左缘全部对齐）。
 - **`hidden` 必须真的离开可聚焦树**：只写 `opacity: 0` 会让键盘 Tab 走进看不见的链接。`visibility: hidden` 的过渡延迟与滑出动画等长（`transition-delay` 第 6 位对应 `transition-property` 第 6 项），退场才不会被截断。
 - **占位块只有一种高度**（`--nav-topbar-height`）：两态切换不改变文档流，正文不跳。
-- **移动端完全不参与**：三态规则全部写在 `@media (min-width: 48rem)` 里，`max-width: 47.9375rem` 块里不出现任何 `data-mode`，`tests/nav-dual-state.test.tsx` 守护这条边界。手机仍是贴底药丸、始终可见。
+- **移动端完全不参与**：三态规则全部写在 `@media (min-width: 48rem)` 里，`max-width: 47.9375rem` 块里不出现任何 `data-mode`，`tests/nav-dual-state.test.tsx` 守护这条边界。手机导航贴底、始终可见，与导航头像和桌面悬浮 Dock 统一使用 `--nav-dock-radius`。
+- **主导航标记**：链接不铺悬停底色或投影，悬停与当前页通过底部居中的圆角短线表示。头像保留与导航链接等高的点击区域，头像本体居中且不添加装饰线。
 - `prefers-reduced-motion: reduce` 时 `.nav-card` 与 `.nav-glass` 的过渡归零，状态切换瞬时完成，不播放位移与淡入。
 
 退化路径：`@supports not (backdrop-filter)` → 实色纸面（`.glass-nav`）；`prefers-reduced-transparency: reduce` → 实色且关闭模糊。
-工具按钮的激活态走 `--nav-item-active` + `--nav-item-active-ink`（与 `.nav-link[data-active='true']` 同一对语义 Token），按钮自身不再携带任何材质或 `[data-active]` 底色规则。
+菜单按钮的激活态走 `--nav-item-active` + `--nav-item-active-ink`；主导航链接则以 `--accent-strong` 和底部短线标记当前页。
 友链明信片的邮戳不属于材质层：它是 SVG 墨迹（`currentColor` + 语义 Token 混色），不加模糊、不加投影，避免变成第二枚玻璃按钮。**邮戳只有一个图案，卡片之间的差异只有旋转角**（`Postmark` 的 `seedRotation()`：`seed` 的 UTF-16 code unit 求和后映射到 −7°~+7°，`seed` 取 `link.id`）。早期版本用 FNV-1a 从 `id + url` 派生五组变体（墨色 / 透明度 / 线宽 / 虚线），`520ec32` 按「简化 + 性能」收敛成单一图案；这是**当前的设计决定**，不是遗漏——不要再按「变体」去描述或实现它。邮戳允许压过邮票左缘与下缘、也允许盖在模糊底上，圆底还会越过卡底 12px 由根节点 `overflow: hidden` 裁掉（`--pc-mark-ox` / `--pc-mark-dy` 把它定位到 164–240 / 80–156），但不覆盖 72px 主头像（圆心距 78.8px ≥ 36 + 38）—— 这里**没有**齿孔 alpha mask 参与（齿孔 mask 只作用于邮票的 `__stamp-paper`）。双层头像的底层是同一张头像的 `blur()` 副本（组件内 `filter` + 透明度），同样不算材质 Token；邮票纸边的 `drop-shadow` 是组件级细节，不得提升为材质参数。
 明信片的纸面与纸纹同样不进材质层：卡片自建 `--pc-grain`（两层频率相乘）、底色与墨色都在 `friend-postcard.css` 里用语义 Token 混色，**不消费 `--material-grain-*`**。全站材质关掉后这张卡仍是一张完整的暖纸明信片；反过来，改 `--material-grain-opacity` 也不会影响它 —— 两者的颗粒是刻意分开的（全站那张 240px / SVG 内 0.05 不透明度，贴到 312px 小卡上会被压平到看不出纸）。
 **关闭全部材质**：删掉 `globals.css` 顶部对 `material.css` 的 `@import`，站点仍是完整的纸色排版。
@@ -470,7 +475,7 @@ Frost 的去向：`--color-frost` 不再以 RGB 三元组形式服务玻璃 tint
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | `display: none`       | `.site-nav`、`.site-nav-spacer`、`.toolbar-dock`、`.reading-aside`、`.reading-inline`、`.search-panel`、`.nav-panel`、`.nav-flyout`、`.comments`、`footer`、`.paper-grain`、`.paper-ambient` | 固定定位的导航会盖住每页顶部；占位块必须跟着隐藏，否则每页空一条导航的高度 |
 | 去底去边去影          | `.reading-sheet`                                                                                                                                                                             | 屏幕上的白纸 + 发丝边在纸上是灰框                                          |
-| `max-width: none`     | `.prose`、`main`                                                                                                                                                                             | 704px 的固定行宽在 A4 上是浪费                                             |
+| `max-width: none`     | `.prose`、`main`                                                                                                                                                                             | 屏幕版心的行宽约束在 A4 上是浪费                                           |
 | `break-inside: avoid` | `figure` / `blockquote` / `.md-callout` / `.md-banner`                                                                                                                                       | 图与图注不该被拆到两页                                                     |
 | `break-inside: auto`  | `pre` / `table`                                                                                                                                                                              | 长代码与宽表**允许**跨页，强行不拆会切掉内容                               |
 | 不展开 URL            | `a`                                                                                                                                                                                          | 中文排版里「正文 + 括号里的长 URL」比省略更难读                            |
@@ -518,21 +523,46 @@ Frost 的去向：`--color-frost` 不再以 RGB 三元组形式服务玻璃 tint
 | `FooterSettings`                             | `layout/footer-settings.tsx`                | 全站唯一的设置区：左语言选择器（图标 + 名称 + 向上弹出的菜单）/ 右三态主题（Sun → Monitor → Moon）。语言走 `useLocaleSwitcher`，主题走 `useThemePreference`，不另存状态。挂在页脚**右侧**那一栏（`.site-footer__settings`），桌面端整体靠右、手机端落到信息区下方                           |
 | `ToolbarGroup` / `ToolbarButton`             | `layout/toolbar-button.tsx`                 | 40px 方格（`--radius-pill`），**自身无材质**：玻璃与光斑由 `.toolbar-dock` 的 `.glass-nav` + `.nav-spotlight` 提供；悬停/激活复用 `--nav-item-hover` / `--nav-item-active`，tooltip 仅 hover / focus-visible                                                                                |
 | `SiteFooter`                                 | `layout/site-footer.tsx`                    | 上部 Shiro 分类导航（`footer.linkSections`：分类名 › 链接）；下部左右两区——年份 + 衬线名字 + 签名 / Powered by + ICP，右侧语言与主题。`｜` 统一用 `.footer-sep`                                                                                                                             |
-| `Container`                                  | `ui/container.tsx`                          | `prose / wide / narrow` 三档                                                                                                                                                                                                                                                                |
+| `Container`                                  | `ui/container.tsx`                          | `prose / wide / narrow / note-nav` 四档；`note-nav` 用日记三列版心加两侧页边距，避免左右导航轨溢出版心                                                                                                                                                                                                 |
 | `PageHeader`                                 | `ui/page-header.tsx`                        | kicker（短横线 + 12px）+ Display 标题 + 摘要 + meta                                                                                                                                                                                                                                         |
 | `ArticleRow`                                 | `features/articles/...`                     | 标题 `text-rowtitle`（22px 固定档），hover 变 `--accent-strong`；`/articles` 与分类结果页共用无边框间距列表，完整变体展示日期、分类/标签/阅读数、官方摘要及可选的一行正文概览（`withExcerpt`）；minimal 变体只留标题 + 日期，作首页单列索引行（≥sm 日期贴右缘同基线）                       |
-| `ArchiveSection`                             | `features/explore/...`                      | 年份区块之间用虚线分隔；同一年内月份仅以留白分组，不重复画线                                                                                                                                                                                                                                |
-| `ReadingProgressRing` / `ReadingProgressBar` | `ui/reading-progress.tsx`                   | 环形（26px，移动端折叠目录行右侧）与竖向线性（2rem×1px，桌面端侧栏）两种阅读进度指示，共用 scroll 监听。环形百分比在环外右侧，竖向条百分比在条右侧。填充色 `--accent`，底色 `--edge`                                                                                                        |
+| `ExploreTabs` / `ArchiveFilter` / `ArchiveSection` | `features/explore/...`                 | 主导航为「归档 / 标签 / 分类」同一行，搜索图标位于横线右上；归档筛选由四张独立彩色便签组成（不包成一块卡片），挂在线下，顶边圆角压在线内；各自 hover / focus 时向下抽出，文字始终完整可见；年份索引为可横向滑动的胶囊；列表元信息按 `MM-DD · 类型` 展示，年份区块之间用虚线分隔                                                                                                                                      |
+| `ReadingProgressRing` | `ui/reading-progress.tsx` | 环形阅读进度（26px，移动端折叠目录行右侧），`useReadingProgress` 订阅 rAF 合帧读取真实滚动位置、不做插值。百分比在环外右侧，`tabular-nums` 防换位抖动，填充 `--accent` / 底 `--edge`。**注意 `.page-enter`（template.tsx）的动画 transform 驻留会劫持 fixed 后代的包含块——内容流里的浮层必须 portal 到 body（`DonateLayer` 同此）** |
+| `BackToTop` | `ui/back-to-top.tsx` | 回到顶部按钮。传 `targetId` 时升级为**两行**：上行进度环（22px SVG，`stroke-linecap: round`）+ 百分比，下行箭头 + 回顶文字——进度 100% 时回顶入口仍在（最有用的时刻不能藏）；缺省退化为纯「图标 + 文字」单行 |
+| `ReadingAside` | `components/reading/reading-tools.tsx` | 阅读辅助栏（桌面 ≥xl；<xl 目录折叠在文内、操作在文末横排）。**两套定位互不干扰**：① 侧栏 `xl:sticky xl:top-28` 放目录 + 回顶，**不设 min-height**——无目录短文里 sticky 容器一旦高于 aside 父级就彻底失效（「全部不跟随」的回归点）；日记页 aside 还须 `xl:h-full` 撑满 wrapper 才能跟随。② 操作/赞赏图标组 `createPortal` 到 body + `fixed`，容器与文章 grid **同宽同居中**，图标用 `left: calc(100% − rail-toc)` 精确落到目录列左缘 =「阅读辅助安全线」（红线）：竖排左缘贴红线向右展开、触底（`useAtPageBottom` 剩余 ≤96px）淡入淡出切为同样左缘贴红线的横排（都在目录区内，不侵入正文、不飘到视口最右）；横排用 `useFooterSafeBottom` 订阅 `.site-footer__inner` 的祖先 footer 顶边，停在页脚之上 12px（否则 `bottom-6` 会压进 footer 区）。**四图标间距统一**：桌面竖/横排外层 gap-1 与 ActionRail 内部一致；移动端 4 个入口用 `display:contents` 摊平 ActionRail / SubscribePanel / DonateAction 的外层盒子，每个按钮 `w-1/4`，4 个等宽 87px（390 视口）零间距平铺。shell 宽度文章页 `--shell-post`、日记页 `--shell-note-nav`。回顶两行另起一行。点赞状态在模块级共享 store，多份实例同相。**回顶分工**：辅助栏回顶负责桌面阅读页；右下 `toolbar-dock` 在阅读详情页桌面端隐藏（`data-has-reading-aside`）；移动端 dock 回顶暂保留待研究 |
 | `AISummaryCard`                              | `features/ai-summary/...`                   | 纸面卡片（`--surface-lift` 混 `--reading-surface`）：左上 AI 图标 + 标题，右侧「AI 精读」按钮与箭头；折叠只改可见性                                                                                                                                                                         |
 | `Dialog` / `InsightsDialog`                  | `ui/dialog.tsx`、`features/ai-insights/...` | portal + 遮罩模糊 + 滚动锁 + 焦点陷阱与归还；精读窗口桌面居中、移动近全屏，头部固定、内容区自滚                                                                                                                                                                                             |
+| `DonateAction`                               | `features/donate/...`                      | 阅读辅助栏赞赏入口：桌面鼠标悬停时整页遮罩并居中展示二维码，Esc / 点击遮罩 / 离开视口可关闭；触屏点击打开底部托盘。配置 `donate.pagesUrl` 后，桌面点击入口跳转 Pages、悬停仍展示二维码；移动托盘附带指向 Pages 的说明链接                                                                                                                                 |
+| `Gallery` / `ImagePreview`                   | `markdown/gallery.tsx`、`markdown/image-preview.tsx` | 正文相册与轮播使用 MingCute 前后箭头，鼠标悬停时显现、触屏常显；全屏预览的关闭与翻页按钮共用 44px 对齐控件和 MingCute 图标                                                                                                    |
 | `Comments`                                   | `features/comments/...`                     | 编辑式版面：标题 → 无外框匿名表单 → 列表（缩进 + 细线，不套卡片）→ 回复 → 加载更多；正文非空后才显示发送与悄悄话选项，悄悄话说明通过问号提示查看；根评论与回复共用表单组件                                                                                                                                 |
 | `Toc` / `TocList`                            | `ui/toc.tsx` / `ui/toc-list.tsx`            | ≥1280 sticky 右栏；<1280 折叠 `<details>`，`aria-current="location"` 跟随滚动；活跃项 `w-[2px] rounded-full bg-accent` 竖线指示                                                                                                                                                             |
-| `DiaryDayGroup`                              | `features/diaries/...`                      | 编辑索引栅格的一节：左轨 `IndexRailLabel`（`MM.DD` 衬线 `text-h2` + 「年 · 星期」meta，≥lg 吸顶），内容列放当天条目 |
-| `DiaryEntry`                                 | 同上                                        | **列表条目 = 摘要，不是正文**：文字列（时刻 · 状态 · 阅读数 → 标题 → 纯文本摘要 `excerpt()` 140 字 `line-clamp-3`）+ 右侧**最多一张**代表图缩略框（`firstImageSource()`，正文优先、再退附件；固定 4:3，窄屏 72px / ≥sm 144px，`object-cover`）。标题链接扩展为整条入口。不跑 Markdown 渲染、不输出全部附件；完整正文与 Shiki/KaTeX 只在 `/diaries/:id` |
+| `DiaryYearRule`                             | `features/diaries/...`                      | 时间线的年份分节线：横贯版心（**不占左轨**，左轨留给「天」），自上而下是 `ANNO` 小标（`.meta`）→ 大号年份（`text-display`）→ 右侧贴右缘的篇数小字（`.meta` 次要色）→ 下方发丝线。首个年份线不额外加顶部留白，其后每年用 `--spacing-section` 拉开 |
+| `DiaryDayGroup`                              | `features/diaries/...`                      | 编辑索引栅格的一节：左轨 `IndexRailLabel`（`MM.DD` 无衬线 `text-h2` + 「星期」meta，≥lg 吸顶），内容列放当天条目。**年份不在这里**——已由 `DiaryYearRule` 给出，天分组再写一遍会让同一年重复十几次 |
+| `DiaryEntry`                                 | 同上                                        | **列表条目 = 摘要，不是正文**：文字列（时刻 · 状态 · 阅读数 → 标题 → 纯文本摘要 `excerpt()` 140 字 `line-clamp-3`）+ 右侧**最多一张**代表图缩略框（`firstImageSource()`，正文优先、再退附件；固定 4:3，窄屏 72px / ≥sm 144px，`object-cover`）。标题链接扩展为整条入口。不跑 Markdown 渲染、不输出全部附件；完整正文与 Shiki/KaTeX 只在 `/notes/:nid` |
+| `NoteLeftSidebar`                            | `features/diaries/...`                      | ≥xl 位于日记正文左侧的历史日记与专栏快速跳转；历史日记显示当前项并标记 `aria-current="page"`，专栏区块以细线与历史列表分隔；窄屏与打印隐藏 |
 | `Pagination`                                 | `ui/pagination.tsx`                         | 方形页码，当前页实底 `--text-heading`                                                                                                                                                                                                                                                       |
 | `EmptyState` / `ErrorState`                  | `ui/*`                                      | 虚线框 + 衬线标题 + 一句说明 + 一个出口                                                                                                                                                                                                                                                     |
 
 九态检查（任何交互元素都要过一遍）：default / hover / active / focus-visible / selected / disabled / loading / empty / error。焦点统一 `outline: var(--focus-ring); outline-offset: 2px`。
+
+### 9.1 内容路由约定（与上游同形）
+
+内容详情地址一律**跟随上游 core 的 `UrlBuilderService` 与 Shiro / Kami**，不在主题里另造一套形状。地址同形之后，feed 不需要维护任何「上游路径 → 本站路径」的改写或映射表，也不会出现「改写漏掉 → 订阅者点开 404」。
+
+| 内容 | 本站路由 | 备注 |
+| ---- | -------- | ---- |
+| 文章详情 | `/posts/:category/:slug` | 分类缺失的文章没有可访问地址（`articlePath()` 返回 `null`） |
+| 文章列表 | `/articles` | 列表与详情**不在同一前缀下**：详情跟上游走 `/posts`，列表是主题自己的索引页 |
+| 日记详情 | `/notes/:nid` | **自增 nid，不是雪花 id** |
+| 日记时间线 | `/notes/list` | 承载分页与 `?topic=` 专栏筛选 |
+| 日记入口 | `/notes` | 只定位最新一篇（307，目标随时间变化，不能用 308） |
+
+**日记详情用 `/notes/:nid`，不是 `/diaries/:雪花id`。** 这是已经犯过一次的错误：早期主题把详情放在 `/diaries/<雪花id>`，而 core 的 `UrlBuilderService` 与 Shiro / Kami 产出的都是 `/notes/<nid>`，两者不同形，feed 因此要维护一张 `nid → 雪花 id` 的映射表，并多一条「映射查不到 → 链接保持 404」的失败路径。改成 `/notes/:nid` 之后那张表连同补查机制一起删掉了。**不要为了「语义更贴切」把日记详情改回 `/diaries` 或换成雪花 id**——雪花 id 仍留在数据层给点赞 / 评论用（`ActivityType` 认它），只是不出现在 URL 里。
+
+**旧地址一律保留 308 兼容层，不删。** `/articles/:category/:slug` 与 `/diaries` / `/diaries/:id` 都是历史上被分享、被收藏、躺在搜索引擎索引里的地址，直接删掉会让它们 404。兼容层同样带 `requireFeature` 守卫，并登记进对应 feature 的 `manifest.ts`（漏登记会让「关模块」漏掉这条路由，也会让 `tests/feature-manifest.test.ts` 的覆盖率检查失败）。
+
+- 文章兼容层不需要取数：两个地址的路径形状完全相同，直接 308 过去。
+- 日记兼容层必须先取数：要从雪花 id 换算出 nid 才能算出目标；受密码保护的日记在拿到正文前就被上游拦下（403 / code 14000），此时拿不到 nid，因此就地渲染密码门。
 
 ---
 
@@ -944,15 +974,15 @@ hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知
 - **实现位置**：结构在 `src/app/articles/[category]/[slug]/page.tsx`，样式在 `src/features/articles/article-cover.css`（经 `globals.css` 汇总引入）。
 - **待定项**：过渡长度与留白的最终数值、暗色下的观感、以及是否把「封面在前」推广到日记/页面详情，均未定。
 
-### 14.12 Tags 彩色便利贴索引签（临时方案）
+### 14.12 索引纸签（标签 / 分类）与筛选便签
 
-> **状态（**C**）：临时设计稿，尚未定稿。** 只用于 /tags 与「探索 → 标签」的索引签，不构成当前事实，不是新的全局组件语言。
+> **状态（B）：实现已稳定，纸色取值与暗色细节仍在微调。** 用于 /tags、「探索 → 标签 / 分类」的索引签，以及「探索 → 归档」下方的筛选便签。
 
 **形状**：一张从书页边缘伸出的纸签 —— 左边朝左的尖角，右边圆角矩形，两者是**同一块纸**：`clip-path` 在元素上裁出左尖角（`polygon(0 50%, 0.95rem 0, 100% 0, 100% 100%, 0.95rem 100%)`），右侧圆角由 `border-radius` 提供，二者取交集，圆角不会被裁掉。不是「箭头按钮 + 右侧卡片」拼出来的两件东西。
 
 **投影**：`clip-path` 会连同 `box-shadow` 一起裁掉，所以投影挂在父级 `filter: drop-shadow()` 上，跟随裁剪后的轮廓，用 `--shadow-color` 的透明度档位控制强度。
 
-**文字格式**：`#标签名 · 数量`。标签名用 `--text-heading` 与衬线体，数量用 `--text-meta` 字号并以 `·` 分隔；数量不可用时不渲染该段。数量**没有**用次级色：`--text-secondary` 在这五档纸色上实测只有 3.5–4.1:1，12px 达不到 AA 4.5，因此改用 `--text-primary`，层级交给字号与衬线差别。
+**文字格式**：标签为 `#标签名 · 数量`，分类为 `分类名 {count} 篇`（分类是一级导航，无 `#` 前缀、字号走 `--text-lead`）。标签名用 `--text-heading` 与衬线体，数量用 `--text-meta` 字号；数量不可用时不渲染该段。数量与名字**都不用**次级色：`--text-secondary` 在这五档纸色上实测 3.94–4.64:1，12–14px 达不到 AA 4.5，因此名字走 `--text-heading`、数量走 `--text-primary`，层级交给字号与衬线差别。
 
 **纸色**：五档低饱和复古纸色，新增语义变量 `--note-sage` / `--note-blue` / `--note-clay` / `--note-ochre` / `--note-cream`（暗色有独立取值，压到纸面之上一点）。饱和度与明度都贴着 `--surface` 走，避免彩色块把版面拽走；不使用荧光色与高饱和色。
 
@@ -962,6 +992,10 @@ hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知
 
 **交互**：Hover 整张纸上浮 1.5px、纸色略深（`color-mix` 与 `--text-primary` 混合）、投影加重，不做缩放与旋转；Focus 用 `--focus-ring` 画在未裁剪的外层链接上，保证焦点环不被 `clip-path` 裁掉；`prefers-reduced-motion` 下取消位移与过渡。
 
-**实现位置**：组件 `src/features/taxonomy/components/tag-note-list.tsx`，样式 `src/features/taxonomy/tag-note.css`（经 `globals.css` 汇总引入），由 /tags 与 /explore 的标签分区共用。
+**实现位置**：组件 `src/features/taxonomy/components/tag-note-list.tsx`（`TagNoteList` / `CategoryNoteList`），样式 `src/features/taxonomy/tag-note.css`（经 `globals.css` 汇总引入），由 /tags、/explore 的标签与分类分区共用。
+
+**探索 → 归档筛选便签**（`src/features/explore/explore.css` 的 `.explore-filter__option`）共用同一组纸色变量，但不做 clip-path 尖角：它们是四张「挂」在标签线下的圆角便签，顶部被线压住（`translateY(-space-2)`），hover / focus 时整张纸抽出到 `translateY(0)`。选中态**不位移**（避免选中便签与线之间出现缝），靠 accent 描边 + `inset` 内描边 + 纸色 `color-mix` 压深一档区分。
+
+> **工程约束**：`explore.css` 与 `tag-note.css` 都是**未分层** CSS（`globals.css` 直接 `@import`，不进 `@layer`），按 CSS 规范「未分层 > 分层」会盖掉任何 Tailwind 工具类。所以纸签与便签的文字色、纸色、状态样式**只在这两个文件里声明**，TSX 里再写 `text-*` / `bg-*` 颜色类是死代码（曾经写错过，选中态只剩描边没有纸色变化，根因就在这）。
 
 **待定项**：五档配色的最终取值、暗色下的观感、数量为空时的排版，以及是否把尖角换成更钝的楔形，均未定。

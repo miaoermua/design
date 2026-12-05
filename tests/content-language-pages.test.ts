@@ -27,7 +27,7 @@ function readCode(path: string): string {
 }
 
 describe('详情页：metadata 与正文用同一个内容语言', () => {
-  const article = readCode('src/app/articles/[category]/[slug]/page.tsx')
+  const article = readCode('src/app/posts/[category]/[slug]/page.tsx')
 
   it('文章详情两次取数（metadata / 页面）都传 lang', () => {
     expect(article).toContain('const contentLang = toContentLang(locale)')
@@ -83,8 +83,8 @@ describe('列表与扫描路径', () => {
     expect(code).toContain('listDiaries({')
   })
 
-  it('搜索结果页与 /api/search 面板一致', () => {
-    expect(readCode('src/app/search/page.tsx')).toContain('lang: toContentLang(locale)')
+  it('/api/search 面板与全站搜索同一套语言参数', () => {
+    // 独立的搜索页面已删除：搜索全部收敛到面板，BFF 是唯一的数据源
     expect(readCode('src/app/api/search/route.ts')).toContain('lang: toContentLang(locale)')
   })
 

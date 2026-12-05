@@ -88,7 +88,7 @@ describe('POST /api/articles/live', () => {
     getArticle.mockResolvedValueOnce({ ...ARTICLE, slug: 'new-slug', category: { slug: 'life' } })
     const result = await post({ ...BASE, next: { category: 'life', slug: 'new-slug' } })
 
-    expect(result.body).toEqual({ status: 'moved', path: '/articles/life/new-slug' })
+    expect(result.body).toEqual({ status: 'moved', path: '/posts/life/new-slug' })
     expect(getArticle).toHaveBeenCalledTimes(1)
     expect(revalidateTag).toHaveBeenCalledWith('posts', { expire: 0 })
   })

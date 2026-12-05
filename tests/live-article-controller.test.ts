@@ -231,7 +231,7 @@ describe('live article controller', () => {
 
   it('移动到新地址时回调 onMoved', async () => {
     const { controller, onMoved, refresh } = setup({
-      refresh: async () => ({ status: 'moved', path: '/articles/life/new-slug' }),
+      refresh: async () => ({ status: 'moved', path: '/posts/life/new-slug' }),
     })
     controller.handleSignal({
       kind: 'update',
@@ -241,7 +241,7 @@ describe('live article controller', () => {
     })
     await flush()
     expect(refresh.mock.calls[0]?.[0].next).toEqual({ category: 'life', slug: 'new-slug' })
-    expect(onMoved).toHaveBeenCalledWith('/articles/life/new-slug')
+    expect(onMoved).toHaveBeenCalledWith('/posts/life/new-slug')
   })
 
   it('文章不可访问时回调 onGone 并停止后续请求', async () => {

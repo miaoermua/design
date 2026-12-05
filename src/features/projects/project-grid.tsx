@@ -34,7 +34,7 @@ export function ProjectGrid({ items, locale }: ProjectGridProps) {
             style={{ borderRadius: 'var(--radius-md)' }}
           >
             {/* 头部：头像 + 项目名 */}
-            <div className="flex items-center gap-3 border-b border-[var(--edge)] px-5 py-4">
+            <div className="rounded-rule-bottom flex items-center gap-3 border-b border-[var(--edge)] px-5 py-4">
               {project.avatar ? (
                 <img
                   src={project.avatar}

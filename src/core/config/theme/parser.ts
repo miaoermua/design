@@ -458,6 +458,10 @@ function parseDonate(value: unknown, fallback: ThemeDonate): ThemeDonate {
     enabled: source.enabled === true,
     label: readString(source.label, DONATE_LABEL_MAX) ?? fallback.label,
     qrcode: parseDonateQrcodes(source.qrcode),
+    pagesUrl:
+      typeof source.pagesUrl === 'string' && source.pagesUrl.length <= DONATE_URL_MAX_LENGTH
+        ? safeHttpUrl(source.pagesUrl)
+        : null,
   }
 }
 

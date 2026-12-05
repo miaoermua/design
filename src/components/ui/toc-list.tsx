@@ -65,7 +65,7 @@ export function TocList({ items, variant, onSelect }: TocListProps) {
   const isRail = variant === 'rail'
 
   return (
-    <ul className={cn(isRail ? 'border-l border-[var(--edge)]' : 'mt-3 space-y-1')}>
+    <ul className={cn(isRail ? 'rounded-rule-left border-l border-[var(--edge)]' : 'mt-3 space-y-1')}>
       {items.map((item) => {
         const active = item.id === activeId
         return (

@@ -143,6 +143,39 @@ export function getMockResponse(path: string, params: URLSearchParams): MockResp
   // 专栏：列表与「按专栏取日记」（线上只认 entity id）
   if (path === '/topics/all') return { status: 200, body: { data: mockTopics } }
 
+  /*
+   * `/notes/list/:id` —— 当前日记的「上下各 n/2 篇」（详情页左侧的历史日记）。
+   *
+   * 必须排在下面通用的 `/notes/:id` **之前**：`list` 不是 id，
+   * 落到通用分支会按 id 查单篇，返回 404。
+   *
+   * 形状照抄 core 的 `getNoteList`：只回标题级字段（不含正文），
+   * 结果里**包含当前这篇**，按 created_at 倒序。
+   */
+  const noteListMatch = /^\/notes\/list\/([^/]+)$/.exec(path)
+  if (noteListMatch) {
+    const id = decodeURIComponent(noteListMatch[1] ?? '')
+    const current = mockNotes.find((row) => String(row.id) === id || String(row.nid) === id)
+    // core：当前日记不存在 / 未发布 / 受密码保护时返回空数组（200），不是 404
+    if (!current || current.has_password) return { status: 200, body: { data: [] } }
+
+    const half = size >> 1
+    const ordered = [...mockNotes]
+      .filter((row) => !row.has_password && row.is_published !== false)
+      .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+    const index = ordered.findIndex((row) => row.id === current.id)
+    const from = Math.max(0, index - (half - 1))
+    const rows = ordered.slice(from, from + Math.max(1, half * 2 - 1)).map((row) => ({
+      id: row.id,
+      title: row.title,
+      nid: row.nid,
+      slug: row.slug,
+      is_published: row.is_published,
+      created_at: row.created_at,
+    }))
+    return { status: 200, body: { data: rows } }
+  }
+
   const topicNotesMatch = /^\/notes\/topics\/([^/]+)$/.exec(path)
   if (topicNotesMatch) {
     const topicId = decodeURIComponent(topicNotesMatch[1] ?? '')
