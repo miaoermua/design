@@ -11,7 +11,7 @@ import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config'
 import { t, tf, type MessageKey } from '@/lib/i18n/dictionary'
 import { articlePath, notePath } from '@/lib/routes'
 import { cn } from '@/lib/utils/cn'
-import { formatMonthLabel, toDateTimeAttr } from '@/lib/utils/date'
+import { toDateTimeAttr } from '@/lib/utils/date'
 
 /**
  * 归档区块
@@ -28,12 +28,11 @@ interface ArchiveEntry {
   title: string
   date: string
   href: string | null
-  day: string
+  monthDay: string
 }
 
 interface MonthGroup {
   key: string
-  label: string
   entries: ArchiveEntry[]
 }
 
@@ -58,7 +57,7 @@ export function buildYears(articles: Article[], diaries: Diary[], timeZone: stri
         title: article.title,
         date: article.createdAt,
         href: articlePath(article.category?.slug, article.slug),
-        day: attr.slice(8, 10),
+        monthDay: attr.slice(5, 10),
       }
     }),
     ...diaries.map((diary) => {
@@ -71,7 +70,7 @@ export function buildYears(articles: Article[], diaries: Diary[], timeZone: stri
         // nid 缺失（适配器兜底为 0）时不产出链接：宁可条目不可点，
         // 也不要生成 /notes/0 这种注定 404 的地址
         href: Number.isInteger(diary.nid) && diary.nid > 0 ? notePath(diary.nid) : null,
-        day: attr.slice(8, 10),
+        monthDay: attr.slice(5, 10),
       }
     }),
   ]
@@ -88,7 +87,6 @@ export function buildYears(articles: Article[], diaries: Diary[], timeZone: stri
     const months = yearMap.get(year) ?? new Map<string, MonthGroup>()
     const month = months.get(monthKey) ?? {
       key: monthKey,
-      label: formatMonthLabel(entry.date, timeZone),
       entries: [],
     }
     month.entries.push(entry)
@@ -141,13 +139,11 @@ export function ArchiveSection({
       <div className={INDEX_CONTENT_OFFSET}>
         <p className="meta">{tf(locale, 'archive.summary', { total, years: years.length })}</p>
         {years.length > 1 ? (
-          <nav
-            aria-label={t(locale, 'archive.yearIndex')}
-            className="meta mt-3 flex flex-wrap gap-x-5 gap-y-2"
-          >
+          <nav aria-label={t(locale, 'archive.yearIndex')} className="archive-year-index mt-4">
             {years.map((group) => (
-              <a key={group.year} href={`#${idPrefix}-${group.year}`} className="link-quiet">
-                {group.year}（{group.count}）
+              <a key={group.year} href={`#${idPrefix}-${group.year}`} className="archive-year-pill">
+                <span>{group.year}</span>
+                <span className="meta tabular-nums">({group.count})</span>
               </a>
             ))}
           </nav>
@@ -171,36 +167,28 @@ export function ArchiveSection({
               />
             }
           >
-            <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-5">
               {group.months.map((month) => (
-                <div
-                  key={month.key}
-                  className="grid gap-2 sm:grid-cols-[4rem_minmax(0,1fr)] sm:gap-6"
-                >
-                  <p className="meta pt-1">{month.label}</p>
-                  <ul className="flex flex-col gap-2">
-                    {month.entries.map((entry) => (
-                      <li key={entry.key} className="flex items-baseline gap-3">
-                        <time className="meta w-6 shrink-0 tabular-nums" dateTime={entry.date}>
-                          {entry.day}
-                        </time>
-                        <span className="min-w-0 flex-1">
-                          {entry.href ? (
-                            <Link
-                              href={entry.href}
-                              className="link-quiet text-[var(--text-heading)]"
-                            >
-                              {entry.title}
-                            </Link>
-                          ) : (
-                            <span className="text-[var(--text-heading)]">{entry.title}</span>
-                          )}
-                        </span>
-                        <span className="meta shrink-0">{t(locale, entry.kind)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <ul key={month.key} className="flex flex-col gap-2">
+                  {month.entries.map((entry) => (
+                    <li key={entry.key} className="archive-entry">
+                      <span className="archive-entry__title min-w-0 flex-1">
+                        {entry.href ? (
+                          <Link href={entry.href} className="link-quiet text-[var(--text-heading)]">
+                            {entry.title}
+                          </Link>
+                        ) : (
+                          <span className="text-[var(--text-heading)]">{entry.title}</span>
+                        )}
+                      </span>
+                      <span className="archive-entry__meta meta shrink-0 tabular-nums">
+                        <time dateTime={entry.date}>{entry.monthDay}</time>
+                        <span aria-hidden="true">·</span>
+                        <span>{t(locale, entry.kind)}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               ))}
             </div>
           </IndexSection>

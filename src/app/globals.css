@@ -24,6 +24,7 @@
 @import '../features/says/say-note.css';
 @import '../features/articles/article-cover.css';
 @import '../features/articles/article-row.css';
+@import '../features/explore/explore.css';
 @import '../features/diaries/diary-card.css';
 @import '../features/friends/friend-postcard.css';
 @import '../features/friends/friend-application.css';

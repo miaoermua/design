@@ -1,0 +1,274 @@
+/* 探索页：上层是页签与搜索，细线下方悬挂归档便签 */
+.explore-tabs__row {
+  position: relative;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: end;
+  gap: var(--space-4);
+  border-bottom: var(--border-rule) solid var(--edge);
+}
+
+.explore-tabs__list {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+  gap: var(--space-7);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.explore-tabs__list::-webkit-scrollbar {
+  display: none;
+}
+
+.explore-tabs__tab {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.explore-tabs__search {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  /* 搜索图标与便签/胶囊保持同一条下边线，不贴 tab 底 */
+  align-self: stretch;
+  align-items: end;
+  margin-inline-start: auto;
+}
+
+.explore-tabs__search .explore-search {
+  display: grid;
+  width: var(--space-7);
+  height: var(--space-7);
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  transition: color var(--duration-fast) var(--ease-out-soft);
+}
+
+.explore-tabs__search .explore-search:hover,
+.explore-tabs__search .explore-search:focus-visible {
+  color: var(--accent-strong);
+}
+
+/* 四张独立彩色便签挂在线下，顶部圆角藏在线后；hover / focus 向下抽出 */
+.explore-tabs__tools {
+  position: relative;
+  z-index: var(--z-base);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.explore-tabs__tools::before {
+  position: absolute;
+  z-index: var(--z-sticky);
+  inset-inline: 0;
+  top: calc(-1 * var(--space-2));
+  height: var(--space-2);
+  border-bottom: var(--border-rule) solid var(--edge);
+  background: var(--surface);
+  content: '';
+  pointer-events: none;
+}
+
+.explore-filter {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.explore-filter__option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  /* 与上一轮 commit 的筛选胶囊完全同尺寸：text-small + px-4 py-1，
+     便签化之后不再放大整只按钮，只加纸色与吸附动效 */
+  min-height: 0;
+  padding: var(--space-1) var(--space-4);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  border: var(--border-hairline) solid var(--edge);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-raised);
+  /*
+   * 文字色只在这里声明一次。
+   * 本文件是未分层 CSS（globals.css 直接 @import，不进 @layer），按规范
+   * 「未分层 > 分层」它会盖掉任何 Tailwind 工具类——TSX 里再写 text-* 颜色类
+   * 是死代码。所以状态样式全部收在这里，组件只留结构类。
+   * 用 --text-heading 而非 --text-secondary：后者在四档纸色上实测 3.94–4.64:1，
+   * 14px 达不到 AA（与 tag-note.css 的取舍一致）。
+   */
+  color: var(--text-heading);
+  white-space: nowrap;
+  /* 默认「吸」在线后：顶部圆角藏进线里，只有下缘露出 */
+  transform: translateY(calc(-1 * var(--space-2)));
+  transition:
+    transform var(--duration-base) var(--ease-out-soft),
+    border-color var(--duration-fast) var(--ease-out-soft),
+    box-shadow var(--duration-fast) var(--ease-out-soft),
+    background-color var(--duration-fast) var(--ease-out-soft);
+}
+
+/* 四档纸色，与标签纸签同一组语义变量 */
+.explore-filter__option:nth-child(1) {
+  background: var(--note-sage);
+}
+
+.explore-filter__option:nth-child(2) {
+  background: var(--note-blue);
+}
+
+.explore-filter__option:nth-child(3) {
+  background: var(--note-clay);
+}
+
+.explore-filter__option:nth-child(4) {
+  background: var(--note-ochre);
+}
+
+/*
+ * 当前选中：不位移（位移留给 hover，避免选中便签与线之间出现缝），
+ * 靠 accent 描边 + 纸色压深一档区分。
+ */
+.explore-filter__option[aria-current='page'] {
+  border-color: var(--accent-strong);
+  box-shadow:
+    inset 0 0 0 1px var(--accent-strong),
+    var(--shadow-raised);
+}
+
+.explore-filter__option[aria-current='page']:nth-child(1) {
+  background: color-mix(in srgb, var(--note-sage) 84%, var(--text-primary));
+}
+
+.explore-filter__option[aria-current='page']:nth-child(2) {
+  background: color-mix(in srgb, var(--note-blue) 84%, var(--text-primary));
+}
+
+.explore-filter__option[aria-current='page']:nth-child(3) {
+  background: color-mix(in srgb, var(--note-clay) 84%, var(--text-primary));
+}
+
+.explore-filter__option[aria-current='page']:nth-child(4) {
+  background: color-mix(in srgb, var(--note-ochre) 84%, var(--text-primary));
+}
+
+/* hover / focus：整张纸从线后抽出来，纸色略深（与 tag-note 的悬停反馈一致） */
+.explore-filter__option:hover,
+.explore-filter__option:focus-visible {
+  border-color: var(--accent-strong);
+  transform: translateY(0);
+}
+
+.explore-filter__option:not([aria-current='page']):hover:nth-child(1),
+.explore-filter__option:not([aria-current='page']):focus-visible:nth-child(1) {
+  background: color-mix(in srgb, var(--note-sage) 92%, var(--text-primary));
+}
+
+.explore-filter__option:not([aria-current='page']):hover:nth-child(2),
+.explore-filter__option:not([aria-current='page']):focus-visible:nth-child(2) {
+  background: color-mix(in srgb, var(--note-blue) 92%, var(--text-primary));
+}
+
+.explore-filter__option:not([aria-current='page']):hover:nth-child(3),
+.explore-filter__option:not([aria-current='page']):focus-visible:nth-child(3) {
+  background: color-mix(in srgb, var(--note-clay) 92%, var(--text-primary));
+}
+
+.explore-filter__option:not([aria-current='page']):hover:nth-child(4),
+.explore-filter__option:not([aria-current='page']):focus-visible:nth-child(4) {
+  background: color-mix(in srgb, var(--note-ochre) 92%, var(--text-primary));
+}
+
+.archive-year-index {
+  display: flex;
+  overflow-x: auto;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-1) var(--space-3);
+  scrollbar-width: thin;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x proximity;
+}
+
+.archive-year-index > a {
+  scroll-snap-align: start;
+}
+
+.archive-year-pill {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-2);
+  /* 与上一轮 commit 的筛选胶囊同量级：字号 14px、padding 4/16，
+     不再用 min-height 把胶囊撑到 32px——14px 字 + 4px padding 自然 ≈ 27px */
+  min-height: 0;
+  padding: var(--space-1) var(--space-4);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  border: var(--border-hairline) solid var(--edge);
+  border-radius: var(--radius-full);
+  background: var(--surface-sunk);
+  color: var(--text-secondary);
+  transition:
+    border-color var(--duration-fast) var(--ease-out-soft),
+    background-color var(--duration-fast) var(--ease-out-soft),
+    color var(--duration-fast) var(--ease-out-soft);
+}
+
+.archive-year-pill:hover,
+.archive-year-pill:focus-visible {
+  border-color: var(--accent-line);
+  background: var(--accent-wash);
+  color: var(--accent-strong);
+}
+
+.archive-entry {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.archive-entry__title {
+  min-width: 0;
+}
+
+.archive-entry__meta {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: baseline;
+  gap: var(--space-1);
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+@media (width < 40rem) {
+  .explore-tabs__row {
+    gap: var(--space-2);
+  }
+
+  .explore-tabs__list {
+    gap: var(--space-5);
+  }
+
+  .explore-filter {
+    gap: var(--space-1);
+  }
+
+  .explore-filter__option {
+    padding-inline: var(--space-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explore-filter__option,
+  .explore-tabs__search .explore-search,
+  .archive-year-pill {
+    transition: none;
+  }
+}

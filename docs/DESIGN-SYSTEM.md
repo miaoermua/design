@@ -523,7 +523,7 @@ Frost 的去向：`--color-frost` 不再以 RGB 三元组形式服务玻璃 tint
 | `Container`                                  | `ui/container.tsx`                          | `prose / wide / narrow / note-nav` 四档；`note-nav` 用日记三列版心加两侧页边距，避免左右导航轨溢出版心                                                                                                                                                                                                 |
 | `PageHeader`                                 | `ui/page-header.tsx`                        | kicker（短横线 + 12px）+ Display 标题 + 摘要 + meta                                                                                                                                                                                                                                         |
 | `ArticleRow`                                 | `features/articles/...`                     | 标题 `text-rowtitle`（22px 固定档），hover 变 `--accent-strong`；`/articles` 与分类结果页共用无边框间距列表，完整变体展示日期、分类/标签/阅读数、官方摘要及可选的一行正文概览（`withExcerpt`）；minimal 变体只留标题 + 日期，作首页单列索引行（≥sm 日期贴右缘同基线）                       |
-| `ArchiveSection`                             | `features/explore/...`                      | 年份区块之间用虚线分隔；同一年内月份仅以留白分组，不重复画线                                                                                                                                                                                                                                |
+| `ExploreTabs` / `ArchiveFilter` / `ArchiveSection` | `features/explore/...`                 | 主导航为「归档 / 标签 / 分类」同一行，搜索图标位于横线右上；归档筛选由四张独立彩色便签组成（不包成一块卡片），挂在线下，顶边圆角压在线内；各自 hover / focus 时向下抽出，文字始终完整可见；年份索引为可横向滑动的胶囊；列表元信息按 `MM-DD · 类型` 展示，年份区块之间用虚线分隔                                                                                                                                      |
 | `ReadingProgressRing` / `ReadingProgressBar` | `ui/reading-progress.tsx`                   | 环形（26px，移动端折叠目录行右侧）与竖向线性（2rem×1px，桌面端侧栏）两种阅读进度指示，共用 scroll 监听。环形百分比在环外右侧，竖向条百分比在条右侧。填充色 `--accent`，底色 `--edge`                                                                                                        |
 | `AISummaryCard`                              | `features/ai-summary/...`                   | 纸面卡片（`--surface-lift` 混 `--reading-surface`）：左上 AI 图标 + 标题，右侧「AI 精读」按钮与箭头；折叠只改可见性                                                                                                                                                                         |
 | `Dialog` / `InsightsDialog`                  | `ui/dialog.tsx`、`features/ai-insights/...` | portal + 遮罩模糊 + 滚动锁 + 焦点陷阱与归还；精读窗口桌面居中、移动近全屏，头部固定、内容区自滚                                                                                                                                                                                             |
@@ -969,15 +969,15 @@ hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知
 - **实现位置**：结构在 `src/app/articles/[category]/[slug]/page.tsx`，样式在 `src/features/articles/article-cover.css`（经 `globals.css` 汇总引入）。
 - **待定项**：过渡长度与留白的最终数值、暗色下的观感、以及是否把「封面在前」推广到日记/页面详情，均未定。
 
-### 14.12 Tags 彩色便利贴索引签（临时方案）
+### 14.12 索引纸签（标签 / 分类）与筛选便签
 
-> **状态（**C**）：临时设计稿，尚未定稿。** 只用于 /tags 与「探索 → 标签」的索引签，不构成当前事实，不是新的全局组件语言。
+> **状态（B）：实现已稳定，纸色取值与暗色细节仍在微调。** 用于 /tags、「探索 → 标签 / 分类」的索引签，以及「探索 → 归档」下方的筛选便签。
 
 **形状**：一张从书页边缘伸出的纸签 —— 左边朝左的尖角，右边圆角矩形，两者是**同一块纸**：`clip-path` 在元素上裁出左尖角（`polygon(0 50%, 0.95rem 0, 100% 0, 100% 100%, 0.95rem 100%)`），右侧圆角由 `border-radius` 提供，二者取交集，圆角不会被裁掉。不是「箭头按钮 + 右侧卡片」拼出来的两件东西。
 
 **投影**：`clip-path` 会连同 `box-shadow` 一起裁掉，所以投影挂在父级 `filter: drop-shadow()` 上，跟随裁剪后的轮廓，用 `--shadow-color` 的透明度档位控制强度。
 
-**文字格式**：`#标签名 · 数量`。标签名用 `--text-heading` 与衬线体，数量用 `--text-meta` 字号并以 `·` 分隔；数量不可用时不渲染该段。数量**没有**用次级色：`--text-secondary` 在这五档纸色上实测只有 3.5–4.1:1，12px 达不到 AA 4.5，因此改用 `--text-primary`，层级交给字号与衬线差别。
+**文字格式**：标签为 `#标签名 · 数量`，分类为 `分类名 {count} 篇`（分类是一级导航，无 `#` 前缀、字号走 `--text-lead`）。标签名用 `--text-heading` 与衬线体，数量用 `--text-meta` 字号；数量不可用时不渲染该段。数量与名字**都不用**次级色：`--text-secondary` 在这五档纸色上实测 3.94–4.64:1，12–14px 达不到 AA 4.5，因此名字走 `--text-heading`、数量走 `--text-primary`，层级交给字号与衬线差别。
 
 **纸色**：五档低饱和复古纸色，新增语义变量 `--note-sage` / `--note-blue` / `--note-clay` / `--note-ochre` / `--note-cream`（暗色有独立取值，压到纸面之上一点）。饱和度与明度都贴着 `--surface` 走，避免彩色块把版面拽走；不使用荧光色与高饱和色。
 
@@ -987,6 +987,10 @@ hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知
 
 **交互**：Hover 整张纸上浮 1.5px、纸色略深（`color-mix` 与 `--text-primary` 混合）、投影加重，不做缩放与旋转；Focus 用 `--focus-ring` 画在未裁剪的外层链接上，保证焦点环不被 `clip-path` 裁掉；`prefers-reduced-motion` 下取消位移与过渡。
 
-**实现位置**：组件 `src/features/taxonomy/components/tag-note-list.tsx`，样式 `src/features/taxonomy/tag-note.css`（经 `globals.css` 汇总引入），由 /tags 与 /explore 的标签分区共用。
+**实现位置**：组件 `src/features/taxonomy/components/tag-note-list.tsx`（`TagNoteList` / `CategoryNoteList`），样式 `src/features/taxonomy/tag-note.css`（经 `globals.css` 汇总引入），由 /tags、/explore 的标签与分类分区共用。
+
+**探索 → 归档筛选便签**（`src/features/explore/explore.css` 的 `.explore-filter__option`）共用同一组纸色变量，但不做 clip-path 尖角：它们是四张「挂」在标签线下的圆角便签，顶部被线压住（`translateY(-space-2)`），hover / focus 时整张纸抽出到 `translateY(0)`。选中态**不位移**（避免选中便签与线之间出现缝），靠 accent 描边 + `inset` 内描边 + 纸色 `color-mix` 压深一档区分。
+
+> **工程约束**：`explore.css` 与 `tag-note.css` 都是**未分层** CSS（`globals.css` 直接 `@import`，不进 `@layer`），按 CSS 规范「未分层 > 分层」会盖掉任何 Tailwind 工具类。所以纸签与便签的文字色、纸色、状态样式**只在这两个文件里声明**，TSX 里再写 `text-*` / `bg-*` 颜色类是死代码（曾经写错过，选中态只剩描边没有纸色变化，根因就在这）。
 
 **待定项**：五档配色的最终取值、暗色下的观感、数量为空时的排版，以及是否把尖角换成更钝的楔形，均未定。

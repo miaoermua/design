@@ -80,6 +80,11 @@ describe('归档：文章与日记混排后按时间倒序分组', () => {
     // 同在 3 月：日记（3-05）在文章（3-01）之前
     const march = y2026.months[0]
     expect(march.entries.map((e) => e.key)).toEqual(['note-n1', 'post-a2'])
+    expect(march.entries.map((entry) => entry.monthDay)).toEqual(['03-05', '03-01'])
+    expect(march.entries.map((entry) => entry.kind)).toEqual([
+      'archive.kindNote',
+      'archive.kindPost',
+    ])
   })
 
   it('文章与日记用各自的路径规则，不互相借用', () => {
