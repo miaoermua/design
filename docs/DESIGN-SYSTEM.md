@@ -221,7 +221,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | `--nav-topbar-height` | 4.25rem             | Editorial Bar 高度       |
 | `--nav-dock-height`   | 3rem                | Floating Dock 高度       |
 | `--nav-dock-width`    | 35rem               | Dock 宽度上限            |
-| `--nav-dock-radius`   | `var(--radius-md)`  | Dock 圆角（8px）         |
+| `--nav-dock-radius`   | `var(--radius-md)`  | Dock 圆角（8px）；移动端底部胶囊在 `<48rem` 断点单独覆盖为 `--radius-pill`，`--radius-sm/md` 基础档不动 |
 | `--nav-dock-offset`   | `var(--space-3)`    | Dock 与视口顶边的距离    |
 | `--nav-gap`           | `var(--space-2)`    | 卡片与面板之间的缝       |
 | `--nav-inset`         | `var(--space-3)`    | 移动端与物理边缘的距离   |
@@ -408,7 +408,7 @@ Tailwind 默认四档，全部 rem，CSS 里统一使用 range 语法：
 | `.paper-grain`   | 单层 `feTurbulence` SVG 噪点，`position: fixed`，`opacity var(--material-grain-opacity)`                                                                                                | 全站 1 层，不随内容滚动                                                                                                |
 | `.paper-ambient` | 两组径向渐变（顶部受光 + 右下阴影），对比度极低                                                                                                                                         | 全站 1 层                                                                                                              |
 | `.reading-sheet` | `<640` 无底色；`≥640` 铺 `--reading-surface` + `--edge-frost` 细边 + `--shadow-raise`；`≥1024` 内边距 3.5rem                                                                            | 文章/日记详情各 1 个                                                                                                   |
-| `.glass-nav`     | 纸面底 `--nav-backdrop` + `backdrop-filter: saturate(var(--nav-saturate)) blur(var(--nav-blur))`（亮 14px / 暗 12px）+ `--nav-edge` 发丝边 + `--nav-shadow`。**底色调是暖纸，不是冰色** | Floating Dock、右下工具胶囊、移动端底部胶囊（三处都挂在宿主的 `.nav-glass` 层）；Editorial Bar 状态下该层 `opacity: 0` |
+| `.glass-nav`     | 纸面底 `--nav-backdrop` + `backdrop-filter: saturate(var(--nav-saturate)) blur(var(--nav-blur))`（亮 14px / 暗 12px）+ `--nav-edge` 发丝边 + `--nav-shadow`。**底色调是暖纸，不是冰色**。移动端底部胶囊（`<48rem`）通过 `--nav-dock-*` 参数换成更轻的一档：页面底 82%、blur 16px / saturate 140%、墨色 6% 发丝边（暗色自动为柔白）、两层柔和扩散阴影，外框 `--radius-pill` 全圆（高 60px、左右内边距 12px）、内部头像 / 导航项 / 菜单键统一 44px 热区同心 | Floating Dock、右下工具胶囊、移动端底部胶囊（三处都挂在宿主的 `.nav-glass` 层）；Editorial Bar 状态下该层 `opacity: 0` |
 | `.glass-panel`   | 实色 `--surface-raised` + 边框 + `--shadow-pop`（**刻意不做玻璃**，避免菜单下正文与菜单文字叠加）                                                                                       | 搜索面板                                                                                                               |
 
 `.glass-nav` 用 `--nav-backdrop`（暖纸），是全站唯一的玻璃材质。`.glass-bar` 曾是一块「大面积冰色薄片」的预留类，全站从没有 DOM 生产者，`scripts/visual/contrast.mjs` 里 `.glass-bar a` 的采样目标也一直匹配不到元素；已删除该类及其专用 alpha 参数。它**没有**被并入导航。将来若真需要整行玻璃，必须连同真实生产者一起新增。

@@ -434,6 +434,26 @@ describe('桌面顶栏的排布契约', () => {
     expect(css).not.toContain(".nav-avatar[aria-current='page']::after")
   })
 
+  it('移动端 Dock 是轻毛玻璃胶囊：外框全圆、内部热区同心、激活铺胶囊底', () => {
+    // 外框：--radius-pill 全圆 + 60px 高、上下 8px 内边距 → 内部热区 44px 同心
+    const mobile = css.match(/@media \(width < 48rem\) \{[\s\S]*?\.nav-card \{([\s\S]*?)\}/)?.[1] ?? ''
+    expect(mobile).toContain('height: 3.75rem')
+    expect(mobile).toContain('border-radius: var(--radius-pill)')
+    // 内部元素（头像 / 导航项 / 菜单键）统一 2.75rem 热区
+    expect(css).toMatch(/@media \(width < 48rem\) \{[\s\S]*?\.nav-avatar \{[^}]*border-radius: var\(--radius-pill\)/)
+    expect(css).toMatch(/@media \(width < 48rem\) \{[\s\S]*?\.nav-link \{[^}]*height: 2\.75rem/)
+    expect(css).toMatch(/@media \(width < 48rem\) \{[\s\S]*?\.nav-menu-trigger \{[^}]*height: 2\.75rem/)
+    // 触屏激活：全圆胶囊底替代桌面短线（::after 在移动端退场）
+    expect(css).toMatch(
+      /@media \(width < 48rem\) \{[\s\S]*?\.nav-link\[data-active='true'\] \{[^}]*background-color: var\(--nav-item-active\)/,
+    )
+    // 轻毛玻璃参数集中在 tokens.css 的 --nav-dock-*，断点内只引用
+    expect(tokens).toContain('--nav-dock-backdrop: color-mix(in srgb, var(--color-paper) 82%, transparent)')
+    expect(tokens).toContain('--nav-dock-edge: color-mix(in srgb, var(--color-ink) 6%, transparent)')
+    expect(css).toMatch(/@media \(width < 48rem\) \{[\s\S]*?\.site-nav \{[^}]*--nav-backdrop: var\(--nav-dock-backdrop\)/)
+    expect(css).toMatch(/@media \(width < 48rem\) \{[\s\S]*?\.site-nav \{[^}]*--nav-blur: 16px/)
+  })
+
   it('移动导航和两处头像使用同一圆角', () => {
     for (const selector of ['nav-card', 'nav-avatar', 'nav-identity__avatar']) {
       const rule = css.match(new RegExp(`\\.${selector} \\{([\\s\\S]*?)\\}`))?.[1] ?? ''

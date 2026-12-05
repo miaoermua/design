@@ -871,6 +871,72 @@
   transform: translateY(-3.25px) rotate(-45deg);
 }
 
+/* ── 移动端 Dock：App 式圆润悬浮胶囊 ─────────────────────────────
+ *
+ * 手机断点把底部导航收紧成一颗轻毛玻璃胶囊：外框全圆（--radius-pill，
+ * 不动 --radius-sm/md 基础档），内部头像 / 导航项 / 菜单键统一 44px 热区，
+ * 外框 60px - 上下 8px 内边距 = 内切圆，内外曲率同心、无「外圆内方」。
+ *
+ * 材质参数只在这一断点覆盖（作用域 .site-nav，右下工具胶囊与桌面不受影响），
+ * color-mix 派生集中在 tokens.css 的 --nav-dock-* 组件参数里，此处只引用：
+ * 背景跟随主题页面底（82% 不透明），模糊提到 16px/140%，
+ * 边框与阴影换成更轻的一档（亮暗各自跟随 --color-ink / --shadow-color）。
+ */
+@media (width < 48rem) {
+  .site-nav {
+    --nav-backdrop: var(--nav-dock-backdrop);
+    --nav-edge: var(--nav-dock-edge);
+    --nav-shadow: var(--nav-dock-shadow);
+    --nav-blur: 16px;
+    --nav-saturate: 1.4;
+  }
+
+  .nav-card {
+    height: 3.75rem;
+    gap: 0.25rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-pill);
+  }
+
+  .nav-avatar {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-pill);
+  }
+
+  .nav-avatar__image,
+  .nav-avatar__fallback {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .nav-link {
+    --nav-link-pad: 1rem;
+
+    height: 2.75rem;
+  }
+
+  .nav-menu-trigger {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .nav-menu-glyph {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  /* 触屏没有悬停：激活态用全圆浅靛胶囊底 + 强调色文字，
+     底部短线是桌面悬停的指示器，在胶囊里与底色叠加显得重复，退场 */
+  .nav-link::after {
+    display: none;
+  }
+
+  .nav-link[data-active='true'] {
+    background-color: var(--nav-item-active);
+  }
+}
+
 /* ── 桌面：热区尺寸 ───────────────────────────────────────────────
  *
  * 必须写在基线规则之后：媒体查询不提高优先级，同权重下只按源码顺序取胜。
