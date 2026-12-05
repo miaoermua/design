@@ -889,12 +889,14 @@
     --nav-shadow: var(--nav-dock-shadow);
     --nav-blur: 16px;
     --nav-saturate: 1.4;
+    /* 比默认值多抬 5px：小屏上给手势条区域再多留一点呼吸感 */
+    bottom: calc(var(--nav-inset) + 5px + env(safe-area-inset-bottom, 0px));
   }
 
   .nav-card {
     height: 3.75rem;
-    gap: 0.25rem;
-    padding: 0.5rem 0.75rem;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
     border-radius: var(--radius-pill);
   }
 
@@ -911,9 +913,18 @@
   }
 
   .nav-link {
-    --nav-link-pad: 1rem;
+    --nav-link-pad: 1.25rem;
 
     height: 2.75rem;
+  }
+
+  .nav-actions {
+    gap: 0.5rem;
+  }
+
+  /* 分隔线左右各让 4px：与前后元素的视觉间隙纳入同一节奏 */
+  .nav-rule {
+    margin-inline: 0.25rem;
   }
 
   .nav-menu-trigger {
@@ -921,8 +932,10 @@
     height: 2.75rem;
   }
 
+  /* 横线加宽到 24px：菜单键的视觉重心与头像图（32px）平衡，
+     左右两端的边缘余空也接近对称（22px / 24px） */
   .nav-menu-glyph {
-    width: 1.25rem;
+    width: 1.5rem;
     height: 1.25rem;
   }
 
