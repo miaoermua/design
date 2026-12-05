@@ -16,6 +16,7 @@ import { DevtoolNotice } from '@/components/ui/devtool-notice'
 import { StatusCapsule } from '@/components/ui/status-capsule'
 import { SonnerToaster } from '@/components/ui/sonner-toaster'
 import { SystemNotificationBridge } from '@/components/ui/system-notification-bridge'
+import { ConnectionNoticeBridge } from '@/components/ui/connection-notice-bridge'
 import { getThemeConfig } from '@/core/config/theme'
 import { describeError } from '@/lib/api'
 import { LocaleProvider } from '@/lib/i18n/client'
@@ -157,6 +158,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
           {/* 页面切到后台时把新通知镜像到系统通知；未开启或未授权时什么都不做 */}
           <SystemNotificationBridge />
+
+          {/* 连接断开 / 恢复的重要事件走一次 Sonner 通知；持续展示仍由 StatusCapsule 承担 */}
+          <ConnectionNoticeBridge locale={locale} />
 
           {/* 仅在 Theme Snippet 显式开启时挂载；默认不输出任何客户端 JS */}
           {theme.bandevtool.enabled ? <DevtoolNotice /> : null}
