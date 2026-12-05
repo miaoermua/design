@@ -24,6 +24,7 @@ const ACTIONS = (
     <button type="button">分享</button>
   </div>
 )
+const DONATE = { label: '赞赏', qrcodes: [{ name: '微信', url: 'https://a.example/qr.png' }] }
 
 describe('ReadingAside 桌面栏', () => {
   // 桌面栏用的是**竖向线性**进度条（不是环形）：环形只在移动端折叠行的右侧出现。
@@ -53,6 +54,15 @@ describe('ReadingAside 桌面栏', () => {
     const group = screen.getByRole('group', { name: '文章操作' })
 
     expect(nav.compareDocumentPosition(group) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('赞赏入口由阅读辅助栏独立承载，不混入文章操作组', () => {
+    render(<ReadingAside items={ITEMS} targetId="body" actions={ACTIONS} donate={DONATE} />)
+    const group = screen.getByRole('group', { name: '文章操作' })
+    const donate = screen.getByRole('button', { name: '赞赏' })
+
+    expect(group.contains(donate)).toBe(false)
+    expect(group.compareDocumentPosition(donate) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('回到顶部是操作栏之外的次级操作', () => {

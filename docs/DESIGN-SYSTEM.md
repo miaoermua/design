@@ -333,6 +333,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | 导语      | `--measure-copy`          | 48rem                             | 导语 / 摘要 / 说明       |
 | 目录轨    | `--rail-toc`              | 13rem                             | 文章/日记目录轨          |
 | 标签轨    | `--rail-home`             | 11rem                             | 索引页标签轨             |
+| 日记导航轨 | `--rail-note-nav`        | 11rem                             | 日记详情左侧的历史日记 / 专栏导航轨（≥xl） |
 | 轨距      | `--gap-rail`              | 2.25rem                           | 内容与标签轨之间         |
 | 纸面左右  | `--pad-paper-inline`      | `clamp(0px, 8vw - 3rem, 3.5rem)`  | 阅读纸面左右内边距       |
 | 纸面顶部  | `--pad-paper-block-start` | `clamp(0.5rem, 3vw, 3.5rem)`      | 阅读纸面顶部内边距       |
@@ -519,21 +520,43 @@ Frost 的去向：`--color-frost` 不再以 RGB 三元组形式服务玻璃 tint
 | `FooterSettings`                             | `layout/footer-settings.tsx`                | 全站唯一的设置区：左语言选择器（图标 + 名称 + 向上弹出的菜单）/ 右三态主题（Sun → Monitor → Moon）。语言走 `useLocaleSwitcher`，主题走 `useThemePreference`，不另存状态。挂在页脚**右侧**那一栏（`.site-footer__settings`），桌面端整体靠右、手机端落到信息区下方                           |
 | `ToolbarGroup` / `ToolbarButton`             | `layout/toolbar-button.tsx`                 | 40px 方格（`--radius-pill`），**自身无材质**：玻璃与光斑由 `.toolbar-dock` 的 `.glass-nav` + `.nav-spotlight` 提供；悬停/激活复用 `--nav-item-hover` / `--nav-item-active`，tooltip 仅 hover / focus-visible                                                                                |
 | `SiteFooter`                                 | `layout/site-footer.tsx`                    | 上部 Shiro 分类导航（`footer.linkSections`：分类名 › 链接）；下部左右两区——年份 + 衬线名字 + 签名 / Powered by + ICP，右侧语言与主题。`｜` 统一用 `.footer-sep`                                                                                                                             |
-| `Container`                                  | `ui/container.tsx`                          | `prose / wide / narrow` 三档                                                                                                                                                                                                                                                                |
+| `Container`                                  | `ui/container.tsx`                          | `prose / wide / narrow / note-nav` 四档；`note-nav` 用日记三列版心加两侧页边距，避免左右导航轨溢出版心                                                                                                                                                                                                 |
 | `PageHeader`                                 | `ui/page-header.tsx`                        | kicker（短横线 + 12px）+ Display 标题 + 摘要 + meta                                                                                                                                                                                                                                         |
 | `ArticleRow`                                 | `features/articles/...`                     | 标题 `text-rowtitle`（22px 固定档），hover 变 `--accent-strong`；`/articles` 与分类结果页共用无边框间距列表，完整变体展示日期、分类/标签/阅读数、官方摘要及可选的一行正文概览（`withExcerpt`）；minimal 变体只留标题 + 日期，作首页单列索引行（≥sm 日期贴右缘同基线）                       |
 | `ArchiveSection`                             | `features/explore/...`                      | 年份区块之间用虚线分隔；同一年内月份仅以留白分组，不重复画线                                                                                                                                                                                                                                |
 | `ReadingProgressRing` / `ReadingProgressBar` | `ui/reading-progress.tsx`                   | 环形（26px，移动端折叠目录行右侧）与竖向线性（2rem×1px，桌面端侧栏）两种阅读进度指示，共用 scroll 监听。环形百分比在环外右侧，竖向条百分比在条右侧。填充色 `--accent`，底色 `--edge`                                                                                                        |
 | `AISummaryCard`                              | `features/ai-summary/...`                   | 纸面卡片（`--surface-lift` 混 `--reading-surface`）：左上 AI 图标 + 标题，右侧「AI 精读」按钮与箭头；折叠只改可见性                                                                                                                                                                         |
 | `Dialog` / `InsightsDialog`                  | `ui/dialog.tsx`、`features/ai-insights/...` | portal + 遮罩模糊 + 滚动锁 + 焦点陷阱与归还；精读窗口桌面居中、移动近全屏，头部固定、内容区自滚                                                                                                                                                                                             |
+| `DonateAction`                               | `features/donate/...`                      | 阅读辅助栏赞赏入口：桌面鼠标悬停时整页遮罩并居中展示二维码，Esc / 点击遮罩 / 离开视口可关闭；触屏点击打开底部托盘。配置 `donate.pagesUrl` 后，桌面点击入口跳转 Pages、悬停仍展示二维码；移动托盘附带指向 Pages 的说明链接                                                                                                                                 |
 | `Comments`                                   | `features/comments/...`                     | 编辑式版面：标题 → 无外框匿名表单 → 列表（缩进 + 细线，不套卡片）→ 回复 → 加载更多；正文非空后才显示发送与悄悄话选项，悄悄话说明通过问号提示查看；根评论与回复共用表单组件                                                                                                                                 |
 | `Toc` / `TocList`                            | `ui/toc.tsx` / `ui/toc-list.tsx`            | ≥1280 sticky 右栏；<1280 折叠 `<details>`，`aria-current="location"` 跟随滚动；活跃项 `w-[2px] rounded-full bg-accent` 竖线指示                                                                                                                                                             |
-| `DiaryDayGroup`                              | `features/diaries/...`                      | 编辑索引栅格的一节：左轨 `IndexRailLabel`（`MM.DD` 衬线 `text-h2` + 「年 · 星期」meta，≥lg 吸顶），内容列放当天条目 |
-| `DiaryEntry`                                 | 同上                                        | **列表条目 = 摘要，不是正文**：文字列（时刻 · 状态 · 阅读数 → 标题 → 纯文本摘要 `excerpt()` 140 字 `line-clamp-3`）+ 右侧**最多一张**代表图缩略框（`firstImageSource()`，正文优先、再退附件；固定 4:3，窄屏 72px / ≥sm 144px，`object-cover`）。标题链接扩展为整条入口。不跑 Markdown 渲染、不输出全部附件；完整正文与 Shiki/KaTeX 只在 `/diaries/:id` |
+| `DiaryYearRule`                             | `features/diaries/...`                      | 时间线的年份分节线：横贯版心（**不占左轨**，左轨留给「天」），自上而下是 `ANNO` 小标（`.meta`）→ 大号年份（`text-display`）→ 右侧贴右缘的篇数小字（`.meta` 次要色）→ 下方发丝线。首个年份线不额外加顶部留白，其后每年用 `--spacing-section` 拉开 |
+| `DiaryDayGroup`                              | `features/diaries/...`                      | 编辑索引栅格的一节：左轨 `IndexRailLabel`（`MM.DD` 无衬线 `text-h2` + 「星期」meta，≥lg 吸顶），内容列放当天条目。**年份不在这里**——已由 `DiaryYearRule` 给出，天分组再写一遍会让同一年重复十几次 |
+| `DiaryEntry`                                 | 同上                                        | **列表条目 = 摘要，不是正文**：文字列（时刻 · 状态 · 阅读数 → 标题 → 纯文本摘要 `excerpt()` 140 字 `line-clamp-3`）+ 右侧**最多一张**代表图缩略框（`firstImageSource()`，正文优先、再退附件；固定 4:3，窄屏 72px / ≥sm 144px，`object-cover`）。标题链接扩展为整条入口。不跑 Markdown 渲染、不输出全部附件；完整正文与 Shiki/KaTeX 只在 `/notes/:nid` |
+| `NoteLeftSidebar`                            | `features/diaries/...`                      | ≥xl 位于日记正文左侧的历史日记与专栏快速跳转；历史日记显示当前项并标记 `aria-current="page"`，专栏区块以细线与历史列表分隔；窄屏与打印隐藏 |
 | `Pagination`                                 | `ui/pagination.tsx`                         | 方形页码，当前页实底 `--text-heading`                                                                                                                                                                                                                                                       |
 | `EmptyState` / `ErrorState`                  | `ui/*`                                      | 虚线框 + 衬线标题 + 一句说明 + 一个出口                                                                                                                                                                                                                                                     |
 
 九态检查（任何交互元素都要过一遍）：default / hover / active / focus-visible / selected / disabled / loading / empty / error。焦点统一 `outline: var(--focus-ring); outline-offset: 2px`。
+
+### 9.1 内容路由约定（与上游同形）
+
+内容详情地址一律**跟随上游 core 的 `UrlBuilderService` 与 Shiro / Kami**，不在主题里另造一套形状。地址同形之后，feed 不需要维护任何「上游路径 → 本站路径」的改写或映射表，也不会出现「改写漏掉 → 订阅者点开 404」。
+
+| 内容 | 本站路由 | 备注 |
+| ---- | -------- | ---- |
+| 文章详情 | `/posts/:category/:slug` | 分类缺失的文章没有可访问地址（`articlePath()` 返回 `null`） |
+| 文章列表 | `/articles` | 列表与详情**不在同一前缀下**：详情跟上游走 `/posts`，列表是主题自己的索引页 |
+| 日记详情 | `/notes/:nid` | **自增 nid，不是雪花 id** |
+| 日记时间线 | `/notes/list` | 承载分页与 `?topic=` 专栏筛选 |
+| 日记入口 | `/notes` | 只定位最新一篇（307，目标随时间变化，不能用 308） |
+
+**日记详情用 `/notes/:nid`，不是 `/diaries/:雪花id`。** 这是已经犯过一次的错误：早期主题把详情放在 `/diaries/<雪花id>`，而 core 的 `UrlBuilderService` 与 Shiro / Kami 产出的都是 `/notes/<nid>`，两者不同形，feed 因此要维护一张 `nid → 雪花 id` 的映射表，并多一条「映射查不到 → 链接保持 404」的失败路径。改成 `/notes/:nid` 之后那张表连同补查机制一起删掉了。**不要为了「语义更贴切」把日记详情改回 `/diaries` 或换成雪花 id**——雪花 id 仍留在数据层给点赞 / 评论用（`ActivityType` 认它），只是不出现在 URL 里。
+
+**旧地址一律保留 308 兼容层，不删。** `/articles/:category/:slug` 与 `/diaries` / `/diaries/:id` 都是历史上被分享、被收藏、躺在搜索引擎索引里的地址，直接删掉会让它们 404。兼容层同样带 `requireFeature` 守卫，并登记进对应 feature 的 `manifest.ts`（漏登记会让「关模块」漏掉这条路由，也会让 `tests/feature-manifest.test.ts` 的覆盖率检查失败）。
+
+- 文章兼容层不需要取数：两个地址的路径形状完全相同，直接 308 过去。
+- 日记兼容层必须先取数：要从雪花 id 换算出 nid 才能算出目标；受密码保护的日记在拿到正文前就被上游拦下（403 / code 14000），此时拿不到 nid，因此就地渲染密码门。
 
 ---
 

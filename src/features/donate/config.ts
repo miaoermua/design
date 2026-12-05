@@ -45,6 +45,7 @@ export interface DonateConfig {
   enabled: boolean
   label: string
   qrcodes: DonateQrcode[]
+  pagesUrl: string | null
 }
 
 export const DONATE_DEFAULT_LABEL = '赞赏'
@@ -129,6 +130,7 @@ export function readDonateConfig(theme: unknown): DonateConfig {
     enabled: donate.enabled === true,
     label: shortText(donate.label, DONATE_LABEL_MAX) ?? DONATE_DEFAULT_LABEL,
     qrcodes: parseDonateQrcodes(donate.qrcode),
+    pagesUrl: safeQrcodeUrl(donate.pagesUrl),
   }
 }
 

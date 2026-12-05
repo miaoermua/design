@@ -1,9 +1,15 @@
 import Link from 'next/link'
 import type { Diary } from '@/lib/api'
-import { t } from '@/lib/i18n/dictionary'
+import { t, tf } from '@/lib/i18n/dictionary'
 import { getLocale } from '@/lib/i18n/server'
 import { notePath } from '@/lib/routes'
-import { formatWeekday, getDateParts, toDateTimeAttr } from '@/lib/utils/date'
+import {
+  formatTime,
+  formatWeekOfYear,
+  formatWeekday,
+  getDateParts,
+  toDateTimeAttr,
+} from '@/lib/utils/date'
 import { excerpt } from '@/lib/utils/text'
 
 interface DiaryCardProps {
@@ -18,13 +24,17 @@ interface DiaryCardProps {
  * 日期先于标题：左侧一枚日期戳（`MM.DD` + 「年 · 星期」），右侧标题与摘要。
  * 与首页文章索引（标题在前、日期贴右）刻意不同：文章按主题挑，日记按时间读。
  *
+ * 元信息行按「时间 · 年份 · 周次」排列，**不再输出心情与天气**：
+ * 首页只回答「最近在想什么」，情绪与天气属于单篇的细节，
+ * 留在 `/notes/list` 与详情页；首页每条再挂两个 chips 会让索引行读成表单。
+ *
  * 不渲染完整 Markdown，只取纯文本摘要；受密码保护时不取摘要。
  */
 export async function DiaryCard({ diary, timeZone }: DiaryCardProps) {
   const locale = await getLocale()
   const preview = diary.hasPassword ? null : excerpt(diary.content, 120)
-  const chips = [diary.mood, diary.weather].filter((chip): chip is string => Boolean(chip))
   const { year, month, day } = getDateParts(diary.publishedAt, timeZone)
+  const week = formatWeekOfYear(diary.publishedAt, timeZone)
 
   return (
     <article className="diary-card grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-5 sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:gap-x-6">
@@ -54,7 +64,13 @@ export async function DiaryCard({ diary, timeZone }: DiaryCardProps) {
             {preview}
           </p>
         ) : null}
-        {chips.length > 0 ? <p className="meta mt-2">{chips.join(' · ')}</p> : null}
+        <p className="meta mt-2 flex flex-wrap items-baseline gap-y-1">
+          <time dateTime={diary.publishedAt}>{formatTime(diary.publishedAt, timeZone)}</time>
+          <span className="meta-sep">{year}</span>
+          {Number.isFinite(week) ? (
+            <span className="meta-sep">{tf(locale, 'diary.weekOfYear', { count: week })}</span>
+          ) : null}
+        </p>
       </div>
     </article>
   )

@@ -14,7 +14,7 @@ import { SRC } from './helpers/design-tokens'
  * 具体渲染结果由 `ai-reading.test.tsx` / `comments-ui.test.tsx` 覆盖。
  */
 
-const ARTICLE_PAGE = join(SRC, 'app/articles/[category]/[slug]/page.tsx')
+const ARTICLE_PAGE = join(SRC, 'app/posts/[category]/[slug]/page.tsx')
 const DIARY_PAGE = join(SRC, 'app/notes/[nid]/page.tsx')
 const CONTENT_PAGE = join(SRC, 'app/pages/[slug]/page.tsx')
 

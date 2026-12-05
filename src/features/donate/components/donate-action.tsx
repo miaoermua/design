@@ -1,120 +1,139 @@
 'use client'
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 import { MingCuteIcon } from '@/components/ui/mingcute-icon'
 import { useLocale } from '@/lib/i18n/client'
 import { t, tf } from '@/lib/i18n/dictionary'
 import { cn } from '@/lib/utils/cn'
 
-import type { DonateQrcode } from '../config'
+import { safeQrcodeUrl, type DonateQrcode } from '../config'
 
 interface DonateActionProps {
   label: string
   qrcodes: DonateQrcode[]
+  pagesUrl?: string | null
   className?: string
-  /**
-   * inline = 日记条目里的行内小字（默认，无内边距、无悬停底色）
-   * rail   = 与 Like / Share / Subscribe 共用的操作栏按钮（同一套尺寸与图标风格）
-   */
+  /** inline = 日记条目里的行内入口；rail = 阅读辅助栏入口 */
   variant?: 'inline' | 'rail'
 }
 
+type LayerMode = 'overlay' | 'tray'
 type OpenedBy = 'hover' | 'click'
 
-/**
- * 赞赏入口 + 二维码浮层。
- *
- * 交互分工（同一份 UI，不区分两套实现）：
- * - 有 hover 能力的指针设备：移入展开，移出整体关闭；点击可把浮层「钉住」，
- *   之后由点击外部 / Escape 关闭。
- * - 触摸设备：点击切换，点击外部关闭。
- *
- * 浮层是绝对定位的普通元素，不锁定滚动、不挂 portal、不抢焦点，
- * 因此不会干扰页面正常滚动与阅读位置。
- */
-export function DonateAction({ label, qrcodes, className, variant = 'inline' }: DonateActionProps) {
+function supportsHover() {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches
+  )
+}
+
+/** 阅读辅助栏的赞赏入口：桌面二维码遮罩、触屏托盘。 */
+export function DonateAction({
+  label,
+  qrcodes,
+  pagesUrl,
+  className,
+  variant = 'inline',
+}: DonateActionProps) {
   const locale = useLocale()
   const [open, setOpen] = useState(false)
+  const [mode, setMode] = useState<LayerMode>('overlay')
   const [openedBy, setOpenedBy] = useState<OpenedBy>('click')
   const [failedUrls, setFailedUrls] = useState<ReadonlySet<string>>(() => new Set())
 
-  const rootRef = useRef<HTMLDivElement>(null)
-  const triggerRef = useRef<HTMLButtonElement>(null)
+  const triggerRef = useRef<HTMLElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const panelId = useId()
+  const titleId = useId()
+  const validatedPagesUrl = safeQrcodeUrl(pagesUrl)
 
-  const close = useCallback((restoreFocus: boolean) => {
-    setOpen(false)
-    setOpenedBy('click')
-    if (restoreFocus) triggerRef.current?.focus()
-  }, [])
+  const close = useCallback(() => setOpen(false), [])
+  const openLayer = (nextMode: LayerMode, source: OpenedBy) => {
+    setMode(nextMode)
+    setOpenedBy(source)
+    setOpen(true)
+  }
 
   useEffect(() => {
     if (!open) return
 
-    const handlePointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
-    }
+    const body = document.body
+    const previousOverflow = body.style.overflow
+    const previousPaddingRight = body.style.paddingRight
+    const scrollbar = window.innerWidth - document.documentElement.clientWidth
+    body.style.overflow = 'hidden'
+    if (scrollbar > 0) body.style.paddingRight = `${scrollbar}px`
+    if (openedBy === 'click') closeRef.current?.focus({ preventScroll: true })
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      event.stopPropagation()
-      close(true)
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        close()
+        return
+      }
+
+      if (event.key !== 'Tab' || openedBy === 'hover') return
+      const panel = panelRef.current
+      if (!panel) return
+      const focusable = Array.from(
+        panel.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      )
+      if (focusable.length === 0) {
+        event.preventDefault()
+        panel.focus()
+        return
+      }
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (
+        event.shiftKey &&
+        (document.activeElement === first || document.activeElement === panel)
+      ) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
     }
 
-    document.addEventListener('pointerdown', handlePointerDown)
     document.addEventListener('keydown', handleKeyDown)
-
     return () => {
-      document.removeEventListener('pointerdown', handlePointerDown)
       document.removeEventListener('keydown', handleKeyDown)
+      body.style.overflow = previousOverflow
+      body.style.paddingRight = previousPaddingRight
+      if (openedBy === 'click' && triggerRef.current?.isConnected) {
+        triggerRef.current.focus({ preventScroll: true })
+      }
     }
-  }, [open, close])
+  }, [open, openedBy, close])
 
-  /**
-   * 只在「真的能 hover」时启用浮层跟随指针。
-   * 用 pointerType 再拦一道，避免触摸设备合成 mouse 事件时误展开。
-   */
-  const supportsHover = () => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
-    return window.matchMedia('(hover: hover) and (pointer: fine)').matches
+  const handleClick = (event: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => {
+    const hoverDevice = supportsHover()
+    if (validatedPagesUrl && hoverDevice) return
+
+    event.preventDefault()
+    if (open && openedBy === 'click') {
+      close()
+      return
+    }
+    openLayer(hoverDevice ? 'overlay' : 'tray', 'click')
   }
-
-  /** 部分环境（含 jsdom）不会填 pointerType，按鼠标处理；触摸设备一定带 'touch' */
-  const isMousePointer = (pointerType: string) => !pointerType || pointerType === 'mouse'
 
   const handlePointerEnter = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!isMousePointer(event.pointerType) || !supportsHover()) return
-    setOpen(true)
-    setOpenedBy('hover')
+    if (event.pointerType && event.pointerType !== 'mouse') return
+    if (!supportsHover()) return
+    openLayer('overlay', 'hover')
   }
 
-  const handlePointerLeave = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!isMousePointer(event.pointerType) || !supportsHover()) return
-    // 点击钉住的浮层不因移出鼠标而消失，否则「点开再移开」会立刻关闭
-    if (openedBy === 'hover') setOpen(false)
-  }
-
-  const handleClick = () => {
-    if (!open) {
-      setOpen(true)
-      setOpenedBy('click')
-      return
-    }
-
-    // hover 展开状态下点一下 = 钉住，而不是关掉
-    if (openedBy === 'hover') {
-      setOpenedBy('click')
-      return
-    }
-
-    setOpen(false)
-  }
-
-  const handleBlur = (event: React.FocusEvent<HTMLDivElement>) => {
-    const next = event.relatedTarget
-    if (next instanceof Node && rootRef.current?.contains(next)) return
-    setOpen(false)
+  const handlePointerLeaveLayer = () => {
+    if (mode === 'overlay' && openedBy === 'hover') close()
   }
 
   const markFailed = (url: string) => {
@@ -126,72 +145,133 @@ export function DonateAction({ label, qrcodes, className, variant = 'inline' }: 
     })
   }
 
+  const triggerContent = (
+    <>
+      <MingCuteIcon
+        name="mingcute:gift-line"
+        className={variant === 'rail' ? 'size-[1.05rem]' : 'size-[0.95rem]'}
+      />
+      <span>{label}</span>
+    </>
+  )
+  const triggerClassName =
+    variant === 'rail'
+      ? 'action-rail-button'
+      : 'meta inline-flex items-center gap-2 text-[var(--text-secondary)] transition-colors duration-200 hover:text-[var(--text-primary)] focus-visible:outline focus-visible:outline-offset-[var(--focus-ring-offset)] focus-visible:outline-[var(--focus-ring-color)] focus-visible:outline-[var(--focus-ring-width)]'
+
   return (
-    <div
-      ref={rootRef}
-      className={cn('relative inline-flex', className)}
-      onPointerEnter={handlePointerEnter}
-      onPointerLeave={handlePointerLeave}
-      onBlur={handleBlur}
-    >
-      <button
-        ref={triggerRef}
-        type="button"
-        aria-expanded={open}
-        aria-controls={open ? panelId : undefined}
-        aria-haspopup="dialog"
-        onClick={handleClick}
-        className={
-          variant === 'rail'
-            ? 'action-rail-button'
-            : 'meta inline-flex items-center gap-2 text-[var(--text-secondary)] transition-colors duration-200 hover:text-[var(--text-primary)] focus-visible:outline focus-visible:outline-offset-[var(--focus-ring-offset)] focus-visible:outline-[var(--focus-ring-color)] focus-visible:outline-[var(--focus-ring-width)]'
-        }
-      >
-        <MingCuteIcon
-          name="mingcute:gift-line"
-          className={variant === 'rail' ? 'size-[1.05rem]' : 'size-[0.95rem]'}
-        />
-        <span>{label}</span>
-      </button>
-
-      {open ? (
-        <div
-          id={panelId}
-          role="dialog"
-          aria-label={tf(locale, 'donate.qrAlt', { name: label })}
-          // pb-2 是「鼠标从入口移向浮层」的过渡带：没有它，两者之间的空隙
-          // 会触发 pointerleave，浮层闪烁关闭。
-          className="absolute bottom-full left-0 z-[var(--z-dock)] w-max max-w-[calc(100vw-2.5rem)] pb-2"
+    <div className={cn('relative inline-flex', className)} onPointerEnter={handlePointerEnter}>
+      {validatedPagesUrl ? (
+        <a
+          ref={(node) => {
+            triggerRef.current = node
+          }}
+          href={validatedPagesUrl}
+          aria-expanded={open}
+          aria-controls={open ? panelId : undefined}
+          aria-haspopup="dialog"
+          onClick={handleClick}
+          className={triggerClassName}
         >
-          <ul className="flex flex-wrap gap-4 border border-[var(--edge)] bg-[var(--surface-raised)] p-3 shadow-[var(--shadow-pop)]">
-            {qrcodes.map((qrcode) => {
-              const failed = failedUrls.has(qrcode.url)
+          {triggerContent}
+        </a>
+      ) : (
+        <button
+          ref={(node) => {
+            triggerRef.current = node
+          }}
+          type="button"
+          aria-expanded={open}
+          aria-controls={open ? panelId : undefined}
+          aria-haspopup="dialog"
+          onClick={handleClick}
+          className={triggerClassName}
+        >
+          {triggerContent}
+        </button>
+      )}
 
-              return (
-                <li key={qrcode.url} className="flex w-[7rem] flex-col items-center gap-2">
-                  {failed ? (
-                    <span className="text-meta flex size-28 items-center justify-center border border-dashed border-[var(--edge)] bg-[var(--surface-sunk)] px-2 text-center text-[var(--text-secondary)]">
-                      {t(locale, 'donate.qrFailed')}
-                    </span>
-                  ) : (
-                    <img
-                      src={qrcode.url}
-                      alt={tf(locale, 'donate.qrAlt', { name: qrcode.name })}
-                      width={112}
-                      height={112}
-                      loading="lazy"
-                      decoding="async"
-                      onError={() => markFailed(qrcode.url)}
-                      className="size-28 bg-[var(--surface-sunk)] object-contain"
-                    />
-                  )}
-                  <span className="text-meta text-[var(--text-secondary)]">{qrcode.name}</span>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      ) : null}
+      {open && typeof document !== 'undefined'
+        ? createPortal(
+            <div
+              className={cn('donate-layer', `donate-layer--${mode}`)}
+              onPointerLeave={handlePointerLeaveLayer}
+            >
+              <div
+                className="donate-layer__backdrop"
+                onMouseDown={(event) => {
+                  if (event.target === event.currentTarget) close()
+                }}
+              >
+                <section
+                  ref={panelRef}
+                  id={panelId}
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby={titleId}
+                  tabIndex={-1}
+                  className="donate-layer__panel"
+                >
+                  <header className="donate-layer__head">
+                    <div>
+                      <h2 id={titleId} className="donate-layer__title">
+                        {label}
+                      </h2>
+                      <p className="donate-layer__hint">{t(locale, 'donate.scanHint')}</p>
+                    </div>
+                    <button
+                      ref={closeRef}
+                      type="button"
+                      className="donate-layer__close"
+                      aria-label={t(locale, 'donate.close')}
+                      onClick={close}
+                    >
+                      <MingCuteIcon name="mingcute:close-line" />
+                    </button>
+                  </header>
+
+                  {mode === 'tray' && validatedPagesUrl ? (
+                    <p className="donate-layer__pages-hint">
+                      {t(locale, 'donate.pagesHintBefore')}
+                      <a href={validatedPagesUrl} className="donate-layer__pages-link">
+                        {t(locale, 'donate.pagesHintLink')}
+                      </a>
+                      {t(locale, 'donate.pagesHintAfter')}
+                    </p>
+                  ) : null}
+
+                  <ul className="donate-layer__qrcodes">
+                    {qrcodes.map((qrcode) => {
+                      const failed = failedUrls.has(qrcode.url)
+                      return (
+                        <li key={qrcode.url} className="donate-layer__qrcode">
+                          {failed ? (
+                            <span className="donate-layer__failed">
+                              {t(locale, 'donate.qrFailed')}
+                            </span>
+                          ) : (
+                            <img
+                              src={qrcode.url}
+                              alt={tf(locale, 'donate.qrAlt', { name: qrcode.name })}
+                              width={160}
+                              height={160}
+                              loading="lazy"
+                              decoding="async"
+                              onError={() => markFailed(qrcode.url)}
+                              className="donate-layer__image"
+                            />
+                          )}
+                          <span className="donate-layer__name">{qrcode.name}</span>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </section>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   )
 }

@@ -153,6 +153,7 @@
   --measure-copy: 48rem; /* 768px · 导语 / 摘要 / 说明 */
   --rail-toc: 13rem; /* 208px · 目录轨 */
   --rail-home: 11rem; /* 176px · 索引页标签轨 */
+  --rail-note-nav: 11rem; /* 176px · 日记详情左侧的历史日记 / 专栏导航轨 */
   --gap-rail: 2.25rem; /* 36px · 内容与标签轨之间 */
 
   --container-wide: 72rem;
@@ -166,6 +167,11 @@
   --shell-note: calc(
     var(--measure-note) + var(--pad-paper-inline) + var(--pad-paper-inline) + var(--gap-rail) +
       var(--rail-toc)
+  );
+  /* 日记详情：左侧历史日记 / 专栏导航轨 + 正文 + 右侧目录轨 */
+  --shell-note-nav: calc(
+    var(--rail-note-nav) + var(--gap-rail) + var(--measure-note) + var(--pad-paper-inline) +
+      var(--pad-paper-inline) + var(--gap-rail) + var(--rail-toc)
   );
 
   /* ══ 6. 圆角 / 边框 / 阴影 ═════════════════════════════════════ */

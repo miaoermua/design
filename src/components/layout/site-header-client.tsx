@@ -522,7 +522,10 @@ export function SiteHeaderClient({
                 </a>
               )),
             )}
-            {searchEnabled ? <a href="/search">{messages['action.search']}</a> : null}
+            {/*
+              搜索不在这里：面板依赖 JS，脚本不可用时它根本打不开，
+              给一条指向已删除的 `/search` 的链接只会是死链。
+            */}
           </div>
         </noscript>
       </header>
@@ -550,14 +553,11 @@ export function SiteHeaderClient({
         <span aria-hidden="true" className="nav-glass glass-nav" />
         <span aria-hidden="true" className="nav-spotlight" />
 
-        {/* 无 JS 时的搜索出口：搜索面板不可用时仍保留普通链接。 */}
-        <noscript
-          dangerouslySetInnerHTML={{
-            __html: `<a href="/search" style="position:relative;z-index:1" class="text-meta px-2 py-2 text-[var(--text-secondary)] underline decoration-[var(--edge-strong)] underline-offset-4">${messages['action.search']}</a>`,
-          }}
-        />
-        {/* 搜索不在这里：面板仍由 ⌘K / Ctrl+K 与 /search 页承担。
-            主题与语言已迁到页脚（全站只有那一处设置入口），右下角只剩回顶。 */}
+        {/*
+         * 搜索不在这里：面板由 ⌘K / Ctrl+K 与各页的搜索入口打开，
+         * 它是全站唯一的搜索形态（独立的 `/search` 页面已删除）。
+         * 主题与语言已迁到页脚（全站只有那一处设置入口），右下角只剩回顶。
+         */}
         <ToolbarGroup label={messages['toolbar.group']}>
           <ToolbarButton
             label={messages['action.backToTop']}
@@ -583,7 +583,8 @@ export function SiteHeaderClient({
             loading: messages['search.loading'],
             failed: messages['search.failed'],
             hint: messages['search.hint'],
-            openFull: messages['search.openFull'],
+            hitSummary: messages['search.hitSummary'],
+            loadMore: messages['search.loadMore'],
             kindPost: messages['search.kindPost'],
             kindNote: messages['search.kindNote'],
           }}

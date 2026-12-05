@@ -19,6 +19,7 @@ describe('readDonateConfig', () => {
       expect(config.enabled).toBe(false)
       expect(config.label).toBe(DONATE_DEFAULT_LABEL)
       expect(config.qrcodes).toEqual([])
+      expect(config.pagesUrl).toBeNull()
       expect(hasDonate(input)).toBe(false)
     }
   })
@@ -28,6 +29,7 @@ describe('readDonateConfig', () => {
       donate: {
         enabled: true,
         label: '请我喝咖啡',
+        pagesUrl: 'https://support.example.com/donate',
         qrcode: [
           qr('微信', 'https://static.example.com/wechat.webp'),
           qr('支付宝', 'https://static.example.com/alipay.webp'),
@@ -38,6 +40,7 @@ describe('readDonateConfig', () => {
     const config = readDonateConfig(theme)
     expect(config.enabled).toBe(true)
     expect(config.label).toBe('请我喝咖啡')
+    expect(config.pagesUrl).toBe('https://support.example.com/donate')
     expect(config.qrcodes.map((item) => item.name)).toEqual(['微信', '支付宝'])
     expect(config.qrcodes.map((item) => item.url)).toEqual([
       'https://static.example.com/wechat.webp',
@@ -63,6 +66,18 @@ describe('readDonateConfig', () => {
     expect(readDonateConfig({ donate: { label: 123 } }).label).toBe(DONATE_DEFAULT_LABEL)
     expect(readDonateConfig({ donate: { label: '  打 赏  ' } }).label).toBe('打 赏')
     expect(readDonateConfig({ donate: { label: '赏'.repeat(40) } }).label).toHaveLength(16)
+  })
+})
+
+describe('赞赏 Pages URL 校验', () => {
+  it('只接受 http(s) 绝对地址并拒绝超长值', () => {
+    expect(readDonateConfig({ donate: { pagesUrl: 'https://support.example.com' } }).pagesUrl).toBe(
+      'https://support.example.com/',
+    )
+    expect(readDonateConfig({ donate: { pagesUrl: 'javascript:alert(1)' } }).pagesUrl).toBeNull()
+    expect(
+      readDonateConfig({ donate: { pagesUrl: 'https://a.example/' + 'x'.repeat(2048) } }).pagesUrl,
+    ).toBeNull()
   })
 })
 

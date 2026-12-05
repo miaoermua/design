@@ -60,16 +60,6 @@ const ALLOWED_LITERAL_SIZES: Array<{ file: string; value: string; reason: string
     value: 'text-[1.0625rem]',
     reason: '空态说明 17px 衬线：单行标题式说明，不吃正文的 1.82 行高',
   },
-  {
-    file: 'src/app/search/page.tsx',
-    value: 'text-[1.125rem]',
-    reason: '搜索框输入 18px/1.6：单行输入需要紧行高，与 --text-lead 的 1.8 冲突',
-  },
-  {
-    file: 'src/app/search/page.tsx',
-    value: 'text-[0.9375rem]',
-    reason: '搜索框 placeholder 15px：比 --text-small 更小一档，避免占位文字与输入值同重',
-  },
 ]
 
 describe('Typography：字号只能来自 Token', () => {

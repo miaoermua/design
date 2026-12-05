@@ -25,6 +25,7 @@ export {
   getDiary,
   getDiaryByNid,
   getLatestDiary,
+  getNoteMiddleList,
   type LatestDiaryResult,
   NOTE_LATEST_SCAN_MAX_PAGES,
   NOTE_LATEST_SCAN_PAGE_SIZE,

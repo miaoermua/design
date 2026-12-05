@@ -529,7 +529,12 @@ describe('Theme：Homepage more', () => {
 
 describe('Theme：Donate', () => {
   it('默认关闭、文案为「赞赏」、二维码为空', () => {
-    expect(DEFAULT_THEME_CONFIG.donate).toEqual({ enabled: false, label: '赞赏', qrcode: [] })
+    expect(DEFAULT_THEME_CONFIG.donate).toEqual({
+      enabled: false,
+      label: '赞赏',
+      qrcode: [],
+      pagesUrl: null,
+    })
     expect(parseThemeConfig({}).donate).toEqual(DEFAULT_THEME_CONFIG.donate)
   })
 
@@ -551,6 +556,7 @@ describe('Theme：Donate', () => {
     const config = parseThemeConfig({
       donate: {
         enabled: true,
+        pagesUrl: 'https://support.example.com/donate',
         qrcode: [
           { name: '微信', url: 'https://static.example.com/wechat.webp' },
           { name: '支付宝', url: 'https://static.example.com/alipay.webp' },
@@ -561,6 +567,19 @@ describe('Theme：Donate', () => {
       { name: '微信', url: 'https://static.example.com/wechat.webp' },
       { name: '支付宝', url: 'https://static.example.com/alipay.webp' },
     ])
+    expect(config.donate.pagesUrl).toBe('https://support.example.com/donate')
+  })
+
+  it('赞赏 Pages URL 只接受有长度限制的 http(s) 绝对地址', () => {
+    expect(
+      parseThemeConfig({ donate: { pagesUrl: 'javascript:alert(1)' } }).donate.pagesUrl,
+    ).toBeNull()
+    expect(
+      parseThemeConfig({ donate: { pagesUrl: '//support.example.com' } }).donate.pagesUrl,
+    ).toBeNull()
+    expect(
+      parseThemeConfig({ donate: { pagesUrl: 'https://support.example.com' } }).donate.pagesUrl,
+    ).toBe('https://support.example.com/')
   })
 
   it('非法二维码地址逐条丢弃，不影响其它条目', () => {
@@ -615,7 +634,7 @@ describe('Theme：Donate', () => {
         page: { enabled: true, slug: 'sponsor' },
       },
     })
-    expect(Object.keys(config.donate).sort()).toEqual(['enabled', 'label', 'qrcode'])
+    expect(Object.keys(config.donate).sort()).toEqual(['enabled', 'label', 'pagesUrl', 'qrcode'])
     expect(config.donate.enabled).toBe(false)
   })
 })

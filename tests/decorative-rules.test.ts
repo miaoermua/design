@@ -24,7 +24,7 @@ describe('装饰分隔线与 More 按钮', () => {
   })
 
   it('阅读页短线与进度线使用全局圆角', () => {
-    const article = read('src/app/articles/[category]/[slug]/page.tsx')
+    const article = read('src/app/posts/[category]/[slug]/page.tsx')
     expect(article).toContain('h-px w-5 rounded-[var(--radius-full)]')
     expect(article.match(/h-px w-10 rounded-\[var\(--radius-full\)\]/g)).toHaveLength(2)
     expect(read('src/components/ui/reading-progress.tsx')).toContain(

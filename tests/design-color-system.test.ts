@@ -415,14 +415,13 @@ describe('文字颜色使用纪律（静态可识别范围）', () => {
       match: '.site-footer__nav-chevron',
       reason: '页脚分类导航右向箭头，SVG aria-hidden，纯装饰',
     },
-    { file: 'src/app/search/page.tsx', match: 'size-[1.15rem]', reason: '搜索框放大镜图标' },
     {
       file: 'src/components/layout/search-panel.tsx',
       match: 'size-[1.05rem]',
       reason: '搜索面板放大镜图标',
     },
     {
-      file: 'src/app/articles/[category]/[slug]/page.tsx',
+      file: 'src/app/posts/[category]/[slug]/page.tsx',
       match: 'aria-hidden="true"',
       reason: '面包屑箭头，aria-hidden',
     },

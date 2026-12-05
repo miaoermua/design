@@ -6,11 +6,12 @@ import { INDEX_CONTENT_OFFSET, IndexPageHeader } from '@/components/ui/index-gri
 import { Pagination } from '@/components/ui/pagination'
 import { LIST_PAGE_SIZE } from '@/core/config/site'
 import { requireFeature } from '@/core/registry/guard'
-import { DiaryDayGroupView } from '@/features/diaries'
+import { DiaryDayGroupView, DiaryYearRule } from '@/features/diaries'
 import {
   getSiteTimezone,
   getTopicById,
   groupDiariesByDay,
+  groupDiariesByYear,
   listDiaries,
   listDiariesByTopic,
   listTopics,
@@ -79,6 +80,7 @@ export default async function NotesListPage({ searchParams }: NotesListPageProps
             }))
 
   const groups = result ? groupDiariesByDay(result.items, timeZone) : []
+  const years = groupDiariesByYear(groups)
 
   return (
     <Container>
@@ -137,17 +139,31 @@ export default async function NotesListPage({ searchParams }: NotesListPageProps
           title={t(locale, 'diaries.topicMissingTitle')}
           description={t(locale, 'diaries.topicMissingDescription')}
         />
-      ) : groups.length > 0 ? (
+      ) : years.length > 0 ? (
         /*
-         * 日记按天分组，每天一节：日期落左轨（与文章列表的年份同一套编辑索引栅格），
-         * 当天的条目落内容列。不再画竖线时间轴——左轨上一列连续的日期本身就是时间轴，
-         * 竖线只会和左轨的对齐线打架。
+         * 时间线按**年份**分节，每年一条年份线；年内仍然按天分组。
          *
-         * 跨天间距 `gap-12`（48px）沿用时间线的节奏；天内条间距由分组组件给。
+         * 年份线横贯版心（`DiaryYearRule`），不占左轨——左轨留给「天」。
+         * 首个年份线不额外加顶部留白（页头已经给了），其后每年用
+         * `--spacing-section` 拉开，读成「翻到下一年」而不是「多了一行」。
+         *
+         * 年份线右侧的篇数是**本页**篇数：后端按页返回，跨页总数拿不到，
+         * 不在这里编造全站数字。
          */
-        <div className="flex flex-col gap-12">
-          {groups.map((group) => (
-            <DiaryDayGroupView key={group.date} group={group} timeZone={timeZone} />
+        <div className="flex flex-col">
+          {years.map((year, yearIndex) => (
+            <section
+              key={year.year}
+              aria-labelledby={`diary-year-${year.year}`}
+              className={cn(yearIndex === 0 ? 'mt-4' : 'mt-[var(--spacing-section)]')}
+            >
+              <DiaryYearRule id={`diary-year-${year.year}`} year={year.year} count={year.count} />
+              <div className="mt-12 flex flex-col gap-12">
+                {year.days.map((group) => (
+                  <DiaryDayGroupView key={group.date} group={group} timeZone={timeZone} />
+                ))}
+              </div>
+            </section>
           ))}
         </div>
       ) : (

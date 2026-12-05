@@ -2,12 +2,14 @@
  * 站内路由构造器
  *
  * 所有 URL 形状集中在这里，避免组件里散落模板字符串。
- * v2 的文章详情路由是 /posts/:category/:slug，因此分类缺失的文章没有可访问地址。
+ * 文章详情路由是 `/posts/:category/:slug`——与上游 core 的 `UrlBuilderService`、
+ * Shiro / Kami 完全同形，因此 feed 不再需要把 `/posts/...` 改写成本主题的路径。
+ * 分类缺失的文章没有可访问地址。
  */
 
 export function articlePath(categorySlug: string | null | undefined, slug: string): string | null {
   if (!categorySlug) return null
-  return `/articles/${encodeURIComponent(categorySlug)}/${encodeURIComponent(slug)}`
+  return `/posts/${encodeURIComponent(categorySlug)}/${encodeURIComponent(slug)}`
 }
 
 /**
@@ -56,14 +58,6 @@ export function categoryPath(slug: string): string {
  */
 export function pagePath(slug: string): string {
   return `/pages/${encodeURIComponent(slug)}`
-}
-
-export function searchPath(keyword: string, page?: number): string {
-  const params = new URLSearchParams()
-  if (keyword) params.set('q', keyword)
-  if (page && page > 1) params.set('page', String(page))
-  const query = params.toString()
-  return query ? `/search?${query}` : '/search'
 }
 
 /** 在保留既有查询参数的条件下替换 page */

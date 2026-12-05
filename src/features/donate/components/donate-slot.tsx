@@ -18,5 +18,12 @@ export function DonateSlot({ theme, className }: DonateSlotProps) {
   const config = readDonateConfig(theme)
   if (!isDonateVisible(config)) return null
 
-  return <DonateAction label={config.label} qrcodes={config.qrcodes} className={className} />
+  return (
+    <DonateAction
+      label={config.label}
+      qrcodes={config.qrcodes}
+      pagesUrl={config.pagesUrl}
+      className={className}
+    />
+  )
 }

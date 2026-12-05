@@ -121,7 +121,7 @@ describe('预览条目', () => {
       toPresenceEntries(rooms)
         .map((entry) => entry.href)
         .sort(),
-    ).toEqual(['/articles/blog/hello', '/notes/7', '/pages/about'])
+    ).toEqual(['/notes/7', '/pages/about', '/posts/blog/hello'])
   })
 
   it('无法构造地址的条目被丢弃，而不是猜一个路径', () => {

@@ -93,7 +93,7 @@ describe('归档：文章与日记混排后按时间倒序分组', () => {
     const note = entries.find((e) => e.key === 'note-155695797663436800')
 
     expect(post?.href).toBe(articlePath('blog', 'hello'))
-    expect(post?.href).toMatch(/^\/articles\/blog\/hello$/)
+    expect(post?.href).toMatch(/^\/posts\/blog\/hello$/)
     // 日记走自增 nid（与上游 /notes/:nid 同形），不再是雪花 id
     expect(note?.href).toBe(notePath(13))
     expect(note?.href).toMatch(/^\/notes\/\d+$/)

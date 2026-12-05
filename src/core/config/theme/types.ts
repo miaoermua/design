@@ -220,6 +220,8 @@ export interface ThemeDonate {
   label: string
   /** 按配置顺序展示；非法条目已在解析阶段丢弃 */
   qrcode: ThemeDonateQrcode[]
+  /** 可选的赞赏说明 Pages；非法或过长地址会置为 null */
+  pagesUrl: string | null
 }
 
 export interface ThemeConfig {

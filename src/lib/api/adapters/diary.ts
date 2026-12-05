@@ -1,6 +1,12 @@
-import type { V2NoteRow } from '../contracts/v2/note'
-import type { Diary, DiaryTopic } from '../domain/diary'
-import { readField, readNumber, readString, stringOrNull, toAttachments } from './common'
+import type { V2NoteRow, V2NoteTimelineItem } from '../contracts/v2/note'
+import type { Diary, DiaryTopic, NoteTimelineItem } from '../domain/diary'
+import {
+  readField,
+  readNumber,
+  readString,
+  stringOrNull,
+  toAttachments,
+} from './common'
 import { readAiDisclosure } from './disclosure'
 
 function toTopic(row: V2NoteRow): DiaryTopic | null {
@@ -36,5 +42,22 @@ export function toDiary(row: V2NoteRow): Diary {
     readCount: readNumber(row, 'read_count', 'readCount'),
     likeCount: readNumber(row, 'like_count', 'likeCount'),
     aiDisclosure: readAiDisclosure(row.meta),
+  }
+}
+
+/**
+ * `GET /notes/list/:id` 的条目 → 领域模型。
+ *
+ * 只取标题级字段：这条时间线在详情页渲染，正文不进 DOM。
+ * `created_at` / `is_published` 同样兼容 camelCase，与 `toDiary` 同一套口径。
+ */
+export function toNoteTimelineItem(row: V2NoteTimelineItem): NoteTimelineItem {
+  return {
+    id: String(row.id),
+    title: row.title,
+    nid: typeof row.nid === 'number' ? row.nid : 0,
+    slug: stringOrNull(row.slug),
+    isPublished: Boolean(readField(row, 'is_published', 'isPublished')),
+    createdAt: readString(row, 'created_at', 'createdAt') ?? '',
   }
 }

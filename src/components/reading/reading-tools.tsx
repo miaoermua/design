@@ -8,6 +8,8 @@ import { Toc } from '@/components/ui/toc'
 import { TocSync } from '@/lib/reading/use-toc'
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config'
 import { t } from '@/lib/i18n/dictionary'
+import { DonateAction } from '@/features/donate/components/donate-action'
+import type { DonateQrcode } from '@/features/donate'
 
 interface ReadingToolsProps {
   items: TocItem[]
@@ -18,15 +20,17 @@ interface ReadingToolsProps {
 }
 
 interface ReadingAsideProps extends ReadingToolsProps {
-  /** 操作栏由页面传入：桌面落在目录下方，移动端落在文末 */
+  /** Like / Share / Subscribe 操作栏由页面传入 */
   actions: ReactNode
+  /** 赞赏入口单独属于阅读辅助栏，不混入文章操作栏 */
+  donate?: { label: string; qrcodes: DonateQrcode[]; pagesUrl?: string | null } | null
 }
 
 /**
  * 阅读辅助区（Blog 与 Note 共用）
  *
- * 桌面：右栏常驻 —— 目录列表（带竖线高亮）→ 阅读进度条 → 操作按钮 → 回到顶部。
- * 移动：目录折叠在正文里（标题行同样带进度环），这里只剩文末的操作栏与回到顶部。
+ * 桌面：右栏常驻 —— 目录列表（带竖线高亮）→ 阅读进度条 → 操作与赞赏入口 → 回到顶部。
+ * 移动：目录折叠在正文里（标题行同样带进度环），这里只剩文末的操作、赞赏入口与回到顶部。
  *
  * 参考 Shiro 的侧栏做法：目录 accent 色竖线高亮、操作按钮纯图标竖排、
  * 阅读进度作为竖向进度条集成在侧栏底部，去掉虚线分隔改用间距。
@@ -37,6 +41,7 @@ export function ReadingAside({
   backToTopLabel,
   locale = DEFAULT_LOCALE,
   actions,
+  donate,
 }: ReadingAsideProps) {
   const hasToc = items.length >= 2
 
@@ -46,7 +51,7 @@ export function ReadingAside({
         <div className="hidden xl:block">
           {hasToc ? (
             <>
-              <p className="text-meta font-medium tracking-[0.06em] uppercase text-[var(--text-secondary)]">
+              <p className="text-meta font-medium tracking-[0.06em] text-[var(--text-secondary)] uppercase">
                 {t(locale, 'toc.title')}
               </p>
               <div className="mt-3">
@@ -63,6 +68,16 @@ export function ReadingAside({
         {/* 操作按钮：桌面端纯图标竖排；移动端保持横排带文字 */}
         <div className="w-full max-w-[26rem] xl:mt-5">
           {actions}
+          {donate ? (
+            <div className="mt-2 flex">
+              <DonateAction
+                label={donate.label}
+                qrcodes={donate.qrcodes}
+                pagesUrl={donate.pagesUrl}
+                variant="rail"
+              />
+            </div>
+          ) : null}
         </div>
 
         <div className="mt-3 flex xl:mt-4">

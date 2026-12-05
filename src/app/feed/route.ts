@@ -13,15 +13,20 @@
  * ## URL 重写
  *
  * core 的 `UrlBuilderService.build()` 生成的是 Shiro / Kami 的路由：
- *   - 文章：`/posts/:category/:slug` → 本主题 `/articles/:category/:slug`
+ *   - 文章：`/posts/:category/:slug` → 本主题 `/posts/:category/:slug`（**同形，不改**）
  *   - 日记：`/notes/:nid`            → 本主题 `/notes/:nid`（**同形，不改**）
  *
- * 日记这一条曾经需要改写：早期本主题的详情路由用雪花 id
+ * 两条都同形之后，这里不再改写任何路径，只把本站链接的 origin 归一为公开地址。
+ *
+ * 文章这一条曾经要改写：早期本主题的详情路由是 `/articles/:category/:slug`，
+ * 而 core 生成 `/posts/...`，因此这里把前缀换掉。站点详情迁到 `/posts` 之后
+ * 两者同形，那段改写连同「残留 `/posts/`」的自检一起删掉了——少一条规则，
+ * 也不可能再出现「改写漏掉 → 订阅者点开 404」。
+ *
+ * 日记这一条更早之前也需要改写：早期本主题的详情路由用雪花 id
  * （`/diaries/188522778012422144`），而 core 用自增 `nid`，只换前缀会 404，
  * 于是这里维护过一张 `nid → 雪花 id` 的映射表（JSON feed + `<guid>` 两个来源）。
- *
- * 站点路由改成 `/notes/:nid` 之后，两者同形，那张表和它的补查机制一起删掉了：
- * 少一次上游请求、少一条失败路径，也不再可能出现「映射查不到 → 链接保持 404」。
+ * 站点路由改成 `/notes/:nid` 之后两者同形，那张表和它的补查机制一起删掉了。
  *
  * ## 本站链接怎么认（本轮核心）
  *
@@ -39,7 +44,7 @@
  * 逐条 URL 判定：只有 origin 命中上游基准或公开地址的链接才算本站链接；
  * 第三方外链一个字节都不动。命中之后按路径决定动作：
  *
- *   - `/posts/...`      → 改写成 `/articles/...`，origin 归一为公开地址；
+ *   - `/posts/...`      → 路径不动（已是本主题路由），只归一 origin；
  *   - `/notes/:nid`     → 路径不动（已是本主题路由），只归一 origin；
  *   - 其余本站页面路径   → 只把 origin 归一为公开地址（首页、`/feed`、`/about`）；
  *   - 媒体路径          → 完全不动（见下）。
@@ -215,14 +220,12 @@ function* urlHits(xml: string): Generator<UrlHit> {
 
 
 interface RewriteStats {
-  /** 改写过的文章链接数 */
+  /** 归一过 origin 的文章链接数（`/posts/...` 已是本主题路由，无需改路径） */
   articles: number
   /** 归一过 origin 的日记链接数（`/notes/:nid` 已是本主题路由，无需改路径） */
   diaries: number
   /** 只归一了 origin 的本站页面链接数 */
   origins: number
-  /** 自检：改写后仍残留的站内 `/posts/` 路径数 */
-  leftovers: number
   /** 自检：改写后仍指向开发 / 内网主机的链接数 */
   devHosts: number
   /** 公开地址本身就被配成了开发 / 内网主机（enforce 了，但订阅者拿不到） */
@@ -232,12 +235,12 @@ interface RewriteStats {
 }
 
 /**
- * 把 core 生成的路由替换成本主题的，并把本站 origin 归一为公开地址。
+ * 把本站链接的 origin 归一为公开地址。
  *
  * 判定顺序（每一条都先解析成 URL，不做字符串层面的猜测）：
  *   1. origin 既不是上游站点、也不是公开地址 → 外链，原样返回；
  *   2. 媒体路径 → 原样返回（见文件头「媒体为什么不动」）；
- *   3. `/posts/…` → `/articles/…`；`/notes/:nid` → `/diaries/:id`（查不到则原样）；
+ *   3. `/posts/…` 与 `/notes/:nid` → 路径不动，只归一 origin；
  *   4. 其余本站路径 → 只换 origin。
  *
  * 匹配与替换都在 `URL_CANDIDATE` 的单个匹配上完成：替换进去的地址不会被
@@ -252,7 +255,6 @@ function rewriteFeedLinks(
     articles: 0,
     diaries: 0,
     origins: 0,
-    leftovers: 0,
     devHosts: 0,
     publicSiteIsLocal: Boolean(publicBase && DEV_HOST.test(publicBase.hostname)),
     unidentified: !upstream,
@@ -284,25 +286,17 @@ function rewriteFeedLinks(
     // 媒体不参与改写：路径与站点部署路径没有必然关系
     if (MEDIA_PATH.test(rel) || MEDIA_DIR.test(rel)) return raw
 
-    let nextPath = rel
-    if (rel.startsWith('/posts/')) {
-      nextPath = `/articles/${rel.slice('/posts/'.length)}`
-      stats.articles += 1
-    } else if (/^\/notes\/\d+\/?$/.test(rel)) {
-      // 站点路由已经是 `/notes/:nid`，与上游同形：路径不需要改，
-      // 只把 origin 归一为公开地址（下面统一处理）
-      stats.diaries += 1
-    } else {
-      stats.origins += 1
-    }
+    // 两条详情路由都与上游同形：路径不需要改，只把 origin 归一为公开地址
+    if (rel.startsWith('/posts/')) stats.articles += 1
+    else if (/^\/notes\/\d+\/?$/.test(rel)) stats.diaries += 1
+    else stats.origins += 1
 
-    const isRoot = nextPath === '' || nextPath === '/'
-    const path = isRoot ? targetPath : `${targetPath}${nextPath}`
+    const isRoot = rel === '' || rel === '/'
+    const path = isRoot ? targetPath : `${targetPath}${rel}`
     return `${targetOrigin}${path}${parsed.search}${parsed.hash}${tail}`
   })
 
-  // 自检：只统计「本站 origin 上仍然不是本主题路由」与「本站链接指向开发主机」这两类。
-  // 日记的 `/notes/:nid` 现在就是本主题路由，不再是残留；只剩 `/posts/` 需要盯。
+  // 自检：只统计「本站链接指向开发主机」这一类。
   // 正文里作者自己写的 `127.0.0.1`（例如一篇讲本机服务的教程）属于内容，不是配置问题，
   // 不能算进来——否则告警会被正常内容刷成噪音。
   // 具体地址不进日志（可能是内网地址），只给计数。
@@ -310,9 +304,6 @@ function rewriteFeedLinks(
     const isUpstream = url.origin === upstream.origin
     const isPublic = publicBase ? url.origin === publicBase.origin : false
     if (isUpstream || isPublic) {
-      const rel = relativePath(url.pathname, isUpstream ? upstream.basePath : targetPath)
-      // `/notes/:nid` 现在就是本主题路由，不再是残留；只剩文章前缀要盯
-      if (rel.startsWith('/posts/')) stats.leftovers += 1
       // 公开地址本身就在内网时不算问题（本站就是那样部署的）
       if (DEV_HOST.test(url.hostname) && url.origin !== publicBase?.origin) stats.devHosts += 1
     }
@@ -326,9 +317,6 @@ function describeProblems(stats: RewriteStats): string[] {
   const problems: string[] = []
   if (stats.unidentified) {
     problems.push('无法从 feed 读出站点地址，已跳过路径改写')
-  }
-  if (stats.leftovers > 0) {
-    problems.push(`${stats.leftovers} 处站内链接仍是上游 /posts/ 路由`)
   }
   if (stats.devHosts > 0) {
     problems.push(`${stats.devHosts} 处链接指向开发 / 内网地址`)
@@ -411,7 +399,6 @@ export async function GET(): Promise<Response> {
     // 机读诊断：计数用 ASCII，便于外部监控；不含任何地址
     headers['x-folio-feed-warnings'] = [
       stats.unidentified ? 'unidentified-site=1' : null,
-      stats.leftovers > 0 ? `leftover-site-path=${stats.leftovers}` : null,
       stats.devHosts > 0 ? `dev-host=${stats.devHosts}` : null,
       stats.publicSiteIsLocal ? 'public-site-url-is-local=1' : null,
     ]

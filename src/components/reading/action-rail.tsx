@@ -1,9 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import type { DonateQrcode } from '@/features/donate'
 import type { SubscribeOptions } from '@/features/interactions'
-import { DonateAction } from '@/features/donate'
 import { useLocale } from '@/lib/i18n/client'
 import { t } from '@/lib/i18n/dictionary'
 import { notify } from '@/lib/notifications/store'
@@ -21,8 +19,6 @@ export interface ActionRailProps {
   like: boolean
   /** 订阅能力与频道：两者都没有时入口不渲染 */
   subscribe: SubscribeOptions
-  /** 赞赏配置；null 表示不可见 */
-  donate: { label: string; qrcodes: DonateQrcode[] } | null
   className?: string
 }
 
@@ -31,10 +27,10 @@ type LikeState = 'idle' | 'pending' | 'done'
 /**
  * 详情页操作栏（Blog / Note 共用）
  *
- * 只包含 Like / Share / Subscribe / Donate —— 站点是只读的，没有评论、
- * 也没有「收藏到某处」这种后端不存在的能力，因此不做占位按钮。
+ * 只包含 Like / Share / Subscribe —— 赞赏由阅读辅助栏独立承载；站点是只读的，
+ * 没有评论，也没有「收藏到某处」这种后端不存在的能力，因此不做占位按钮。
  *
- * 布局：移动端是正文上方的一行，桌面端变成左侧的竖排。
+ * 布局：移动端随正文后横排；桌面端位于右侧阅读辅助栏目录下方。
  * 两处是同一个组件、同一份状态，不做两套实现。
  */
 export function ActionRail({
@@ -43,7 +39,6 @@ export function ActionRail({
   shareUrl,
   like: likeEnabled,
   subscribe,
-  donate,
   className,
 }: ActionRailProps) {
   const locale = useLocale()
@@ -131,10 +126,6 @@ export function ActionRail({
 
       {subscribe.enabled || subscribe.channels.length > 0 ? (
         <SubscribePanel types={subscribe.types} channels={subscribe.channels} />
-      ) : null}
-
-      {donate ? (
-        <DonateAction label={donate.label} qrcodes={donate.qrcodes} variant="rail" />
       ) : null}
     </div>
   )
