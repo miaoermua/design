@@ -243,12 +243,13 @@ describe('赞赏入口的归属：列表不给，详情页给', () => {
     ] as const) {
       // 配置在页面侧读，可见性判定同一入口
       expect(page, `${name} 缺少 donate 配置读取`).toContain('isDonateVisible')
-      expect(page, `${name} 缺少 ActionRail`).toContain('<ActionRail')
-      // 赞赏作为独立 prop 交给 ReadingAside，不混入 ActionRail
+      // 操作入口以数据形态交给 ReadingAside（actionRail prop），由它统一渲染多份实例
+      expect(page, `${name} 缺少 actionRail 数据`).toContain('actionRail={{')
+      // 赞赏作为独立 prop 交给 ReadingAside，不混入 actionRail 数据
       expect(page, `${name} 没把 donate 传给 ReadingAside`).toContain('donate={donate}')
-      const railStart = page.indexOf('<ActionRail')
-      const railEnd = page.indexOf('/>', railStart)
-      expect(page.slice(railStart, railEnd)).not.toContain('donate=')
+      const railStart = page.indexOf('actionRail={{')
+      const railEnd = page.indexOf('}}', railStart)
+      expect(page.slice(railStart, railEnd)).not.toContain('donate')
       expect(page, `${name} 未传递 Pages URL`).toContain('pagesUrl: donateConfig.pagesUrl')
       expect(page, `${name} 不该自己渲染弹层`).not.toContain('role="dialog"')
     }

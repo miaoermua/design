@@ -15,6 +15,8 @@ interface DonateActionProps {
   qrcodes: DonateQrcode[]
   pagesUrl?: string | null
   className?: string
+  /** 透传给触发按钮的类名（移动端等宽排布时加 w-1/4 justify-center） */
+  buttonClassName?: string
   /** inline = 日记条目里的行内入口；rail = 阅读辅助栏入口 */
   variant?: 'inline' | 'rail'
 }
@@ -36,6 +38,7 @@ export function DonateAction({
   qrcodes,
   pagesUrl,
   className,
+  buttonClassName,
   variant = 'inline',
 }: DonateActionProps) {
   const locale = useLocale()
@@ -154,10 +157,12 @@ export function DonateAction({
       <span>{label}</span>
     </>
   )
-  const triggerClassName =
+  const triggerClassName = cn(
     variant === 'rail'
       ? 'action-rail-button'
-      : 'meta inline-flex items-center gap-2 text-[var(--text-secondary)] transition-colors duration-200 hover:text-[var(--text-primary)] focus-visible:outline focus-visible:outline-offset-[var(--focus-ring-offset)] focus-visible:outline-[var(--focus-ring-color)] focus-visible:outline-[var(--focus-ring-width)]'
+      : 'meta inline-flex items-center gap-2 text-[var(--text-secondary)] transition-colors duration-200 hover:text-[var(--text-primary)] focus-visible:outline focus-visible:outline-offset-[var(--focus-ring-offset)] focus-visible:outline-[var(--focus-ring-color)] focus-visible:outline-[var(--focus-ring-width)]',
+    buttonClassName,
+  )
 
   return (
     <div className={cn('relative inline-flex', className)} onPointerEnter={handlePointerEnter}>
