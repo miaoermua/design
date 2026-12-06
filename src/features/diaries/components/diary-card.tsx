@@ -1,15 +1,9 @@
 import Link from 'next/link'
 import type { Diary } from '@/lib/api'
-import { t, tf } from '@/lib/i18n/dictionary'
+import { t } from '@/lib/i18n/dictionary'
 import { getLocale } from '@/lib/i18n/server'
 import { notePath } from '@/lib/routes'
-import {
-  formatTime,
-  formatWeekOfYear,
-  formatWeekday,
-  getDateParts,
-  toDateTimeAttr,
-} from '@/lib/utils/date'
+import { formatWeekday, getDateParts, toDateTimeAttr } from '@/lib/utils/date'
 import { excerpt } from '@/lib/utils/text'
 
 interface DiaryCardProps {
@@ -21,12 +15,12 @@ interface DiaryCardProps {
  * 首页日记条目：日期戳 + 标题 + 两行摘要。
  *
  * 日记是按时间流动的内容，所以首页这里与 `/notes/list` 用同一种语言——
- * 日期先于标题：左侧一枚日期戳（`MM.DD` + 「年 · 星期」），右侧标题与摘要。
+ * 日期先于标题：左侧一枚日期戳（`MM.DD` + 星期），右侧标题与摘要。
  * 与首页文章索引（标题在前、日期贴右）刻意不同：文章按主题挑，日记按时间读。
  *
- * 元信息行按「时间 · 年份 · 周次」排列，**不再输出心情与天气**：
- * 首页只回答「最近在想什么」，情绪与天气属于单篇的细节，
- * 留在 `/notes/list` 与详情页；首页每条再挂两个 chips 会让索引行读成表单。
+ * 元信息行只保留年份：时刻与周次都曾是这一行的成员，实测对「最近在想什么」
+ * 没有阅读价值——几点写的不影响读者判断，周次更只是自我安慰的进度条。
+ * 心情与天气同理不输出：情绪属于单篇的细节，留在 `/notes/list` 与详情页。
  *
  * 不渲染完整 Markdown，只取纯文本摘要；受密码保护时不取摘要。
  */
@@ -34,7 +28,6 @@ export async function DiaryCard({ diary, timeZone }: DiaryCardProps) {
   const locale = await getLocale()
   const preview = diary.hasPassword ? null : excerpt(diary.content, 120)
   const { year, month, day } = getDateParts(diary.publishedAt, timeZone)
-  const week = formatWeekOfYear(diary.publishedAt, timeZone)
 
   return (
     <article className="diary-card grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-5 sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:gap-x-6">
@@ -45,10 +38,7 @@ export async function DiaryCard({ diary, timeZone }: DiaryCardProps) {
         >
           {month}.{day}
         </time>
-        <span className="meta mt-2 block">
-          {year}
-          <span className="meta-sep">{formatWeekday(diary.publishedAt, timeZone)}</span>
-        </span>
+        <span className="meta mt-2 block">{formatWeekday(diary.publishedAt, timeZone)}</span>
       </p>
 
       <div className="min-w-0">
@@ -64,13 +54,7 @@ export async function DiaryCard({ diary, timeZone }: DiaryCardProps) {
             {preview}
           </p>
         ) : null}
-        <p className="meta mt-2 flex flex-wrap items-baseline gap-y-1">
-          <time dateTime={diary.publishedAt}>{formatTime(diary.publishedAt, timeZone)}</time>
-          <span className="meta-sep">{year}</span>
-          {Number.isFinite(week) ? (
-            <span className="meta-sep">{tf(locale, 'diary.weekOfYear', { count: week })}</span>
-          ) : null}
-        </p>
+        <p className="meta mt-2">{year}</p>
       </div>
     </article>
   )

@@ -2231,7 +2231,7 @@ details[open] > .toc-summary .toc-chevron {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 0.5rem;
 }
 
