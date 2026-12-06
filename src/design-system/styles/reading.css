@@ -6,18 +6,19 @@
  */
 
 /* ── AI 摘要卡 ──────────────────────────────────────────────────
- * 定位：元信息之后的第二层导读。用「多出来的一张纸」表达层级
- * （surface-lift 叠在 reading-surface 上 + 一层极浅投影），
- * 而不是通知条或强调色块。
+ * 定位：元信息之后的第二层导读，是正文里的轻量辅助阅读模块，
+ * 不是独立功能卡——体量刻意比正文收敛半档。
+ * 层级用「多出来的一张纸」表达（surface-lift + 一层极浅投影）；
+ * 边框弱化为阅读纸同款 hairline + edge-frost（文章纸面自己的边也是这一套），
+ * 不与纸面抢注意力。
  */
 
 .ai-summary {
   position: relative;
   margin-top: 1.75rem;
-  border: 1px solid var(--edge);
-  border-left: 2px solid var(--accent-line);
+  border: var(--border-hairline) solid var(--edge-frost);
   border-radius: var(--radius-md);
-  background: var(--inline-code-bg);
+  background: var(--surface-lift);
   box-shadow: var(--shadow-raise);
 }
 
@@ -25,7 +26,7 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.75rem 0.75rem 0.75rem 1rem;
+  padding: 0.5rem 0.75rem 0.5rem 1rem;
 }
 
 .ai-summary__toggle {
@@ -130,15 +131,17 @@
 
 .ai-summary__content {
   margin: 0 1rem;
-  padding: 0.75rem 0 1rem;
-  border-top: 1px dashed var(--edge);
+  padding: 0 0 0.75rem;
 }
 
 .ai-summary__text {
-  max-width: 58ch;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--edge);
   font-family: var(--font-sans);
-  font-size: var(--text-body);
-  line-height: 1.75;
+  /* 16px：比正文（17px）收敛半档，标注这是「辅助阅读」而不是第二段正文。
+     标准值 1rem，刻意不入全局比例尺——只有这一处用。 */
+  font-size: 1rem;
+  line-height: 1.7;
   color: var(--text-secondary);
   overflow-wrap: anywhere;
 }

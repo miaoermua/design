@@ -243,7 +243,8 @@
      仍允许就地派生的只有三类「参数化」场景：notice 的 tone、便利贴的
      --note-bg、文章封面的 --article-hero-bg（它们由运行时变量决定，无法预先枚举）。 */
   --mark-bg: color-mix(in srgb, var(--accent-soft) 42%, transparent);
-  --inline-code-bg: color-mix(in oklab, var(--surface-lift) 72%, var(--reading-surface));
+  /* 行内代码底 = --code-surface；曾有的 --inline-code-bg 仅被 AI 卡误用，已随
+     卡片底座统一（AI 卡归位 surface-lift）一并删除 */
   --inline-code-ink: color-mix(in oklab, var(--color-ink) 68%, transparent);
 
   --code-header-bg: color-mix(in srgb, var(--text-primary) 5%, var(--code-surface));
