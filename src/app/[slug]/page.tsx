@@ -77,10 +77,10 @@ export default async function PageDetailPage({ params }: PageDetailProps) {
     <Container width="prose">
       {/* 只加入房间、不订阅事件：独立页面也要能被页脚的「谁在读」统计到 */}
       {isRealtimeEnabled() ? <ArticleRoomJoin articleId={page.id} /> : null}
-      {/* 叠字水印（Page）接管页头身份：kicker「页面」与装饰线、subtitle 描述一并退场 */}
+      {/* 独立页面不挂叠字水印：页面标题五花八门（两字短题、长题皆有），
+          定长英文词与任意中文宽度都凑不出稳定关系，短题下会挤成一团（/site 实测） */}
       <PageHeader
         title={page.title}
-        en="Page"
         meta={
           page.updatedAt ? (
             <p className="meta">
