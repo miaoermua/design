@@ -51,13 +51,15 @@ export function categoryPath(slug: string): string {
 }
 
 /**
- * 独立页面详情。
+ * 独立页面详情（顶层路径）。
  *
- * 所有独立页面（含 slug=about）都走同一条 `/pages/:slug`。旧地址 `/about`
- * 由 next.config.ts 的 308 重定向到 `/pages/about`，外部链接与收藏继续有效。
+ * 所有独立页面（含 slug=about）都走顶层 `/:slug`，不再有 `/pages` 前缀。
+ * 旧 `/pages/:slug` 由 next.config.ts 的 308 重定向到顶层，外部链接与收藏
+ * 继续有效。顶层动态路由的段优先级低于静态路由，因此 `/articles`、`/feed`
+ * 等系统路由不受影响。
  */
 export function pagePath(slug: string): string {
-  return `/pages/${encodeURIComponent(slug)}`
+  return `/${encodeURIComponent(slug)}`
 }
 
 /** 在保留既有查询参数的条件下替换 page */

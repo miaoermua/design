@@ -1,8 +1,8 @@
 import type { MetadataRoute } from 'next'
 import { featureFlags } from '@/core/registry/features'
-import { listArticles, listCategories, listDiaries, listTags } from '@/lib/api'
+import { listArticles, listCategories, listDiaries, listPages, listTags } from '@/lib/api'
 import { describeError } from '@/lib/api/errors'
-import { articlePath, categoryPath, notePath, tagPath } from '@/lib/routes'
+import { articlePath, categoryPath, notePath, pagePath, tagPath } from '@/lib/routes'
 import { loadSiteContext, siteBaseUrl } from '@/lib/site'
 
 export const dynamic = 'force-dynamic'
@@ -44,7 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
      * sitemap 只产出 URL 与修改时间，与界面语言无关；这里不传 `lang`，
      * 固定按站点原文语言取数。标题不进入 sitemap，翻译与否不影响结果。
      */
-    const [articles, diaries, categories, tags] = await Promise.all([
+    const [articles, diaries, categories, tags, pages] = await Promise.all([
       featureFlags.articles
         ? listArticles({ page: 1, size: 50, sortBy: 'createdAt', sortOrder: -1 })
         : null,
@@ -53,6 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         : null,
       featureFlags.taxonomy ? listCategories() : null,
       featureFlags.taxonomy ? listTags() : null,
+      featureFlags.pages ? listPages() : null,
     ])
 
     for (const article of articles?.items ?? []) {
@@ -71,6 +72,37 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
     for (const tag of tags ?? []) {
       entries.push({ url: toUrl(tagPath(tag.name)) })
+    }
+    /*
+     * 独立页面走顶层 `/:slug`。顶层动态路由的优先级低于所有静态路由，
+     * 因此 slug 撞上系统路由时页面实际不可访问（会被静态路由接管）——
+     * 这种页面不能进 sitemap，否则收录的就是一个 404/别的页面。
+     * 用完整保留名集合（不依赖 feature 开关，关掉的模块路径仍存在）。
+     */
+    const RESERVED_SLUGS = new Set([
+      'api',
+      'archives',
+      'articles',
+      'categories',
+      'diaries',
+      'explore',
+      'feed',
+      'feed.xml',
+      'friends',
+      'notes',
+      'posts',
+      'projects',
+      'robots.txt',
+      'says',
+      'sitemap',
+      'sitemap.xml',
+      'tags',
+      'visual-tests',
+    ])
+    for (const page of pages?.items ?? []) {
+      const slug = page.slug
+      if (!slug || RESERVED_SLUGS.has(slug)) continue
+      entries.push({ url: toUrl(pagePath(slug)), lastModified: page.updatedAt ?? undefined })
     }
   } catch (error) {
     console.warn('[folio] sitemap: 动态条目获取失败，仅输出静态路由：', describeError(error))

@@ -105,7 +105,7 @@ describe('房间 → 领域', () => {
 })
 
 describe('预览条目', () => {
-  it('按内容类型拼站内地址：文章带分类，日记用 nid，页面一律 /pages/:slug', () => {
+  it('按内容类型拼站内地址：文章带分类，日记用 nid，页面走顶层 /:slug', () => {
     const rooms = toPresenceRooms(
       payload({
         room_count: { article_p: 1, article_n: 1, article_a: 1 },
@@ -121,7 +121,7 @@ describe('预览条目', () => {
       toPresenceEntries(rooms)
         .map((entry) => entry.href)
         .sort(),
-    ).toEqual(['/notes/7', '/pages/about', '/posts/blog/hello'])
+    ).toEqual(['/about', '/notes/7', '/posts/blog/hello'])
   })
 
   it('无法构造地址的条目被丢弃，而不是猜一个路径', () => {

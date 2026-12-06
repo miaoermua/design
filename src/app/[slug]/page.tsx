@@ -43,9 +43,12 @@ export async function generateMetadata({ params }: PageDetailProps): Promise<Met
 }
 
 /**
- * Pages 详情
+ * 独立页面详情（顶层路径）
  *
- * 全站唯一的独立页面实现：「关于」也是这里的一个 slug（旧 `/about` 308 到 `/pages/about`）。
+ * 全站唯一的独立页面实现：所有页面都走 `/:slug` 顶层路径（如 `/message`、
+ * `/about`、`/site`），不再有 `/pages` 前缀。旧 `/pages/:slug` 地址由
+ * `next.config.ts` 以 308 重定向到这里，外部链接与收藏继续可用。
+ * 「关于」也是这里的一个 slug（旧 `/about` 就是现在的顶层页面，无需再跳）。
  * Markdown 渲染与安全处理走与文章完全相同的管线，不另起一套。
  */
 export default async function PageDetailPage({ params }: PageDetailProps) {

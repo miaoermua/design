@@ -171,12 +171,12 @@ describe('Feed 代理：上游地址构造', () => {
 })
 
 describe('Feed 代理：转发行为', () => {
-  it('正常响应原样透传，content-type 归一为 RSS', async () => {
+  it('正常响应原样透传，content-type 归一为 XML（Chrome 可显示树状结构）', async () => {
     stubFetch()
     const response = await getFeed()
 
     expect(response.status).toBe(200)
-    expect(response.headers.get('content-type')).toContain('application/rss+xml')
+    expect(response.headers.get('content-type')).toContain('application/xml')
     expect(await response.text()).toBe(RSS)
   })
 

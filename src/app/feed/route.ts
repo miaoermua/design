@@ -392,7 +392,13 @@ export async function GET(): Promise<Response> {
   }
 
   const headers: Record<string, string> = {
-    'content-type': 'application/rss+xml; charset=utf-8',
+    /*
+     * 用 `application/xml` 而不是 `application/rss+xml`：Chrome 对后者直接
+     * 显示 RAW 源码，对前者才渲染「This XML file does not appear to have any
+     * style information...」的树状结构化视图。RSS 阅读器按 XML 解析内容，
+     * 不依赖这个头的具体子类型，因此不影响订阅。
+     */
+    'content-type': 'application/xml; charset=utf-8',
     'cache-control': 'public, max-age=0, s-maxage=600, stale-while-revalidate=1200',
   }
   if (problems.length > 0) {
