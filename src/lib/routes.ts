@@ -42,6 +42,18 @@ export function noteListPath(topicId?: string | null): string {
   return topicId ? `${NOTE_LIST_PATH}?topic=${encodeURIComponent(topicId)}` : NOTE_LIST_PATH
 }
 
+/** 日记专栏列表：`/notes/series/:slug`。
+ *
+ * 专栏在后端有独立 slug（如 `unboxing`），前端应直接用 slug 构造 URL，
+ * 而不是把 topic id 暴露在地址栏。进入专栏页后按 topic id 取日记列表：
+ * 先按 slug 反查 topic id，再走 `GET /notes/topics/:id`。
+ */
+export const NOTE_SERIES_PATH = '/notes/series'
+
+export function noteSeriesPath(slug: string): string {
+  return `${NOTE_SERIES_PATH}/${encodeURIComponent(slug)}`
+}
+
 export function tagPath(name: string): string {
   return `/tags/${encodeURIComponent(name)}`
 }

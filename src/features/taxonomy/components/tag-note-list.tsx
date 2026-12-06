@@ -1,8 +1,8 @@
 import Link from 'next/link'
-import type { Category, Tag } from '@/lib/api'
+import type { Category, Tag, Topic } from '@/lib/api'
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config'
 import { t, tf } from '@/lib/i18n/dictionary'
-import { categoryPath, tagPath } from '@/lib/routes'
+import { categoryPath, noteSeriesPath, tagPath } from '@/lib/routes'
 import { cn } from '@/lib/utils/cn'
 
 /**
@@ -108,6 +108,36 @@ export function CategoryNoteList({
                     {tf(locale, 'categories.countArticles', { count: category.count })}
                   </span>
                 ) : null}
+              </span>
+            </Link>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+interface TopicNoteListProps {
+  topics: Topic[]
+  className?: string
+}
+
+/**
+ * 专栏纸签（日记专栏）
+ *
+ * 与分类纸签同一套形状与纸色规则；链接走 `noteSeriesPath(slug)`（专栏详情页）。
+ * Topic 没有计数字段，纸签不带数量——层级交给分组标题（探索页「日记专栏」）。
+ */
+export function TopicNoteList({ topics, className }: TopicNoteListProps) {
+  return (
+    <ul className={cn('tag-notes', className)}>
+      {topics.map((topic) => {
+        const tone = tagTone(topic.name)
+        return (
+          <li key={topic.id} className="tag-notes__item">
+            <Link href={noteSeriesPath(topic.slug)} className="tag-note">
+              <span className={cn('tag-note__body', `tag-note__body--${tone}`)}>
+                <span className="tag-note__label tag-note__label--title">{topic.name}</span>
               </span>
             </Link>
           </li>

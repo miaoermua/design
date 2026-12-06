@@ -60,7 +60,7 @@ export {
   type ThreadReplies,
 } from './repositories/comments'
 export { getPageBySlug, listPages, type PageContent, type PageSummary } from './repositories/pages'
-export { listTopics, getTopicById, type Topic } from './repositories/topics'
+export { listTopics, getTopicById, getTopicBySlug, type Topic } from './repositories/topics'
 export {
   likeRecord,
   getSiteLikeCount,

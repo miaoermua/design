@@ -21,9 +21,10 @@ import { SiteHeaderClient } from './site-header-client'
  * 上一版「快捷栏 / 菜单主导航 / 菜单更多 / 分组」四条并列链路已经合并。
  * 关一个模块仍然只改一个布尔值。
  *
- * 分类 / 专栏 / 页面的列表在这里取：三个请求都是可缓存的（300s），
+ * 分类 / 页面的列表在这里取：两个请求都是可缓存的（300s），
  * 失败不阻断页面——`status` 会如实变成 `error`，菜单显示「暂时取不到」，
- * 而不是假装「没有内容」。
+ * 而不是假装「没有内容」。日记的专栏不再逐个列出（收敛成「专栏」入口
+ * 指向探索页的分类 tab），顶栏因此不再请求 /topics/all。
  *
  * 「页面」这一支没有 `entryLabel`：它列的是各独立页面的链接，自己却
  * 没有一个索引页（`/pages` 不是主题的路由）。渲染处据 `hasListPage()`
@@ -47,7 +48,9 @@ export async function SiteHeader({ identity }: { identity: SiteIdentity | null }
           }))
         : []
 
-    branches['/articles'] = {
+    // 键 = 导航入口的 href（`/posts`）。列表迁到 `/posts` 后这里曾留在
+    // `/articles`，分支装不进导航树，文章下拉会整个消失——键必须跟 ALL_NAV 走。
+    branches['/posts'] = {
       entryLabel: 'nav.allArticles',
       emptyLabel: 'nav.noCategories',
       errorLabel: 'nav.categoriesUnavailable',
@@ -57,17 +60,9 @@ export async function SiteHeader({ identity }: { identity: SiteIdentity | null }
   }
 
   if (isFeatureEnabled('diaries')) {
-    /*
-     * 日记分支**不出专栏子项**：导航只留两条主线——「日记」进最新一篇、
-     * 「全部日记」进时间线。专栏是时间线内部的组织方式，几十个专栏名铺进菜单
-     * 会把导航读成资源清单；筛选入口只放在 `/notes/list` 页面里。
-     *
-     * 因此这里也不请求专栏清单：顶栏对专栏没有任何消费点，多一次请求只是为
-     * 一个不显示的列表付代价（每页渲染都付）。
-     *
-     * `items` 为空 + `status: 'ok'`：分支本身是「入口 + 列表」两条链接，不是
-     * 取数失败。用 `'empty'` 会渲染出「还没有专栏」这句已经不成立的提示。
-     */
+    // 具体专栏不再逐个列出：收敛成一个「专栏」入口，指向探索页的分类 tab
+    // （分类 tab 里同时列博客分类与日记专栏，见 explore/page.tsx）。
+    // 顶栏因此不再请求 /topics/all。
     branches['/notes'] = {
       entryLabel: 'nav.allDiaries',
       // 入口 `/notes` 跳到最新一篇，列表在 `/notes/list`（见 routes.ts）
@@ -75,7 +70,7 @@ export async function SiteHeader({ identity }: { identity: SiteIdentity | null }
       emptyLabel: 'nav.noTopics',
       errorLabel: 'nav.topicsUnavailable',
       status: 'ok',
-      items: [],
+      items: [{ href: '/explore?tab=categories', label: messages['nav.topics'] }],
     }
   }
 

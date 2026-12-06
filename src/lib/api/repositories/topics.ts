@@ -29,3 +29,13 @@ export async function getTopicById(id: string): Promise<Topic | null> {
   const topics = await listTopics()
   return topics.find((topic) => topic.id === id) ?? null
 }
+
+/** 按 slug 找专栏；找不到返回 null。
+ *
+ * 专栏 URL 使用 slug（`/notes/series/:slug`），进入专栏页前先按 slug
+ * 反查 topic id，再按 id 取该专栏下的日记。
+ */
+export async function getTopicBySlug(slug: string): Promise<Topic | null> {
+  const topics = await listTopics()
+  return topics.find((topic) => topic.slug === slug) ?? null
+}

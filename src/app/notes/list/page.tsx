@@ -19,7 +19,7 @@ import {
 import { toContentLang } from '@/lib/i18n/config'
 import { t, tf } from '@/lib/i18n/dictionary'
 import { getLocale } from '@/lib/i18n/server'
-import { NOTE_LIST_PATH, noteListPath, pageHref } from '@/lib/routes'
+import { NOTE_LIST_PATH, noteSeriesPath, pageHref } from '@/lib/routes'
 import { cn } from '@/lib/utils/cn'
 
 /**
@@ -85,8 +85,8 @@ export default async function NotesListPage({ searchParams }: NotesListPageProps
   return (
     <Container>
       <IndexPageHeader
-        kicker={topic ? t(locale, 'diaries.kickerTopic') : t(locale, 'diaries.kicker')}
         title={topic ? topic.name : t(locale, 'diaries.heading')}
+        en="Notes"
         meta={
           result ? (
             <p className="meta">
@@ -125,8 +125,8 @@ export default async function NotesListPage({ searchParams }: NotesListPageProps
             {topics.map((item) => (
               <FilterChip
                 key={item.id}
-                href={noteListPath(item.id)}
-                active={topic?.id === item.id}
+                href={noteSeriesPath(item.slug)}
+                active={topic?.slug === item.slug}
                 label={item.name}
               />
             ))}
@@ -184,7 +184,7 @@ export default async function NotesListPage({ searchParams }: NotesListPageProps
           pagination={result.pagination}
           locale={locale}
           className={cn('mt-16', INDEX_CONTENT_OFFSET)}
-          buildHref={(target) => pageHref(NOTE_LIST_PATH, target, { topic: topic?.id })}
+          buildHref={(target) => pageHref(NOTE_LIST_PATH, target)}
           prevLabel={t(locale, 'pagination.newer')}
           nextLabel={t(locale, 'pagination.older')}
         />
