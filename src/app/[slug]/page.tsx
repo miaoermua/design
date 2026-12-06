@@ -77,10 +77,10 @@ export default async function PageDetailPage({ params }: PageDetailProps) {
     <Container width="prose">
       {/* 只加入房间、不订阅事件：独立页面也要能被页脚的「谁在读」统计到 */}
       {isRealtimeEnabled() ? <ArticleRoomJoin articleId={page.id} /> : null}
+      {/* 叠字水印（Page）接管页头身份：kicker「页面」与装饰线、subtitle 描述一并退场 */}
       <PageHeader
-        kicker={t(locale, 'page.kicker')}
         title={page.title}
-        description={page.subtitle}
+        en="Page"
         meta={
           page.updatedAt ? (
             <p className="meta">

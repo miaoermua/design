@@ -157,7 +157,11 @@ export function CommentsThread({ refId, timeZone, allowGuest, initial }: Comment
   return (
     <section aria-labelledby="comments-heading" className="comments">
       <header className="comments__head">
-        <h2 id="comments-heading" className="comments__title">
+        <h2
+          id="comments-heading"
+          data-en="Comments"
+          className="comments__title backdrop-title backdrop-title--sm"
+        >
           {t(locale, 'comments.title')}
           {page.total > 0 ? <span className="comments__count">{page.total}</span> : null}
         </h2>

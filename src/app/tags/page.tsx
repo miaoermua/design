@@ -41,6 +41,7 @@ export default async function TagsPage() {
       <PageHeader
         kicker={t(locale, 'tags.kicker')}
         title={t(locale, 'tags.heading')}
+        en="Tags"
         description={t(locale, 'tags.description')}
         meta={
           <p className="meta">

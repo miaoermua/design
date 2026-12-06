@@ -177,6 +177,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | `--text-secondary`                                                                   | ink-muted                                               | 一切要读的次级文字（含 13px meta）        | 有                                      |
 | `--text-tertiary`                                                                    | ink-faint                                               | 装饰专用：图标 / 分隔点 / 图表线          | 有（白名单见 `design-color-system`）    |
 | `--text-heading`                                                                     | heading                                                 | 所有标题                                  | 有                                      |
+| `--text-faint`                                                                       | `color-mix(in oklab, heading 8%, transparent)`          | 叠字水印（大号淡色英文垫底，装饰层）      | 有                                      |
 | `--edge` / `--edge-strong`                                                           | line / line-strong                                      | 实线 / 强分隔                             | 有                                      |
 | `--edge-frost`                                                                       | `color-mix(in srgb, frost 72% + ink 8%)`                | 纸面外框、浮层描边                        | 有                                      |
 | `--accent` / `--accent-soft` / `--accent-strong` / `--accent-wash` / `--accent-line` | 见 §3.1                                                 | 交互与强调                                | 有                                      |
@@ -251,6 +252,8 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | Caption     | `--text-caption`     | 0.8125rem / lh **1.5** / 无字距                                        | 图注、注释、表头（13px）               |
 | Meta        | `--text-meta`        | 0.8125rem / lh **1.5** / 无字距                                        | 日期、阅读数、kicker（13px）           |
 | Code        | `--text-code`        | 0.875rem / lh **1.5** / 无字距                                         | 行内与代码块（14px）                   |
+| Backdrop    | `--text-backdrop`    | `clamp(2.75rem, 2.4rem + 1.75vw, 3.5rem)`，lh **1**，ls **−0.02em**    | 叠字水印大号（44–56px，页标题的约 1.4 倍），装饰层不进正文比例尺 |
+| Watermark   | `--text-watermark`   | `clamp(1.75rem, 1.6rem + 0.75vw, 2rem)`，lh **1**，ls **−0.02em**      | 叠字水印小号（28–32px，标签/评论标题的约 1.6–2 倍）            |
 
 ### 5.1 字号角色 → 实际消费者
 
@@ -269,6 +272,8 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | `--text-caption`                                  | 图注、表头、页脚第二行                                                   |
 | `--text-meta`                                     | 日期、阅读数、kicker、页脚信息                                           |
 | `--text-code`                                     | 行内代码与代码块                                                         |
+| `--text-backdrop`                                 | `PageHeader` / `IndexPageHeader` 的 h1 叠字水印（`.backdrop-title`）     |
+| `--text-watermark`                                | `.section-label` 区块标签、`comments__title` 评论标题的叠字水印          |
 
 ### 5.2 字体栈与排版规则
 
@@ -525,7 +530,7 @@ Frost 的去向：`--color-frost` 不再以 RGB 三元组形式服务玻璃 tint
 | `SiteFooter`                                 | `layout/site-footer.tsx`                    | 上部 Shiro 分类导航（`footer.linkSections`：分类名 › 链接）；下部左右两区——年份 + 衬线名字 + 签名 / Powered by + ICP，右侧语言与主题。`｜` 统一用 `.footer-sep`                                                                                                                             |
 | `Container`                                  | `ui/container.tsx`                          | `prose / wide / narrow / note-nav` 四档；`note-nav` 用日记三列版心加两侧页边距，避免左右导航轨溢出版心                                                                                                                                                                                                 |
 | `PageHeader`                                 | `ui/page-header.tsx`                        | kicker（短横线 + 12px）+ Display 标题 + 摘要 + meta                                                                                                                                                                                                                                         |
-| `ArticleRow`                                 | `features/articles/...`                     | 标题 `text-rowtitle`（22px 固定档），hover 变 `--accent-strong`；`/articles` 与分类结果页共用无边框间距列表，完整变体展示日期、分类/标签/阅读数、官方摘要及可选的一行正文概览（`withExcerpt`）；minimal 变体只留标题 + 日期，作首页单列索引行（≥sm 日期贴右缘同基线）                       |
+| `ArticleRow`                                 | `features/articles/...`                     | 标题 `text-rowtitle`（22px 固定档），hover 变 `--accent-strong`；`/posts` 与分类结果页共用无边框间距列表，完整变体展示日期、分类/标签/阅读数、官方摘要及可选的一行正文概览（`withExcerpt`）；minimal 变体只留标题 + 日期，作首页单列索引行（≥sm 日期贴右缘同基线）                       |
 | `ExploreTabs` / `ArchiveFilter` / `ArchiveSection` | `features/explore/...`                 | 主导航为「归档 / 标签 / 分类」同一行，搜索图标位于横线右上；归档筛选由四张独立彩色便签组成（不包成一块卡片），挂在线下，顶边圆角压在线内；各自 hover / focus 时向下抽出，文字始终完整可见；年份索引为可横向滑动的胶囊；列表元信息按 `MM-DD · 类型` 展示，年份区块之间用虚线分隔                                                                                                                                      |
 | `ReadingProgressRing` | `ui/reading-progress.tsx` | 环形阅读进度（26px，移动端折叠目录行右侧），`useReadingProgress` 订阅 rAF 合帧读取真实滚动位置、不做插值。百分比在环外右侧，`tabular-nums` 防换位抖动，填充 `--accent` / 底 `--edge`。**注意 `.page-enter`（template.tsx）的动画 transform 驻留会劫持 fixed 后代的包含块——内容流里的浮层必须 portal 到 body（`DonateLayer` 同此）** |
 | `BackToTop` | `ui/back-to-top.tsx` | 回到顶部按钮。传 `targetId` 时升级为**两行**：上行进度环（22px SVG，`stroke-linecap: round`）+ 百分比，下行箭头 + 回顶文字——进度 100% 时回顶入口仍在（最有用的时刻不能藏）；缺省退化为纯「图标 + 文字」单行 |
@@ -552,17 +557,17 @@ Frost 的去向：`--color-frost` 不再以 RGB 三元组形式服务玻璃 tint
 | 内容 | 本站路由 | 备注 |
 | ---- | -------- | ---- |
 | 文章详情 | `/posts/:category/:slug` | 分类缺失的文章没有可访问地址（`articlePath()` 返回 `null`） |
-| 文章列表 | `/articles` | 列表与详情**不在同一前缀下**：详情跟上游走 `/posts`，列表是主题自己的索引页 |
+| 文章列表 | `/posts` | 列表与详情同前缀：`/posts` 列表 + `/posts/:category/:slug` 详情，旧 `/articles` 兼容层已整体移除（旧地址 404） |
 | 日记详情 | `/notes/:nid` | **自增 nid，不是雪花 id** |
 | 日记时间线 | `/notes/list` | 承载分页与 `?topic=` 专栏筛选 |
 | 日记入口 | `/notes` | 只定位最新一篇（307，目标随时间变化，不能用 308） |
 
 **日记详情用 `/notes/:nid`，不是 `/diaries/:雪花id`。** 这是已经犯过一次的错误：早期主题把详情放在 `/diaries/<雪花id>`，而 core 的 `UrlBuilderService` 与 Shiro / Kami 产出的都是 `/notes/<nid>`，两者不同形，feed 因此要维护一张 `nid → 雪花 id` 的映射表，并多一条「映射查不到 → 链接保持 404」的失败路径。改成 `/notes/:nid` 之后那张表连同补查机制一起删掉了。**不要为了「语义更贴切」把日记详情改回 `/diaries` 或换成雪花 id**——雪花 id 仍留在数据层给点赞 / 评论用（`ActivityType` 认它），只是不出现在 URL 里。
 
-**旧地址一律保留 308 兼容层，不删。** `/articles/:category/:slug` 与 `/diaries` / `/diaries/:id` 都是历史上被分享、被收藏、躺在搜索引擎索引里的地址，直接删掉会让它们 404。兼容层同样带 `requireFeature` 守卫，并登记进对应 feature 的 `manifest.ts`（漏登记会让「关模块」漏掉这条路由，也会让 `tests/feature-manifest.test.ts` 的覆盖率检查失败）。
+**旧地址一律保留 308 兼容层，不删。** `/diaries` / `/diaries/:id` 是历史上被分享、被收藏、躺在搜索引擎索引里的地址，直接删掉会让它们 404。兼容层同样带 `requireFeature` 守卫，并登记进对应 feature 的 `manifest.ts`（漏登记会让「关模块」漏掉这条路由，也会让 `tests/feature-manifest.test.ts` 的覆盖率检查失败）。
 
-- 文章兼容层不需要取数：两个地址的路径形状完全相同，直接 308 过去。
 - 日记兼容层必须先取数：要从雪花 id 换算出 nid 才能算出目标；受密码保护的日记在拿到正文前就被上游拦下（403 / code 14000），此时拿不到 nid，因此就地渲染密码门。
+- 例外：`/articles` 列表与详情的兼容层曾并存，站点上线时间不长、外链存量可忽略，已按站点主人的决定整体移除（旧地址 404），`/posts` 成为唯一地址。
 
 ---
 
@@ -737,7 +742,7 @@ tests/self-hosted-fonts.test.ts                       ← 字体资源 / 许可 
 
 ### 14.2 字号角色与衬线一致性
 
-- 字号角色映射见 §5.1：**13 个 Token**各自有明确语义，**同一 px 不代表同一语义**（`--text-h3` 与 `--text-lead` 都是 1.125rem，前者是层级、后者是语气）。**A**（`tests/design-doc-sync.test.ts` 校验映射表里的 Token 真实存在）。
+- 字号角色映射见 §5.1：**15 个 Token**各自有明确语义，**同一 px 不代表同一语义**（`--text-h3` 与 `--text-lead` 都是 1.125rem，前者是层级、后者是语气）；其中 `--text-backdrop` / `--text-watermark` 是叠字水印装饰层，刻意大于被衬托的中文标题、不进正文比例尺。**A**（`tests/design-doc-sync.test.ts` 校验映射表里的 Token 真实存在）。
 - **标题字号与行高的配对（Phase 3A，A）**：四个标题档位（display / pageheading / headline / title）现在都用「一个工具类同时给出 font-size + line-height + letter-spacing」的方式消费，组件层不再出现标题上的 `leading-[...]` 任意值覆盖，也不再出现 `text-[calc(var(--text-display)*0.78)]` 这类自算字号。原实现的四处覆盖（首页 h1 `leading-[1.2]`、文章 h1 `0.78/0.82 + 1.25/1.2`、PageHeader `1.24`、日记 h1 `1.28`）已分别并入 Token。
 - 新增 `--text-pageheading` 与 `--text-headline` 的判断依据见 §5：原实现用 `display × 0.78/0.82/0.92` 三个系数表达「内页页头」与「文章标题」两个语义，但系数不是语义、`calc` 出来的行高也无处可查，且 640px 断点换系数时产生 11.7px 台阶。新增后的值与原终值逐一实测对齐（见 `docs/audits/PHASE-3A.md`），因此首屏观感不变。
 - 特殊排版用法现状（**A**，已重新盘点）：文章行标题已改用 `--text-rowtitle`；归档 32px 年月与标签页动态字号在后续重构中已不存在。**仍保留的 6 处字面量字号**全部登记在 `tests/typography-contract.test.ts` 的 `ALLOWED_LITERAL_SIZES`（带理由）：40px 日记日号、28px 归档年份、17px 页头描述、17px 空态说明、18px 搜索输入、15px 搜索占位。新增第 7 处会让测试失败，删除实现则对应白名单条目失效——两个方向都拦。
@@ -971,7 +976,7 @@ hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知
 - **文字落点**：标题整体落在渐变带上（这正是本次调整的目的）：文字起始处渐变约 78–88% 不透明，最后一行的位置到 100%；不增加毛玻璃、模糊或装饰性描边。
 - **无封面文章**：不渲染封面与渐变容器，标题回到原有的 `mt-5` 间距，不产生空白占位，也不影响标题与信息区的相对节奏。
 - **响应式**：引导高度 `clamp(3.5rem, 7vw, 5.5rem)`，标题越长渐变带越长；渐变终点色必须与标题所在表面一致——`<640px` 正文直接铺页面纸（`--surface`），`≥640px` 起 `.reading-sheet` 铺 `--reading-surface`，两边不一致会在纸边留下色差。
-- **实现位置**：结构在 `src/app/articles/[category]/[slug]/page.tsx`，样式在 `src/features/articles/article-cover.css`（经 `globals.css` 汇总引入）。
+- **实现位置**：结构在 `src/app/posts/[category]/[slug]/page.tsx`，样式在 `src/features/articles/article-cover.css`（经 `globals.css` 汇总引入）。
 - **待定项**：过渡长度与留白的最终数值、暗色下的观感、以及是否把「封面在前」推广到日记/页面详情，均未定。
 
 ### 14.12 索引纸签（标签 / 分类）与筛选便签

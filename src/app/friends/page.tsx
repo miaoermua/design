@@ -31,8 +31,8 @@ export default async function FriendsPage() {
   return (
     <Container className="@container">
       <PageHeader
-        kicker={t(locale, 'friends.kicker')}
         title={t(locale, 'friends.heading')}
+        en="Friends"
         description={t(locale, 'friends.description')}
         meta={<p className="meta">{tf(locale, 'friends.count', { count: links.length })}</p>}
       />

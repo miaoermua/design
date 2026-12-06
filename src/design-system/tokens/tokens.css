@@ -87,6 +87,16 @@
   --text-display--line-height: 1.1;
   --text-display--letter-spacing: -0.02em;
 
+  /* 叠字水印字号：装饰层专用，取被衬托中文的约 1.4–2 倍——大到能衬出层次、
+     小到不与标题争重心；不进正文比例尺。角色名不带连字符（文档同步测试按
+     --text-[a-z0-9]+ 解析角色）。 */
+  --text-backdrop: clamp(2.75rem, 2.4rem + 1.75vw, 3.5rem); /* 44–56，页标题（32–40px）垫底 */
+  --text-backdrop--line-height: 1;
+  --text-backdrop--letter-spacing: -0.02em;
+  --text-watermark: clamp(1.75rem, 1.6rem + 0.75vw, 2rem); /* 28–32，区块标签（14px）/ 评论标题（18px）垫底 */
+  --text-watermark--line-height: 1;
+  --text-watermark--letter-spacing: -0.02em;
+
   --text-pageheading: clamp(2rem, 1.75rem + 1.25vw, 2.5rem); /* 32–40 */
   --text-pageheading--line-height: 1.3;
   --text-pageheading--letter-spacing: -0.02em;
@@ -197,6 +207,8 @@
   --shadow-pop: var(--shadow-overlay);
 
   /* ══ 7. 层级 ════════════════════════════════════════════════════ */
+  /* 负层级：叠字水印等垫底装饰，只相对宿主文字退后，仍高于页面背景 */
+  --z-backdrop: -1;
   --z-base: 0;
   --z-sticky: 10;
   --z-dock: 30;
@@ -261,6 +273,9 @@
   --text-secondary: var(--color-ink-muted);
   --text-tertiary: var(--color-ink-faint);
   --text-heading: var(--color-heading);
+  /* 叠字水印（Bilingual Overlay Typography）：大号淡色英文垫底的装饰层。
+     从标题色派生，浅暗两主题同一语义、自动跟随。 */
+  --text-faint: color-mix(in oklab, var(--text-heading) 8%, transparent);
 
   /* 状态 */
   --state-danger: var(--color-danger);
