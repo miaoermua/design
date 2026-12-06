@@ -82,12 +82,12 @@ export interface NavItem extends NavLink {
  */
 const ALL_NAV: NavItem[] = [
   {
-    href: '/articles',
+    href: '/posts',
     label: 'nav.articles',
     feature: 'articles',
-    // 详情在 `/posts/:category/:slug`（与上游同形），列表仍在 `/articles`：
-    // 两个前缀都要高亮，否则读详情时「文章」入口会失去当前页标记。
-    matchPrefixes: ['/articles', '/posts'],
+    // 详情在 `/posts/:category/:slug`（与上游同形），列表也在 `/posts`：
+    // 只保留 `/posts` 作为高亮前缀，避免旧 `/articles` 与新列表同时高亮。
+    matchPrefixes: ['/posts'],
   },
   { href: '/notes', label: 'nav.diaries', feature: 'diaries', matchPrefixes: ['/notes'] },
   {

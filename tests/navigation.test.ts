@@ -29,7 +29,7 @@ const item = (href: string): NavItem => {
 describe('getPrimaryNav', () => {
   it('顶栏普通链接顺序固定：文章 / 日记 / 探索 / 友链 / 页面，其后是一言与项目', () => {
     expect(getPrimaryNav().map((entry) => entry.href)).toEqual([
-      '/articles',
+      '/posts',
       '/notes',
       '/explore',
       '/friends',
@@ -69,11 +69,11 @@ describe('isNavItemActive', () => {
   })
 
   it('前缀匹配按路径段边界，不做字符串前缀', () => {
-    const articles = item('/articles')
-    expect(isNavItemActive(articles, '/articles')).toBe(true)
-    expect(isNavItemActive(articles, '/articles/tech')).toBe(true)
-    // /articles-archive 不是 /articles 的子路径
-    expect(isNavItemActive(articles, '/articles-archive')).toBe(false)
+    const articles = item('/posts')
+    expect(isNavItemActive(articles, '/posts')).toBe(true)
+    expect(isNavItemActive(articles, '/posts/tech')).toBe(true)
+    // /posts-archive 不是 /posts 的子路径
+    expect(isNavItemActive(articles, '/posts-archive')).toBe(false)
   })
 
   it('友链入口在顶栏，且只匹配 /friends', () => {
@@ -95,8 +95,8 @@ describe('isNavItemActive', () => {
     expect(isNavItemActive(notes, '/notes', '/notes/list')).toBe(true)
 
     // listHref 与 href 相同时不产生「让出」：文章这类目录依旧高亮
-    const articles = item('/articles')
-    expect(isNavItemActive(articles, '/articles', '/articles')).toBe(true)
+    const articles = item('/posts')
+    expect(isNavItemActive(articles, '/posts', '/posts')).toBe(true)
   })
 })
 
@@ -109,7 +109,7 @@ describe('isNavItemActive', () => {
 describe('buildNav', () => {
   it('顺序与 ALL_NAV 一致；首页不在这棵树里（由 HOME_NAV 单独提供）', () => {
     expect(buildNav().map((entry) => entry.href)).toEqual([
-      '/articles',
+      '/posts',
       '/notes',
       '/explore',
       '/friends',
@@ -128,7 +128,7 @@ describe('buildNav', () => {
 
   it('目录子项按 href 挂到对应入口上，不携带父级链接', () => {
     const nav = buildNav({
-      '/articles': {
+      '/posts': {
         entryLabel: 'nav.allArticles',
         emptyLabel: 'nav.noCategories',
         errorLabel: 'nav.categoriesUnavailable',
@@ -137,17 +137,17 @@ describe('buildNav', () => {
       },
     })
 
-    const articles = nav.find((entry) => entry.href === '/articles')
+    const articles = nav.find((entry) => entry.href === '/posts')
     expect(articles?.branch?.items.map((entry) => entry.href)).toEqual(['/categories/tech'])
-    // 子项里不出现 /articles 自己：父级链接从 entry 取
-    expect(articles?.branch?.items.some((entry) => entry.href === '/articles')).toBe(false)
+    // 子项里不出现 /posts 自己：父级链接从 entry 取
+    expect(articles?.branch?.items.some((entry) => entry.href === '/posts')).toBe(false)
   })
 
   it('顶栏 = 首页 + 主导航那一段 + 更多，前三段都是同一批对象', () => {
     const nav = buildNav()
     expect(getQuickNav(nav).map((entry) => entry.href)).toEqual([
       '/',
-      '/articles',
+      '/posts',
       '/notes',
       '/explore',
       '/friends',
@@ -203,7 +203,7 @@ describe('buildNav', () => {
     })
 
     const byHref = (href: string) => nav.find((entry) => entry.href === href)!
-    expect(hasLanding(byHref('/articles'))).toBe(true)
+    expect(hasLanding(byHref('/posts'))).toBe(true)
     // 「页面」有子项、但自己没有索引页
     expect(hasLanding(byHref('/pages'))).toBe(false)
     // 判据不依赖 branch：取数失败时布局也不该变

@@ -150,7 +150,7 @@ describe('通知：内容与交互', () => {
     notificationStore.notify({
       level: 'warning',
       title: '文章已失效',
-      action: { label: '回到文章列表', href: '/articles' },
+      action: { label: '回到文章列表', href: '/posts' },
     })
     render(<SonnerToaster />)
     await findToast()
@@ -159,7 +159,7 @@ describe('通知：内容与交互', () => {
     await act(async () => {
       button.click()
     })
-    expect(push).toHaveBeenCalledWith('/articles')
+    expect(push).toHaveBeenCalledWith('/posts')
   })
 
   it('点击关闭按钮后从队列移除', async () => {

@@ -22,11 +22,11 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-interface ArticlesPageProps {
+interface PostsPageProps {
   searchParams: Promise<{ page?: string }>
 }
 
-export default async function ArticlesPage({ searchParams }: ArticlesPageProps) {
+export default async function PostsPage({ searchParams }: PostsPageProps) {
   requireFeature('articles')
 
   const { page: pageParam } = await searchParams
@@ -42,7 +42,8 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
 
   return (
     <Container>
-      <PageHeader kicker={t(locale, 'articles.kicker')} title={t(locale, 'articles.heading')} />
+      {/* 叠字水印（Articles）接管页头身份：kicker「文章」与标题同词，纯重复，随装饰线一并退场 */}
+      <PageHeader title={t(locale, 'articles.heading')} en="Articles" />
 
       <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-x-16">
         {page === 1 && pinned.length > 0 ? (
@@ -108,7 +109,7 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
             pagination={{ ...result.pagination, total }}
             locale={locale}
             className="mt-12"
-            buildHref={(target) => pageHref('/articles', target)}
+            buildHref={(target) => pageHref('/posts', target)}
           />
         </section>
       </div>

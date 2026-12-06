@@ -44,7 +44,7 @@ try {
       await preparePage(client, { width, height: 900, theme })
       // 测**详情页**而不是列表页：这里要验证的是正文宽度与图片尺寸，
       // 列表页两者都不存在（没有 .prose、没有正文图），量出来恒为 0。
-      await navigate(client, `${BASE}/articles/blog/qbittorrent`)
+      await navigate(client, `${BASE}/posts/blog/qbittorrent`)
       await settle(client)
       const m = await client.evaluate(`(() => {
         const doc = document.documentElement
@@ -195,8 +195,8 @@ try {
   const codes = {}
   for (const path of [
     '/',
-    '/articles',
-    '/articles?page=2',
+    '/posts',
+    '/posts?page=2',
     '/diaries',
     '/diaries?page=2',
     '/tags',
@@ -221,7 +221,7 @@ try {
   notes.statusCodes = codes
 
   /* ── 7. loading 骨架：客户端导航时出现 ────────────────────────── */
-  await navigate(client, `${BASE}/articles`)
+  await navigate(client, `${BASE}/posts`)
   await settle(client)
   // 骨架验证：**轮询采样**，而不是在固定时刻看一眼。
   //

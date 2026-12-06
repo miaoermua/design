@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
     const { identity } = await loadSiteContext()
     const canonical = absoluteUrl(
       identity,
-      articlePath(article.category?.slug, article.slug) ?? '/articles',
+      articlePath(article.category?.slug, article.slug) ?? '/posts',
     )
 
     return {
@@ -128,7 +128,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   ])
   const canonical = absoluteUrl(
     identity,
-    articlePath(article.category?.slug, article.slug) ?? '/articles',
+    articlePath(article.category?.slug, article.slug) ?? '/posts',
   )
 
   const structuredData = {
@@ -179,7 +179,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                   aria-label={t(locale, 'article.breadcrumb')}
                   className="meta flex items-center gap-2"
                 >
-                  <Link href="/articles" className="link-quiet">
+                  <Link href="/posts" className="link-quiet">
                     {t(locale, 'article.breadcrumb')}
                   </Link>
                   {article.category ? (
@@ -347,7 +347,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
               <div className="rounded-rule-top mt-10 flex items-center justify-between border-t border-dashed border-[var(--edge)] pt-6">
                 <Link
-                  href="/articles"
+                  href="/posts"
                   className="link-quiet text-small text-[var(--text-secondary)]"
                 >
                   {t(locale, 'article.backToList')}

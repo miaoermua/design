@@ -33,8 +33,8 @@ const SECTION_RULE = INDEX_RULE
 const SECTION_FIRST = 'pt-[var(--spacing-stack)]'
 /** 左轨里的区块标题：竖排、贴顶（justify-between 在拉伸高度下会把 action 推到底） */
 const RAIL_HEADING = 'lg:flex-col lg:items-start lg:justify-start lg:gap-2'
-/** 右侧标签轨（日记区）：竖排贴顶、右对齐，与内容列的右缘相望 */
-const RAIL_HEADING_END = 'lg:flex-col lg:items-end lg:justify-start lg:gap-2 lg:text-right'
+/** 右侧标签轨（日记区）：竖排贴顶、右对齐，与内容列的右缘相望；叠字水印随之贴右缘 */
+const RAIL_HEADING_END = 'lg:flex-col lg:items-end lg:justify-start lg:gap-2 lg:text-right backdrop-title--end'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { identity } = await loadSiteContext()
@@ -152,7 +152,7 @@ export default async function HomePage() {
             articles: articles
               ? {
                   total: articles.pagination.total,
-                  href: '/articles',
+                  href: '/posts',
                   label: tf(locale, 'home.countArticles', { count: articles.pagination.total }),
                 }
               : null,
@@ -184,9 +184,10 @@ export default async function HomePage() {
             rail={
               <SectionHeading
                 title={t(locale, 'home.latestBlogs')}
+                en="Writing"
                 className={RAIL_HEADING}
                 action={
-                  <Link href="/articles" className="link-quiet meta">
+                  <Link href="/posts" className="link-quiet meta">
                     {t(locale, 'home.allArticles')} →
                   </Link>
                 }
@@ -232,6 +233,7 @@ export default async function HomePage() {
             rail={
               <SectionHeading
                 title={t(locale, 'home.latestNotes')}
+                en="Notes"
                 className={RAIL_HEADING_END}
                 action={
                   <Link href={NOTE_LIST_PATH} className="link-quiet meta">
@@ -273,7 +275,9 @@ export default async function HomePage() {
         >
           <IndexSection
             as="div"
-            rail={<SectionHeading title={t(locale, 'home.more')} className={RAIL_HEADING} />}
+            rail={
+              <SectionHeading title={t(locale, 'home.more')} en="More" className={RAIL_HEADING} />
+            }
           >
             <HomeMore
               items={theme.homepage.more.items}

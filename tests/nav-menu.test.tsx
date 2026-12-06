@@ -23,7 +23,7 @@ import { buildNav } from '@/core/navigation'
 import { dictionary } from '@/lib/i18n/dictionary'
 import { tocStore } from '@/lib/reading/toc-store'
 
-const state = vi.hoisted(() => ({ pathname: '/articles' }))
+const state = vi.hoisted(() => ({ pathname: '/posts' }))
 
 vi.mock('next/navigation', () => ({
   usePathname: () => state.pathname,
@@ -65,7 +65,7 @@ const messages = dictionary('zh-CN')
  * 菜单里也就长出两行。
  */
 const nav = buildNav({
-  '/articles': {
+  '/posts': {
     entryLabel: 'nav.allArticles',
     emptyLabel: 'nav.noCategories',
     errorLabel: 'nav.categoriesUnavailable',
@@ -125,7 +125,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
-  state.pathname = '/articles'
+  state.pathname = '/posts'
 })
 
 describe('快捷栏：桌面横向舒展，手机只留内容主线', () => {
@@ -143,7 +143,7 @@ describe('快捷栏：桌面横向舒展，手机只留内容主线', () => {
     const links = barLinks()
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/',
-      '/articles',
+      '/posts',
       '/notes',
       '/explore',
       '/friends',
@@ -167,7 +167,7 @@ describe('快捷栏：桌面横向舒展，手机只留内容主线', () => {
       // 所以这里只认 li。
       expect(link?.closest('li')?.getAttribute('data-compact')).toBe('hide')
     }
-    for (const href of ['/articles', '/notes']) {
+    for (const href of ['/posts', '/notes']) {
       expect(barLinks().find((link) => link.getAttribute('href') === href)?.dataset.compact).toBe(
         undefined,
       )
@@ -207,7 +207,7 @@ describe('快捷栏：桌面横向舒展，手机只留内容主线', () => {
     renderHeader()
     const active = barLinks().filter((link) => link.getAttribute('aria-current') === 'page')
 
-    expect(active.map((link) => link.getAttribute('href'))).toEqual(['/articles'])
+    expect(active.map((link) => link.getAttribute('href'))).toEqual(['/posts'])
   })
 })
 
@@ -216,12 +216,12 @@ describe('桌面悬停下拉：也是同一棵树的另一种展示', () => {
     renderHeader()
     // 首页也带下拉（页面目录），所以按 href 定位，不能取第一个
     const flyout = [...document.querySelectorAll('.nav-flyout')].find(
-      (node) => node.querySelector('.nav-link')?.getAttribute('href') === '/articles',
+      (node) => node.querySelector('.nav-link')?.getAttribute('href') === '/posts',
     ) as HTMLElement
 
     expect(flyout).toBeTruthy()
     // 入口自身仍然是一条链接，点一下就进列表页
-    expect(flyout.querySelector('.nav-link')?.getAttribute('href')).toBe('/articles')
+    expect(flyout.querySelector('.nav-link')?.getAttribute('href')).toBe('/posts')
 
     const links = [...flyout.querySelectorAll('.nav-flyout__panel a')].map((link) =>
       link.getAttribute('href'),
@@ -270,7 +270,7 @@ describe('桌面悬停下拉：也是同一棵树的另一种展示', () => {
     for (const href of flyoutHrefs) expect(menuHrefs).toContain(href)
     // 「更多」搬回顶栏后也有了自己的下拉，于是抽屉里唯一多出来的
     // 就是目录入口自己列表页的二次确认行（触屏没有悬停，需要再点一次）
-    expect(menuHrefs.filter((href) => !flyoutHrefs.includes(href))).toEqual(['/articles'])
+    expect(menuHrefs.filter((href) => !flyoutHrefs.includes(href))).toEqual(['/posts'])
   })
 
   it('顶栏入口不带箭头 / more 图标：折叠箭头只在菜单抽屉里出现', () => {
@@ -499,7 +499,7 @@ describe('菜单：完整导航与分区', () => {
 
     // 第一项是回到该入口自身列表页的链接，href 来自 entry，不在数据里重复存
     const links = [...details.querySelectorAll('a')].map((link) => link.getAttribute('href'))
-    expect(links).toEqual(['/articles', '/categories/tech'])
+    expect(links).toEqual(['/posts', '/categories/tech'])
     expect(details.textContent).toContain(messages['nav.allArticles'])
     expect(details.textContent).toContain('技术')
   })
@@ -512,7 +512,7 @@ describe('菜单：完整导航与分区', () => {
     const counts = new Map<string, number>()
     for (const href of hrefs) counts.set(href!, (counts.get(href!) ?? 0) + 1)
 
-    for (const href of ['/', '/articles', '/notes', '/explore', '/friends']) {
+    for (const href of ['/', '/posts', '/notes', '/explore', '/friends']) {
       expect([href, counts.get(href)]).toEqual([href, 1])
     }
     // 「页面」没有索引页：抽屉里不该有指向 `/pages` 的链接
@@ -562,7 +562,7 @@ describe('菜单：完整导航与分区', () => {
     // 子项是标了 more 的入口，且不重复主导航
     const childHrefs = [...details.querySelectorAll('a')].map((link) => link.getAttribute('href'))
     expect(childHrefs).toEqual(['/says', '/projects'])
-    for (const href of ['/articles', '/notes', '/explore', '/friends']) {
+    for (const href of ['/posts', '/notes', '/explore', '/friends']) {
       expect(childHrefs).not.toContain(href)
     }
   })
@@ -639,7 +639,7 @@ describe('菜单：完整导航与分区', () => {
     render(
       <SiteHeaderClient
         nav={buildNav({
-          '/articles': {
+          '/posts': {
             entryLabel: 'nav.allArticles',
             emptyLabel: 'nav.noCategories',
             errorLabel: 'nav.categoriesUnavailable',
@@ -656,7 +656,7 @@ describe('菜单：完整导航与分区', () => {
     const node = openMenu()
     expect(node.textContent).toContain(messages['nav.noCategories'])
     // 空态不能把 /articles 一起藏掉
-    expect(node.querySelector('a[href="/articles"]')).not.toBeNull()
+    expect(node.querySelector('a[href="/posts"]')).not.toBeNull()
   })
 
   it('设置已迁到页脚：菜单里不再有任何 radio 或设置标题', () => {

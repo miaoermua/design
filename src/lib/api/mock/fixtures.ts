@@ -640,7 +640,7 @@ export const mockThemeSnippet: Record<string, unknown> = {
       items: [
         { title: '点赞', type: 'like' },
         { title: '订阅', type: 'subscribe' },
-        { title: '全部文章', type: 'link', url: '/articles' },
+        { title: '全部文章', type: 'link', url: '/posts' },
         { title: '归档', type: 'link', url: '/archives', icon: { type: 'builtin', name: 'rss' } },
         {
           title: 'GitHub',

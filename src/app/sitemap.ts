@@ -1,8 +1,8 @@
 import type { MetadataRoute } from 'next'
 import { featureFlags } from '@/core/registry/features'
-import { listArticles, listCategories, listDiaries, listPages, listTags } from '@/lib/api'
+import { listArticles, listCategories, listDiaries, listPages, listTags, listTopics } from '@/lib/api'
 import { describeError } from '@/lib/api/errors'
-import { articlePath, categoryPath, notePath, pagePath, tagPath } from '@/lib/routes'
+import { articlePath, categoryPath, notePath, noteSeriesPath, pagePath, tagPath } from '@/lib/routes'
 import { loadSiteContext, siteBaseUrl } from '@/lib/site'
 
 export const dynamic = 'force-dynamic'
@@ -22,7 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: Array<[string, MetadataRoute.Sitemap[number]['changeFrequency'], number]> = [
     ['/', 'daily', 1],
   ]
-  if (featureFlags.articles) staticRoutes.push(['/articles', 'daily', 0.9])
+  if (featureFlags.articles) staticRoutes.push(['/posts', 'daily', 0.9])
   // `/notes` 只做重定向，不进 sitemap；时间线才是可索引的稳定地址
   if (featureFlags.diaries) staticRoutes.push(['/notes/list', 'daily', 0.8])
   // 同理：`/archives` 只做 308 到 `/explore`，可索引的落地页是 `/explore`
@@ -44,7 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
      * sitemap 只产出 URL 与修改时间，与界面语言无关；这里不传 `lang`，
      * 固定按站点原文语言取数。标题不进入 sitemap，翻译与否不影响结果。
      */
-    const [articles, diaries, categories, tags, pages] = await Promise.all([
+    const [articles, diaries, categories, tags, pages, topics] = await Promise.all([
       featureFlags.articles
         ? listArticles({ page: 1, size: 50, sortBy: 'createdAt', sortOrder: -1 })
         : null,
@@ -54,6 +54,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       featureFlags.taxonomy ? listCategories() : null,
       featureFlags.taxonomy ? listTags() : null,
       featureFlags.pages ? listPages() : null,
+      featureFlags.diaries ? listTopics() : null,
     ])
 
     for (const article of articles?.items ?? []) {
@@ -72,6 +73,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
     for (const tag of tags ?? []) {
       entries.push({ url: toUrl(tagPath(tag.name)) })
+    }
+    /*
+     * 日记专栏：`/notes/series/:slug`，slug 取自后端（如 `unboxing`）。
+     * 专栏 slug 不会与系统保留名撞车（系统保留名已在 pages 里统一过滤），
+     * 这里直接收录。
+     */
+    for (const topic of topics ?? []) {
+      entries.push({ url: toUrl(noteSeriesPath(topic.slug)) })
     }
     /*
      * 独立页面走顶层 `/:slug`。顶层动态路由的优先级低于所有静态路由，

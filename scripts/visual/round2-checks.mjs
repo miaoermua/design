@@ -17,7 +17,7 @@ mkdirSync(OUT, { recursive: true })
 
 const BASE = process.env.FOLIO_BASE_URL ?? 'http://127.0.0.1:3000'
 const DIARY_BIG = '/diaries/155695797663436800'
-const ARTICLE = '/articles/blog/qbittorrent'
+const ARTICLE = '/posts/blog/qbittorrent'
 
 const problems = []
 const expect = (ok, message) => {
@@ -78,7 +78,7 @@ try {
 
   /* ── 2. 文章列表摘要 + 一行概览 ─────────────────────────────── */
   await preparePage(client, { width: 1440, height: 900, theme: 'light' })
-  await navigate(client, `${BASE}/articles`)
+  await navigate(client, `${BASE}/posts`)
   await settle(client)
   const list = await client.evaluate(`(() => {
     const rows = [...document.querySelectorAll('article')]

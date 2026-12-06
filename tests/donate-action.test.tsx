@@ -229,7 +229,7 @@ describe('赞赏入口的归属：列表不给，详情页给', () => {
   })
 
   it('文章列表不承载赞赏入口', () => {
-    expect(read('src/app/articles/page.tsx')).not.toContain('Donate')
+    expect(read('src/app/posts/page.tsx')).not.toContain('Donate')
     expect(read('src/features/articles/components/article-row.tsx')).not.toContain('Donate')
   })
 
