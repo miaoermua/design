@@ -2,8 +2,8 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { DonateAction } from '@/features/donate/components/donate-action'
 import { DonateSlot } from '@/features/donate/components/donate-slot'
@@ -105,39 +105,73 @@ describe('点击交互（触摸 / 无 hover 环境）', () => {
   })
 })
 
-describe('移动端托盘与 Pages URL 说明', () => {
-  it('配置 Pages URL 后，触屏点击打开托盘并显示指定说明与页面链接', () => {
+describe('移动端托盘与 Pages URL 直达', () => {
+  it('配置 Pages URL 后，触屏点击直接跳转（不再打开托盘）', () => {
     stubHover(false)
     renderAction({ pagesUrl: 'https://support.example.com/donate' })
 
-    fireEvent.click(screen.getByRole('link', { name: '赞赏' }))
+    const trigger = screen.getByRole('link', { name: '赞赏' })
+    fireEvent.click(trigger)
 
-    expect(screen.getByRole('dialog')).toBeTruthy()
-    expect(document.body.querySelector('.donate-layer--tray')).toBeTruthy()
-    expect(screen.getByRole('dialog').textContent).toContain(
-      '如果你想了解更多可以到这个页面查看更多信息支持我们~',
-    )
-    expect(screen.getByRole('link', { name: '这个页面' }).getAttribute('href')).toBe(
-      'https://support.example.com/donate',
-    )
+    // 入口本身就是链接：jsdom 不做导航，只验证没有浮层、没有拦截默认行为
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.body.querySelector('.donate-layer--tray')).toBeNull()
+    expect(trigger.getAttribute('href')).toBe('https://support.example.com/donate')
   })
 })
 
-describe('桌面遮罩交互', () => {
-  it('鼠标悬停打开整页二维码遮罩，指针离开遮罩后关闭', () => {
-    stubHover(true)
-    const { root } = renderAction()
+describe('桌面悬停浮卡', () => {
+  it('鼠标悬停打开轻量浮卡（非全屏遮罩），移开宽限期后关闭', () => {
+    vi.useFakeTimers()
+    try {
+      stubHover(true)
+      const { root } = renderAction()
 
-    fireEvent.pointerEnter(root, { pointerType: 'mouse' })
-    expect(screen.getByRole('dialog')).toBeTruthy()
-    expect(document.body.querySelector('.donate-layer--overlay')).toBeTruthy()
+      fireEvent.pointerEnter(root, { pointerType: 'mouse' })
+      expect(screen.getByRole('dialog')).toBeTruthy()
+      expect(document.body.querySelector('.donate-popover')).toBeTruthy()
+      // 悬停路径不再使用全屏遮罩
+      expect(document.body.querySelector('.donate-layer--overlay')).toBeNull()
 
-    const layer = document.body.querySelector('.donate-layer') as HTMLElement
-    fireEvent.pointerLeave(layer, { pointerType: 'mouse' })
-    expect(screen.queryByRole('dialog')).toBeNull()
+      fireEvent.pointerLeave(root, { pointerType: 'mouse' })
+      // 宽限期内仍然可见（允许指针跨过空隙进入浮卡）
+      expect(document.body.querySelector('.donate-popover')).toBeTruthy()
+      act(() => {
+        vi.advanceTimersByTime(200)
+      })
+      expect(document.body.querySelector('.donate-popover')).toBeNull()
+      expect(screen.queryByRole('dialog')).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
-  it('Pages URL 配置下，桌面入口保留跳转链接，悬停仍展示二维码遮罩', () => {
+  it('指针从触发器移入浮卡不关闭，再移出浮卡才关闭', () => {
+    vi.useFakeTimers()
+    try {
+      stubHover(true)
+      const { root } = renderAction()
+
+      fireEvent.pointerEnter(root, { pointerType: 'mouse' })
+      const popover = document.body.querySelector('.donate-popover') as HTMLElement
+      fireEvent.pointerLeave(root, { pointerType: 'mouse' })
+      fireEvent.pointerEnter(popover, { pointerType: 'mouse' })
+      act(() => {
+        vi.advanceTimersByTime(300)
+      })
+      expect(document.body.querySelector('.donate-popover')).toBeTruthy()
+
+      fireEvent.pointerLeave(popover, { pointerType: 'mouse' })
+      act(() => {
+        vi.advanceTimersByTime(200)
+      })
+      expect(document.body.querySelector('.donate-popover')).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('Pages URL 配置下，桌面入口保留跳转链接，悬停展示二维码浮卡', () => {
     stubHover(true)
     const { root } = renderAction({ pagesUrl: 'https://support.example.com/donate' })
     const trigger = screen.getByRole('link', { name: '赞赏' })
@@ -145,7 +179,8 @@ describe('桌面遮罩交互', () => {
 
     fireEvent.pointerEnter(root, { pointerType: 'mouse' })
     expect(screen.getByRole('dialog')).toBeTruthy()
-    expect(document.body.querySelector('.donate-layer--overlay')).toBeTruthy()
+    expect(document.body.querySelector('.donate-popover')).toBeTruthy()
+    expect(document.body.querySelector('.donate-layer--overlay')).toBeNull()
   })
 
   it('触摸设备不会因为合成 pointerEnter 而展开', () => {

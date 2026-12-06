@@ -198,8 +198,7 @@
   color: var(--text-heading);
 }
 
-.donate-layer__hint,
-.donate-layer__pages-hint {
+.donate-layer__hint {
   margin-top: 0.5rem;
   font-family: var(--font-sans);
   font-size: var(--text-small);
@@ -270,18 +269,6 @@
   text-align: center;
 }
 
-.donate-layer__pages-link {
-  color: var(--text-heading);
-  text-decoration: underline;
-  text-decoration-color: var(--edge-strong);
-  text-underline-offset: 0.2em;
-}
-
-.donate-layer__pages-link:hover {
-  color: var(--accent-strong);
-  text-decoration-color: var(--accent);
-}
-
 .donate-layer--tray .donate-layer__backdrop {
   place-items: end center;
   padding: 0;
@@ -297,8 +284,25 @@
   animation: rise-in var(--duration-base) var(--ease-out-soft);
 }
 
-.donate-layer--tray .donate-layer__pages-hint {
-  margin-top: 1rem;
+/* ── 悬停预览卡（桌面指针）──────────────────────────────────────
+ * 悬停路径的轻量外壳：无遮罩、不锁滚动，锚定触发器（优先展开在左侧，
+ * 阅读辅助栏贴着视口右缘）。面板内部样式与模态共用，只换外壳与尺寸；
+ * 滚页 / 改窗 / Esc / 点击外部即关——锚定式浮层不追着锚点跑。 */
+.donate-popover {
+  position: fixed;
+  z-index: var(--z-overlay);
+  transform: translateY(-50%);
+}
+
+.donate-popover .donate-layer__panel {
+  width: 21rem;
+  max-height: min(30rem, calc(100dvh - 1.5rem));
+  padding: 1.25rem;
+  box-shadow: var(--shadow-raise);
+}
+
+.donate-popover .donate-layer__qrcode {
+  flex: 0 0 auto;
 }
 
 .donate-layer--tray .donate-layer__qrcode {
