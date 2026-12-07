@@ -65,7 +65,12 @@ export function TocList({ items, variant, onSelect }: TocListProps) {
   const isRail = variant === 'rail'
 
   return (
-    <ul className={cn(isRail ? 'border-l border-[var(--edge)]' : 'mt-3 space-y-1')}>
+    <ul
+      className={cn(
+        'space-y-1',
+        isRail ? 'rounded-rule-left border-l border-[var(--edge)]' : 'mt-3',
+      )}
+    >
       {items.map((item) => {
         const active = item.id === activeId
         return (
@@ -78,7 +83,12 @@ export function TocList({ items, variant, onSelect }: TocListProps) {
               // 完整文本仍在 DOM 里（读屏按原文朗读），鼠标可经 title 看到全文。
               title={item.text}
               className={cn(
-                'text-caption relative block truncate py-2 pr-2 leading-[1.5] transition-colors duration-[var(--duration-fast)]',
+                // 行距与日记侧栏同一密度（14px/21px 行高 + 4px 项间距 = 25px，
+                // 对齐 innei.in 目录 24.5px 的实测值）：
+                //   rail   无上下内边距——常驻导航，紧凑优先；
+                //   inline 保留 py-1——手机菜单里的触控目标不宜低于 28px。
+                'text-small relative block truncate pr-2 leading-[1.5] transition-colors duration-[var(--duration-fast)]',
+                !isRail && 'py-1',
                 item.depth === 3 ? 'pl-6' : 'pl-4',
                 active
                   ? 'text-[var(--text-heading)]'

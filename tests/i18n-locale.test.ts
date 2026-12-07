@@ -275,7 +275,7 @@ describe('字典：两种语言必须同构', () => {
   })
 
   it('tf 替换所有占位符，缺变量时保留原样而不是 undefined', () => {
-    expect(tf('zh-CN', 'status.attempt', { base: '基', count: 3 })).toContain('3')
-    expect(tf('zh-CN', 'status.attempt', { base: '基' })).not.toContain('undefined')
+    expect(tf('zh-CN', 'meta.readCount', { count: 3 })).toContain('3')
+    expect(tf('zh-CN', 'meta.readCount', {})).not.toContain('undefined')
   })
 })

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildNav } from '@/core/navigation'
 import { dictionary } from '@/lib/i18n/dictionary'
 
-const state = vi.hoisted(() => ({ pathname: '/articles' }))
+const state = vi.hoisted(() => ({ pathname: '/posts' }))
 
 vi.mock('next/navigation', () => ({
   usePathname: () => state.pathname,
@@ -50,7 +50,7 @@ const messages = dictionary('zh-CN')
 
 /** 菜单与顶栏消费的同一棵树 */
 const nav = buildNav({
-  '/articles': {
+  '/posts': {
     entryLabel: 'nav.allArticles',
     emptyLabel: 'nav.noCategories',
     errorLabel: 'nav.categoriesUnavailable',
@@ -90,7 +90,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
-  state.pathname = '/articles'
+  state.pathname = '/posts'
 })
 
 describe('菜单：路由变化后不残留开关状态', () => {
@@ -107,7 +107,7 @@ describe('菜单：路由变化后不残留开关状态', () => {
     expect(panel()).toBeNull()
 
     // 关键断言：回到原路由时不能把之前的「打开过」重新演一遍
-    state.pathname = '/articles'
+    state.pathname = '/posts'
     view.rerender(header())
     expect(menuButton().getAttribute('aria-expanded')).toBe('false')
     expect(panel()).toBeNull()

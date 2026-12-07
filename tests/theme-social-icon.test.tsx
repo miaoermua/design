@@ -143,15 +143,14 @@ describe('Social：与配置的衔接', () => {
         ],
       },
     }).social
-    const [item] = toSocialItems(null, { theme })
+    const [item] = toSocialItems(theme)
     expect(item?.icon).toEqual({ type: 'builtin', name: 'rss' })
     expect(item?.color).toBe('#FFA500')
     expect(renderIcon(item!.icon)).not.toBeNull()
   })
 
-  it('API 派生项的默认图标是平台键', () => {
-    const item = toSocialItems({ bilibili: '123' })[0]
-    expect(item?.icon).toEqual({ type: 'builtin', name: 'bilibili' })
-    expect(renderIcon(item!.icon)).not.toBeNull()
+  it('主题没有配置项目时不隐式生成后端平台图标', () => {
+    const theme = parseThemeConfig({ social: {} }).social
+    expect(toSocialItems(theme)).toEqual([])
   })
 })

@@ -18,13 +18,14 @@ export * from './domain/presence'
 
 export * from './errors'
 
-export { listArticles, getArticle } from './repositories/posts'
+export { listArticles, listArticleIndex, getArticle } from './repositories/posts'
 export {
   listDiaries,
   listDiariesByTopic,
   getDiary,
   getDiaryByNid,
   getLatestDiary,
+  getNoteMiddleList,
   type LatestDiaryResult,
   NOTE_LATEST_SCAN_MAX_PAGES,
   NOTE_LATEST_SCAN_PAGE_SIZE,
@@ -59,7 +60,7 @@ export {
   type ThreadReplies,
 } from './repositories/comments'
 export { getPageBySlug, listPages, type PageContent, type PageSummary } from './repositories/pages'
-export { listTopics, getTopicById, type Topic } from './repositories/topics'
+export { listTopics, getTopicById, getTopicBySlug, type Topic } from './repositories/topics'
 export {
   likeRecord,
   getSiteLikeCount,

@@ -21,7 +21,7 @@ import { realtimeBus } from '@/lib/realtime/bus'
 
 const entriesPayload = {
   entries: [
-    { title: 'AI 把 Adobe 的软件复刻了一遍？', href: '/articles/blog/photocraft', viewers: 2 },
+    { title: 'AI 把 Adobe 的软件复刻了一遍？', href: '/posts/blog/photocraft', viewers: 2 },
     { title: '关于本站', href: '/pages/about-site', viewers: 1 },
   ],
 }
@@ -126,7 +126,7 @@ describe('悬停预览', () => {
     const hrefs = [...container.querySelectorAll('.footer-presence__link')].map((link) =>
       link.getAttribute('href'),
     )
-    expect(hrefs).toEqual(['/articles/blog/photocraft', '/pages/about-site'])
+    expect(hrefs).toEqual(['/posts/blog/photocraft', '/pages/about-site'])
   })
 
   it('没有访客内容时给一句空状态，而不是空白浮层', async () => {

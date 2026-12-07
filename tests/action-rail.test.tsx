@@ -10,7 +10,7 @@ vi.mock('@/lib/notifications/store', async (importOriginal) => {
   return { ...actual, notify }
 })
 
-import { ActionRail, type ActionRailProps } from '@/components/reading/action-rail'
+import { ActionRail, resetLikeStates, type ActionRailProps } from '@/components/reading/action-rail'
 import type { SubscribeOptions } from '@/features/interactions'
 
 /**
@@ -20,7 +20,6 @@ import type { SubscribeOptions } from '@/features/interactions'
  * 失败有没有白屏、以及有没有偷偷塞进评论这种后端不存在的能力。
  */
 
-const DONATE = { label: '赞赏', qrcodes: [{ name: '微信', url: 'https://a.example/w.png' }] }
 const SUBSCRIBE: SubscribeOptions = { enabled: true, types: ['post_c'], channels: [] }
 
 function renderRail(overrides: Partial<ActionRailProps> = {}) {
@@ -31,13 +30,13 @@ function renderRail(overrides: Partial<ActionRailProps> = {}) {
       shareUrl="https://blog.example/posts/42"
       like
       subscribe={{ enabled: false, types: [], channels: [] }}
-      donate={null}
       {...overrides}
     />,
   )
 }
 
 beforeEach(() => {
+  resetLikeStates()
   notify.mockReset()
 })
 
@@ -47,8 +46,8 @@ afterEach(() => {
 })
 
 describe('ActionRail 组成', () => {
-  it('只提供 Like / Share / Subscribe / Donate 四项，没有评论入口', () => {
-    const { container } = renderRail({ subscribe: SUBSCRIBE, donate: DONATE })
+  it('只提供 Like / Share / Subscribe，没有评论与赞赏入口', () => {
+    const { container } = renderRail({ subscribe: SUBSCRIBE })
     const labels = Array.from(container.querySelectorAll('button')).map(
       (button) => button.textContent ?? '',
     )
@@ -56,7 +55,7 @@ describe('ActionRail 组成', () => {
     expect(labels.some((text) => text.includes('喜欢'))).toBe(true)
     expect(labels.some((text) => text.includes('分享'))).toBe(true)
     expect(labels.some((text) => text.includes('订阅'))).toBe(true)
-    expect(labels.some((text) => text.includes('赞赏'))).toBe(true)
+    expect(labels.some((text) => text.includes('赞赏'))).toBe(false)
     expect(screen.queryByText(/评论/)).toBeNull()
   })
 
@@ -87,11 +86,6 @@ describe('ActionRail 组成', () => {
     })
 
     expect(screen.getByRole('button', { name: /订阅/ })).toBeTruthy()
-  })
-
-  it('没有赞赏配置时不渲染 Donate', () => {
-    renderRail({ donate: null })
-    expect(screen.queryByText('赞赏')).toBeNull()
   })
 
   it('interactions 关闭时不渲染点赞入口', () => {

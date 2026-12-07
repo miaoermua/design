@@ -23,7 +23,7 @@ import { buildNav } from '@/core/navigation'
 import { dictionary } from '@/lib/i18n/dictionary'
 import { tocStore } from '@/lib/reading/toc-store'
 
-const state = vi.hoisted(() => ({ pathname: '/articles' }))
+const state = vi.hoisted(() => ({ pathname: '/posts' }))
 
 vi.mock('next/navigation', () => ({
   usePathname: () => state.pathname,
@@ -65,7 +65,7 @@ const messages = dictionary('zh-CN')
  * 菜单里也就长出两行。
  */
 const nav = buildNav({
-  '/articles': {
+  '/posts': {
     entryLabel: 'nav.allArticles',
     emptyLabel: 'nav.noCategories',
     errorLabel: 'nav.categoriesUnavailable',
@@ -125,7 +125,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
-  state.pathname = '/articles'
+  state.pathname = '/posts'
 })
 
 describe('快捷栏：桌面横向舒展，手机只留内容主线', () => {
@@ -143,7 +143,7 @@ describe('快捷栏：桌面横向舒展，手机只留内容主线', () => {
     const links = barLinks()
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/',
-      '/articles',
+      '/posts',
       '/notes',
       '/explore',
       '/friends',
@@ -167,7 +167,7 @@ describe('快捷栏：桌面横向舒展，手机只留内容主线', () => {
       // 所以这里只认 li。
       expect(link?.closest('li')?.getAttribute('data-compact')).toBe('hide')
     }
-    for (const href of ['/articles', '/notes']) {
+    for (const href of ['/posts', '/notes']) {
       expect(barLinks().find((link) => link.getAttribute('href') === href)?.dataset.compact).toBe(
         undefined,
       )
@@ -207,7 +207,7 @@ describe('快捷栏：桌面横向舒展，手机只留内容主线', () => {
     renderHeader()
     const active = barLinks().filter((link) => link.getAttribute('aria-current') === 'page')
 
-    expect(active.map((link) => link.getAttribute('href'))).toEqual(['/articles'])
+    expect(active.map((link) => link.getAttribute('href'))).toEqual(['/posts'])
   })
 })
 
@@ -216,12 +216,12 @@ describe('桌面悬停下拉：也是同一棵树的另一种展示', () => {
     renderHeader()
     // 首页也带下拉（页面目录），所以按 href 定位，不能取第一个
     const flyout = [...document.querySelectorAll('.nav-flyout')].find(
-      (node) => node.querySelector('.nav-link')?.getAttribute('href') === '/articles',
+      (node) => node.querySelector('.nav-link')?.getAttribute('href') === '/posts',
     ) as HTMLElement
 
     expect(flyout).toBeTruthy()
     // 入口自身仍然是一条链接，点一下就进列表页
-    expect(flyout.querySelector('.nav-link')?.getAttribute('href')).toBe('/articles')
+    expect(flyout.querySelector('.nav-link')?.getAttribute('href')).toBe('/posts')
 
     const links = [...flyout.querySelectorAll('.nav-flyout__panel a')].map((link) =>
       link.getAttribute('href'),
@@ -270,7 +270,7 @@ describe('桌面悬停下拉：也是同一棵树的另一种展示', () => {
     for (const href of flyoutHrefs) expect(menuHrefs).toContain(href)
     // 「更多」搬回顶栏后也有了自己的下拉，于是抽屉里唯一多出来的
     // 就是目录入口自己列表页的二次确认行（触屏没有悬停，需要再点一次）
-    expect(menuHrefs.filter((href) => !flyoutHrefs.includes(href))).toEqual(['/articles'])
+    expect(menuHrefs.filter((href) => !flyoutHrefs.includes(href))).toEqual(['/posts'])
   })
 
   it('顶栏入口不带箭头 / more 图标：折叠箭头只在菜单抽屉里出现', () => {
@@ -318,9 +318,9 @@ describe('桌面悬停下拉：也是同一棵树的另一种展示', () => {
       /@media \(width < 48rem\) \{[\s\S]*?\.nav-flyout__panel \{[\s\S]*?display: none/,
     )
     expect(css).toMatch(/@media \(width >= 48rem\) \{[\s\S]*?\.nav-flyout \{[\s\S]*?display: flex/)
-    expect(css).toMatch(
-      /@media \(width >= 48rem\) \{\s*\.nav-flyout \{[^}]*\}\s*\.nav-flyout__card \{\s*min-width: 9\.5rem;/,
-    )
+    // 下拉宽度统一在基础规则里（min-width 7.5rem），桌面断点不再单独覆盖
+    expect(css).toMatch(/\.nav-flyout__card \{\s*min-width: 7\.5rem;/)
+    expect(css).not.toMatch(/@media \(width >= 48rem\) \{[^@]*\.nav-flyout__card/)
     // 键盘可达：焦点进入时同样展开
     expect(css).toContain(':focus-within > .nav-flyout__panel')
     // 顶栏不再有箭头图标
@@ -421,16 +421,47 @@ describe('桌面顶栏的排布契约', () => {
     expect(css).toMatch(/\.site-nav-spacer \{[\s\S]*?height: var\(--nav-topbar-height\)/)
   })
 
-  it('菜单键与导航链接同一套外观：都是常态无边框、hover 才铺底', () => {
-    const trigger = css.match(/\.nav-menu-trigger \{([\s\S]*?)\}/)?.[1] ?? ''
-    // 不再给菜单键单独加一圈发丝边
-    expect(trigger).not.toContain('box-shadow: inset')
-    expect(trigger).not.toMatch(/(^|\n)\s*border:/)
-    // 与 .nav-link 相同的药丸圆角与 hover 底色
-    expect(trigger).toContain('border-radius: var(--radius-pill)')
-    expect(css).toMatch(/\.nav-link:hover \{[\s\S]*?background-color: var\(--nav-item-hover\)/)
+  it('导航链接用圆角短线标记悬停和当前页，不铺按钮底色', () => {
+    const hover = css.match(/\.nav-link:hover \{([\s\S]*?)\}/)?.[1] ?? ''
+    const indicator = css.match(/\.nav-link::after \{([\s\S]*?)\}/)?.[1] ?? ''
+    expect(hover).not.toContain('background')
+    expect(hover).not.toContain('box-shadow')
+    expect(indicator).toContain('width: 1.25rem')
+    expect(indicator).toContain('border-radius: var(--radius-pill)')
+    expect(css).toMatch(/\.nav-link\[data-active='true'\]::after \{[^}]*opacity: 1/)
+    expect(css).toMatch(/\.nav-link:hover::after \{\s*opacity: 1/)
+    expect(css).not.toContain('.nav-avatar::after')
+    expect(css).not.toContain(".nav-avatar[aria-current='page']::after")
+  })
+
+  it('移动端 Dock 是轻毛玻璃胶囊：外框全圆、内部热区同心、激活铺胶囊底', () => {
+    // 外框：--radius-pill 全圆 + 60px 高、上下 8px 内边距 → 内部热区 44px 同心
+    const mobile = css.match(/@media \(width < 48rem\) \{[\s\S]*?\.nav-card \{([\s\S]*?)\}/)?.[1] ?? ''
+    expect(mobile).toContain('height: 3.75rem')
+    expect(mobile).toContain('border-radius: var(--radius-pill)')
+    // 内部元素（头像 / 导航项 / 菜单键）统一 2.75rem 热区
+    expect(css).toMatch(/@media \(width < 48rem\) \{[\s\S]*?\.nav-avatar \{[^}]*border-radius: var\(--radius-pill\)/)
+    expect(css).toMatch(/@media \(width < 48rem\) \{[\s\S]*?\.nav-link \{[^}]*height: 2\.75rem/)
+    expect(css).toMatch(/@media \(width < 48rem\) \{[\s\S]*?\.nav-menu-trigger \{[^}]*height: 2\.75rem/)
+    // 触屏激活：全圆胶囊底替代桌面短线（::after 在移动端退场）
     expect(css).toMatch(
-      /\.nav-menu-trigger:hover \{[\s\S]*?background-color: var\(--nav-item-hover\)/,
+      /@media \(width < 48rem\) \{[\s\S]*?\.nav-link\[data-active='true'\] \{[^}]*background-color: var\(--nav-item-active\)/,
+    )
+    // 轻毛玻璃参数集中在 tokens.css 的 --nav-dock-*，断点内只引用
+    expect(tokens).toContain('--nav-dock-backdrop: color-mix(in srgb, var(--color-paper) 82%, transparent)')
+    expect(tokens).toContain('--nav-dock-edge: color-mix(in srgb, var(--color-ink) 6%, transparent)')
+    expect(css).toMatch(/@media \(width < 48rem\) \{[\s\S]*?\.site-nav \{[^}]*--nav-backdrop: var\(--nav-dock-backdrop\)/)
+    expect(css).toMatch(/@media \(width < 48rem\) \{[\s\S]*?\.site-nav \{[^}]*--nav-blur: 16px/)
+  })
+
+  it('移动导航和两处头像使用同一圆角', () => {
+    for (const selector of ['nav-card', 'nav-avatar', 'nav-identity__avatar']) {
+      const rule = css.match(new RegExp(`\\.${selector} \\{([\\s\\S]*?)\\}`))?.[1] ?? ''
+      expect(rule).toContain('border-radius: var(--nav-dock-radius)')
+    }
+    expect(css).toMatch(/\.nav-avatar__image,\s*\.nav-avatar__fallback \{[^}]*border-radius: inherit/)
+    expect(css).toMatch(
+      /@media \(width >= 48rem\) \{\s*\.site-nav\[data-mode='top'\] \.nav-glass \{\s*opacity: 0/,
     )
   })
 })
@@ -468,7 +499,7 @@ describe('菜单：完整导航与分区', () => {
 
     // 第一项是回到该入口自身列表页的链接，href 来自 entry，不在数据里重复存
     const links = [...details.querySelectorAll('a')].map((link) => link.getAttribute('href'))
-    expect(links).toEqual(['/articles', '/categories/tech'])
+    expect(links).toEqual(['/posts', '/categories/tech'])
     expect(details.textContent).toContain(messages['nav.allArticles'])
     expect(details.textContent).toContain('技术')
   })
@@ -481,7 +512,7 @@ describe('菜单：完整导航与分区', () => {
     const counts = new Map<string, number>()
     for (const href of hrefs) counts.set(href!, (counts.get(href!) ?? 0) + 1)
 
-    for (const href of ['/', '/articles', '/notes', '/explore', '/friends']) {
+    for (const href of ['/', '/posts', '/notes', '/explore', '/friends']) {
       expect([href, counts.get(href)]).toEqual([href, 1])
     }
     // 「页面」没有索引页：抽屉里不该有指向 `/pages` 的链接
@@ -531,7 +562,7 @@ describe('菜单：完整导航与分区', () => {
     // 子项是标了 more 的入口，且不重复主导航
     const childHrefs = [...details.querySelectorAll('a')].map((link) => link.getAttribute('href'))
     expect(childHrefs).toEqual(['/says', '/projects'])
-    for (const href of ['/articles', '/notes', '/explore', '/friends']) {
+    for (const href of ['/posts', '/notes', '/explore', '/friends']) {
       expect(childHrefs).not.toContain(href)
     }
   })
@@ -608,7 +639,7 @@ describe('菜单：完整导航与分区', () => {
     render(
       <SiteHeaderClient
         nav={buildNav({
-          '/articles': {
+          '/posts': {
             entryLabel: 'nav.allArticles',
             emptyLabel: 'nav.noCategories',
             errorLabel: 'nav.categoriesUnavailable',
@@ -625,7 +656,7 @@ describe('菜单：完整导航与分区', () => {
     const node = openMenu()
     expect(node.textContent).toContain(messages['nav.noCategories'])
     // 空态不能把 /articles 一起藏掉
-    expect(node.querySelector('a[href="/articles"]')).not.toBeNull()
+    expect(node.querySelector('a[href="/posts"]')).not.toBeNull()
   })
 
   it('设置已迁到页脚：菜单里不再有任何 radio 或设置标题', () => {

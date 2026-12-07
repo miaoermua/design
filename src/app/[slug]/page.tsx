@@ -43,9 +43,12 @@ export async function generateMetadata({ params }: PageDetailProps): Promise<Met
 }
 
 /**
- * Pages 详情
+ * 独立页面详情（顶层路径）
  *
- * 全站唯一的独立页面实现：「关于」也是这里的一个 slug（旧 `/about` 308 到 `/pages/about`）。
+ * 全站唯一的独立页面实现：所有页面都走 `/:slug` 顶层路径（如 `/message`、
+ * `/about`、`/site`），不再有 `/pages` 前缀。旧 `/pages/:slug` 地址由
+ * `next.config.ts` 以 308 重定向到这里，外部链接与收藏继续可用。
+ * 「关于」也是这里的一个 slug（旧 `/about` 就是现在的顶层页面，无需再跳）。
  * Markdown 渲染与安全处理走与文章完全相同的管线，不另起一套。
  */
 export default async function PageDetailPage({ params }: PageDetailProps) {
@@ -74,10 +77,10 @@ export default async function PageDetailPage({ params }: PageDetailProps) {
     <Container width="prose">
       {/* 只加入房间、不订阅事件：独立页面也要能被页脚的「谁在读」统计到 */}
       {isRealtimeEnabled() ? <ArticleRoomJoin articleId={page.id} /> : null}
+      {/* 独立页面不挂叠字水印：页面标题五花八门（两字短题、长题皆有），
+          定长英文词与任意中文宽度都凑不出稳定关系，短题下会挤成一团（/site 实测） */}
       <PageHeader
-        kicker={t(locale, 'page.kicker')}
         title={page.title}
-        description={page.subtitle}
         meta={
           page.updatedAt ? (
             <p className="meta">
@@ -91,7 +94,7 @@ export default async function PageDetailPage({ params }: PageDetailProps) {
         }
       />
 
-      <div className="border-t border-dashed border-[var(--edge-strong)] pt-10">
+      <div className="rounded-rule-top rounded-rule-strong border-t border-dashed border-[var(--edge-strong)] pt-10">
         {rendered ? (
           <Prose html={rendered.html} />
         ) : (

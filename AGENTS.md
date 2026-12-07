@@ -110,3 +110,13 @@ Folio 是基于 Mix Space 官方协议 API v2 / Core 12.x 的前端主题，不�
 - 文档里**不写死行号、不写死"共 N 处"**。用符号引用。
 - 功能变更同批更新 `FEATURE.md`：写"已实现"要能指到代码与验证方式。阶段报告写入 `docs/audits/` 并从矩阵索引；历史测试结果保留时间语境，不冒充当前结果。
 - 全仓 `prettier --check` 有历史红。新文件必须过；只做内容编辑的历史文件不整篇重排。
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

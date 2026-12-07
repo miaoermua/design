@@ -81,7 +81,14 @@ export interface NavItem extends NavLink {
  * 「一言」与「项目」标 `section: 'more'`，收进菜单的「更多」那一行。
  */
 const ALL_NAV: NavItem[] = [
-  { href: '/articles', label: 'nav.articles', feature: 'articles', matchPrefixes: ['/articles'] },
+  {
+    href: '/posts',
+    label: 'nav.articles',
+    feature: 'articles',
+    // 详情在 `/posts/:category/:slug`（与上游同形），列表也在 `/posts`：
+    // 只保留 `/posts` 作为高亮前缀，避免旧 `/articles` 与新列表同时高亮。
+    matchPrefixes: ['/posts'],
+  },
   { href: '/notes', label: 'nav.diaries', feature: 'diaries', matchPrefixes: ['/notes'] },
   {
     href: '/explore',

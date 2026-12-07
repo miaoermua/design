@@ -138,6 +138,7 @@ const COLOR_MIX_EXCEPTIONS = new Set([
   'src/design-system/tokens/tokens.css',
   'src/design-system/styles/containers.css', // notice tone
   'src/features/taxonomy/tag-note.css', // --note-bg
+  'src/features/explore/explore.css', // 筛选便签纸色 hover/active 派生（同 tag-note 的 --note-bg）
   'src/features/articles/article-cover.css', // --article-hero-bg
   'src/features/friends/friend-postcard.css', // 明信片装饰
   'src/features/friends/postmark.tsx', // 邮戳颜色
@@ -199,6 +200,11 @@ it('圆角：CSS 不写像素 / 百分比圆角', () => {
 /* ── 8. 行高 / 字距 / 字重：只取系统档位 ───────────────────────── */
 
 const LINE_HEIGHT_STEPS = new Set(['1.1', '1.3', '1.5', '1.75'])
+/**
+ * 1.7：AI 摘要正文专用（站点主人指定——比正文 1.75 略收，16px 下收住高度）。
+ * 只此一处，不复制到别处；要收敛整站行高档位时从这把刀改起。
+ */
+const LINE_HEIGHT_ALLOWED = new Set([...LINE_HEIGHT_STEPS, '1.7'])
 /** 图标盒子用 line-height: 1 / 0 让方块居中，不是文本行高 */
 const ICON_LINE_HEIGHT = new Set(['0', '1'])
 
@@ -209,7 +215,7 @@ it('行高：CSS 只使用四档，图标盒子的 0 / 1 除外', () => {
     const text = stripCssComments(read(file))
     for (const match of text.matchAll(/line-height\s*:\s*([0-9.]+)\s*;/g)) {
       const value = match[1] ?? ''
-      if (LINE_HEIGHT_STEPS.has(value) || ICON_LINE_HEIGHT.has(value)) continue
+      if (LINE_HEIGHT_ALLOWED.has(value) || ICON_LINE_HEIGHT.has(value)) continue
       offenders.push(`${rel(file)} → ${value}`)
     }
   }

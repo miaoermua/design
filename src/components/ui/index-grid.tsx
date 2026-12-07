@@ -24,7 +24,7 @@ export const INDEX_GRID_END = `${INDEX_GRID_BASE} lg:grid-cols-[minmax(0,1fr)_va
 
 /** 区块分隔：section 留白 + 实线发丝 + stack 内边距（首页区块、日记分组共用） */
 export const INDEX_RULE =
-  'mt-[var(--spacing-section)] border-t border-[var(--edge)] pt-[var(--spacing-stack)]'
+  'rounded-rule-top mt-[var(--spacing-section)] border-t border-[var(--edge)] pt-[var(--spacing-stack)]'
 
 /** 与内容列左缘对齐（≥lg 让出左轨 + 轨距）：分页、整段说明等不进左轨的块使用 */
 export const INDEX_CONTENT_OFFSET = 'lg:ml-[calc(var(--rail-home)+var(--gap-rail))]'
@@ -107,8 +107,11 @@ export function IndexRailLabel({ title, sub, id, dateTime }: IndexRailLabelProps
 }
 
 interface IndexPageHeaderProps {
-  kicker: string
+  /** 引导词（dash + 小字）。叠字水印接管页头身份后，列表页可不传——栅格自动补位 */
+  kicker?: string
   title: string
+  /** 叠字水印的英文词（Bilingual Overlay Typography）；不传则不渲染装饰层 */
+  en?: string
   description?: string | null
   meta?: ReactNode
   children?: ReactNode
@@ -123,18 +126,31 @@ interface IndexPageHeaderProps {
 export function IndexPageHeader({
   kicker,
   title,
+  en,
   description,
   meta,
   children,
 }: IndexPageHeaderProps) {
   return (
     <header className={cn(INDEX_GRID, 'pt-12 pb-12 sm:pt-16')}>
-      <p className="meta flex items-center gap-3 self-start lg:pt-4">
-        <span aria-hidden="true" className="h-px w-7 shrink-0 bg-[var(--accent-line)]" />
-        {kicker}
-      </p>
-      <div className="min-w-0">
-        <h1 className="text-pageheading font-sans text-[var(--text-heading)]">{title}</h1>
+      {kicker ? (
+        <p className="meta flex items-center gap-3 self-start lg:pt-4">
+          <span aria-hidden="true" className="h-px w-7 shrink-0 rounded-[var(--radius-full)] bg-[var(--accent-line)]" />
+          {kicker}
+        </p>
+      ) : null}
+      <div className={cn('min-w-0', !kicker && 'lg:col-start-2')}>
+        <h1
+          data-en={en}
+          className={cn(
+            'text-pageheading font-sans text-[var(--text-heading)]',
+            en && 'backdrop-title',
+            // 无 kicker 时英文上浮露头：kicker 让出的空间正好接住它（有 kicker 会撞）
+            en && !kicker && 'backdrop-title--rise',
+          )}
+        >
+          {title}
+        </h1>
         {description ? (
           <p className="text-lead mt-3 max-w-[var(--measure-copy)] font-sans text-pretty text-[var(--text-secondary)]">
             {description}

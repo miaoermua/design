@@ -12,6 +12,7 @@ import {
 } from '@/core/navigation'
 import type { MessageKey } from '@/lib/i18n/dictionary'
 import { useTocItems } from '@/lib/reading/use-toc'
+import { OPEN_SEARCH_EVENT } from '@/lib/search-events'
 import { CoverImage } from '@/components/ui/cover-image'
 import { MingCuteIcon } from '@/components/ui/mingcute-icon'
 import { TocList } from '@/components/ui/toc-list'
@@ -207,8 +208,13 @@ export function SiteHeaderClient({
       if (event.key === 'Escape') setSearchOpen(false)
     }
 
+    const openSearch = () => setSearchOpen(true)
     window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    window.addEventListener(OPEN_SEARCH_EVENT, openSearch)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener(OPEN_SEARCH_EVENT, openSearch)
+    }
   }, [searchEnabled])
 
   /** 解除下拉冻结：冻结期间页面挪动过就按新位置落定，别让旧形态留在屏幕上 */
@@ -516,7 +522,10 @@ export function SiteHeaderClient({
                 </a>
               )),
             )}
-            {searchEnabled ? <a href="/search">{messages['action.search']}</a> : null}
+            {/*
+              搜索不在这里：面板依赖 JS，脚本不可用时它根本打不开，
+              给一条指向已删除的 `/search` 的链接只会是死链。
+            */}
           </div>
         </noscript>
       </header>
@@ -529,12 +538,20 @@ export function SiteHeaderClient({
         位于页面顶部时同样不显示：已经在最顶上，「回到顶部」没有可去之处。
         「是否在顶部」直接复用顶栏状态机的 `top` 态（离开 72px / 回到 40px 的迟滞），
         不另起一套 scroll 监听——两者因此同时切换，不会一个先变一个后变。
+
+        阅读详情页（博客 / 日记）桌面端整块隐藏：右侧阅读辅助栏常驻 sticky，
+        底部的进度环回顶按钮已经跟随视口，右下角再驻留一个回顶是重复入口。
+        移动端（<80rem）保留：辅助区跟随只覆盖桌面，手机的快速回顶仍靠这块浮标
+        （是否要换形态——比如并入底部操作排——待研究，见 DESIGN-SYSTEM §阅读辅助）。
       */}
       <div
         ref={dockRef}
         className="toolbar-dock"
         data-nav-open={open ? 'true' : undefined}
         data-at-top={mode === 'top' ? 'true' : undefined}
+        data-has-reading-aside={
+          /^\/(posts|notes)\/[^/]+/.test(pathname) ? 'true' : undefined
+        }
       >
         {/*
          * 与顶栏同一块玻璃：材质层 `.glass-nav` 与光斑层 `.nav-spotlight` 都是
@@ -544,14 +561,11 @@ export function SiteHeaderClient({
         <span aria-hidden="true" className="nav-glass glass-nav" />
         <span aria-hidden="true" className="nav-spotlight" />
 
-        {/* 无 JS 时的搜索出口：搜索面板不可用时仍保留普通链接。 */}
-        <noscript
-          dangerouslySetInnerHTML={{
-            __html: `<a href="/search" style="position:relative;z-index:1" class="text-meta px-2 py-2 text-[var(--text-secondary)] underline decoration-[var(--edge-strong)] underline-offset-4">${messages['action.search']}</a>`,
-          }}
-        />
-        {/* 搜索不在这里：面板仍由 ⌘K / Ctrl+K 与 /search 页承担。
-            主题与语言已迁到页脚（全站只有那一处设置入口），右下角只剩回顶。 */}
+        {/*
+         * 搜索不在这里：面板由 ⌘K / Ctrl+K 与各页的搜索入口打开，
+         * 它是全站唯一的搜索形态（独立的 `/search` 页面已删除）。
+         * 主题与语言已迁到页脚（全站只有那一处设置入口），右下角只剩回顶。
+         */}
         <ToolbarGroup label={messages['toolbar.group']}>
           <ToolbarButton
             label={messages['action.backToTop']}
@@ -577,7 +591,8 @@ export function SiteHeaderClient({
             loading: messages['search.loading'],
             failed: messages['search.failed'],
             hint: messages['search.hint'],
-            openFull: messages['search.openFull'],
+            hitSummary: messages['search.hitSummary'],
+            loadMore: messages['search.loadMore'],
             kindPost: messages['search.kindPost'],
             kindNote: messages['search.kindNote'],
           }}

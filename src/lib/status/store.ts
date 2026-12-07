@@ -1,16 +1,17 @@
 /**
- * 连接/错误状态（错误胶囊的数据源）
+ * 连接/错误状态（连接状态提示的唯一数据源）
  *
  * 只保存「用户需要知道、但不该打断阅读」的状态，按优先级取最高的一条：
  *   离线网络 > 实时连接断开 > 单次请求失败
  * 恢复后短暂显示「已恢复」，然后自动消失。
  *
- * 刻意不保存任何请求细节（URL、状态码、堆栈）：胶囊是给读者的提示，
+ * 刻意不保存任何请求细节（URL、状态码、堆栈）：这是给读者的提示，
  * 不是调试面板。
  *
  * 快照只承载状态（kind + attempt），**不承载文案**：面向读者的句子由
- * components/ui/status-capsule.tsx 按 kind 从字典取，这样同一份状态
- * 在三种语言下都有对应说法，不会把中文漏到英文界面。
+ * ConnectionNoticeBridge 按 kind 从字典取、经 notificationStore 交给
+ * Sonner 渲染，这样同一份状态在三种语言下都有对应说法，不会把中文漏到
+ * 英文界面。本 store 不直接面向 UI：视觉出口只有 Sonner 一个。
  */
 
 import type { RealtimeState } from '@/lib/realtime/client'
@@ -31,14 +32,14 @@ export interface StatusTimers {
 export interface StatusStoreOptions {
   /** 恢复提示的展示时长 */
   recoveredMs?: number
-  /** 实时连接重连几次之后才提示，避免一次抖动就弹胶囊 */
+  /** 实时连接重连几次之后才提示，避免一次抖动就弹通知 */
   realtimeGraceAttempts?: number
   timers?: StatusTimers
 }
 
 export interface StatusStore {
   getSnapshot(): StatusSnapshot
-  /** SSR / 首帧 hydration 用：服务端不展示胶囊 */
+  /** SSR / 首帧 hydration 用：服务端不展示任何状态 */
   getServerSnapshot(): StatusSnapshot
   subscribe(listener: () => void): () => void
   setNetworkOnline(online: boolean): void
@@ -131,7 +132,7 @@ export function createStatusStore(options: StatusStoreOptions = {}): StatusStore
 
     syncRealtime(state) {
       // 'paused'（主动暂停 / 浏览器离线）与 'server-closed'（服务端关掉会话，
-      // Manager 不会自动重连）都不在「正在重试」，所以不该弹「正在重试」的胶囊；
+      // Manager 不会自动重连）都不在「正在重试」，所以不该提示「正在重试」；
       // 这两种情况下页面仍有 HTTP 刷新兜底。
       const retrying = state.reason !== 'paused' && state.reason !== 'server-closed'
       const down =

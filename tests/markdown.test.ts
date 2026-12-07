@@ -47,6 +47,22 @@ describe('基础渲染', () => {
     expect(html).toContain('<td>a</td>')
   })
 
+  it('表格对齐语法：表头与单元格都输出 align 属性', async () => {
+    const { html } = await renderMarkdown(
+      '| 左 | 中 | 右 |\n| :--- | :---: | ---: |\n| a | b | c |\n| 1 | 2 | 3 |',
+    )
+
+    // 表头三列分别声明三种对齐
+    expect(html).toContain('<th align="left">左</th>')
+    expect(html).toContain('<th align="center">中</th>')
+    expect(html).toContain('<th align="right">右</th>')
+    // 单元格跟随所在列的对齐（未写对齐的列不输出属性，浏览器默认即左对齐）
+    expect(html).toContain('<td align="left">a</td>')
+    expect(html).toContain('<td align="center">b</td>')
+    expect(html).toContain('<td align="right">c</td>')
+    expect(html).toContain('<td align="right">3</td>')
+  })
+
   it('代码块在未知语言下降级为纯文本 pre，并保留语言标记', async () => {
     const { html } = await renderMarkdown('```text\nconst a = 1 < 2\n```')
 

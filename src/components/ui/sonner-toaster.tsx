@@ -55,7 +55,6 @@ import { useRouter } from 'next/navigation'
 import { Toaster, toast } from 'sonner'
 import { notificationStore } from '@/lib/notifications/store'
 import { useNotifications } from '@/lib/notifications/use-notifications'
-import { useStatusSnapshot } from '@/lib/status/use-status'
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config'
 import { t } from '@/lib/i18n/dictionary'
 
@@ -68,9 +67,6 @@ import { t } from '@/lib/i18n/dictionary'
  */
 const EXIT_GRACE_MS = 300
 
-/** 与状态胶囊的高度 + 间距保持一致，避免两类提示在右下角重叠 */
-const CAPSULE_CLEARANCE = 40
-
 export interface SonnerToasterProps {
   locale?: Locale
 }
@@ -78,11 +74,8 @@ export interface SonnerToasterProps {
 export function SonnerToaster({ locale = DEFAULT_LOCALE }: SonnerToasterProps) {
   const router = useRouter()
   const items = useNotifications()
-  const status = useStatusSnapshot()
   const shown = useRef(new Set<string>())
   const [collapsed, setCollapsed] = useState(true)
-
-  const capsuleVisible = status.kind !== null
 
   /*
    * 队列空时延迟卸载：给最后一条留出走完退场动画的时间。
@@ -152,14 +145,8 @@ export function SonnerToaster({ locale = DEFAULT_LOCALE }: SonnerToasterProps) {
       // 保证界面上不出现与语言无关的英文可访问名称。
       // 注意它在 ToastOptions 里，不在 ToasterProps 顶层。
       toastOptions={{ closeButtonAriaLabel: t(locale, 'notify.dismiss') }}
-      offset={{
-        right: 24,
-        bottom: 24 + (capsuleVisible ? CAPSULE_CLEARANCE : 0),
-      }}
-      mobileOffset={{
-        right: 16,
-        bottom: 16 + (capsuleVisible ? CAPSULE_CLEARANCE : 0),
-      }}
+      offset={{ right: 24, bottom: 24 }}
+      mobileOffset={{ right: 16, bottom: 16 }}
     />
   )
 }

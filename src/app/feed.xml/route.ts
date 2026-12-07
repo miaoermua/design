@@ -98,7 +98,8 @@ export async function GET(): Promise<Response> {
 
   return new Response(xml, {
     headers: {
-      'content-type': 'application/rss+xml; charset=utf-8',
+      // 与 `/feed` 一致用 application/xml，让 Chrome 显示 XML 树状结构
+      'content-type': 'application/xml; charset=utf-8',
       'cache-control': 'public, max-age=0, s-maxage=600, stale-while-revalidate=1200',
     },
   })

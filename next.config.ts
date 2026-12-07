@@ -42,10 +42,12 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ['katex', 'shiki'],
   },
   async redirects() {
-    // 「关于」不再有专属路由：它就是 slug=about 的独立页面，与其他页面共用
-    // `/pages/[slug]`。保留旧地址的 308，让外部链接、收藏与主题配置里写的
-    // `/about` 继续可用（也让搜索引擎把权重转到新地址）。
-    return [{ source: '/about', destination: '/pages/about', permanent: true }]
+    /*
+     * 独立页面已改为顶层 `/:slug`。旧 `/pages/:slug` 全部 308 到顶层地址，
+     * 让外部链接、收藏与旧主题配置里写的路径继续可用（同时把权重转到新地址）。
+     * 这一条用 `:slug` 单段匹配，不会误伤 `/pages`（本就没有该路由）。
+     */
+    return [{ source: '/pages/:slug', destination: '/:slug', permanent: true }]
   },
   async rewrites() {
     // `/atom.xml` 与 `/feed` 在后端是同一个 handler（core 的 `@Get(['/feed',
@@ -54,7 +56,13 @@ const nextConfig: NextConfig = {
     //
     // 老路径 `/feed.xml` 不在这里：它有自己的 route（早期本地渲染版本），
     // 站内已无入口指向它，暂不并入。
-    return [{ source: '/atom.xml', destination: '/feed' }]
+    //
+    // `/sitemap`（无扩展名）rewrite 到 `/sitemap.xml`：两者都应可访问，
+    // 否则无扩展名的写法会被顶层 `/[slug]` 动态路由接走并返回 404。
+    return [
+      { source: '/atom.xml', destination: '/feed' },
+      { source: '/sitemap', destination: '/sitemap.xml' },
+    ]
   },
 }
 

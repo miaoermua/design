@@ -42,7 +42,7 @@ const fixtures = materializeFixtures()
 
 const PAGES = [
   { key: 'home', route: '/', label: '首页' },
-  { key: 'article', route: '/articles/essay/paper-and-whitespace', label: '文章详情' },
+  { key: 'article', route: '/posts/essay/paper-and-whitespace', label: '文章详情' },
   { key: 'markdown', route: '/visual-tests/markdown', label: 'Markdown 全组件样张' },
 ]
 

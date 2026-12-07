@@ -146,9 +146,11 @@ describe('页面职责：入口只跳转，列表才渲染时间线', () => {
     expect(list).toContain('pageHref(NOTE_LIST_PATH')
   })
 
-  it('/notes/list 提供专栏筛选（胶囊复用 --accent-wash），且指向时间线', () => {
+  it('/notes/list 提供专栏筛选（胶囊复用 --accent-wash），指向专栏页', () => {
     expect(list).toContain('listTopics')
-    expect(list).toContain('noteListPath(item.id)')
+    // 专栏有了独立详情页（/notes/series/[slug]），筛选胶囊直接指向它，
+    // 不再用 ?topic= 参数在时间线里过滤
+    expect(list).toContain('noteSeriesPath(item.slug)')
     expect(list).toContain('diaries.filterAll')
     // 与探索页同一套视觉 Token
     expect(list).toContain('--accent-wash')
@@ -189,13 +191,17 @@ describe('「全部日记」类入口都指向时间线', () => {
     expect(home).not.toContain('href="/notes"')
   })
 
-  it('导航只留「日记 + 全部日记」两条，不展开专栏', () => {
+  it('导航的日记下拉收敛为一个「专栏」入口，指向探索的分类 tab', () => {
     const header = read('src/components/layout/site-header.tsx')
     expect(header).toContain('listHref: NOTE_LIST_PATH')
     expect(header).toContain("entryLabel: 'nav.allDiaries'")
+    // 具体专栏不再逐个列出：一个「专栏」入口进探索页的分类 tab，
+    // 那里同时列博客分类与日记专栏（explore/page.tsx）
+    expect(header).toContain("href: '/explore?tab=categories'")
+    expect(header).toContain("messages['nav.topics']")
     expect(header).not.toContain('noteListPath')
+    expect(header).not.toContain('noteSeriesPath')
     expect(header).not.toContain('listTopics')
-    expect(header).toContain('items: []')
   })
 
   it('探索菜单不再有「专栏」入口（与「全部日记」重复）', () => {

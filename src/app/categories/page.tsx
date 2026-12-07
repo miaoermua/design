@@ -28,6 +28,7 @@ export default async function CategoriesPage() {
       <PageHeader
         kicker={t(locale, 'categories.kicker')}
         title={t(locale, 'categories.heading')}
+        en="Categories"
         description={t(locale, 'categories.description')}
         meta={
           <p className="meta">{tf(locale, 'categories.count', { count: categories.length })}</p>
@@ -35,7 +36,7 @@ export default async function CategoriesPage() {
       />
 
       {categories.length > 0 ? (
-        <ul className="divide-y divide-dashed divide-[var(--edge)] border-t border-dashed border-[var(--edge-strong)]">
+        <ul className="rounded-rule-top rounded-rule-strong rounded-rule-list divide-y divide-dashed divide-[var(--edge)] border-t border-dashed border-[var(--edge-strong)]">
           {categories.map((category) => (
             <li key={category.id} className="flex items-baseline justify-between gap-4 py-5">
               <Link

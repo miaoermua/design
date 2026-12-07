@@ -41,6 +41,7 @@ export default async function TagsPage() {
       <PageHeader
         kicker={t(locale, 'tags.kicker')}
         title={t(locale, 'tags.heading')}
+        en="Tags"
         description={t(locale, 'tags.description')}
         meta={
           <p className="meta">
@@ -53,7 +54,7 @@ export default async function TagsPage() {
       />
 
       <section aria-labelledby="tag-list">
-        <h2 id="tag-list" className="meta border-b border-[var(--edge)] pb-3">
+        <h2 id="tag-list" className="meta rounded-rule-bottom border-b border-[var(--edge)] pb-3">
           {t(locale, 'tags.sectionTags')}
         </h2>
         {sortedTags.length > 0 ? (
@@ -69,10 +70,10 @@ export default async function TagsPage() {
       </section>
 
       <section
-        className="mt-16 border-t border-dashed border-[var(--edge-strong)] pt-8"
+        className="rounded-rule-top rounded-rule-strong mt-16 border-t border-dashed border-[var(--edge-strong)] pt-8"
         aria-labelledby="category-list"
       >
-        <h2 id="category-list" className="meta border-b border-[var(--edge)] pb-3">
+        <h2 id="category-list" className="meta rounded-rule-bottom border-b border-[var(--edge)] pb-3">
           {t(locale, 'tags.sectionCategories')}
         </h2>
         {categories.length > 0 ? (
@@ -81,7 +82,7 @@ export default async function TagsPage() {
               <li key={category.id}>
                 <Link
                   href={categoryPath(category.slug)}
-                  className="group flex items-center gap-3 border-b border-dashed border-[var(--edge)] py-3"
+                  className="group rounded-rule-bottom flex items-center gap-3 border-b border-dashed border-[var(--edge)] py-3"
                 >
                   <span className="text-lead shrink-0 font-sans leading-[1.4] text-[var(--text-heading)] transition-colors duration-[var(--duration-fast)] group-hover:text-[var(--accent-strong)]">
                     {category.name}
@@ -90,7 +91,7 @@ export default async function TagsPage() {
                     <>
                       <span
                         aria-hidden="true"
-                        className="mt-1 h-px flex-1 border-b border-dotted border-[var(--edge-strong)]"
+                        className="mt-1 h-px flex-1 rounded-[var(--radius-full)] border-b border-dotted border-[var(--edge-strong)]"
                       />
                       <span className="text-meta text-[var(--text-secondary)] tabular-nums">
                         {tf(locale, 'categories.countArticles', { count: category.count })}

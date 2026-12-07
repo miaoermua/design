@@ -36,7 +36,7 @@ import {
 } from './protocol'
 
 /**
- * 状态语义（与 UI 状态胶囊一致）：
+ * 状态语义（与连接状态提示一致）：
  * - idle       未启动 / 已停止
  * - connecting 首次握手
  * - online     已连上 `/web` namespace

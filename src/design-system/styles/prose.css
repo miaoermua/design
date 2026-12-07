@@ -46,6 +46,7 @@
   display: block;
   width: 3.5rem;
   border-top: 1px dashed var(--edge-strong);
+  border-radius: var(--radius-full);
   margin-bottom: 0.73em;
 }
 
@@ -203,6 +204,7 @@
 .prose hr {
   border: 0;
   border-top: 1px dashed var(--edge-strong);
+  border-radius: var(--radius-full);
   margin-block: 3em;
 }
 
@@ -245,22 +247,41 @@
   white-space: pre;
 }
 
-/* ── 表格 ───────────────────────────────────────────────────── */
+/* ── 表格 ─────────────────────────────────────────────────────
+   整表居中：宽度由内容决定（max-width 封顶防止超宽列撑爆），
+   而不是撑满容器。桌面端用 `display: table` + `margin-inline: auto`
+   让表格自身居中；窄屏换回 `display: block` + `overflow-x: auto`
+   保住横向滚动，此时表格按内容宽铺在滚动容器里，两端不再被拉齐。 */
 .prose table {
-  width: 100%;
+  width: max-content;
+  max-width: 100%;
   border-collapse: collapse;
   font-family: var(--font-sans);
   font-size: var(--text-small);
   line-height: 1.5;
-  display: block;
-  overflow-x: auto;
+  margin-inline: auto;
+}
+
+@media (width < 40rem) {
+  .prose table {
+    display: block;
+    overflow-x: auto;
+    margin-inline: 0;
+  }
 }
 
 .prose :is(th, td) {
   border-bottom: 1px solid var(--edge);
   padding: 0.6em 0.9em;
-  text-align: left;
   vertical-align: top;
+  /* 不写 text-align：单元格对齐交给渲染产出的 align 属性（GFM `:---` / `:---:` /
+     `---:`）。这里若声明 left，作者样式会压过浏览器对 align 的默认样式，
+     把居中和右对齐整列压平。 */
+}
+
+/* 数字用等宽数字提高纵向对齐；只挂在数字与右对齐列上，不按内容猜列。 */
+.prose :is(td, th):is([align='right'], [align='center']) {
+  font-variant-numeric: tabular-nums;
 }
 
 .prose th {

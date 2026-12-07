@@ -34,8 +34,8 @@ const VIEWPORTS = [
 
 const PAGES = [
   ['首页', '/'],
-  ['文章列表', '/articles'],
-  ['文章详情', '/articles/blog/qbittorrent'],
+  ['文章列表', '/posts'],
+  ['文章详情', '/posts/blog/qbittorrent'],
   ['日记列表', '/diaries'],
   ['日记详情', '/diaries/155695797663436800'],
   ['标签', '/tags'],
@@ -142,9 +142,9 @@ try {
 
   for (const [label, path] of [
     ['日记详情(475图)', '/diaries/155695797663436800'],
-    ['文章详情', '/articles/blog/qbittorrent'],
+    ['文章详情', '/posts/blog/qbittorrent'],
     ['日记列表', '/diaries'],
-    ['文章列表', '/articles'],
+    ['文章列表', '/posts'],
     ['首页', '/'],
   ]) {
     await preparePage(client, { width: 1440, height: 900, theme: 'light' })
@@ -222,7 +222,7 @@ try {
   expect(focusBack, 'Escape 关闭后焦点未回到菜单按钮')
 
   /* ── 4. TOC 与阅读进度 ─────────────────────────────────────── */
-  await navigate(client, `${BASE}/articles/blog/qbittorrent`)
+  await navigate(client, `${BASE}/posts/blog/qbittorrent`)
   await settle(client)
   const reading = await client.evaluate(`(() => {
     const toc = document.querySelector('aside a[aria-current], aside nav')

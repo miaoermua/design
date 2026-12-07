@@ -2,12 +2,14 @@
  * 站内路由构造器
  *
  * 所有 URL 形状集中在这里，避免组件里散落模板字符串。
- * v2 的文章详情路由是 /posts/:category/:slug，因此分类缺失的文章没有可访问地址。
+ * 文章详情路由是 `/posts/:category/:slug`——与上游 core 的 `UrlBuilderService`、
+ * Shiro / Kami 完全同形，因此 feed 不再需要把 `/posts/...` 改写成本主题的路径。
+ * 分类缺失的文章没有可访问地址。
  */
 
 export function articlePath(categorySlug: string | null | undefined, slug: string): string | null {
   if (!categorySlug) return null
-  return `/articles/${encodeURIComponent(categorySlug)}/${encodeURIComponent(slug)}`
+  return `/posts/${encodeURIComponent(categorySlug)}/${encodeURIComponent(slug)}`
 }
 
 /**
@@ -40,6 +42,18 @@ export function noteListPath(topicId?: string | null): string {
   return topicId ? `${NOTE_LIST_PATH}?topic=${encodeURIComponent(topicId)}` : NOTE_LIST_PATH
 }
 
+/** 日记专栏列表：`/notes/series/:slug`。
+ *
+ * 专栏在后端有独立 slug（如 `unboxing`），前端应直接用 slug 构造 URL，
+ * 而不是把 topic id 暴露在地址栏。进入专栏页后按 topic id 取日记列表：
+ * 先按 slug 反查 topic id，再走 `GET /notes/topics/:id`。
+ */
+export const NOTE_SERIES_PATH = '/notes/series'
+
+export function noteSeriesPath(slug: string): string {
+  return `${NOTE_SERIES_PATH}/${encodeURIComponent(slug)}`
+}
+
 export function tagPath(name: string): string {
   return `/tags/${encodeURIComponent(name)}`
 }
@@ -49,21 +63,15 @@ export function categoryPath(slug: string): string {
 }
 
 /**
- * 独立页面详情。
+ * 独立页面详情（顶层路径）。
  *
- * 所有独立页面（含 slug=about）都走同一条 `/pages/:slug`。旧地址 `/about`
- * 由 next.config.ts 的 308 重定向到 `/pages/about`，外部链接与收藏继续有效。
+ * 所有独立页面（含 slug=about）都走顶层 `/:slug`，不再有 `/pages` 前缀。
+ * 旧 `/pages/:slug` 由 next.config.ts 的 308 重定向到顶层，外部链接与收藏
+ * 继续有效。顶层动态路由的段优先级低于静态路由，因此 `/articles`、`/feed`
+ * 等系统路由不受影响。
  */
 export function pagePath(slug: string): string {
-  return `/pages/${encodeURIComponent(slug)}`
-}
-
-export function searchPath(keyword: string, page?: number): string {
-  const params = new URLSearchParams()
-  if (keyword) params.set('q', keyword)
-  if (page && page > 1) params.set('page', String(page))
-  const query = params.toString()
-  return query ? `/search?${query}` : '/search'
+  return `/${encodeURIComponent(slug)}`
 }
 
 /** 在保留既有查询参数的条件下替换 page */

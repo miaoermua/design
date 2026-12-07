@@ -1,8 +1,13 @@
 import { requestV2 } from '../client/http'
-import type { V2NoteDetail, V2NoteRow } from '../contracts/v2/note'
-import { expectObject, toPageResult } from '../adapters/common'
-import { toDiary } from '../adapters/diary'
-import { pickLatestDiary, type Diary, type DiaryListQuery } from '../domain/diary'
+import type { V2NoteDetail, V2NoteRow, V2NoteTimelineItem } from '../contracts/v2/note'
+import { expectObject, toPageResult, unwrapListBody } from '../adapters/common'
+import { toDiary, toNoteTimelineItem } from '../adapters/diary'
+import {
+  pickLatestDiary,
+  type Diary,
+  type DiaryListQuery,
+  type NoteTimelineItem,
+} from '../domain/diary'
 import type { PageResult } from '../domain/common'
 
 const TAG = ['notes']
@@ -101,6 +106,38 @@ export async function listDiariesByTopic(
   )
 
   return toPageResult(body, toDiary)
+}
+
+/**
+ * GET /notes/list/:id?size= —— 当前日记的「上下各 n/2 篇」。
+ *
+ * 详情页左侧的历史日记导航用这条（Shiro 的 `NoteTimeline` 调
+ * `apiClient.note.proxy.list(noteId)`，Kami 的 `NoteTimelineList` 调
+ * `getMiddleList(noteId, 10)`，两者指向同一个 core 端点）。
+ *
+ * core 的行为（`NoteController.getNoteList`）：
+ *   - 以**雪花 id** 定位当前日记（不是 nid），取 createdAt 前后各 `size >> 1 - 1` 篇，
+ *     再连同当前这篇按 createdAt 倒序合并；因此结果里**包含当前日记自己**，
+ *     调用方据此标出「当前项」。
+ *   - 当前日记不存在 / 未发布 / 受密码保护 / 是 secret 时返回**空数组**（200），
+ *     不是 404。所以空数组是合法结果，页面据此不渲染这一块。
+ *   - 只回标题级字段，不含正文。
+ */
+export async function getNoteMiddleList(
+  id: string,
+  size = 10,
+  options: { lang?: string } = {},
+): Promise<NoteTimelineItem[]> {
+  const body = await requestV2<{ data?: V2NoteTimelineItem[] }>(
+    `/notes/list/${encodeURIComponent(id)}`,
+    {
+      query: { size, lang: options.lang },
+      revalidate: 60,
+      tags: TAG,
+    },
+  )
+
+  return unwrapListBody<V2NoteTimelineItem>(body, `/notes/list/${id}`).map(toNoteTimelineItem)
 }
 
 /**

@@ -38,7 +38,8 @@ describe('TocList 截断与锚点', () => {
     const link = linkFor(LONG)
 
     expect(link.className).toContain('truncate')
-    expect(link.className).toContain('text-caption')
+    // 14px：与日记侧栏历史列表同一密度（innei.in 目录实测 24.5px pitch 的同款字号）
+    expect(link.className).toContain('text-small')
     // 任何「按长度调字号」的写法都不该出现
     expect(link.className).not.toMatch(/text-\[(0\.)?[0-6]px\]/)
   })

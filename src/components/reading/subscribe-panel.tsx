@@ -15,6 +15,8 @@ interface SubscribePanelProps {
   /** 频道订阅：来自 `social.items` 里显式标记为频道的项 */
   channels: SubscribeChannel[]
   className?: string
+  /** 透传给触发按钮的类名（移动端等宽排布时加 flex-1 justify-center） */
+  buttonClassName?: string
 }
 
 /**
@@ -23,18 +25,18 @@ interface SubscribePanelProps {
  * 点击后打开公有的 SubscribeModal 弹窗，不再自己管 popover 面板。
  * 保留 action-rail-button 样式，使按钮在侧栏中与其他操作按钮对齐。
  */
-export function SubscribePanel({ types, channels, className }: SubscribePanelProps) {
+export function SubscribePanel({ types, channels, className, buttonClassName }: SubscribePanelProps) {
   const locale = useLocale()
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
 
   return (
-    <div className={cn('relative', className)}>
+    <div className={cn('relative', buttonClassName && '!contents', className)}>
       <button
         ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
-        className="action-rail-button"
+        className={cn('action-rail-button', buttonClassName)}
       >
         <MingCuteIcon name="mingcute:mail-line" className="size-[1.05rem]" />
         <span>{t(locale, 'subscribe.button')}</span>

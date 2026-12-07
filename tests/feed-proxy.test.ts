@@ -171,12 +171,12 @@ describe('Feed 代理：上游地址构造', () => {
 })
 
 describe('Feed 代理：转发行为', () => {
-  it('正常响应原样透传，content-type 归一为 RSS', async () => {
+  it('正常响应原样透传，content-type 归一为 XML（Chrome 可显示树状结构）', async () => {
     stubFetch()
     const response = await getFeed()
 
     expect(response.status).toBe(200)
-    expect(response.headers.get('content-type')).toContain('application/rss+xml')
+    expect(response.headers.get('content-type')).toContain('application/xml')
     expect(await response.text()).toBe(RSS)
   })
 
@@ -231,18 +231,19 @@ describe('Feed 代理：转发行为', () => {
 
     expect(response.status).toBe(200)
     const xml = await response.text()
-    expect(xml).toContain('https://blog.example.com/articles/tech/hello')
+    expect(xml).toContain('https://blog.example.com/posts/tech/hello')
     expect(xml).toContain('https://blog.example.com/notes/49')
   })
 })
 
 describe('Feed 代理：URL 重写成本主题路由', () => {
-  it('文章 /posts/:category/:slug → /articles/:category/:slug', async () => {
+  it('文章 /posts/:category/:slug 与上游同形：路径不动，只把 origin 归一为公开地址', async () => {
     stubFetch({ feed: () => rssResponse(CORE_RSS) })
     const xml = await (await getFeed()).text()
 
-    expect(xml).toContain('https://blog.example.com/articles/tech/hello')
-    expect(xml).not.toContain('blog.example.com/posts/tech/hello')
+    expect(xml).toContain('https://blog.example.com/posts/tech/hello')
+    // 站点详情路由已迁到 `/posts`，不再出现旧的 `/articles` 详情路径
+    expect(xml).not.toContain('blog.example.com/articles/')
   })
 
   it('日记 /notes/:nid 与上游同形：路径不动，只把 origin 归一为公开地址', async () => {
@@ -258,7 +259,7 @@ describe('Feed 代理：URL 重写成本主题路由', () => {
     stubFetch({ feed: () => rssResponse(CORE_RSS) })
     const xml = await (await getFeed()).text()
 
-    expect(xml).toContain('https://blog.example.com/articles/tech/hello#comments')
+    expect(xml).toContain('https://blog.example.com/posts/tech/hello#comments')
     expect(xml).toContain('https://blog.example.com/notes/49#comments')
   })
 
@@ -267,7 +268,7 @@ describe('Feed 代理：URL 重写成本主题路由', () => {
     const xml = await (await getFeed()).text()
 
     // 四处：`<link>`、blockquote 的 href、blockquote 的可见文本、文末「说点什么」
-    const hits = xml.match(/blog\.example\.com\/articles\/tech\/hello/g) ?? []
+    const hits = xml.match(/blog\.example\.com\/posts\/tech\/hello/g) ?? []
     expect(hits).toHaveLength(4)
   })
 
@@ -301,10 +302,10 @@ describe('Feed 代理：URL 重写成本主题路由', () => {
     stubFetch({ feed: () => rssResponse(CORE_RSS) })
     const xml = await (await getFeed()).text()
 
-    // identity.siteUrl 与上游同源：路径该换，origin 保持不变
-    expect(xml).toContain('https://blog.example.com/articles/tech/hello')
+    // identity.siteUrl 与上游同源：路径同形不用换，origin 保持不变
+    expect(xml).toContain('https://blog.example.com/posts/tech/hello')
     expect(xml).toContain('https://blog.example.com/notes/49')
-    expect(xml).not.toContain('blog.example.com/posts/')
+    expect(xml).not.toContain('blog.example.com/articles/')
   })
 })
 
@@ -370,7 +371,7 @@ describe('Feed 代理：本站链接识别与 origin 归一', () => {
     stubFetch({ feed: () => rssResponse(CORE_RSS) })
     const xml = await (await getFeed()).text()
 
-    expect(xml).toContain('https://new.example.com/articles/tech/hello')
+    expect(xml).toContain('https://new.example.com/posts/tech/hello')
     expect(xml).toContain('https://new.example.com/notes/49')
     // 旧 origin 一个都不该留下（包括 channel 的 <link> 与 atom:link）
     expect(xml).not.toContain('https://blog.example.com/')
@@ -382,7 +383,7 @@ describe('Feed 代理：本站链接识别与 origin 归一', () => {
     const response = await getFeed()
     const xml = await response.text()
 
-    expect(xml).toContain('https://blog.example.com/articles/tech/hello')
+    expect(xml).toContain('https://blog.example.com/posts/tech/hello')
     expect(xml).toContain('https://blog.example.com/notes/49')
     expect(xml).not.toContain('127.0.0.1:3000')
     // 没有异常，就不该带告警头
@@ -394,7 +395,7 @@ describe('Feed 代理：本站链接识别与 origin 归一', () => {
     stubFetch({ feed: () => rssResponse(SUBPATH_RSS) })
     const xml = await (await getFeed()).text()
 
-    expect(xml).toContain('https://blog.example.com/blog/articles/tech/hello')
+    expect(xml).toContain('https://blog.example.com/blog/posts/tech/hello')
     expect(xml).toContain('https://blog.example.com/blog/notes/49')
     // 没有把 /blog 重复两次，也没有丢掉它
     expect(xml).not.toContain('/blog/blog/')
@@ -405,8 +406,8 @@ describe('Feed 代理：本站链接识别与 origin 归一', () => {
     stubFetch({ feed: () => rssResponse(CORE_RSS) })
     const xml = await (await getFeed()).text()
 
-    expect(xml).toContain('https://blog.example.com/blog/articles/tech/hello')
-    expect(xml).not.toContain('https://blog.example.com/articles/')
+    expect(xml).toContain('https://blog.example.com/blog/posts/tech/hello')
+    expect(xml).not.toContain('https://blog.example.com/posts/')
   })
 
   it('媒体链接不参与改写：路径与站点部署路径没有必然关系', async () => {
@@ -428,7 +429,7 @@ describe('Feed 代理：本站链接识别与 origin 归一', () => {
     const xml = await (await getFeed()).text()
 
     // 页面链接改写，媒体原样
-    expect(xml).toContain('https://new.example.com/articles/tech/hello')
+    expect(xml).toContain('https://new.example.com/posts/tech/hello')
     expect(xml).toContain('https://blog.example.com/uploads/a.webp')
     expect(xml).toContain('https://blog.example.com/objects/b.png')
   })
@@ -508,7 +509,7 @@ describe('Feed 代理：日记链接无需 id 映射', () => {
     stubFetch({ feed: () => rssResponse(CORE_RSS) })
     const xml = await (await getFeed()).text()
 
-    expect(xml).toContain('https://blog.example.com/articles/tech/hello')
+    expect(xml).toContain('https://blog.example.com/posts/tech/hello')
     expect(xml).toContain('https://blog.example.com/notes/49')
     expect(xml).not.toContain('/diaries/49')
     expect(xml).not.toContain('undefined')
@@ -545,9 +546,9 @@ describe('Feed 代理：入口一致性与自检', () => {
     expect(await response.text()).toBe(RSS)
   })
 
-  it('改写后自检残留：站内 /posts/ 会被计数（不再静默放过）', async () => {
-    // 站点基准取自 <channel><link>，但 item 里混入一条无法改写的 /posts/ 形态
-    // （路径没有第三段，仍按前缀改写，因此这里用一个故意不匹配的地址验证计数口径）
+  it('query 里的站内路径不属于 pathname，不参与改写', async () => {
+    // 文章路径与上游同形后已不需要改写；这里钉住的是「只按 pathname 判定」：
+    // query 里的 /notes/77 不是路径，不能被当成站内链接处理。
     const odd = CORE_RSS.replace(
       'https://blog.example.com/posts/tech/hello',
       'https://blog.example.com/posts/tech/hello?x=/notes/77',
@@ -556,7 +557,7 @@ describe('Feed 代理：入口一致性与自检', () => {
     const xml = await (await getFeed()).text()
 
     // query 里的 /notes/77 不属于路径，不该被改写
-    expect(xml).toContain('/articles/tech/hello?x=/notes/77')
+    expect(xml).toContain('/posts/tech/hello?x=/notes/77')
   })
 })
 
@@ -567,7 +568,7 @@ describe('Feed 代理：公开地址本身是开发地址时给出告警', () =>
     const response = await getFeed()
 
     // 这是运维显式选择的公开地址，行为上照做（不改写用户配置）
-    expect(await response.text()).toContain('http://127.0.0.1:3000/articles/tech/hello')
+    expect(await response.text()).toContain('http://127.0.0.1:3000/posts/tech/hello')
     // 但订阅者拿不到这个地址，必须留痕
     expect(response.headers.get('x-folio-feed-warnings')).toContain('public-site-url-is-local=1')
   })

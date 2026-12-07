@@ -21,7 +21,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildNav } from '@/core/navigation'
 import { dictionary } from '@/lib/i18n/dictionary'
 
-const state = vi.hoisted(() => ({ pathname: '/articles' }))
+const state = vi.hoisted(() => ({ pathname: '/posts' }))
 
 vi.mock('next/navigation', () => ({
   usePathname: () => state.pathname,
@@ -56,7 +56,7 @@ import { SiteHeaderClient } from '@/components/layout/site-header-client'
 const messages = dictionary('zh-CN')
 
 const nav = buildNav({
-  '/articles': {
+  '/posts': {
     entryLabel: 'nav.allArticles',
     emptyLabel: 'nav.noCategories',
     errorLabel: 'nav.categoriesUnavailable',
@@ -118,7 +118,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
-  state.pathname = '/articles'
+  state.pathname = '/posts'
 })
 
 describe('一棵 DOM', () => {
@@ -132,7 +132,7 @@ describe('一棵 DOM', () => {
       link.getAttribute('href'),
     )
     // 两态共享的入口：首页 / 文章 / 日记 / 探索 / 友链，各一条
-    expect(links).toEqual(['/', '/articles', '/notes', '/explore', '/friends'])
+    expect(links).toEqual(['/', '/posts', '/notes', '/explore', '/friends'])
     expect(new Set(links).size).toBe(links.length)
     // 「更多」是容器（没有 /more 路由），渲染成按钮：它不是一条可去的链接
     expect(container.querySelectorAll('button.nav-link')).toHaveLength(1)
@@ -239,7 +239,7 @@ describe('菜单与滚动：交互期间不换形态', () => {
   it('指针停在下拉上时滚动也不切换', async () => {
     const { container } = renderHeader()
     const flyoutLink = container.querySelector<HTMLElement>(
-      '.nav-flyout .nav-link[href="/articles"]',
+      '.nav-flyout .nav-link[href="/posts"]',
     )
     if (!flyoutLink) throw new Error('没有找到文章下拉入口')
 
@@ -254,7 +254,7 @@ describe('菜单与滚动：交互期间不换形态', () => {
   it('指针离开卡片后按新位置落定，不会把顶部栏留在正文上方', async () => {
     const { container } = renderHeader()
 
-    fireEvent.pointerOver(container.querySelector('.nav-flyout .nav-link[href="/articles"]')!, {
+    fireEvent.pointerOver(container.querySelector('.nav-flyout .nav-link[href="/posts"]')!, {
       pointerType: 'mouse',
     })
     setScrollY(1200)
@@ -290,7 +290,7 @@ describe('菜单与滚动：交互期间不换形态', () => {
     setScrollY(500)
     await waitFor(() => expect(mode()).toBe('floating'))
 
-    fireEvent.pointerOver(container.querySelector('.nav-flyout .nav-link[href="/articles"]')!, {
+    fireEvent.pointerOver(container.querySelector('.nav-flyout .nav-link[href="/posts"]')!, {
       pointerType: 'mouse',
     })
     fireEvent.pointerLeave(container.querySelector('.nav-card') as HTMLElement)

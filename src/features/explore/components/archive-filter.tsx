@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { cn } from '@/lib/utils/cn'
 
 export type ArchiveFilterType = 'all' | 'post' | 'note' | 'memory'
 
@@ -38,18 +37,17 @@ export function ArchiveFilter({ active, label, labels }: ArchiveFilterProps) {
   const filters: ArchiveFilterType[] = ['all', 'post', 'note', 'memory']
 
   return (
-    <nav aria-label={label} className="mb-6 flex flex-wrap gap-2">
+    <nav aria-label={label} className="explore-filter">
       {filters.map((filter) => (
         <Link
           key={filter}
           href={buildHref(filter)}
           aria-current={active === filter ? 'page' : undefined}
-          className={cn(
-            'text-small rounded-full px-4 py-1 transition-colors duration-[var(--duration-fast)]',
-            active === filter
-              ? 'bg-[var(--accent-wash)] text-[var(--accent-strong)]'
-              : 'bg-[var(--surface-sunk)] text-[var(--text-secondary)] hover:text-[var(--text-heading)]',
-          )}
+          /*
+           * 只留结构类：纸色、文字色、选中 / 悬停状态全部在 explore.css 里。
+           * explore.css 未分层，会盖掉任何 Tailwind 颜色工具类——这里写颜色类是死代码。
+           */
+          className="explore-filter__option text-small"
         >
           {labels[filter]}
         </Link>

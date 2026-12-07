@@ -6,18 +6,19 @@
  */
 
 /* ── AI 摘要卡 ──────────────────────────────────────────────────
- * 定位：元信息之后的第二层导读。用「多出来的一张纸」表达层级
- * （surface-lift 叠在 reading-surface 上 + 一层极浅投影），
- * 而不是通知条或强调色块。
+ * 定位：元信息之后的第二层导读，是正文里的轻量辅助阅读模块，
+ * 不是独立功能卡——体量刻意比正文收敛半档。
+ * 层级用「多出来的一张纸」表达（surface-lift + 一层极浅投影）；
+ * 边框弱化为阅读纸同款 hairline + edge-frost（文章纸面自己的边也是这一套），
+ * 不与纸面抢注意力。
  */
 
 .ai-summary {
   position: relative;
   margin-top: 1.75rem;
-  border: 1px solid var(--edge);
-  border-left: 2px solid var(--accent-line);
+  border: var(--border-hairline) solid var(--edge-frost);
   border-radius: var(--radius-md);
-  background: var(--inline-code-bg);
+  background: var(--surface-lift);
   box-shadow: var(--shadow-raise);
 }
 
@@ -25,7 +26,7 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.75rem 0.75rem 0.75rem 1rem;
+  padding: 0.5rem 0.75rem 0.5rem 1rem;
 }
 
 .ai-summary__toggle {
@@ -130,17 +131,201 @@
 
 .ai-summary__content {
   margin: 0 1rem;
-  padding: 0.75rem 0 1rem;
-  border-top: 1px dashed var(--edge);
+  padding: 0 0 0.75rem;
 }
 
 .ai-summary__text {
-  max-width: 58ch;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--edge);
   font-family: var(--font-sans);
-  font-size: var(--text-body);
-  line-height: 1.75;
+  /* 16px：比正文（17px）收敛半档，标注这是「辅助阅读」而不是第二段正文。
+     标准值 1rem，刻意不入全局比例尺——只有这一处用。 */
+  font-size: 1rem;
+  line-height: 1.7;
   color: var(--text-secondary);
   overflow-wrap: anywhere;
+}
+
+/* ── 赞赏二维码层 ──────────────────────────────────────────────
+ * 桌面使用整页遮罩；触屏设备用贴底托盘，二维码与说明共用一套内容。
+ */
+
+.donate-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+}
+
+.donate-layer__backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 5vh, 2.5rem);
+  background: var(--inline-code-ink);
+  backdrop-filter: blur(8px);
+  animation: fade-in var(--duration-fast) var(--ease-out-soft);
+}
+
+.donate-layer__panel {
+  position: relative;
+  width: min(100%, 52rem);
+  max-height: min(86dvh, 50rem);
+  overflow: auto;
+  padding: 1.5rem;
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-pop);
+  animation: rise-in var(--duration-base) var(--ease-out-soft);
+}
+
+.donate-layer__panel:focus {
+  outline: none;
+}
+
+.donate-layer__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--edge);
+}
+
+.donate-layer__title {
+  font-family: var(--font-sans);
+  font-size: var(--text-h3);
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
+  color: var(--text-heading);
+}
+
+.donate-layer__hint {
+  margin-top: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  line-height: 1.75;
+  color: var(--text-secondary);
+}
+
+.donate-layer__close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+  transition:
+    color var(--duration-fast) var(--ease-out-soft),
+    background-color var(--duration-fast) var(--ease-out-soft);
+}
+
+.donate-layer__close:hover {
+  color: var(--text-heading);
+  background: var(--accent-wash);
+}
+
+.donate-layer__close svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.donate-layer__qrcodes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem;
+  padding-top: 1.25rem;
+}
+
+.donate-layer__qrcode {
+  display: flex;
+  width: 10rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  color: var(--text-secondary);
+}
+
+.donate-layer__image,
+.donate-layer__failed {
+  width: 10rem;
+  height: 10rem;
+  background: var(--surface-sunk);
+  object-fit: contain;
+}
+
+.donate-layer__failed {
+  display: grid;
+  place-items: center;
+  padding: 0.75rem;
+  border: 1px dashed var(--edge-strong);
+  text-align: center;
+}
+
+.donate-layer__name {
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.donate-layer--tray .donate-layer__backdrop {
+  place-items: end center;
+  padding: 0;
+  background: var(--inline-code-ink);
+}
+
+.donate-layer--tray .donate-layer__panel {
+  width: min(100%, 40rem);
+  max-height: min(82dvh, 44rem);
+  padding: 1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
+  border-bottom: 0;
+  border-radius: var(--radius-md);
+  animation: rise-in var(--duration-base) var(--ease-out-soft);
+}
+
+/* ── 悬停预览卡（桌面指针）──────────────────────────────────────
+ * 悬停路径的轻量外壳：无遮罩、不锁滚动，锚定触发器（优先展开在左侧，
+ * 阅读辅助栏贴着视口右缘）。面板内部样式与模态共用，只换外壳与尺寸；
+ * 滚页 / 改窗 / Esc / 点击外部即关——锚定式浮层不追着锚点跑。 */
+.donate-popover {
+  position: fixed;
+  z-index: var(--z-overlay);
+  transform: translateY(-50%);
+}
+
+.donate-popover .donate-layer__panel {
+  width: 21rem;
+  max-height: min(30rem, calc(100dvh - 1.5rem));
+  padding: 1.25rem;
+  box-shadow: var(--shadow-raise);
+}
+
+.donate-popover .donate-layer__qrcode {
+  flex: 0 0 auto;
+}
+
+.donate-layer--tray .donate-layer__qrcode {
+  width: min(8rem, 40vw);
+}
+
+.donate-layer--tray .donate-layer__image,
+.donate-layer--tray .donate-layer__failed {
+  width: min(8rem, 40vw);
+  height: min(8rem, 40vw);
+}
+
+@media (width < 40rem) {
+  .donate-layer--overlay .donate-layer__backdrop {
+    padding: 1rem;
+  }
+
+  .donate-layer--overlay .donate-layer__panel {
+    padding: 1.25rem 1rem;
+  }
 }
 
 /* ── 通用模态窗口 ──────────────────────────────────────────────
@@ -382,6 +567,7 @@
   font-family: var(--font-sans);
   font-size: var(--text-small);
   color: var(--text-secondary);
+  text-align: center;
 }
 
 .comments__list {

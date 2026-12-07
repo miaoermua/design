@@ -80,6 +80,15 @@
   text-overflow: ellipsis;
 }
 
+/*
+ * 分类纸签的标题档：分类是一级导航，字号比标签大一档。
+ * 颜色与标签一致（--text-heading，五档纸色上均达标），层级只靠字号区分。
+ */
+.tag-note__label--title {
+  font-size: var(--text-lead);
+  font-weight: 500;
+}
+
 .tag-note__count {
   font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;

@@ -47,11 +47,44 @@ export interface DiaryListQuery {
   lang?: string
 }
 
+/**
+ * 时间线条目 —— 当前日记的「上下各 n/2 篇」。
+ *
+ * 命名与字段跟随上游 core 的 `NoteTimelineItem`（`Pick<NoteModel, 'id' | 'title'
+ * | 'nid' | 'slug' | 'createdAt' | 'isPublished'>`），Shiro 的 `NoteTimeline` 与
+ * Kami 的 `NoteTimelineList` 用的就是它。**不含正文**——core 的 `getNoteList`
+ * 只回标题级字段。
+ */
+export interface NoteTimelineItem {
+  id: string
+  title: string
+  nid: number
+  slug: string | null
+  isPublished: boolean
+  createdAt: string
+}
+
 /** 时间线分组：按日期（站点时区）分桶 */
 export interface DiaryDayGroup {
   /** YYYY-MM-DD */
   date: string
   items: Diary[]
+}
+
+/**
+ * 时间线分组：按年份收拢「天」。
+ *
+ * 年份是**时间线的分节**，不是另一层嵌套：列表页仍然是「天 = 一节」的栅格，
+ * 这里只是把已经分好天的桶按年份归堆，让页面能在年份交界处插一条年份线。
+ * 年份顺序与天分组一致（保留后端返回顺序），不做重排。
+ */
+export interface DiaryYearGroup {
+  /** YYYY */
+  year: string
+  /** 这一年（当前页内）出现的天分组 */
+  days: DiaryDayGroup[]
+  /** 这一年（当前页内）的日记篇数，供年份线右侧的小字使用 */
+  count: number
 }
 
 /**
@@ -84,6 +117,36 @@ export function groupDiariesByDay(diaries: Diary[], timeZone: string): DiaryDayG
   }
 
   return groups
+}
+
+/**
+ * 把「天分组」按年份收拢，供时间线插年份线。
+ *
+ * 输入是 `groupDiariesByDay` 的输出，因此年份取自**天分组的 date**（站点时区下
+ * 的 YYYY-MM-DD）而不是每篇日记自己的时间戳：同一年的判断只做一次，
+ * 不会出现「同一天被分到两个年份」的边界错位。
+ *
+ * 只覆盖**当前页**：跨页的年份总数不在这里统计（后端按页返回，
+ * 拿不到全量就不编造）。年份线右侧的小字因此写的是「本页篇数」。
+ */
+export function groupDiariesByYear(days: DiaryDayGroup[]): DiaryYearGroup[] {
+  const years: DiaryYearGroup[] = []
+  const index = new Map<string, DiaryYearGroup>()
+
+  for (const day of days) {
+    const year = day.date.slice(0, 4)
+    const existing = index.get(year)
+    if (existing) {
+      existing.days.push(day)
+      existing.count += day.items.length
+    } else {
+      const group: DiaryYearGroup = { year, days: [day], count: day.items.length }
+      index.set(year, group)
+      years.push(group)
+    }
+  }
+
+  return years
 }
 
 /**

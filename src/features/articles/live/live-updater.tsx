@@ -132,14 +132,14 @@ export function LiveArticleUpdater({ identity, enabled }: LiveArticleUpdaterProp
           dedupeKey: `article-gone:${identity.id}`,
           // 不自动消失：读者需要知道「内容消失」不是自己点错了
           durationMs: 0,
-          action: { label: t(locale, 'live.backToList'), href: '/articles' },
+          action: { label: t(locale, 'live.backToList'), href: '/posts' },
         })
         // 重新渲染会走 404 边界，旧正文不会继续留在屏幕上
         router.refresh()
       },
 
       onError() {
-        // 文案由状态胶囊统一表达，不再弹第二条重复提示
+        // 连接/内容层状态由 statusStore 统一记录，不再弹第二条重复提示
         statusStore.reportApiFailure()
       },
     })

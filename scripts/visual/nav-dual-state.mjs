@@ -130,7 +130,7 @@ async function hover(client, selector) {
 }
 
 /** 按下拉所属入口取面板（页面里第一个 .nav-flyout 是「首页」的，不能直接 querySelector） */
-const FLYOUT = `.nav-flyout:has(> .nav-link[href="/articles"]) .nav-flyout__panel`
+const FLYOUT = `.nav-flyout:has(> .nav-link[href="/posts"]) .nav-flyout__panel`
 
 /** 下拉面板是否真的展开、是否压在卡片下方且不出视口 */
 const FLYOUT_PROBE = `(() => {
@@ -193,7 +193,7 @@ try {
   await settle(client)
 
   // 顶部状态下拉
-  await hover(client, '.nav-flyout .nav-link[href="/articles"]')
+  await hover(client, '.nav-flyout .nav-link[href="/posts"]')
   report.checks.flyoutTop = await client.evaluate(FLYOUT_PROBE)
   await shoot(client, 'desktop-1440-flyout-top')
 
@@ -201,7 +201,7 @@ try {
   await client.evaluate(`window.scrollTo(0, 700)`)
   await sleep(260)
   await scrollBySteps(client, 600)
-  await hover(client, '.nav-flyout .nav-link[href="/articles"]')
+  await hover(client, '.nav-flyout .nav-link[href="/posts"]')
   report.checks.flyoutFloating = await client.evaluate(FLYOUT_PROBE)
   await shoot(client, 'desktop-1440-flyout-floating')
   await client.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 8, y: 500, buttons: 0 })
@@ -252,7 +252,7 @@ try {
   /* ── 多页面：占位与对齐不能因页面不同而不同 ───────────────── */
   const PAGES = [
     { path: '/', name: 'home' },
-    { path: '/articles', name: 'article-list' },
+    { path: '/posts', name: 'article-list' },
     { path: '/diaries', name: 'diary-list' },
     { path: '/friends', name: 'friends' },
     { path: '/explore', name: 'explore' },
@@ -268,7 +268,7 @@ try {
 
   // 文章详情：顶部内容与导航的关系最容易出问题（标题紧贴导航）
   const articleHref = await client.evaluate(`(() => {
-    const link = document.querySelector('main a[href^="/articles/"]')
+    const link = document.querySelector('main a[href^="/posts/"]')
     return link ? link.getAttribute('href') : null
   })()`)
   if (articleHref) {
@@ -328,7 +328,7 @@ try {
     })()`)
 
   // 1) 悬停入口 → 面板展开
-  await hover(client, '.nav-flyout .nav-link[href="/articles"]')
+  await hover(client, '.nav-flyout .nav-link[href="/posts"]')
   const hoverEntry = await flyoutOpen()
 
   // 2) 鼠标下移到面板第一项（中间隔着 --nav-gap 的 padding-top 缝）→ 面板仍在
@@ -355,7 +355,7 @@ try {
 
   /* ── 下拉展开时滚动：面板不能消失，形态也不能切（需求 §7.5 / §7.6）── */
   //    下拉靠 hover 维持，滚动时指针仍在面板上，所以两侧都不该动
-  await hover(client, '.nav-flyout .nav-link[href="/articles"]')
+  await hover(client, '.nav-flyout .nav-link[href="/posts"]')
   await scrollBySteps(client, 700)
   report.checks.flyoutWhileScrolling = await client.evaluate(`(() => {
     const panel = document.querySelector(${JSON.stringify(FLYOUT)})
@@ -424,7 +424,7 @@ try {
 
   // 4) 键盘：Tab 进到入口时下拉应展开（:focus-within）
   await client.evaluate(`(() => {
-    const link = document.querySelector('.nav-flyout .nav-link[href="/articles"]')
+    const link = document.querySelector('.nav-flyout .nav-link[href="/posts"]')
     link.focus()
   })()`)
   await sleep(320)
@@ -544,7 +544,7 @@ try {
   )
   const hiddenFocus = await client.evaluate(`(() => {
     const mode = document.querySelector('header.site-nav').dataset.mode
-    const link = document.querySelector('.nav-flyout .nav-link[href="/articles"]')
+    const link = document.querySelector('.nav-flyout .nav-link[href="/posts"]')
     link.focus()
     const focusable = document.activeElement === link
     // visibility: hidden 的元素无法接收焦点，焦点应留在 body
