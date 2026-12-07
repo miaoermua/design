@@ -780,7 +780,7 @@ hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知
 
 分层例外（**A**，本轮收敛）：§2 说组件只消费第 2 层，现在只剩**一处受控例外** —— 图片预览的**反色浮层**（`media.css` 的遮罩/前景、`reading.css` 的一处遮罩）必须直接取 `--color-ink` / `--color-paper`，因为它的语义就是「遮罩用墨、前景用纸」，套正向语义别名反而会在暗色下失效。例外以文件+Token 为单位登记在 `tests/design-color-system.test.ts`，新增一处就会失败，登记项失效也会失败。
 
-原先的散乱引用已全部归入语义层：`prose.css` 的圆点/引用左线改走 `--accent-soft` 与 `--accent-line`；功能色改走 `--state-*`（Callout / Banner / Ins / diff / 状态胶囊 / Toaster / 表单错误）；`--accent-wash` 类底色改走 `--accent-wash`。历史判断保留在本段，不再作为待办。
+原先的散乱引用已全部归入语义层：`prose.css` 的圆点/引用左线改走 `--accent-soft` 与 `--accent-line`；功能色改走 `--state-*`（Callout / Banner / Ins / diff / Toaster / 表单错误）；`--accent-wash` 类底色改走 `--accent-wash`。历史判断保留在本段，不再作为待办。
 
 ### 14.4 Accent 使用纪律
 

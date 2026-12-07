@@ -48,7 +48,7 @@ async function lookup(
     return { ok: true, article }
   } catch (error) {
     // 404 = 这个地址下确实没有文章；其余错误（超时、5xx）交给调用方报 error。
-    // 把 404 当服务器故障上报会让胶囊在文章被删除时一直显示「网络异常」。
+    // 把 404 当服务器故障上报会让状态提示在文章被删除时一直显示「网络异常」。
     if (isNotFound(error)) return { ok: false }
     throw error
   }

@@ -228,8 +228,6 @@ describe('通知：队列策略在渲染层的体现', () => {
 
 const Z_40 = new RegExp('z-index:\\s*var\\(--z-toast\\)')
 const Z_30_TOOLBAR = new RegExp('\\.toolbar-dock[\\s\\S]{0,700}?z-index:\\s*var\\(--z-dock\\)')
-const OFFSET_DESKTOP = new RegExp('bottom:\\s*24 \\+ \\(capsuleVisible')
-const OFFSET_MOBILE = new RegExp('bottom:\\s*16 \\+ \\(capsuleVisible')
 
 describe('通知：层级与挂载位置', () => {
   const css = read('src/design-system/styles/sonner.css')
@@ -253,7 +251,7 @@ describe('通知：层级与挂载位置', () => {
     expect(Z_30_TOOLBAR.test(globals)).toBe(true)
   })
 
-  it('通知与胶囊挂在 .site-shell 内部，而非外部', () => {
+  it('通知挂在 .site-shell 内部，而非外部', () => {
     /*
      * `.site-shell` 有 position:relative + z-index:1，自成层叠上下文。
      * 模态都在它内部，其 z-index 只是「内部排名」，对外整体只是 1。
@@ -269,12 +267,18 @@ describe('通知：层级与挂载位置', () => {
     expect(sonnerAt).toBeLessThan(imageViewerAt)
   })
 
-  it('胶囊出现时通知整体上移（两个 offset 都算上）', () => {
+  it('不再为已删除的状态胶囊预留偏移空间', () => {
+    /*
+     * 右下角曾同时存在状态胶囊与 Sonner 通知（两套 UI、同一状态重复呈现）。
+     * 胶囊已删除，连接状态只剩 Sonner 一个出口；toaster 里不该再出现
+     * 为胶囊让位的计算，layout 里也不该再挂第二个 fixed 通知宿主。
+     */
     const toaster = read('src/components/ui/sonner-toaster.tsx')
-    expect(toaster).toContain('CAPSULE_CLEARANCE')
-    expect(toaster).toContain('capsuleVisible')
-    expect(OFFSET_DESKTOP.test(toaster)).toBe(true)
-    expect(OFFSET_MOBILE.test(toaster)).toBe(true)
+    expect(toaster).not.toMatch(/CAPSULE_CLEARANCE/)
+    expect(toaster).not.toMatch(/capsuleVisible/)
+    expect(toaster).toContain('bottom: 24')
+    expect(layout).not.toMatch(/StatusCapsule/)
+    expect(() => read('src/components/ui/status-capsule.tsx')).toThrow()
   })
 })
 
@@ -288,6 +292,7 @@ describe('通知：层级与挂载位置', () => {
 
 describe('通知：只保留一套渲染', () => {
   const toaster = read('src/components/ui/sonner-toaster.tsx')
+  const layout = read('src/app/layout.tsx')
 
   it('渲染层不自绘 JSX', () => {
     // 只盯调用，不盯注释：文件头会说明「曾有一套卡片、没有 toast.custom」
@@ -296,5 +301,18 @@ describe('通知：只保留一套渲染', () => {
 
   it('ToastCard 组件已删除', () => {
     expect(() => read('src/components/ui/toast-card.tsx')).toThrow()
+  })
+
+  it('连接状态只有一个视觉出口：Sonner', () => {
+    /*
+     * 状态胶囊已删除（组件、挂载、专属测试一并移除）。连接事件由
+     * ConnectionNoticeBridge 写入 notificationStore，SonnerToaster 渲染，
+     * 这是唯一通路；layout 里不该再出现第二个状态展示宿主。
+     */
+    expect(layout).toContain('<ConnectionNoticeBridge')
+    expect(layout).toContain('<SonnerToaster')
+    expect(layout).not.toMatch(/StatusCapsule/)
+    expect(() => read('src/components/ui/status-capsule.tsx')).toThrow()
+    expect(() => read('tests/status-capsule.test.tsx')).toThrow()
   })
 })

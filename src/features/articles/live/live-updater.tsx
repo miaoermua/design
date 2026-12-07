@@ -139,7 +139,7 @@ export function LiveArticleUpdater({ identity, enabled }: LiveArticleUpdaterProp
       },
 
       onError() {
-        // 文案由状态胶囊统一表达，不再弹第二条重复提示
+        // 连接/内容层状态由 statusStore 统一记录，不再弹第二条重复提示
         statusStore.reportApiFailure()
       },
     })

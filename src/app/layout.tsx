@@ -13,7 +13,6 @@ import { SocialIconStylesheets } from '@/components/layout/social-icon-styleshee
 import { ImageViewer } from '@/components/markdown/image-preview'
 import { RealtimeRuntime } from '@/components/realtime/realtime-runtime'
 import { DevtoolNotice } from '@/components/ui/devtool-notice'
-import { StatusCapsule } from '@/components/ui/status-capsule'
 import { SonnerToaster } from '@/components/ui/sonner-toaster'
 import { SystemNotificationBridge } from '@/components/ui/system-notification-bridge'
 import { ConnectionNoticeBridge } from '@/components/ui/connection-notice-bridge'
@@ -130,7 +129,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <SiteFooter identity={identity} />
 
             {/*
-              通知与状态必须挂在 **`.site-shell` 内部**，不能放在它外面。
+              通知必须挂在 **`.site-shell` 内部**，不能放在它外面。
 
               原因：`.site-shell` 有 `z-index: 1` + `position: relative`，
               自己形成了一个层叠上下文。页面里的模态（搜索面板 50、订阅对话框 90）
@@ -139,14 +138,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               于是通知会盖住**所有**模态——包括对话框，这正是要避免的。
 
               放进同一个上下文后，比较就回到同一把尺子上：
-                通知/胶囊 40  <  搜索面板 50  <  图片预览 80  <  对话框 90
+                通知 40  <  搜索面板 50  <  图片预览 80  <  对话框 90
               模态一打开，通知自然退到遮罩之下（仍在 DOM 里，关掉后继续可见）。
               fixed 定位不参与 flex 布局，塞进 `.site-shell` 不会影响页面结构。
-            */}
-            <div className="pointer-events-none fixed right-4 bottom-4 z-[var(--z-toast)] flex flex-col items-end sm:right-6 sm:bottom-6">
-              <StatusCapsule locale={locale} />
-            </div>
 
+              连接状态只有这一个视觉出口：Sonner 通知。曾经右下角还挂着一颗
+              状态胶囊与通知同屏重复，已删除；状态变化的唯一通路是
+              ConnectionNoticeBridge → notificationStore → SonnerToaster。
+            */}
             <SonnerToaster locale={locale} />
           </div>
 
@@ -159,7 +158,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {/* 页面切到后台时把新通知镜像到系统通知；未开启或未授权时什么都不做 */}
           <SystemNotificationBridge />
 
-          {/* 连接断开 / 恢复的重要事件走一次 Sonner 通知；持续展示仍由 StatusCapsule 承担 */}
+          {/* 连接断开 / 恢复的重要事件走一次 Sonner 通知；这是连接状态的唯一视觉出口 */}
           <ConnectionNoticeBridge locale={locale} />
 
           {/* 仅在 Theme Snippet 显式开启时挂载；默认不输出任何客户端 JS */}

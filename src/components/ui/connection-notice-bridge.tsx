@@ -6,8 +6,9 @@
  * 与 `SystemNotificationBridge` 同一模式的薄壳：队列语义全部在
  * notificationStore（边沿判定在 `lib/notifications/connection-bridge.ts`），
  * 这里只提供 statusStore 的订阅对与按 locale 取好的文案。
- * 文案与状态胶囊共用同一批 `status.*` 字典键 —— 同一状态两种呈现，
- * 不说两套话；语言切换时桥随 effect 重建，相位按当前快照重判，不会补发。
+ * 状态胶囊已删除，这是连接状态唯一的视觉出口；文案按 kind 从 `status.*`
+ * 字典取（api 失败也经此桥发一条内容层 warning，恢复时静默归位）。
+ * 语言切换时桥随 effect 重建，相位按当前快照重判，不会补发。
  */
 
 import { useEffect } from 'react'
@@ -30,6 +31,7 @@ export function ConnectionNoticeBridge({ locale = DEFAULT_LOCALE }: ConnectionNo
       copy: {
         offline: { level: 'error', title: t(locale, 'status.offline') },
         realtime: { level: 'warning', title: t(locale, 'status.realtime') },
+        api: { level: 'warning', title: t(locale, 'status.api') },
         recovered: { level: 'success', title: t(locale, 'status.recovered') },
       },
     })
