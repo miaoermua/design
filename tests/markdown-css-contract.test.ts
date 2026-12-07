@@ -203,6 +203,32 @@ describe('Markdown 真实 DOM 与 CSS 选择器契约', () => {
     expect(neutral, '中性提示的标题必须用正文墨色').toContain('--notice-ink: var(--text-primary)')
   })
 
+  it('表格对齐：单元格不写 text-align，对齐交给 align 属性', async () => {
+    const prose = cssText.get('prose.css') as string
+    const cells = declarationsFor(prose, '.prose :is(th, td)')
+
+    expect(cells, '找不到 .prose :is(th, td) 声明块').not.toBeNull()
+    // 作者样式里的 text-align 会压过浏览器对 align 属性的默认样式，
+    // 把 GFM 的居中 / 右对齐整列压平成左对齐。
+    expect(cells, 'th / td 不得声明 text-align，否则会压平 align 属性').not.toContain(
+      'text-align',
+    )
+
+    // 数字列的对齐增强：只按 align 属性挂 tabular-nums，不按内容猜列
+    const numeric = declarationsFor(prose, ".prose :is(td, th):is([align='right'], [align='center'])")
+    expect(numeric, '数字列的对齐增强选择器缺失').not.toBeNull()
+    expect(numeric, '对齐列应使用 tabular-nums').toContain('tabular-nums')
+
+    // 渲染链路：对齐语法真实产出 align 属性（sanitize 白名单放行），
+    // 未写对齐的列不产出属性——浏览器默认即左对齐。
+    const { html } = await renderMarkdown('| 左 | 中 | 右 |\n| :--- | :---: | ---: |\n| a | b | c |')
+    expect(html).toContain('<th align="left">')
+    expect(html).toContain('<th align="center">')
+    expect(html).toContain('<th align="right">')
+    expect(html).toContain('<td align="center">b</td>')
+    expect(html).toContain('<td align="right">c</td>')
+  })
+
   it('反向：样式表里的 md-* 类都有生产者（修饰类按前缀判定）', () => {
     const mdClasses = [...styledClasses].filter((name) => name.startsWith('md-'))
     const orphans = mdClasses.filter((name) => {
