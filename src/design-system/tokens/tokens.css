@@ -302,6 +302,13 @@
   --edge-strong: var(--color-line-strong);
   --edge-frost: color-mix(in srgb, var(--color-frost) 72%, var(--color-ink) 8%);
 
+  /* 线条层级：同一条 1px 线在页面里承担三种语义，颜色必须分档，否则每道分隔
+     都在争夺同一种注意力（页脚因此和普通 section 分不开）。取值与 --edge 系
+     当前对齐，分层是为了让「哪一级该更深」成为一处可改的决定，而不是散落各处
+     各自挑颜色。第三级（弱辅助线）等减线改动时再加，先不造无人消费的 Token。 */
+  --rule-strong: var(--edge-strong); /* L1 结构边界：主体内容结束（页脚顶线） */
+  --rule-default: var(--edge); /* L2 内容分组：区块之间、表格行 */
+
   /* 强调 */
   --accent: var(--color-accent);
   --accent-soft: var(--color-accent-soft);

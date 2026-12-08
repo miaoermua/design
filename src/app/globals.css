@@ -215,7 +215,7 @@
   top: calc(-1 * var(--border-rule));
   height: var(--border-rule);
   border-top: inherit;
-  border-top-color: var(--rounded-rule-color, var(--edge));
+  border-top-color: var(--rounded-rule-color, var(--rule-default));
   border-radius: var(--radius-full);
   pointer-events: none;
 }
@@ -1614,6 +1614,19 @@ details[open] > .toc-summary .toc-chevron {
 /* ── Footer 布局：分类导航在上，信息区在左、设置区在右 ────────────
    `.site-footer__nav` 使用 Shiro 的「分类名 › 链接组」结构；
    `.site-footer__inner` 仍是两个平级区域：信息 / 语言与主题。 */
+
+/* 页脚 = L1 结构边界：主体内容在这里结束，而不是"又一个 section 开始了"。
+   不铺底色（接续暖纸），靠三件事同时作用把它和普通区块分开：
+     1) 线权重更高：--rule-strong，普通区块用 --rule-default；
+     2) 上方留白更大：区块线之上是 --spacing-section（80px），这里再加一段
+        32px，使顶线到导航内容约 56px，形成"收束"而不是"继续"；
+     3) 内容分层：导航 / 版权 / 出处三组，元信息本身已弱化。
+   顶线由 `rounded-rule-top` 的 ::before 绘制，颜色走它的 `--rounded-rule-color`
+   钩子——直接改 border-top-color 不会影响那条线。 */
+.site-footer {
+  --rounded-rule-color: var(--rule-strong);
+  padding-block-start: 2rem;
+}
 
 .site-footer__nav {
   padding-block: var(--spacing-stack) calc(var(--spacing-stack) * 0.75);
