@@ -5,6 +5,7 @@ import { Container } from '@/components/ui/container'
 import { CoverImage } from '@/components/ui/cover-image'
 import { Prose } from '@/components/ui/prose'
 import { AiDisclosure } from '@/components/reading/ai-disclosure'
+import { ArticleCopyright } from '@/components/reading/article-copyright'
 import { ArticleInfo } from '@/components/reading/article-info'
 import { ReadingAside, ReadingInline } from '@/components/reading/reading-tools'
 import { StaleBanner } from '@/components/reading/stale-banner'
@@ -348,11 +349,13 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 modifiedAt={article.modifiedAt}
                 timeZone={timeZone}
                 locale={locale}
-                showLicense={article.copyright}
               />
 
               {/* AI 参与声明紧贴文章信息，作为同一信息区块的一部分 */}
               <AiDisclosure disclosure={article.aiDisclosure} locale={locale} />
+
+              {/* 版权区块独立成段（Shiro 的 PostCopyright 同构）：分隔线之上是事实，之下是条款 */}
+              <ArticleCopyright locale={locale} showLicense={article.copyright} />
 
               <div className="rounded-rule-top mt-10 flex items-center justify-between border-t border-dashed border-[var(--edge)] pt-6">
                 <Link href="/posts" className="link-quiet text-small text-[var(--text-secondary)]">

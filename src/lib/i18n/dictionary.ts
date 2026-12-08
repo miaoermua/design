@@ -145,7 +145,9 @@ const zhCN = {
   'article.info.commercial':
     '商业转载请联系站长获得授权，非商业转载请注明本文出处及文章链接，您可以自由地在任何媒体以任何形式复制和分发作品，也可以修改和创作，但是分发衍生作品时必须采用相同的许可协议。',
   'article.info.licensePrefix': '本文采用',
-  'article.info.licenseName': 'CC BY-NC-SA 4.0 - 非商业性使用 - 相同方式共享 4.0 国际',
+  'article.info.licenseName': 'CC BY-NC-SA 4.0',
+  'article.info.licenseFull': '知识共享署名-非商业性使用-相同方式共享 4.0 国际许可协议',
+  'article.info.ccIcon': '本文采用 CC BY-NC-SA 4.0 协议许可',
   'article.info.licenseSuffix': '进行许可。',
   'article.aiGen.label': 'AI 参与声明',
   'article.aiGen.handcrafted': '纯人工创作',
@@ -683,8 +685,10 @@ const en: Record<MessageKey, string> = {
   'article.info.commercial':
     'For commercial reprints, please contact the site owner for permission. For non-commercial reprints, please credit this article and link back to it. You are free to copy and redistribute the work in any medium or format, and to remix, transform, and build upon it, provided derivative works are distributed under the same license.',
   'article.info.licensePrefix': 'This work is licensed under the',
-  'article.info.licenseName':
-    'CC BY-NC-SA 4.0 — Attribution-NonCommercial-ShareAlike 4.0 International',
+  'article.info.licenseName': 'CC BY-NC-SA 4.0',
+  'article.info.licenseFull':
+    'Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International',
+  'article.info.ccIcon': 'Licensed under CC BY-NC-SA 4.0',
   'article.info.licenseSuffix': 'license.',
   'article.aiGen.label': 'AI involvement',
   'article.aiGen.handcrafted': 'No AI, handcrafted',
