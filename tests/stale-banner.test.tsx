@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { StaleBanner } from '@/components/reading/stale-banner'
@@ -11,6 +13,9 @@ import { StaleBanner } from '@/components/reading/stale-banner'
  * 的 `isOlderThanDays` 里已覆盖；这里钉住**组件层**的三件事：
  * 阈值附近的渲染与否、modifiedAt 缺失时回退到 publishedAt、
  * 横幅复用现有的 `.md-banner md-banner--warning` 样式与 i18n 文案。
+ *
+ * 字号是本站 UI 的一档（与 AI 摘要正文对齐），不跟随 0.7 D3 给「作者正文里的
+ * ::: banner」定的 `--text-body`——那是另一条语义，最后一条用例钉住这个分工。
  */
 
 const TIMEZONE = 'Asia/Shanghai'
@@ -101,5 +106,36 @@ describe('StaleBanner：过时提示横幅', () => {
     const view = mount({ publishedAt: VERY_STALE, modifiedAt: null })
     const banner = view.container.querySelector('aside[role="note"]')
     expect(banner).not.toBeNull()
+  })
+
+  it('正文字号与 AI 摘要正文对齐（1rem / lh 1.7），不跟作者正文的 --text-body', () => {
+    // 组件挂 .stale-banner 作用域类：提示形态仍借 .md-banner，字号另有一档。
+    const view = mount({ publishedAt: VERY_STALE, modifiedAt: null })
+    const banner = view.container.querySelector('aside[role="note"]')
+    expect(banner?.getAttribute('class')).toContain('stale-banner')
+
+    const css = readFileSync(join(process.cwd(), 'src/components/reading/stale-banner.css'), 'utf8')
+    const rule = /\.stale-banner \.md-banner__body\s*\{([^}]*)\}/.exec(css)?.[1] ?? ''
+    expect(rule, '找不到 .stale-banner .md-banner__body 规则').not.toBe('')
+    expect(rule).toContain('font-size: 1rem')
+    expect(rule).toContain('line-height: 1.7')
+
+    // 与 AI 摘要正文（.ai-summary__text）同一档：1rem / 1.7
+    const reading = readFileSync(
+      join(process.cwd(), 'src/design-system/styles/reading.css'),
+      'utf8',
+    )
+    const summary = /\.ai-summary__text\s*\{([^}]*)\}/.exec(reading)?.[1] ?? ''
+    expect(summary, '找不到 .ai-summary__text 规则').not.toBe('')
+    expect(summary).toContain('font-size: 1rem')
+    expect(summary).toContain('line-height: 1.7')
+
+    // 作者正文里的 ::: banner 仍守 0.7 D3 的 --text-body，不被这条作用域规则改动
+    const containers = readFileSync(
+      join(process.cwd(), 'src/design-system/styles/containers.css'),
+      'utf8',
+    )
+    const bannerBody = /\.md-banner__body\s*\{([^}]*)\}/.exec(containers)?.[1] ?? ''
+    expect(bannerBody).toContain('font-size: var(--text-body)')
   })
 })

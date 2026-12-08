@@ -20,7 +20,8 @@ interface StaleBannerProps {
  *
  * 当 `modifiedAt || publishedAt` 距今超过 `thresholdDays`（默认 60）天时渲染。
  * 复用现有的 `.md-banner md-banner--warning` 样式（`containers.css`），
- * 无需额外 CSS。文案走 i18n，含相对时间占位符。
+ * 另挂 `.stale-banner` 作用域类：正文字号与 AI 摘要正文对齐（1rem / lh 1.7）。
+ * 文案走 i18n，含相对时间占位符。
  *
  * 位置：标题区之后、正文（Prose）之前。
  */
@@ -38,7 +39,7 @@ export function StaleBanner({
 
   return (
     <aside
-      className="md-banner md-banner--warning"
+      className="stale-banner md-banner md-banner--warning"
       role="note"
       aria-label={t(locale, 'article.aiGen.staleTitle')}
     >

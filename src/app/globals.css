@@ -28,6 +28,7 @@
 @import '../features/diaries/diary-card.css';
 @import '../features/friends/friend-postcard.css';
 @import '../features/friends/friend-application.css';
+@import '../components/reading/stale-banner.css';
 
 /*
  * 基础层：纸面、环境光、焦点、选择色。
