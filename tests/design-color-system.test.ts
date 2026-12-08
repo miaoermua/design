@@ -586,3 +586,85 @@ describe('正文链接下划线的可辨识度', () => {
     expect(linkCss).toMatch(/\.prose a\s*\{[^}]*text-decoration:\s*underline/)
   })
 })
+
+/** 静置下划线颜色声明（模块级供多个 describe 复用） */
+const DECORATION_RE = /text-decoration-color:\s*var\((--[a-z0-9-]+)\)/
+
+/**
+ * 链接 hover 生长动效（0.7 定案 docs/MARKDOWN-STYLE.md §13.1，采纳自 Shiro）
+ *
+ * hover 的「加粗」是一条主题色长条从左向右生长（background-size 0→100%），
+ * 长条按仓库的 R 角约定画成胶囊：radial-gradient 两端各留 ~0.8% 淡出当圆角端，
+ * 垂直半径写死 100px 保证 2px 直条上下是硬边。断言钉住：主题色 Token、
+ * R 角胶囊形态、reduced-motion 降级、静置下划线不被生长条替代。
+ */
+describe('链接 hover 生长动效（Shiro 式 R 角长条）', () => {
+  const linkCss = stripCssComments(readFileSync(`${SRC}/design-system/styles/prose.css`, 'utf8'))
+
+  const ruleBody = (selector: string): string => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const re = new RegExp(escaped + '\\s*\\{([^}]*)\\}')
+    return re.exec(linkCss)?.[1] ?? ''
+  }
+
+  /** .prose a 有两个规则块（基础排版 + 生长条），按需取含指定属性的块 */
+  const growBody = (): string => {
+    const re = /\.prose a\s*\{([^}]*)\}/g
+    for (const [, body] of linkCss.matchAll(re)) {
+      if (body.includes('background-image')) return body
+    }
+    return ''
+  }
+
+  it('生长条用径向渐变画胶囊（R 角长条），端点有淡出圆角', () => {
+    const body = growBody()
+    // 形态：radial-gradient（垂直半径写死、色核接近满值再透明）
+    expect(body).toMatch(
+      /radial-gradient\(\s*50%\s+\d+px\s+at\s+50%\s+50%,\s*var\(--[a-z0-9-]+\)\s+99\.\d+%,\s*transparent\s*\)/,
+    )
+  })
+
+  it('生长条与静置下划线同源对比度（用主题色 Token 而非写死色值）', () => {
+    const bar = /radial-gradient\([^)]*?var\((--[a-z0-9-]+)\)/.exec(growBody())?.[1]
+    expect(bar, '生长条应使用主题色 Token').toBeDefined()
+    // 生长条比静置下划线深一档（hover 反馈「更饱和 + 更粗」）
+    const line = DECORATION_RE.exec(ruleBody('.prose a'))?.[1]
+    expect(line, '静置下划线 Token 缺失').toBeDefined()
+    expect(bar).not.toBe(line)
+  })
+
+  it('生长条从左缘起笔（background-position 水平为 0）且初始不可见', () => {
+    const body = growBody()
+    expect(body).toMatch(/background-size:\s*0%\s+\d+px/)
+    expect(body).toMatch(/background-position:\s*0\s/)
+    expect(body).toMatch(/background-repeat:\s*no-repeat/)
+  })
+
+  it('生长条对齐 text-underline-offset，与静置下划线重叠成一条', () => {
+    const body = growBody()
+    // 两个坐标系不同不能直接相减：text-underline-offset 从基线起算，
+    // background-position 从行盒顶部起算（1.1em 盒顶 ≈ 0.22em 基线下，
+    // 对应正文行高的半行距），这个换算随行高变化，靠视觉验收盯住。
+    // 这里只钉住：两者都以 em 声明、长条垂直位置落在行盒下半部（> 0.5em）。
+    const offset = /text-underline-offset:\s*([\d.]+)em/.exec(ruleBody('.prose a'))?.[1]
+    const positionY = /background-position:\s*0\s+([\d.]+)em/.exec(body)?.[1]
+    expect(offset).toBeDefined()
+    expect(parseFloat(positionY!)).toBeGreaterThan(0.5)
+  })
+
+  it('transition 只驱动 background-size 与 text-decoration-color', () => {
+    const body = growBody()
+    expect(body).toMatch(/background-size var\(--duration-/)
+    expect(body).toMatch(/text-decoration-color var\(--duration-/)
+    // 生长动画必须有缓动，不是 linear 生硬填充
+    expect(body).toMatch(/var\(--ease-/)
+  })
+
+  it('reduced-motion 下生长退化为瞬时出现（= 直接变粗），无需单独规则', () => {
+    // 全局降级规则仍存在且覆盖 .prose 内所有过渡
+    const reduce = linkCss.slice(linkCss.indexOf('prefers-reduced-motion'))
+    expect(reduce).toMatch(/\.prose \*\s*\{[^}]*transition-duration:\s*0ms/)
+    // 降级后 hover 态仍保留 text-decoration-color 变化（反馈不只剩形状）
+    expect(ruleBody('.prose a:hover')).toMatch(/text-decoration-color:\s*var\(/)
+  })
+})

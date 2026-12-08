@@ -134,14 +134,29 @@
 }
 
 /*
- * hover 生长动效（采纳自 Shiro，0.7 定案 docs/MARKDOWN-STYLE.md §6.1）：
- * 「加粗」不再用 thickness 1px→2px 的跳变，而是用一条背景线从左向右生长
+ * hover 生长动效（采纳自 Shiro，0.7 定案 docs/MARKDOWN-STYLE.md §6.1 / §13.1）：
+ * 「加粗」不再用 thickness 1px→2px 的跳变，而是用一条主题色长条从左向右生长
  * （background-size 0→100%），静置下划线保持不动。只采纳动效，不采纳 Shiro 的
  * 静置淡线方案——本项目的下划线是唯一识别线索（§14.3 的 ≥3:1 约束）。
  * background-position 需与 text-underline-offset 对齐，生长线与下划线重叠成一条。
+ *
+ * 「R 角长条」：background-image 画不出 border-radius，改用径向渐变画胶囊——
+ * 垂直半径写死 100px（远大于 1px 的半行高），长条上下缘都落在色核内，
+ * 保证 2px 直条上下是硬边；水平半径随 background-size 缩放，色核到 99.2%，
+ * 两端只在最后 0.8%（约 1px）内淡出，等于天然圆角端。长条从左缘起笔
+ * （background-position-x: 0），与生长方向一致；伪元素方案在多行链接上
+ * 只会画第一行，这里背景层天然逐行平铺，换行链接不受影响。
+ *
+ * reduced-motion 降级由下方 `.prose *` 的全局 transition-duration: 0ms 承担：
+ * 生长退化为瞬时出现（= 直接变粗），无需单独规则；forced-colors 下背景图
+ * 被系统替换，静置下划线仍在（见 forced-colors.css 的 .prose a）。
  */
 .prose a {
-  background-image: linear-gradient(var(--accent), var(--accent));
+  background-image: radial-gradient(
+    50% 100px at 50% 50%,
+    var(--accent-strong) 99.2%,
+    transparent
+  );
   background-repeat: no-repeat;
   background-size: 0% 2px;
   background-position: 0 1.1em;
