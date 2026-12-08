@@ -271,7 +271,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | `--text-small`                                    | 摘要、按钮、表单、筛选胶囊                                               |
 | `--text-caption`                                  | 图注、表头、页脚第二行                                                   |
 | `--text-meta`                                     | 日期、阅读数、kicker、页脚信息                                           |
-| `--text-code`                                     | 行内代码与代码块                                                         |
+| `--text-code`                                     | 行内代码、kbd、代码块（正文 / 行号 / 文件名 / 语言标识）                 |
 | `--text-backdrop`                                 | `PageHeader` / `IndexPageHeader` 的 h1 叠字水印（`.backdrop-title`）     |
 | `--text-watermark`                                | `.section-label` 区块标签、`comments__title` 评论标题的叠字水印          |
 
@@ -283,17 +283,17 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | ---------------------- | --------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------ |
 | `--font-serif`（身份名） | `Noto Serif SC` | `Source Han Serif SC` → `Songti SC`（macOS）→ `SimSun`（Windows）         | `Georgia` → `Times New Roman`                                      | `serif`      |
 | `--font-sans`（正文与标题）  | `Noto Sans SC`  | `PingFang SC`（macOS）→ `Hiragino Sans GB` → `Microsoft YaHei`（Windows） | `ui-sans-serif`、`-apple-system`、`Segoe UI`                       | `sans-serif` |
-| `--font-code`（围栏代码块） | `JetBrains Mono` | `Noto Sans SC`（代码里的中文注释/字符串，与正文同一套自托管字体）        | `ui-monospace`、`SFMono-Regular`、`SF Mono`、`Menlo`、`Consolas`   | `monospace`  |
-| `--font-mono`（其余等宽）  | `ui-monospace`  | —                                                                         | `SFMono-Regular`、`JetBrains Mono`、`SF Mono`、`Menlo`、`Consolas` | `monospace`  |
+| `--font-code`（代码内容族） | `JetBrains Mono` | `Noto Sans SC`（代码里的中文注释/字符串，与正文同一套自托管字体）        | `ui-monospace`、`SFMono-Regular`、`SF Mono`、`Menlo`、`Consolas`   | `monospace`  |
+| `--font-mono`（装饰等宽族）  | `ui-monospace`  | —                                                                         | `SFMono-Regular`、`SF Mono`、`Menlo`、`Consolas`                   | `monospace`  |
 
 **字体来源与策略**（自托管，Phase 4A 起）：
 
 - 中文正文/UI/标题用 **Noto Sans SC**（可变 100–900），首屏身份名与引用用 **Noto Serif SC**（可变 200–900）。二者均为 **SIL Open Font License 1.1**。
 - 字体文件来自 Google Fonts 官方 CSS 接口分发的 WOFF2 切片，抓取后随仓库托管；**运行期不产生第三方字体请求**。
 - 使用官方 **101 片 `unicode-range` 子集**，`unicode-range` 原样保留、不手工改写。
-- `--font-mono` 不参与中文本地化，等宽仍是系统栈。
-- **围栏代码块用 `--font-code`**：自托管 **JetBrains Mono**（可变 100–800，仅 latin + latin-ext 两个官方切片，约 55 KB），CJK 回退到 `Noto Sans SC`——等宽栈里没有中文字形，代码里的中文若只靠 `monospace` 会掉到系统字体，与周围等宽英文不是同一套字形。`@font-face` 声明在**手工维护**的 `code-fonts.css`（不参与 `fonts.css` 的生成流程，原因见该文件头注释）。
-- `--font-code` 与 `--font-mono` 的分工、当前覆盖范围与**尚未迁移**的场景见 §14.13。
+- `--font-mono` 不参与中文本地化，等宽仍是系统栈。**`--font-mono` 里没有 `'JetBrains Mono'`**：该名字曾出现在栈里，但它是自托管注册的族名，导致「装饰场景的拉丁字符实际命中自托管字体、文档却声称系统栈」的静默漂移——已删名，两栈自此同名不同族、从栈名即可读出分工（0.7 定案，见 `docs/MARKDOWN-STYLE.md` §2）。
+- **一切承载代码 / 键位内容的等宽走 `--font-code`**：自托管 **JetBrains Mono**（可变 100–800，仅 latin + latin-ext 两个官方切片，约 55 KB），CJK 回退到 `Noto Sans SC`——等宽栈里没有中文字形，代码里的中文若只靠 `monospace` 会掉到系统字体，与周围等宽英文不是同一套字形。服务对象：围栏代码块四处（正文 / 行号 / 文件名 / 语言标识）与**行内 `code`、`kbd`、`.katex-error`**。`@font-face` 声明在**手工维护**的 `code-fonts.css`（不参与 `fonts.css` 的生成流程，原因见该文件头注释）。
+- `--font-code` 与 `--font-mono` 的分工与覆盖范围见 §14.13。
 - 职责分离：**`fonts.css` / `code-fonts.css` 只声明 `@font-face`**，**`tokens.css` 只定义语义字体栈**。
 
 规则：
@@ -576,19 +576,23 @@ Frost 的去向：`--color-frost` 不再以 RGB 三元组形式服务玻璃 tint
 
 ## 10. Markdown 视觉
 
-- 正文 `.prose`：`--font-sans` + `--text-body`（17px）/ 1.82 + `letter-spacing: 0.004em`（`prose.css:8-16`）。
-- 标题：`.prose :is(h1,h2,h3,h4)` 用 `--font-serif` + 600 + `letter-spacing: -0.01em`；`h2` = `--text-h2` + 上方 1.82em（≤640px 为 1.45em）与虚线分隔，`h3` = `--text-h3` + 上方 1.78em，`h1` = `--text-title` + 2.6em。间距实值见 §5 的 `.prose` 垂直节奏。
-- 链接：**颜色继承正文**，靠下划线识别 —— `text-decoration-color: --accent-soft`、1px、offset 0.22em；hover 升到 `--accent` + 2px（`prose.css:74-88`）。`--accent-strong` 不是链接的默认色。
-- 引用：`border-left: 2px solid var(--color-accent-soft)` + `--text-secondary` + `--font-serif` + `font-style: normal`（中文斜体难读）+ `1.04em` / lh 1.85（`prose.css:158-167`）。
-- 列表：`ul` 用 4px 圆点 `::before`，色为 `--color-accent-soft`（`prose.css:124-133`）；`ol > li::marker` 用 `--text-tertiary` + mono + 0.85em。
-- 行内代码：`.prose code` = `--font-mono` + `0.875em`（相对正文，不是 `--text-code`）+ `--code-surface` 底 + `--radius-sm` + `overflow-wrap: anywhere`。**尚未迁移到 `--font-code`**，见 §14.13。
-- 围栏代码块：**是一个独立组件，不再由 `prose.css` 画外壳**。服务端一次产出 `.code-block`（标题栏 + 行号槽 + 滚动区 + 原样 Shiki `<pre>`），外观全在 `code-block.css`；`prose.css` 只保留「作者手写裸 `<pre>`」的兜底（`.prose > pre` / 非 `__content` 下的 `pre`），且显式排除卡片内部，避免同一属性两处定义。行高、字号、内边距、`white-space` 的取舍与三条硬约束写在 `code-block.css` 顶部注释里。**代码正文 / 行号槽 / 文件名 / 语言标识统一用 `--font-code`**（自托管 JetBrains Mono），覆盖范围见 §14.13。
-- 裸 `<pre>` 兜底：用 `--edge` 描边、`--radius-md`、`--code-surface` 底、`--text-code` / `--text-code--line-height`、`tab-size: 2`（`prose.css:205-216`），着色交给 Shiki。
-- 表格：`th` 用 `--text-caption` + 600 + `letter-spacing: 0.04em` + `text-transform: uppercase`（`prose.css:254-262`），行分隔 `--edge`；窄屏横向滚动。
-- 图片：`.prose figure` **只有 `margin: 2em 0`，没有边框**（`prose.css:280-282`）；`figcaption` 居中 + `--text-caption` + `--text-secondary`（`prose.css:284-290`）。Gallery/Carousel 沿用 `media.css`，只换 Token。
-- KaTeX：`.prose .katex` 放大到 `1.04em`，`.katex-display` 用 `overflow-x: auto` 允许独立公式横向滚动（`prose.css:293-302`）。
-- Mermaid：未渲染态是 `--edge-strong` **虚线**占位框 + `--surface-raised` 底（`prose.css:304-316`）；渲染成功后改为实线 `--edge`（`prose.css:317-320`）。图表取色由 `mermaid-hydrator.tsx` 把 Token 解析成 sRGB（`theme: 'base'`，`mermaid-hydrator.tsx:103`）。
-- 脚注、@提及、提示块：`footnotes.css` / `mentions.css` / `containers.css`。这三层里有直接消费第 1 层调色板的写法（`--color-accent-soft`、`--color-accent-wash`、`--color-danger` 等），与 §2 的"组件只消费第 2 层"并不完全一致，见 §14.3。
+> 本节与 `prose.css` / `containers.css` 现行实现同步（2026-12-08，随 0.7 Markdown 样式规范落地）；Markdown 域的完整规范与定案记录见 `docs/MARKDOWN-STYLE.md`，Token 值以 `tokens.css` 为准。
+
+- 正文 `.prose`：`--font-sans` + `--text-body`（17px）/ lh 1.75（`--text-body--line-height`）+ `letter-spacing: var(--tracking-normal)`（= 0）；全断点统一，窄屏不压字号。
+- 标题：`.prose :is(h1–h6)` 一律 `--font-sans` + 600 + `--text-heading` + `text-wrap: balance`，衬线只出现在 `.prose blockquote`。`h1` = `--text-title`、`h2` = `--text-h2`（上方 `--prose-gap-section`；上方装饰虚线已删，分节交给留白与字号）、`h3` = `--text-h3` + 自身伴生行高 `--text-h3--line-height`（1.5）、`h4` = `1rem` / 600（与正文 17px/400 以字号 + 字重双维区分）；渲染器把 h5/h6 钳到 h4，CSS 对 h5/h6 兜底同 h4。标题锚点定位 `scroll-margin-top` 由导航 Token 派生：`calc(var(--nav-topbar-height) + var(--space-6))`。
+- 块级间距走 `.prose` 作用域的四档阶 `--prose-gap-tight`（0.5em）/ `--prose-gap`（1.35em）/ `--prose-gap-wide`（1.9em）/ `--prose-gap-section`（2.6em），首尾块贴边。已登记例外：`hr` 3em、h2 后首个内容块 1.12em、窄屏（`<40rem`）h2 上方 2.1em、`.footnotes` 上方 3.5em。
+- 链接：**颜色继承正文**，靠下划线识别 —— 静置 `text-decoration-color: --accent`、1px、offset 0.22em；hover 升 `--accent-strong`，加粗改为**背景线从左向右生长**（`background-size 0→100%`，纯 CSS），替代 thickness 跳变；`prefers-reduced-motion` 下降级为直接变粗。对比度论证与实测值见 §14.3。
+- 引用：左竖线 2px `--accent-soft` 归 `prose.css` 直接以 `border-left` 实现（已退出 `globals.css` 的 `rounded-rule-left` 体系，端点不做圆角）+ `--text-secondary` + `--font-serif` + `font-style: normal`（中文斜体难读）+ lh 1.75；正文字号不放大（1em），层级靠衬线、颜色与左线表达。
+- 列表：`ul` 用 4px 圆点 `::before`，色为 `--accent-soft`；`ol > li::marker` 用 `--text-secondary` + `--font-mono`（装饰族）+ 0.85em；`li` 的唯一子元素是单个段落时该 `p` 行内化（`display: inline`），不产生额外块距。
+- 行内代码与 kbd：统一 `--font-code`（自托管 JetBrains Mono，与围栏代码块同字形）+ `--text-code`（14px 固定值，不用 em 相对缩放）+ `--code-surface` 底 + `overflow-wrap: anywhere`；kbd 额外保留控件拟态描边（下边 2px）——kbd 是「按键」的拟物、code 是「内容」。
+- 围栏代码块：**是一个独立组件，不再由 `prose.css` 画外壳**。服务端一次产出 `.code-block`（标题栏 + 行号槽 + 滚动区 + 原样 Shiki `<pre>`），外观全在 `code-block.css`；`prose.css` 只保留「作者手写裸 `<pre>`」的兜底，且显式排除卡片内部与 `.mermaid-block`，避免同一属性两处定义。行高、字号、内边距、`white-space` 的取舍与三条硬约束写在 `code-block.css` 顶部注释里。**代码正文 / 行号槽 / 文件名 / 语言标识 / 行内 code / kbd 统一用 `--font-code`**（自托管 JetBrains Mono），覆盖范围见 §14.13。
+- 裸 `<pre>` 兜底：用 `--edge` 描边、`--radius-md`、`--code-surface` 底、`--text-code` / `--text-code--line-height`、`tab-size: 2`，着色交给 Shiki；兜底选择器同时排除 `.code-block__content` 与 `.mermaid-block` 内的 `pre`（Mermaid 未渲染态是「容器虚线框 + 可读源码」，不再框中框）。
+- 表格：`th` 用 `--text-caption` + 600 + `--tracking-wide` + `text-transform: uppercase` + `--text-secondary`，底线 `--edge-strong`；`td` 用 `--text-small` / lh 1.5，行分隔 `--edge`，末行无底线；tbody 偶数行极淡底纹（`--table-stripe-bg`，由 `tokens.css` 从 `--edge` 派生）。单元格**不声明 `text-align`**，对齐交给 GFM align 属性；宽表由 `.md-table` 外壳横向滚动。
+- 图片：`.prose figure` **只有上下间距（`--prose-gap-wide`），没有边框**；`figcaption` 居中 + `--text-caption` + `--text-secondary`。Gallery/Carousel 沿用 `media.css`，只换 Token。
+- KaTeX：`.prose .katex` = `calc(var(--text-body) * 1.04)`（校正系数相对正文根固定，进引用 / 提示块不再二次相乘）；`.math-block` 显式 `margin-block: var(--prose-gap-wide)`；`.katex-display` 用 `overflow-x: auto` 允许独立公式横向滚动。
+- Mermaid：未渲染态是 `--edge-strong` **虚线**占位框 + `--surface-raised` 底；渲染成功后改为实线 `--edge`。框归 `.mermaid-block`，框内源码的排版（字号 / 行高 / padding）由 `.mermaid-block pre` 一条规则给出。图表取色由 `mermaid-hydrator.tsx` 把 Token 解析成 sRGB（`theme: 'base'`）。
+- 提示块：Callout 与 Banner 的正文字号统一 `--text-body`——同一提示家族两种正文字号是缺陷；两者的差异只在形态（标题栏块 vs 圆点通栏），语气 → 颜色映射只在 `containers.css`。
+- 脚注、@提及：`footnotes.css` / `mentions.css`。这两层里有直接消费第 1 层调色板的写法，与 §2 的"组件只消费第 2 层"并不完全一致，见 §14.3。
 - **已失效的选择器（已删除）**：`.prose .spoiler` 与 `.prose .callout` 这两段规则不匹配任何真实产出（渲染器给出 `.md-spoiler` / `.md-callout` / `.md-banner`，见 `inline-marks.ts:72`、`containers.css:12-38`），Phase 4B 已把它们从 `prose.css` 移除，`tests/markdown-css-contract.test.ts` 会阻止它们回来。不要再以"兼容旧选择器"为理由恢复。
 
 ### 10.1 Markdown 样式职责（谁负责什么）
@@ -1008,13 +1012,13 @@ hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知
 
 **待定项**：五档配色的最终取值、暗色下的观感、数量为空时的排版，以及是否把尖角换成更钝的楔形，均未定。
 
-### 14.13 等宽字体覆盖范围（部分迁移）
+### 14.13 等宽字体覆盖范围（0.7 定案）
 
-> **状态：代码块已迁移（A），其余等宽场景仍是 C —— 尚未实施，不构成当前事实。**
+> **状态（A）**：两栈分工已定案并随 0.7 落地——承载代码 / 键位内容的等宽一律 `--font-code`（自托管 JetBrains Mono），装饰等宽一律 `--font-mono`（纯系统栈）。定案记录见 `docs/MARKDOWN-STYLE.md` §2。
 
-`--font-code`（自托管 JetBrains Mono）**只服务围栏代码块这一个组件**。原因是这张卡片里的四个部分——代码正文、行号槽、文件名、语言标识——必须同一套字形，混两套等宽会像两张纸拼的；因此 `code-block.css` 里这四处统一消费 `--font-code`。
+`--font-code` 与 `--font-mono` 的分工收口：**一切承载代码 / 键位内容的等宽走 `--font-code`**，因为代码块里的四个部分——代码正文、行号槽、文件名、语言标识——必须同一套字形，混两套等宽会像两张纸拼的；行内 `code` / `kbd` 同段出现时若与围栏块字形不同，是缺陷不是风格。
 
-**已迁移（A，有契约测试守护）**
+**消费 `--font-code`（A，有契约测试守护）**
 
 | 位置 | 选择器 |
 | ---- | ------ |
@@ -1022,13 +1026,14 @@ hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知
 | 行号槽 | `.code-block__gutter` |
 | 文件名 | `.code-block__filename` |
 | 语言标识 | `.code-block__lang` |
+| 行内代码 | `.prose code`（`prose.css`） |
+| 键盘键 | `.prose kbd`（`prose.css`） |
+| 公式渲染失败回退 | `.prose code.katex-error`（被 `.prose code` 命中，无需单独规则） |
 
-**尚未迁移（C，仍走 `--font-mono` 系统栈）** —— 这些位置**没有**改，等宽观感与迁移前完全一致：
+**消费 `--font-mono`（装饰等宽，A）** —— 只做「数字对齐 / 技术感」的装饰，回归纯系统栈（栈里没有 `'JetBrains Mono'` 名字，拉丁字符不再静默命中自托管字体）：
 
 | 位置 | 选择器 / 位置 |
 | ---- | ------------- |
-| 行内代码 | `.prose code`（`prose.css`） |
-| 键盘键 | `.prose kbd`（`prose.css`） |
 | 有序列表序号 | `.prose ol > li::marker`（`prose.css`） |
 | 标题悬停锚点 `#` | `.prose .heading-anchor`（`prose.css`） |
 | 相册计数器 | `.md-gallery__counter`（`media.css`） |
@@ -1037,13 +1042,9 @@ hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知
 | 首页 Hero 行内代码样式 | `components/home/hero.tsx` 的 `font-mono` |
 | layout 的一段 meta 文本 | `app/layout.tsx` 的 `font-mono` |
 
-**为什么先只改代码块**：真正承载代码内容的只有代码块（与行内代码）；其余是拿等宽当「技术感 / 数字对齐」的装饰用法——计数器用等宽确实利于数字对齐，但锚点、序号、kbd 并不严格需要。一次性全换会把影响面铺到正文各处小字，收益却集中在代码块。
-
 **栈序约束（实测，别改）**：`--font-code` 里 `'Noto Sans SC'` 必须排在 `ui-monospace` / `Menlo` 这些系统族**之前**。macOS 的 CoreText 在首字族缺字时直接做系统替换，不会继续往后找 CSS 列表——把它放最后时，代码里的中文实测落到系统回退（100px 下「中」宽 97.67px）而不是 Noto（100px）；挪到 `'JetBrains Mono'` 之后才真正命中 Noto。ASCII 侧不受影响：仍是 JetBrains Mono 的 0.6em（100px 下 60px，系统等宽为 60.22px）。
 
-**待定项**：
+**残余事项**：
 
-- 行内代码是否跟进（它同样承载代码内容，是最该迁移的下一处，但会改变正文里所有 `` `code` `` 的字形）。
-- 上表其余位置是否跟进，或反过来把 `--font-mono` 栈里从未托管的 `JetBrains Mono` 名字删掉——现在它与 `--font-code` 并存，容易让人以为系统栈也接上了自托管字体。
 - 西里尔 / 希腊 / 越南文未托管，落到系统等宽；代码里极罕见，但未实测。
 - 跨平台（Windows / Linux / Android）代码块的实际字形与连字观感：**NOT TESTED**。
