@@ -178,6 +178,12 @@ function createRenderer(state: RenderState): Renderer {
     const inner = this.parser.parseInline(token.tokens)
     const plain = stripHtml(inner)
     const id = claimId(state, slugify(plain))
+    // 标题钳位 / 锚点 / TOC 深度三位一体（0.7 定案 docs/MARKDOWN-STYLE.md §5 / §9）：
+    //   ① depth 钳到 ≤4 —— 超深标题不产出 h5/h6（正常内容里 h5/h6 不该存在，
+    //      CSS 侧对 h5/h6 兜底同 h4，只防作者手写 raw HTML 落 globals 基线）；
+    //   ② 所有产出的标题（含不进 TOC 的 h1 / h4+）都带锚点，可被链接跳转；
+    //   ③ TOC 只收 h2 / h3 —— h4 起有锚点但不进目录。
+    // 三者是同一个决定的三面，改其一必须三处同批（prose.css 标题规则、本函数、Toc 类型）。
     const depth = Math.min(4, Math.max(1, token.depth))
 
     state.headingIds.add(id)
