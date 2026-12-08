@@ -7,6 +7,7 @@ import { Prose } from '@/components/ui/prose'
 import { AiDisclosure } from '@/components/reading/ai-disclosure'
 import { ArticleInfo } from '@/components/reading/article-info'
 import { ReadingAside, ReadingInline } from '@/components/reading/reading-tools'
+import { StaleBanner } from '@/components/reading/stale-banner'
 import { requireFeature } from '@/core/registry/guard'
 import { getThemeConfig } from '@/core/config/theme'
 import { readArticleInsights } from '@/features/ai-insights'
@@ -272,6 +273,13 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 </p>
               ) : null}
             </header>
+
+            <StaleBanner
+              publishedAt={article.createdAt}
+              modifiedAt={article.modifiedAt}
+              timeZone={timeZone}
+              locale={locale}
+            />
 
             {summary ? (
               <AISummaryCard key={article.id} summary={summary} insights={insights} />

@@ -7,6 +7,7 @@ import { Prose } from '@/components/ui/prose'
 import { AiDisclosure } from '@/components/reading/ai-disclosure'
 import { ArticleInfo } from '@/components/reading/article-info'
 import { ReadingAside, ReadingInline } from '@/components/reading/reading-tools'
+import { StaleBanner } from '@/components/reading/stale-banner'
 import { ArticleRoomJoin } from '@/components/realtime/article-room-join'
 import { requireFeature } from '@/core/registry/guard'
 import { getThemeConfig } from '@/core/config/theme'
@@ -259,6 +260,13 @@ export default async function DiaryPage({ params, searchParams }: DiaryPageProps
               ) : null}
             </p>
           </header>
+
+          <StaleBanner
+            publishedAt={diary.publishedAt}
+            modifiedAt={diary.modifiedAt}
+            timeZone={timeZone}
+            locale={locale}
+          />
 
           {summary ? <AISummaryCard key={diary.id} summary={summary} insights={insights} /> : null}
 

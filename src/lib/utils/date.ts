@@ -2,6 +2,9 @@
  * 日期格式化（统一在站点时区，避免服务端/客户端时区不一致导致的 hydration 差异）
  */
 
+import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config'
+import { t, tf } from '@/lib/i18n/dictionary'
+
 export interface DateParts {
   year: string
   month: string
@@ -101,4 +104,70 @@ export function formatTime(iso: string, timeZone: string): string {
 export function formatMonthLabel(iso: string, timeZone: string): string {
   const { month } = getDateParts(iso, timeZone)
   return `${Number(month)} 月`
+}
+
+/**
+ * 计算两个 ISO 日期在站点时区下的**日历天数差**（不含端点的当天）。
+ *
+ * 例如：今天 2026-12-08，对比 2026-10-07 → 62 天（>60，过时）。
+ * 使用 UTC 日期的 `Date.UTC(year, month, day)` 归一化，避免 DST/时区导致的 ±1 天误差。
+ */
+export function daysBetween(a: string, b: string, timeZone: string): number {
+  const { year: ya, month: ma, day: da } = getDateParts(a, timeZone)
+  const { year: yb, month: mb, day: db } = getDateParts(b, timeZone)
+  const daUtc = Date.UTC(Number(ya), Number(ma) - 1, Number(da))
+  const dbUtc = Date.UTC(Number(yb), Number(mb) - 1, Number(db))
+  return Math.floor((dbUtc - daUtc) / 86_400_000)
+}
+
+/**
+ * 判断某个日期在站点时区下距今是否超过指定天数（默认 60 天）。
+ * 用于「文章过时提示」：`modifiedAt || createdAt` 与 `now` 比较。
+ */
+export function isOlderThanDays(
+  iso: string,
+  days: number,
+  timeZone: string,
+  now: Date = new Date(),
+): boolean {
+  const { year, month, day } = getDateParts(iso, timeZone)
+  const thenUtc = Date.UTC(Number(year), Number(month) - 1, Number(day))
+  const nowParts = getDateParts(now.toISOString(), timeZone)
+  const nowUtc = Date.UTC(Number(nowParts.year), Number(nowParts.month) - 1, Number(nowParts.day))
+  return Math.floor((nowUtc - thenUtc) / 86_400_000) > days
+}
+
+/**
+ * 相对时间文案，用于过时横幅的「上次修改于 {相对时间}」。
+ *
+ * 粒度：年 > 月 > 周 > 天，不精确到小时/分钟（过时场景不需要）。
+ * 文案走 i18n（`article.aiGen.stale*` 键），按界面语言输出。
+ */
+export function formatRelativeTime(
+  iso: string,
+  timeZone: string,
+  locale: Locale = DEFAULT_LOCALE,
+  now: Date = new Date(),
+): string {
+  const { year, month, day } = getDateParts(iso, timeZone)
+  const thenUtc = Date.UTC(Number(year), Number(month) - 1, Number(day))
+  const nowParts = getDateParts(now.toISOString(), timeZone)
+  const nowUtc = Date.UTC(Number(nowParts.year), Number(nowParts.month) - 1, Number(nowParts.day))
+  const diffDays = Math.floor((nowUtc - thenUtc) / 86_400_000)
+
+  if (diffDays < 0) return t(locale, 'article.aiGen.staleJustNow')
+  if (diffDays === 0) return t(locale, 'article.aiGen.staleToday')
+  if (diffDays === 1) return t(locale, 'article.aiGen.staleYesterday')
+
+  // 近似换算，过时提示不需要精确到日历月份
+  if (diffDays >= 365) {
+    return tf(locale, 'article.aiGen.staleYears', { count: Math.floor(diffDays / 365) })
+  }
+  if (diffDays >= 30) {
+    return tf(locale, 'article.aiGen.staleMonths', { count: Math.floor(diffDays / 30) })
+  }
+  if (diffDays >= 7) {
+    return tf(locale, 'article.aiGen.staleWeeks', { count: Math.floor(diffDays / 7) })
+  }
+  return tf(locale, 'article.aiGen.staleDays', { count: diffDays })
 }
