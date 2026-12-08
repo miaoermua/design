@@ -236,6 +236,7 @@
 | 提及   | 可选显示名 `[名]{GH@x}` | 未实现   | —                                                                     | —                                                                   | —                            | —                                                               | Kami 支持，本阶段明确不做                                                             |
 | 摘要   | 行内 Markdown 渲染      | 已实现   | —                                                                     | `renderInline`                                                      | 自主                         | 测试组覆盖                                                      | 独立同步引擎（marked 禁止在 async 实例上同步解析）；行内场景不输出图片与原始 HTML     |
 | 一致性 | CSS 类名契约            | 已实现   | —                                                                     | `tests/markdown-css-contract.test.ts`                               | 自主                         | 该测试通过                                                      | 渲染器不产出的类名若被 CSS 引用会测试失败，防止死选择器回归                           |
+| 样式   | 0.7 markdown 样式基础   | 已实现   | 字号定案（h4 1rem/600、行内 code/kbd 走 `--font-code`、禁 em 复利）、`--prose-gap-*` 四档间距阶、zebra、math-block、链接 hover 生长、日记通栏引用+首字下沉试点 | `src/design-system/styles/prose.css`、`tokens.css`                  | 参考（Shiro/Kami）+ 自主     | `tests/markdown-css-contract.test.ts`、`scripts/visual/markdown-07.mjs`、`diary-07.mjs` | 验收证据与 NOT TESTED 项见 `docs/audits/MARKDOWN-STYLE-0.7-IMPLEMENTATION-2026-12-08.md`（规范文档 `docs/MARKDOWN-STYLE.md` 仅存工作区，不提交） |
 
 ---
 
