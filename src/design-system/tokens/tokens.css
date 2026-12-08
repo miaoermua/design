@@ -79,6 +79,19 @@
     'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', Georgia, 'Times New Roman', serif;
   --font-mono:
     ui-monospace, SFMono-Regular, 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+  /* 代码专用栈：自托管 JetBrains Mono 打头（带连字，字形为代码优化），CJK 回退到
+     与正文同一套自托管 Noto Sans SC —— 等宽栈里没有中文字形，代码里的中文注释
+     若只靠 `monospace` 会掉到系统字体，与周围等宽英文不是同一套字形。
+     与 --font-mono 的分工：--font-code 只给「承载代码内容」的围栏代码块用；
+     其余等宽场景（行内 code、kbd、列表序号、锚点、计数器、错误详情）仍走
+     --font-mono 的系统栈，见 DESIGN-SYSTEM.md 的等宽覆盖范围一节。
+     **`'Noto Sans SC'` 必须排在 `ui-monospace` / `Menlo` 这些系统族之前**：
+     macOS 的 CoreText 会在第一个字族缺字时直接用系统替换字体补位，不会再往后
+     找 CSS 列表——把它放最后，中文实测落到系统回退（100px 下宽 97.67px），
+     而不是 Noto（100px）。这个顺序是实测出来的，不是排版偏好。 */
+  --font-code:
+    'JetBrains Mono', 'Noto Sans SC', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas,
+    monospace;
 
   /* ══ 3. 字号 ════════════════════════════════════════════════════ */
   /* 一条比例尺：12 · 13 · 14 · 17 · 18 · 20 · 24 · 28 · 30 · 32 · 36 · 40 · 56

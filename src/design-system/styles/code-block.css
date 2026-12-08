@@ -60,7 +60,7 @@
 .code-block__filename {
   min-width: 0;
   overflow: hidden;
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-size: var(--text-meta);
   line-height: 1.5;
   color: var(--text-strong);
@@ -75,7 +75,7 @@
 .code-block__lang {
   flex-shrink: 0;
   margin-inline-start: auto;
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-size: var(--text-caption);
   line-height: 1.5;
   letter-spacing: var(--tracking-wide);
@@ -202,7 +202,7 @@
   padding-block: var(--cb-pad-block);
   border-right: 1px solid var(--code-gutter-border);
   background-color: var(--code-gutter-bg);
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-size: var(--text-code);
   line-height: var(--text-code--line-height);
   color: var(--text-secondary);
@@ -222,13 +222,19 @@
 }
 
 /* ── Shiki 输出 ─────────────────────────────────────────────────
-   这里只改布局，不改着色：颜色仍由渲染期注入的 `--shiki-*` 决定。 */
+   这里只改布局，不改着色：颜色仍由渲染期注入的 `--shiki-*` 决定。
+
+   `font-family` 必须在这里显式声明：`.prose code` 会把 `--font-mono`（系统等宽栈）
+   挂到 `code` 上，而代码块要的是自托管的 `--font-code`。选择器
+   `.code-block .code-block__content pre code` 的特异性高于 `.prose code`，
+   因此不依赖引入顺序。 */
 .code-block .code-block__content pre {
   margin: 0;
   padding: var(--cb-pad-block) var(--cb-pad-inline);
   border: 0;
   border-radius: 0;
   background: transparent !important;
+  font-family: var(--font-code);
   font-size: var(--text-code);
   line-height: var(--text-code--line-height);
   overflow-x: auto;
@@ -244,6 +250,7 @@
   min-width: 100%;
   background: none;
   padding: 0;
+  font-family: inherit;
   font-size: inherit;
   white-space: normal;
 }

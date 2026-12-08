@@ -6,6 +6,9 @@ import './globals.css'
 // 自托管中文 Web Font：本文件只声明 @font-face，字体栈（--font-sans/--font-sans）定义在 tokens.css 的 @theme 里。
 // 保留在 globals.css 之后，与其他样式层保持一致的加载顺序。
 import '@/design-system/styles/fonts.css'
+// 自托管代码等宽字体（JetBrains Mono）：只声明 @font-face，字体栈（--font-code）定义在 tokens.css 的 @theme 里。
+// 手工维护、不参与 fonts.css 的生成流程，原因见该文件头注释。
+import '@/design-system/styles/code-fonts.css'
 import { SiteHeader } from '@/components/layout/site-header'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { CustomCssLinks } from '@/components/layout/custom-css-links'

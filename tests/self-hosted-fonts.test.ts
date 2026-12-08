@@ -260,3 +260,136 @@ describe('自托管字体：接入方式', () => {
     expect(readme).toContain('LICENSE-OFL-NotoSerifSC.txt')
   })
 })
+
+/**
+ * 代码等宽字体（JetBrains Mono）：手工维护的 `code-fonts.css`，不参与 `fonts.css`
+ * 的生成流程，因此单独一套断言。它同样必须是「自托管、无外链、与磁盘和 manifest
+ * 三方一致」，否则代码块会悄悄回落到第三方 CDN 或丢字形。
+ */
+describe('自托管代码字体：JetBrains Mono', () => {
+  const CODE_FONTS_CSS = join(SRC, 'design-system/styles/code-fonts.css')
+  const CODE_DIR = join(ASSETS, 'jetbrains-mono')
+  const codeCss = stripCssComments(readFileSync(CODE_FONTS_CSS, 'utf8'))
+  const codeFaces = parseFaces(codeCss)
+
+  it('样式表里没有任何外部字体地址', () => {
+    expect(codeCss).not.toMatch(/https?:\/\//i)
+    expect(codeCss).not.toMatch(/fonts\.(googleapis|gstatic)\.com/i)
+    expect(codeCss).not.toMatch(/url\(\s*['"]?\/\//)
+    expect(codeCss.match(/@import/g) ?? []).toEqual([])
+  })
+
+  it('@font-face 全部指向仓库内的 woff2，且与磁盘、manifest 三方一致', () => {
+    expect(codeFaces.length, 'JetBrains Mono 应有 latin 与 latin-ext 两条').toBe(2)
+
+    for (const face of codeFaces) {
+      expect(face.family).toBe('JetBrains Mono')
+      expect(face.url).toMatch(/^\.\.\/\.\.\/assets\/fonts\/jetbrains-mono\/[\w.-]+\.woff2$/)
+      expect(face.weight, '可变字重轴').toBe('100 800')
+      expect(face.display).toBe('swap')
+      expect(face.ranges.length).toBeGreaterThan(0)
+    }
+
+    const manifest = JSON.parse(readFileSync(join(CODE_DIR, 'manifest.json'), 'utf8')) as {
+      family: string
+      files: Array<{ name: string; bytes: number; unicodeRange: string }>
+    }
+    expect(manifest.family).toBe('JetBrains Mono')
+    expect(manifest.files.length).toBe(codeFaces.length)
+
+    const fromCss = new Map(
+      codeFaces.map((face) => [face.url.split('/').pop() as string, face.ranges]),
+    )
+    for (const file of manifest.files) {
+      expect(statSync(join(CODE_DIR, file.name)).size, `${file.name} 字节数`).toBe(file.bytes)
+      expect(fromCss.get(file.name), `${file.name} 未被样式表引用`).toBeTruthy()
+      expect(fromCss.get(file.name), `${file.name} unicode-range 漂移`).toEqual(
+        parseRanges(file.unicodeRange),
+      )
+    }
+
+    // 磁盘上不允许有多余的 woff2（改了切片却忘了删旧文件）
+    const onDisk = readdirSync(CODE_DIR).filter((name) => name.endsWith('.woff2'))
+    expect([...onDisk].sort()).toEqual([...fromCss.keys()].sort())
+  })
+
+  it('覆盖 ASCII；CJK 不在字体里，由 --font-code 栈回退到 Noto Sans SC', () => {
+    const ranges = codeFaces.flatMap((face) => face.ranges)
+    const missing: string[] = []
+    for (let code = 0x20; code <= 0x7e; code += 1) {
+      if (!covers(ranges, code)) missing.push(`U+${code.toString(16).toUpperCase()}`)
+    }
+    expect(missing, 'ASCII 缺字').toEqual([])
+
+    // 汉字必须**不在**等宽字体里：托管 CJK 会让两套自托管字体在代码里打架
+    expect(covers(ranges, 0x4e2d), 'JetBrains Mono 不应包含汉字').toBe(false)
+
+    const theme = stripCssComments(
+      readFileSync(join(SRC, 'design-system/tokens/tokens.css'), 'utf8'),
+    )
+    const code = theme
+      .match(/--font-code:\s*([\s\S]*?);/)?.[1]
+      .replace(/\s+/g, ' ')
+      .trim()
+    expect(code?.startsWith("'JetBrains Mono'"), '代码栈首选应为自托管 JetBrains Mono').toBe(true)
+    expect(code, '代码里的中文必须回退到自托管 Noto Sans SC').toContain("'Noto Sans SC'")
+    expect(code?.endsWith('monospace')).toBe(true)
+
+    // --font-mono 保持系统栈：未迁移的等宽场景不引入 Web Font
+    const mono = theme
+      .match(/--font-mono:\s*([\s\S]*?);/)?.[1]
+      .replace(/\s+/g, ' ')
+      .trim()
+    expect(mono?.startsWith('ui-monospace')).toBe(true)
+    expect(mono).not.toContain('Noto')
+  })
+
+  it('代码块组件统一消费 --font-code，围栏代码块外不扩散', () => {
+    const codeBlock = stripCssComments(
+      readFileSync(join(SRC, 'design-system/styles/code-block.css'), 'utf8'),
+    )
+    // 卡片里的四处必须同一套字形：正文 / 行号槽 / 文件名 / 语言标识
+    for (const selector of [
+      '.code-block__filename',
+      '.code-block__lang',
+      '.code-block__gutter',
+      '.code-block .code-block__content pre',
+    ]) {
+      const block = codeBlock.match(
+        new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([\\s\\S]*?)\\}`),
+      )?.[1]
+      expect(block, `找不到 ${selector} 声明块`).toBeTruthy()
+      expect(block, `${selector} 应使用 --font-code`).toContain('var(--font-code)')
+    }
+    // code-block.css 里不应再有 --font-mono（那会与 --font-code 混用）
+    expect(codeBlock).not.toContain('var(--font-mono)')
+
+    // 尚未迁移的场景仍走 --font-mono：行内代码、kbd、锚点、计数器
+    const prose = stripCssComments(
+      readFileSync(join(SRC, 'design-system/styles/prose.css'), 'utf8'),
+    )
+    expect(prose, '行内代码尚未迁移').toContain('var(--font-mono)')
+    expect(prose).not.toContain('var(--font-code)')
+  })
+
+  it('layout 在 fonts.css 之后引入 code-fonts.css', () => {
+    const layout = readFileSync(join(SRC, 'app/layout.tsx'), 'utf8')
+    const globals = layout.indexOf("import './globals.css'")
+    const fonts = layout.indexOf("import '@/design-system/styles/fonts.css'")
+    const code = layout.indexOf("import '@/design-system/styles/code-fonts.css'")
+    expect(code).toBeGreaterThan(-1)
+    expect(code).toBeGreaterThan(fonts)
+    expect(fonts).toBeGreaterThan(globals)
+  })
+
+  it('OFL 许可随字体一起分发，README 登记了它', () => {
+    const text = readFileSync(join(ASSETS, 'LICENSE-OFL-JetBrainsMono.txt'), 'utf8')
+    expect(text).toContain('SIL OPEN FONT LICENSE Version 1.1')
+    expect(text).toMatch(/Reserved Font Name/i)
+    expect(text).toMatch(/Copyright \d{4}/)
+
+    const readme = readFileSync(join(ASSETS, 'README.md'), 'utf8')
+    expect(readme).toContain('LICENSE-OFL-JetBrainsMono.txt')
+    expect(readme).toContain('JetBrains Mono')
+  })
+})
