@@ -210,18 +210,21 @@ describe('Markdown 真实 DOM 与 CSS 选择器契约', () => {
     expect(cells, '找不到 .prose :is(th, td) 声明块').not.toBeNull()
     // 作者样式里的 text-align 会压过浏览器对 align 属性的默认样式，
     // 把 GFM 的居中 / 右对齐整列压平成左对齐。
-    expect(cells, 'th / td 不得声明 text-align，否则会压平 align 属性').not.toContain(
-      'text-align',
-    )
+    expect(cells, 'th / td 不得声明 text-align，否则会压平 align 属性').not.toContain('text-align')
 
     // 数字列的对齐增强：只按 align 属性挂 tabular-nums，不按内容猜列
-    const numeric = declarationsFor(prose, ".prose :is(td, th):is([align='right'], [align='center'])")
+    const numeric = declarationsFor(
+      prose,
+      ".prose :is(td, th):is([align='right'], [align='center'])",
+    )
     expect(numeric, '数字列的对齐增强选择器缺失').not.toBeNull()
     expect(numeric, '对齐列应使用 tabular-nums').toContain('tabular-nums')
 
     // 渲染链路：对齐语法真实产出 align 属性（sanitize 白名单放行），
     // 未写对齐的列不产出属性——浏览器默认即左对齐。
-    const { html } = await renderMarkdown('| 左 | 中 | 右 |\n| :--- | :---: | ---: |\n| a | b | c |')
+    const { html } = await renderMarkdown(
+      '| 左 | 中 | 右 |\n| :--- | :---: | ---: |\n| a | b | c |',
+    )
     expect(html).toContain('<th align="left">')
     expect(html).toContain('<th align="center">')
     expect(html).toContain('<th align="right">')
@@ -229,9 +232,9 @@ describe('Markdown 真实 DOM 与 CSS 选择器契约', () => {
     expect(html).toContain('<td align="right">c</td>')
   })
 
-  it('日记首行缩进：只作用于顶层非首段，且日记页真实消费该变体', () => {
+  it('日记首行缩进：作用于全部顶层段落，且日记页真实消费该变体', () => {
     const prose = cssText.get('prose.css') as string
-    const indent = declarationsFor(prose, '.prose--diary > p:not(:first-child)')
+    const indent = declarationsFor(prose, '.prose--diary > p')
 
     expect(indent, '找不到日记首行缩进声明块').not.toBeNull()
     expect(indent, '首行缩进应为 2em（两个全角字）').toContain('text-indent: 2em')
