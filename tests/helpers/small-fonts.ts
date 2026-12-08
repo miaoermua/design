@@ -224,7 +224,6 @@ export const EM_ANCESTORS: Record<string, keyof typeof ANCESTOR_FONT_SOURCES> = 
   '.prose code': '.footnotes',
   '.prose .katex': '.prose',
   '.prose .heading-anchor': '.prose :is(h4, h5, h6)',
-  '.prose--diary > p:first-child::first-letter': '.prose',
   '.prose--compact :is(pre, table, blockquote)': '.prose',
   '.prose .insight-ref': '.prose',
   '.article-cc-badge__icon': '.article-copyright__license',

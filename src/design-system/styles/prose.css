@@ -555,9 +555,10 @@
   text-indent: 2em;
 }
 
-/* ── 日记通栏引用 + 首字下沉（0.7 试点，docs/MARKDOWN-STYLE.md §13.1）────
+/* ── 日记通栏引用（0.7 试点，docs/MARKDOWN-STYLE.md §13.1）──────────
    采纳自 Shiro `.markdown--note` / Kami 的日记形态：blockquote 撑出页边成
-   通栏（负边距 + accent 8% 底、去竖线），首段首字下沉（2.4em，serif）。
+   通栏（负边距 + accent 8% 底、去竖线）。首字下沉试点已撤：
+   用户不要首字大字的效果，首段回归普通 2em 首行缩进（上面的变体规则）。
    底纹消费 --prose-quote-wash（tokens.css 统一派生），不在组件层就地调色。
    普通文章的 .prose 不受影响；试点观感经视觉验收后才升为正式规范。 */
 .prose--diary blockquote {
@@ -569,17 +570,6 @@
 
 .prose--diary blockquote > p {
   text-indent: 0;
-}
-
-.prose--diary > p:first-child::first-letter {
-  float: left;
-  margin-right: 0.2em;
-  font-family: var(--font-serif);
-  font-size: 2.4em;
-  /* line-height: 1 是图标盒式的装饰档位：首字下沉的浮块高度 = 2.4em，
-     决定正文前几行让位的范围，不是文本行高 */
-  line-height: 1;
-  color: var(--text-heading);
 }
 
 /* ── 紧凑变体：AI 精读摘要使用同一套排版，但降低层级 ─────────── */

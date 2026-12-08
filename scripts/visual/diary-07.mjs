@@ -1,5 +1,5 @@
 /**
- * 0.7 日记试点（通栏引用 + 首字下沉）视觉抽查
+ * 0.7 日记试点（通栏引用；首字下沉已撤，只查首行缩进）视觉抽查
  * 用法：FOLIO_BASE_URL=http://127.0.0.1:3000 node scripts/visual/diary-07.mjs
  */
 
@@ -45,7 +45,7 @@ if (noteHref) {
     if (!prose) return { variant: false }
     const bq = prose.querySelector(':scope > blockquote')
     const firstP = prose.querySelector(':scope > p:first-child')
-    const fl = firstP ? getComputedStyle(firstP, '::first-letter') : null
+    const indent = firstP ? getComputedStyle(firstP).textIndent : null
     return {
       variant: true,
       blockquote: bq
@@ -55,7 +55,7 @@ if (noteHref) {
             background: getComputedStyle(bq).backgroundColor,
           }
         : null,
-      firstLetter: fl ? { float: fl.float, fontSize: fl.fontSize, fontFamily: fl.fontFamily.split(',')[0] } : null,
+      firstParagraphIndent: indent,
     }
   })()`)
 
