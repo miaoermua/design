@@ -173,6 +173,38 @@
   margin-top: 0.6em;
 }
 
+/* ── GFM 任务列表 ──────────────────────────────────────────────
+   marked 的 gfm 会输出 `<li><input type="checkbox" disabled>`，但不带任何 class，
+   所以这里按结构选：`li` 直接子元素是 checkbox 就算任务项。
+   checkbox 只做展示（`pointer-events: none`），点不动 —— 读者不该以为能改文章；
+   完成项只降一档文字色，不加删除线（删除线会和正文里的 `del` 语义撞车）。 */
+.prose ul:has(> li > input[type='checkbox']) {
+  padding-left: 0.2em;
+}
+
+.prose li:has(> input[type='checkbox']) {
+  list-style: none;
+}
+
+/* 列表项目符号是 `li::before` 画的，任务项要把它摘掉，否则方块和圆点并存 */
+.prose li:has(> input[type='checkbox'])::before {
+  content: none;
+}
+
+.prose li > input[type='checkbox'] {
+  inline-size: 14px;
+  block-size: 14px;
+  margin: 0 0.5em 0 0;
+  vertical-align: -0.12em;
+  accent-color: var(--accent);
+  pointer-events: none;
+  cursor: default;
+}
+
+.prose li:has(> input[type='checkbox']:checked) {
+  color: var(--text-secondary);
+}
+
 /* ── 引用 ───────────────────────────────────────────────────── */
 .prose blockquote {
   margin-inline: 0;
