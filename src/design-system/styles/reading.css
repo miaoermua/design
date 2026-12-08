@@ -162,7 +162,7 @@
   display: grid;
   place-items: center;
   padding: clamp(1rem, 5vh, 2.5rem);
-  background: var(--inline-code-ink);
+  background: var(--scrim-ink);
   backdrop-filter: blur(8px);
   animation: fade-in var(--duration-fast) var(--ease-out-soft);
 }
@@ -275,7 +275,7 @@
 .donate-layer--tray .donate-layer__backdrop {
   place-items: end center;
   padding: 0;
-  background: var(--inline-code-ink);
+  background: var(--scrim-ink);
 }
 
 .donate-layer--tray .donate-layer__panel {
@@ -346,7 +346,7 @@
   display: grid;
   place-items: center;
   padding: clamp(1rem, 5vh, 2.5rem);
-  background: var(--inline-code-ink);
+  background: var(--scrim-ink);
   backdrop-filter: blur(8px);
   animation: fade-in var(--duration-fast) var(--ease-out-soft);
 }

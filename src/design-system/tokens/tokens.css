@@ -78,13 +78,15 @@
   --font-serif:
     'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', Georgia, 'Times New Roman', serif;
   --font-mono:
-    ui-monospace, SFMono-Regular, 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+    ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
   /* 代码专用栈：自托管 JetBrains Mono 打头（带连字，字形为代码优化），CJK 回退到
      与正文同一套自托管 Noto Sans SC —— 等宽栈里没有中文字形，代码里的中文注释
      若只靠 `monospace` 会掉到系统字体，与周围等宽英文不是同一套字形。
-     与 --font-mono 的分工：--font-code 只给「承载代码内容」的围栏代码块用；
-     其余等宽场景（行内 code、kbd、列表序号、锚点、计数器、错误详情）仍走
-     --font-mono 的系统栈，见 DESIGN-SYSTEM.md 的等宽覆盖范围一节。
+     与 --font-mono 的分工（0.7 定案）：一切承载代码 / 键位内容的等宽
+     （围栏代码块四处、行内 code、kbd、.katex-error）走 --font-code；
+     --font-mono 只做「数字对齐 / 技术感」的装饰（ol 序号、锚点、计数器、错误详情），
+     且**不含 'JetBrains Mono'**——该名字曾造成「装饰场景拉丁字符实际命中自托管字体」
+     的静默漂移，删名后两栈同名不同族，从栈名即可读出分工。
      **`'Noto Sans SC'` 必须排在 `ui-monospace` / `Menlo` 这些系统族之前**：
      macOS 的 CoreText 会在第一个字族缺字时直接用系统替换字体补位，不会再往后
      找 CSS 列表——把它放最后，中文实测落到系统回退（100px 下宽 97.67px），
@@ -258,7 +260,13 @@
   --mark-bg: color-mix(in srgb, var(--accent-soft) 42%, transparent);
   /* 行内代码底 = --code-surface；曾有的 --inline-code-bg 仅被 AI 卡误用，已随
      卡片底座统一（AI 卡归位 surface-lift）一并删除 */
-  --inline-code-ink: color-mix(in oklab, var(--color-ink) 68%, transparent);
+  /* 遮罩墨色：donate / 精读窗口等「墨底反色浮层」的遮罩。原名额
+     --inline-code-ink 名不副实（行内代码早已改用 --code-surface），0.7 改为按真实
+     用途命名。消费者：reading.css 的遮罩底。 */
+  --scrim-ink: color-mix(in oklab, var(--color-ink) 68%, transparent);
+  /* 表格斑马纹：tbody 偶数行极淡底纹，从 --edge 派生（与行线同源），极淡到只够
+     在宽表里「牵引视线」而不与行分隔线争夺注意力。 */
+  --table-stripe-bg: color-mix(in srgb, var(--edge) 40%, transparent);
 
   --code-header-bg: color-mix(in srgb, var(--text-primary) 5%, var(--code-surface));
   --code-header-border: color-mix(in srgb, var(--edge) 80%, transparent);
@@ -280,6 +288,10 @@
 
   --notice-banner-border: color-mix(in oklab, var(--state-success) 55%, transparent);
   --notice-banner-bg: color-mix(in oklab, var(--state-success) 12%, transparent);
+
+  /* 日记变体通栏引用的试点底纹（accent 8%）：与 callout 的 tone 底纹同思路，
+     在 tokens 统一派生，prose.css 不就地调色。试点观感经视觉验收后才升为正式规范。 */
+  --prose-quote-wash: color-mix(in oklab, var(--accent) 8%, transparent);
 
   /* 文字 */
   --text-primary: var(--color-ink);
