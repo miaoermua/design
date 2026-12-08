@@ -2,6 +2,12 @@
 
 > 任务卡 c_3dmlte「实现 markdown 样式基础（0.7 起步版）」的验收证据。
 > 依据：`docs/MARKDOWN-STYLE.md`（工作区参考稿，不提交）+ `MARKDOWN-STYLE-ISSUES-2026-12-08.md`。
+>
+> **状态追记（2026-12-09）**：本报告记录的是 `cd117ef` 提交时点的实测状态。此后日记首字下沉被撤
+> （`36ab060`：用户不要首字大字效果，首段回归普通 2em 首行缩进，`diary-07.mjs` 同步改为只查缩进），
+> 同批并行落地的还有 Copyright / CC 徽标（`4a85af3`、`7cbd284`、`468d46e`）、stale banner 文案
+> （`9de8dac`）、链接下划线生长（`c724bd4`）。本文正文中原有「首字下沉实测」一条按此理解为**已被撤回的试点**。
+> 截至追记时 `pnpm test` 为 105 文件 / 1657 用例全绿（并行工作新增 8 例）。
 
 ## 提交清单（v0.7，未 push）
 
@@ -14,6 +20,7 @@
 | `8607aa5` | 标题三位一体注释（clamp≤4 / 锚点全覆盖 / TOC h2–h3）+ code-block 折叠滚动到第一处高亮行 + FEATURE.md 行更新 |
 | `f55705d` | CSS 契约补 0.7 定案（D1 裸 pre 排除、D4 竖线归属、D3 banner 字号、间距阶/字号/token 改名/旧值禁入） |
 | `4c24f05` | 样张补四处覆盖（h4、引用内行内 code+mark、嵌套引用、kbd+mark 段）+ `scripts/visual/markdown-07.mjs`、`diary-07.mjs` |
+| `cd117ef` | 本报告入库 `docs/audits/`，并从 `FEATURE.md` 样式矩阵行索引 |
 
 ## 自动化验收
 
@@ -30,7 +37,7 @@
 - 间距阶：`--prose-gap-tight/.5em`、`base 1.35em`、`wide 1.9em`、`section 2.6em`；callout/banner/details 顶部并入阶 32.3px；h2 62.4px（2.6em × 自身 24px，与改前一致）；首尾块贴边；figure 32.3px。
 - 结构：D4 竖线 2px solid `--accent-soft` 且无 `::before` 画线；zebra 偶/奇行底色不同；li 单段 `display: inline`；链接 hover 生长规则在册（静置 0% / hover 100%）；`--scrim-ink` 有值；`--font-mono` 无 JetBrains。
 - 暗色主题渲染正常（截图人工复核）。
-- 日记试点：`/notes/13` 首字下沉实测（40.8px Noto Serif SC，float left）；`scripts/visual/diary-07.mjs`。
+- 日记试点：`/notes/13` 首字下沉实测（40.8px Noto Serif SC，float left）——**该试点已于 `36ab060` 撤回**，现为普通 2em 首行缩进；`scripts/visual/diary-07.mjs` 已同步改为只验缩进与通栏引用。
 
 ## NOT TESTED / 待人工复核
 
