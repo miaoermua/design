@@ -1576,10 +1576,18 @@ details[open] > .toc-summary .toc-chevron {
   transform: translateY(-58%);
 }
 
-/* 右对齐的轨（首页日记区）：英文随中文贴右缘，不向左探出轨道 */
-.backdrop-title--end::before {
-  left: auto;
-  right: -0.02em;
+/* 右对齐的轨（首页日记区）：英文随中文贴右缘，不向左探出轨道。
+   `--end` 挂在区块标题容器（SectionHeading 的根节点）上，而 `::before` 在里层的
+   标签上，所以既要匹配同元素、也要匹配后代——只写 `.backdrop-title--end::before`
+   匹配不到任何东西，英文仍从中文左缘向右探出，和右对齐的中文错开。
+   同时只在 ≥lg 生效：窄屏轨道退化为单列、中文回到左对齐，英文若仍贴右缘就会
+   和中文分处两端。 */
+@media (width >= 80rem) {
+  .backdrop-title--end::before,
+  .backdrop-title--end .backdrop-title::before {
+    left: auto;
+    right: -0.02em;
+  }
 }
 
 @supports (content: 'x' / '') {
