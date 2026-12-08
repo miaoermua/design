@@ -218,6 +218,22 @@ function createRenderer(state: RenderState): Renderer {
     return `<a ${attrs}>${inner}</a>`
   }
 
+  /**
+   * 表格：外面套一层横向滚动容器。
+   *
+   * 表格本身是 `width: max-content; max-width: 100%`，列数一多就被压到换行 ——
+   * 桌面 4 列以上的表格会挤成一根竖条，比溢出更难读。套一层 `overflow-x` 容器后
+   * 表格可以按内容宽度排开（`min-width: max-content`），超出部分横向滚动，列宽不再
+   * 被容器宽度绑架；窄表仍是内容宽度、由容器居中，和原来的观感一致。
+   *
+   * 用 `Renderer.prototype.table` 取默认输出而不是自己拼 cells：单元格的 `align`
+   * 对齐、转义都由 marked 负责，这里只加外壳，避免两套表格 HTML 慢慢走岔。
+   */
+  renderer.table = function (this: Renderer, token: Tokens.Table): string {
+    const table = Renderer.prototype.table.call(this, token)
+    return `<div class="md-table">${table}</div>`
+  }
+
   renderer.image = function (token: Tokens.Image): string {
     const src = safeUrl(token.href, 'image')
     // 图片只允许 http / https；其余协议不渲染，避免 data: / javascript: 载体

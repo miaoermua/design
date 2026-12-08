@@ -260,11 +260,33 @@
 }
 
 @media (width < 40rem) {
-  .prose table {
-    display: block;
-    overflow-x: auto;
+  /* 窄屏曾经让 table 自己 `display: block; overflow-x: auto` —— 那会把 thead/tbody
+     变成块级流，列宽规则与桌面不一致（同一张表两种排版）。现在统一交给
+     `.md-table` 外壳：表格仍是表格，滚动发生在容器上，两种宽度一套行为。 */
+  .md-table {
     margin-inline: 0;
   }
+}
+
+/* 表格滚动外壳（由 lib/content/markdown 的 table 渲染器包上）。
+   表格保持 `max-content` 排开，超出容器才横向滚动，列宽不再被容器压扁；
+   容器自带 `margin-inline: auto`，窄表依旧居中。
+   `overscroll-behavior-x: contain` 让滚到头时不带动整页横向晃动。 */
+.md-table {
+  max-width: 100%;
+  margin-inline: auto;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+
+.prose .md-table table {
+  /* 宽度按内容排开：列不再被容器宽度压扁，超宽时由外层容器横向滚动。
+     `margin-inline: auto` 保留原来的居中观感（窄表居中、宽表贴左溢出时
+     auto 外边距自动归零，滚动从表格左缘开始）。 */
+  max-width: none;
+  min-width: max-content;
+  margin-inline: auto;
 }
 
 .prose :is(th, td) {
