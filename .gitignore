@@ -19,3 +19,4 @@ coverage/
 docs/audits/assets/phase-4d/screenshots/
 docs/audits/*.md
 *.lock
+.alma-snapshots
