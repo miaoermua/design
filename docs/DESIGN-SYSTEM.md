@@ -283,7 +283,8 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | ---------------------- | --------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------ |
 | `--font-serif`（身份名） | `Noto Serif SC` | `Source Han Serif SC` → `Songti SC`（macOS）→ `SimSun`（Windows）         | `Georgia` → `Times New Roman`                                      | `serif`      |
 | `--font-sans`（正文与标题）  | `Noto Sans SC`  | `PingFang SC`（macOS）→ `Hiragino Sans GB` → `Microsoft YaHei`（Windows） | `ui-sans-serif`、`-apple-system`、`Segoe UI`                       | `sans-serif` |
-| `--font-mono`（代码）  | `ui-monospace`  | —                                                                         | `SFMono-Regular`、`JetBrains Mono`、`SF Mono`、`Menlo`、`Consolas` | `monospace`  |
+| `--font-code`（围栏代码块） | `JetBrains Mono` | `Noto Sans SC`（代码里的中文注释/字符串，与正文同一套自托管字体）        | `ui-monospace`、`SFMono-Regular`、`SF Mono`、`Menlo`、`Consolas`   | `monospace`  |
+| `--font-mono`（其余等宽）  | `ui-monospace`  | —                                                                         | `SFMono-Regular`、`JetBrains Mono`、`SF Mono`、`Menlo`、`Consolas` | `monospace`  |
 
 **字体来源与策略**（自托管，Phase 4A 起）：
 
@@ -291,7 +292,9 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 - 字体文件来自 Google Fonts 官方 CSS 接口分发的 WOFF2 切片，抓取后随仓库托管；**运行期不产生第三方字体请求**。
 - 使用官方 **101 片 `unicode-range` 子集**，`unicode-range` 原样保留、不手工改写。
 - `--font-mono` 不参与中文本地化，等宽仍是系统栈。
-- 职责分离：**`fonts.css` 只声明 `@font-face`**，**`tokens.css` 只定义语义字体栈**。
+- **围栏代码块用 `--font-code`**：自托管 **JetBrains Mono**（可变 100–800，仅 latin + latin-ext 两个官方切片，约 55 KB），CJK 回退到 `Noto Sans SC`——等宽栈里没有中文字形，代码里的中文若只靠 `monospace` 会掉到系统字体，与周围等宽英文不是同一套字形。`@font-face` 声明在**手工维护**的 `code-fonts.css`（不参与 `fonts.css` 的生成流程，原因见该文件头注释）。
+- `--font-code` 与 `--font-mono` 的分工、当前覆盖范围与**尚未迁移**的场景见 §14.13。
+- 职责分离：**`fonts.css` / `code-fonts.css` 只声明 `@font-face`**，**`tokens.css` 只定义语义字体栈**。
 
 规则：
 
@@ -578,8 +581,8 @@ Frost 的去向：`--color-frost` 不再以 RGB 三元组形式服务玻璃 tint
 - 链接：**颜色继承正文**，靠下划线识别 —— `text-decoration-color: --accent-soft`、1px、offset 0.22em；hover 升到 `--accent` + 2px（`prose.css:74-88`）。`--accent-strong` 不是链接的默认色。
 - 引用：`border-left: 2px solid var(--color-accent-soft)` + `--text-secondary` + `--font-serif` + `font-style: normal`（中文斜体难读）+ `1.04em` / lh 1.85（`prose.css:158-167`）。
 - 列表：`ul` 用 4px 圆点 `::before`，色为 `--color-accent-soft`（`prose.css:124-133`）；`ol > li::marker` 用 `--text-tertiary` + mono + 0.85em。
-- 行内代码：`.prose code` = `--font-mono` + `0.875em`（相对正文，不是 `--text-code`）+ `--code-surface` 底 + `--radius-sm` + `overflow-wrap: anywhere`（`prose.css:192-199`）。
-- 围栏代码块：**是一个独立组件，不再由 `prose.css` 画外壳**。服务端一次产出 `.code-block`（标题栏 + 行号槽 + 滚动区 + 原样 Shiki `<pre>`），外观全在 `code-block.css`；`prose.css` 只保留「作者手写裸 `<pre>`」的兜底（`.prose > pre` / 非 `__content` 下的 `pre`），且显式排除卡片内部，避免同一属性两处定义。行高、字号、内边距、`white-space` 的取舍与三条硬约束写在 `code-block.css` 顶部注释里。
+- 行内代码：`.prose code` = `--font-mono` + `0.875em`（相对正文，不是 `--text-code`）+ `--code-surface` 底 + `--radius-sm` + `overflow-wrap: anywhere`。**尚未迁移到 `--font-code`**，见 §14.13。
+- 围栏代码块：**是一个独立组件，不再由 `prose.css` 画外壳**。服务端一次产出 `.code-block`（标题栏 + 行号槽 + 滚动区 + 原样 Shiki `<pre>`），外观全在 `code-block.css`；`prose.css` 只保留「作者手写裸 `<pre>`」的兜底（`.prose > pre` / 非 `__content` 下的 `pre`），且显式排除卡片内部，避免同一属性两处定义。行高、字号、内边距、`white-space` 的取舍与三条硬约束写在 `code-block.css` 顶部注释里。**代码正文 / 行号槽 / 文件名 / 语言标识统一用 `--font-code`**（自托管 JetBrains Mono），覆盖范围见 §14.13。
 - 裸 `<pre>` 兜底：用 `--edge` 描边、`--radius-md`、`--code-surface` 底、`--text-code` / `--text-code--line-height`、`tab-size: 2`（`prose.css:205-216`），着色交给 Shiki。
 - 表格：`th` 用 `--text-caption` + 600 + `letter-spacing: 0.04em` + `text-transform: uppercase`（`prose.css:254-262`），行分隔 `--edge`；窄屏横向滚动。
 - 图片：`.prose figure` **只有 `margin: 2em 0`，没有边框**（`prose.css:280-282`）；`figcaption` 居中 + `--text-caption` + `--text-secondary`（`prose.css:284-290`）。Gallery/Carousel 沿用 `media.css`，只换 Token。
@@ -1004,3 +1007,43 @@ hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知
 > **工程约束**：`explore.css` 与 `tag-note.css` 都是**未分层** CSS（`globals.css` 直接 `@import`，不进 `@layer`），按 CSS 规范「未分层 > 分层」会盖掉任何 Tailwind 工具类。所以纸签与便签的文字色、纸色、状态样式**只在这两个文件里声明**，TSX 里再写 `text-*` / `bg-*` 颜色类是死代码（曾经写错过，选中态只剩描边没有纸色变化，根因就在这）。
 
 **待定项**：五档配色的最终取值、暗色下的观感、数量为空时的排版，以及是否把尖角换成更钝的楔形，均未定。
+
+### 14.13 等宽字体覆盖范围（部分迁移）
+
+> **状态：代码块已迁移（A），其余等宽场景仍是 C —— 尚未实施，不构成当前事实。**
+
+`--font-code`（自托管 JetBrains Mono）**只服务围栏代码块这一个组件**。原因是这张卡片里的四个部分——代码正文、行号槽、文件名、语言标识——必须同一套字形，混两套等宽会像两张纸拼的；因此 `code-block.css` 里这四处统一消费 `--font-code`。
+
+**已迁移（A，有契约测试守护）**
+
+| 位置 | 选择器 |
+| ---- | ------ |
+| 代码正文 | `.code-block .code-block__content pre` / 其 `code` |
+| 行号槽 | `.code-block__gutter` |
+| 文件名 | `.code-block__filename` |
+| 语言标识 | `.code-block__lang` |
+
+**尚未迁移（C，仍走 `--font-mono` 系统栈）** —— 这些位置**没有**改，等宽观感与迁移前完全一致：
+
+| 位置 | 选择器 / 位置 |
+| ---- | ------------- |
+| 行内代码 | `.prose code`（`prose.css`） |
+| 键盘键 | `.prose kbd`（`prose.css`） |
+| 有序列表序号 | `.prose ol > li::marker`（`prose.css`） |
+| 标题悬停锚点 `#` | `.prose .heading-anchor`（`prose.css`） |
+| 相册计数器 | `.md-gallery__counter`（`media.css`） |
+| 全屏预览计数器 | `.md-preview__counter`（`media.css`） |
+| 错误页 / 空状态详情 | `app/error.tsx`、`components/ui/error-state.tsx` 的 `font-mono` |
+| 首页 Hero 行内代码样式 | `components/home/hero.tsx` 的 `font-mono` |
+| layout 的一段 meta 文本 | `app/layout.tsx` 的 `font-mono` |
+
+**为什么先只改代码块**：真正承载代码内容的只有代码块（与行内代码）；其余是拿等宽当「技术感 / 数字对齐」的装饰用法——计数器用等宽确实利于数字对齐，但锚点、序号、kbd 并不严格需要。一次性全换会把影响面铺到正文各处小字，收益却集中在代码块。
+
+**栈序约束（实测，别改）**：`--font-code` 里 `'Noto Sans SC'` 必须排在 `ui-monospace` / `Menlo` 这些系统族**之前**。macOS 的 CoreText 在首字族缺字时直接做系统替换，不会继续往后找 CSS 列表——把它放最后时，代码里的中文实测落到系统回退（100px 下「中」宽 97.67px）而不是 Noto（100px）；挪到 `'JetBrains Mono'` 之后才真正命中 Noto。ASCII 侧不受影响：仍是 JetBrains Mono 的 0.6em（100px 下 60px，系统等宽为 60.22px）。
+
+**待定项**：
+
+- 行内代码是否跟进（它同样承载代码内容，是最该迁移的下一处，但会改变正文里所有 `` `code` `` 的字形）。
+- 上表其余位置是否跟进，或反过来把 `--font-mono` 栈里从未托管的 `JetBrains Mono` 名字删掉——现在它与 `--font-code` 并存，容易让人以为系统栈也接上了自托管字体。
+- 西里尔 / 希腊 / 越南文未托管，落到系统等宽；代码里极罕见，但未实测。
+- 跨平台（Windows / Linux / Android）代码块的实际字形与连字观感：**NOT TESTED**。
