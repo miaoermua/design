@@ -54,7 +54,8 @@
 .md-callout {
   display: grid;
   gap: 0.5rem;
-  margin-block: 1.9em;
+  /* 大块插入物的间距统一走 --prose-gap-wide（0.7 定案 D6） */
+  margin-block: var(--prose-gap, 1.9em);
   padding: 1rem 1.25rem;
   border-left: 3px solid var(--notice-tone);
   border-radius: var(--radius-sm);
@@ -90,7 +91,8 @@
   display: flex;
   gap: 0.75rem;
   align-items: baseline;
-  margin-block: 2.1em;
+  /* 2.1em 并入 --prose-gap-wide（0.7 定案 §4 / D6） */
+  margin-block: var(--prose-gap, 1.9em);
   padding: 0.75rem 1rem;
   border: 1px solid color-mix(in oklab, var(--notice-tone) 30%, var(--edge));
   border-radius: var(--radius-sm);
@@ -111,8 +113,11 @@
 .md-banner__body {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: var(--text-small);
-  line-height: var(--text-small--line-height);
+  /* 正文字号统一 --text-body（0.7 定案 D3）：Callout 与 Banner 的差异只在形态
+     （标题栏块 vs 圆点通栏），不在字号——同一提示家族两种正文字号是缺陷。
+     Banner 通栏形态靠圆点 + 底纹 + 无标题区分。 */
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
 }
 
 .md-banner__body > :first-child {
@@ -126,7 +131,7 @@
 /* ── 4. Details / Summary ───────────────────────────────────── */
 
 .md-details {
-  margin-block: 1.9em;
+  margin-block: var(--prose-gap, 1.9em);
   padding-block: 0.15rem;
   border-block: 1px solid var(--edge);
 }
