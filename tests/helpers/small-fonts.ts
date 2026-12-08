@@ -195,15 +195,20 @@ export const ANCESTOR_FONT_SOURCES: Record<string, { selector: string; reason: s
   },
   '.prose blockquote': {
     selector: '.prose blockquote',
-    reason: '引用块自身 1.04em × 17px = 17.68px；块内段落以它为基准',
+    reason: '引用块正文字号 = 1em（0.7 定案后与正文同字号）；块内相对字号以它为基准',
   },
-  '.prose h4': {
-    selector: '.prose h4',
-    reason: '四级标题走 --text-body = 17px；它是标题里最小的一档，也是 heading-anchor 的最小上下文',
+  '.prose :is(h4, h5, h6)': {
+    selector: '.prose :is(h4, h5, h6)',
+    reason:
+      '四级标题 1rem = 16px（0.7 定案：与正文以字号 + 字重双维区分）；它是标题里最小的一档，也是 heading-anchor 的最小上下文',
   },
   '.footnotes': {
     selector: '.prose .footnotes',
     reason: '脚注容器 --text-caption = 13px，脚注内相对字号以它为基准',
+  },
+  '.article-copyright__license': {
+    selector: '.article-copyright__license',
+    reason: '文末许可声明 --text-meta = 13px，CC 徽标图标以它为基准',
   },
 }
 
@@ -218,9 +223,11 @@ export const EM_ANCESTORS: Record<string, keyof typeof ANCESTOR_FONT_SOURCES> = 
   '.prose blockquote p': '.prose blockquote',
   '.prose code': '.footnotes',
   '.prose .katex': '.prose',
-  '.prose .heading-anchor': '.prose h4',
+  '.prose .heading-anchor': '.prose :is(h4, h5, h6)',
+  '.prose--diary > p:first-child::first-letter': '.prose',
   '.prose--compact :is(pre, table, blockquote)': '.prose',
   '.prose .insight-ref': '.prose',
+  '.article-cc-badge__icon': '.article-copyright__license',
 }
 
 /**
@@ -347,12 +354,11 @@ export const SUB_12PX_ALLOWANCES: readonly Sub12Allowance[] = [
     file: 'src/design-system/styles/footnotes.css',
     reason: '脚注回跳提示「第 N 处」：脚注区整体已是 13px 次级说明，内部再小一档属层级延续',
   },
-  {
-    kind: 'footnote-inner',
-    selector: '.prose code',
-    file: 'src/design-system/styles/prose.css',
-    reason: '行内代码 0.875em：正文里是 14.875px，只有落进 13px 脚注区才降到 11.375px',
-  },
+  /*
+   * `.prose code` 的 footnote-inner 豁免已删除（0.7 定案，docs/MARKDOWN-STYLE.md §3.2）：
+   * 行内代码改吃 --text-code（14px 固定值）后，落进 13px 脚注区也是 14px，
+   * 不再低于 12px 护栏，豁免失去存在理由。曾登记的理由是「0.875em × 13px = 11.375px」。
+   */
 ]
 
 /* ── 收集 ───────────────────────────────────────────────────────── */

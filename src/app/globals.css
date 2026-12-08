@@ -170,6 +170,7 @@
 .comments__list > .comment:not(:first-child),
 .comment-composer--reply,
 .article-info,
+.article-copyright,
 .friend-application,
 .folio-dialog__head,
 .folio-dialog__foot,
@@ -187,6 +188,7 @@
 .comments__list > .comment:not(:first-child),
 .comment-composer--reply,
 .article-info,
+.article-copyright,
 .friend-application,
 .folio-dialog__foot,
 .folio-dialog__section + .folio-dialog__section,
@@ -203,6 +205,7 @@
 .comments__list > .comment:not(:first-child)::before,
 .comment-composer--reply::before,
 .article-info::before,
+.article-copyright::before,
 .friend-application::before,
 .folio-dialog__foot::before,
 .folio-dialog__section + .folio-dialog__section::before,
@@ -268,8 +271,10 @@
   pointer-events: none;
 }
 
+/* .prose blockquote 已退出 rounded-rule-left 体系（0.7 定案 D4）：引用竖线
+   （颜色与粗细）归 prose.css 唯一所有，用 border-left 直接实现。此处若保留
+   ::before 画线挂钩，prose.css 里改颜色永远不生效——那是「改了不生效」陷阱的根因。 */
 .rounded-rule-left,
-.prose blockquote,
 .ai-gen,
 .comment__replies {
   position: relative;
@@ -277,7 +282,6 @@
 }
 
 .rounded-rule-left::before,
-.prose blockquote::before,
 .ai-gen::before,
 .comment__replies::before {
   content: '';
@@ -289,11 +293,6 @@
   border-left-color: var(--line-color, var(--edge));
   border-radius: var(--radius-full);
   pointer-events: none;
-}
-
-.prose blockquote {
-  --line-width: 2px;
-  --line-color: var(--accent-soft);
 }
 
 .ai-gen {

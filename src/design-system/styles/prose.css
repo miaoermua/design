@@ -13,32 +13,55 @@
   letter-spacing: var(--tracking-normal);
   overflow-wrap: break-word;
   text-wrap: pretty;
+
+  /* ── 块级间距阶（0.7 定案，docs/MARKDOWN-STYLE.md §4）──────────
+     块级间距只取四档，全部相对正文行高（em），规则只消费变量；
+     不再散落手拍魔数。这四档是 .prose 作用域的自定义属性，
+     不是 --space-* 网格成员（em 相对行高，不参与 UI 节奏）。
+     已登记例外（不并入阶）：hr 3em、h2 后首块 1.12em、
+     窄屏 h2 上方 2.1em、.footnotes 上方 3.5em（见各处注释）。 */
+  --prose-gap-tight: 0.5em;
+  --prose-gap: 1.35em;
+  --prose-gap-wide: 1.9em;
+  --prose-gap-section: 2.6em;
 }
 
 .prose > * + * {
-  margin-top: 1.35em;
+  margin-top: var(--prose-gap);
 }
 
-/* ── 标题 ───────────────────────────────────────────────────── */
-.prose :is(h1, h2, h3, h4) {
+/* 首尾块贴边：正文第一个块不吃通用节奏，最后一个块不留文末空档
+   （采纳自 Shiro，防页头 / 文末多余空隙）。 */
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose > :last-child {
+  margin-bottom: 0;
+}
+
+/* ── 标题 ─────────────────────────────────────────────────────
+   标题一律 sans 600 + --text-heading；衬线只出现在 blockquote。
+   scroll-margin-top 由导航 Token 派生（锚点跳转落点 = 顶栏高度 + 一档呼吸），
+   不再写死 6rem —— 顶栏高度改动后这里自动跟随。 */
+.prose :is(h1, h2, h3, h4, h5, h6) {
   font-family: var(--font-sans);
   font-weight: 600;
   color: var(--text-heading);
   letter-spacing: var(--tracking-tight);
   line-height: 1.3;
   text-wrap: balance;
-  scroll-margin-top: 6rem;
+  scroll-margin-top: calc(var(--nav-topbar-height) + var(--space-6));
 }
 
 .prose h1 {
   font-size: var(--text-title);
-  margin-top: 2.6em;
+  margin-top: var(--prose-gap-section);
 }
 
 .prose h2 {
   font-size: var(--text-h2);
-  /* 1.82em 是「线 + 0.73em 间距」时代的数值；线删掉后把那段高度还给留白 */
-  margin-top: 2.6em;
+  margin-top: var(--prose-gap-section);
 }
 
 /* h2 上方不再画装饰虚线：分节交给留白与标题字号。
@@ -47,19 +70,28 @@
    `---` 主动分节，两者叠在一起会互相削弱。Kami 与 Shiro 的正文标题也都只有字重与
    间距，没有任何 ::before 线。删线后把上间距加回来，节与节之间仍读得出断开。 */
 
-/* 标题后的首个内容块收紧至约 19px；后续块仍按通用节奏留白 */
+/* 标题后的首个内容块收紧至约 19px；后续块仍按通用节奏留白
+   （已登记例外：「标题与其解释文字」之间的贴身节奏，不并入阶） */
 .prose > h2 + :not(h1, h2, h3, h4) {
   margin-top: 1.12em;
 }
 
+/* h3 消费自己的伴生行高：token 定义了 --text-h3--line-height: 1.5，
+   曾被上面的统一 1.3 覆盖而从未生效。若视觉验收嫌松，改 Token 值并同步
+   DESIGN-SYSTEM §5 表，两处一批。 */
 .prose h3 {
   font-size: var(--text-h3);
-  margin-top: 1.78em;
+  line-height: var(--text-h3--line-height);
+  margin-top: var(--prose-gap-wide);
 }
 
-.prose h4 {
-  font-size: var(--text-body);
-  margin-top: 1.8em;
+/* h4 与正文以「字号 + 字重」双维区分：16px / 600 / heading 色，
+   对正文 17px / 400 / ink 色。渲染器把 h5/h6 钳到 h4（createRenderer 的
+   Math.min(4, …)），这里对 h5/h6 兜底同 h4，防作者手写 raw HTML 落 globals 基线。 */
+.prose :is(h4, h5, h6) {
+  font-size: 1rem;
+  line-height: 1.5;
+  margin-top: var(--prose-gap-wide);
 }
 
 /* ── 段落与行内元素 ─────────────────────────────────────────── */
@@ -69,7 +101,7 @@
 
 /* 段落显式重建通用块间距；上面的 margin-block: 0 会覆盖低特异性的兄弟规则 */
 .prose > * + p {
-  margin-top: 1.35em;
+  margin-top: var(--prose-gap);
 }
 
 .prose strong {
@@ -101,25 +133,59 @@
   transition: text-decoration-color var(--duration-fast) var(--ease-out-soft);
 }
 
+/*
+ * hover 生长动效（采纳自 Shiro，0.7 定案 docs/MARKDOWN-STYLE.md §6.1）：
+ * 「加粗」不再用 thickness 1px→2px 的跳变，而是用一条背景线从左向右生长
+ * （background-size 0→100%），静置下划线保持不动。只采纳动效，不采纳 Shiro 的
+ * 静置淡线方案——本项目的下划线是唯一识别线索（§14.3 的 ≥3:1 约束）。
+ * background-position 需与 text-underline-offset 对齐，生长线与下划线重叠成一条。
+ */
+.prose a {
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-size: 0% 2px;
+  background-position: 0 1.1em;
+  transition:
+    text-decoration-color var(--duration-fast) var(--ease-out-soft),
+    background-size var(--duration-fast) var(--ease-out-soft);
+}
+
 .prose a:hover {
   text-decoration-color: var(--accent-strong);
-  text-decoration-thickness: 2px;
+  background-size: 100% 2px;
 }
 
 .prose :is(del, s) {
   color: var(--text-secondary);
 }
 
+/* mark 底色消费 --mark-bg（与 .search-snippet mark 同 Token），消灭平行定义；
+   差异只允许形状一层（padding + 圆角），底色必须同源。 */
 .prose mark {
-  background: var(--accent-wash);
+  background: var(--mark-bg);
   color: inherit;
   padding: 0.05em 0.22em;
   border-radius: var(--radius-xs);
 }
 
+/* 行内等宽一族（0.7 定案 docs/MARKDOWN-STYLE.md §3.2 / §6.2）：
+   行内 code 与 kbd 统一 --font-code + --text-code（14px 固定值）——
+   同段落里行内代码与围栏代码块必须是同一套字形，行内码走系统栈、
+   代码块走 JetBrains Mono 的旧现状是缺陷；固定 14px 后脚注区内 ≥12px，
+   small-fonts 白名单里的 footnote-inner 豁免随之删除。
+   kbd 额外保留控件拟态描边（下边 2px）：kbd 是「按键」的拟物、code 是「内容」。 */
+.prose code {
+  font-family: var(--font-code);
+  font-size: var(--text-code);
+  background: var(--code-surface);
+  padding: 0.14em 0.38em;
+  border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
+}
+
 .prose kbd {
-  font-family: var(--font-mono);
-  font-size: 0.82em;
+  font-family: var(--font-code);
+  font-size: var(--text-code);
   padding: 0.1em 0.4em;
   border: 1px solid var(--edge);
   border-bottom-width: 2px;
@@ -162,15 +228,21 @@
 }
 
 .prose li + li {
-  margin-top: 0.5em;
+  margin-top: var(--prose-gap-tight);
 }
 
 .prose li > :is(ul, ol) {
-  margin-top: 0.5em;
+  margin-top: var(--prose-gap-tight);
 }
 
 .prose li > p + p {
   margin-top: 0.6em;
+}
+
+/* li 的唯一子元素是单个段落时不产生额外块距（采纳自 Kami，0.7 定案 §7.1）：
+   `:only-child` 保证多段列表仍保持块距。 */
+.prose li > p:only-child {
+  display: inline;
 }
 
 /* ── GFM 任务列表 ──────────────────────────────────────────────
@@ -192,8 +264,10 @@
 }
 
 .prose li > input[type='checkbox'] {
-  inline-size: 14px;
-  block-size: 14px;
+  /* 0.875rem（14px）登记为「checkbox 物理尺寸」例外（0.7 定案 D7）：
+     与触控热区无关，语义上没有对应的字号角色可消费。 */
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
   margin: 0 0.5em 0 0;
   vertical-align: -0.12em;
   accent-color: var(--accent);
@@ -205,16 +279,23 @@
   color: var(--text-secondary);
 }
 
-/* ── 引用 ───────────────────────────────────────────────────── */
+/* ── 引用 ─────────────────────────────────────────────────────
+   竖线所有权（0.7 定案 D4）：竖线（颜色与粗细）由本文件唯一所有，
+   直接用 border-left 实现，已从 globals.css 的 rounded-rule-left 体系退出
+   （那里只保留 .ai-gen / .comment__replies 的挂钩）。端点不做圆角——
+   发丝圆端只用于水平分隔线。此前「改 prose.css 里的引用颜色不生效」的
+   陷阱（颜色实际定义在 globals 的 ::before 画线上）不复存在。 */
 .prose blockquote {
   margin-inline: 0;
   padding: 0.15em 0 0.15em 1.35em;
   border-left: 2px solid var(--accent-soft);
   color: var(--text-secondary);
   font-family: var(--font-serif);
-  font-size: 1.04em;
   line-height: 1.75;
   font-style: normal;
+  /* 引用与正文同字号（0.7 定案 B4）：不再 1.04em 放大，层级靠衬线、
+     颜色与左线表达；blockquote p 的二次 1.02em 已删（禁 em 复利）。 */
+  font-size: 1em;
 }
 
 .prose blockquote > :first-child {
@@ -225,11 +306,8 @@
   margin-bottom: 0;
 }
 
-.prose blockquote p {
-  font-size: 1.02em;
-}
-
-/* ── 分隔线：细虚线 ─────────────────────────────────────────── */
+/* ── 分隔线：细虚线 ───────────────────────────────────────────
+   3em 是已登记例外（0.7 定案 §4）：断章语义高于节标题，刻意的最大一档。 */
 .prose hr {
   border: 0;
   border-top: 1px dashed var(--edge-strong);
@@ -238,25 +316,22 @@
 }
 
 /* ── 代码 ─────────────────────────────────────────────────────
-   这里只保留行内 `<code>` 与「代码块的排版外壳」两件事。
+   这里只保留「代码块的排版外壳」一件事；行内 `<code>` / kbd 的规则
+   在「段落与行内元素」一节（--font-code + --text-code 定案）。
    围栏代码块是一个独立组件（标题栏 / 行号 / 复制 / 折叠 / diff），
    外观全部在 `code-block.css`，此处不再重复定义任何颜色或边框。 */
-.prose code {
-  font-family: var(--font-mono);
-  font-size: 0.875em;
-  background: var(--code-surface);
-  padding: 0.14em 0.38em;
-  border-radius: var(--radius-sm);
-  overflow-wrap: anywhere;
-}
 
 /* 裸 `<pre>`（没有经过代码卡片包裹的极少数情况，例如作者手写的 `<pre>`）：
    仍给一条可读的边与内边距，不至于贴着纸面。
    选择器显式排除 `__content`：卡片内部的一切由 `code-block.css` 负责，
-   两处都写一遍只会让「谁覆盖谁」变成靠特异度猜。 */
+   两处都写一遍只会让「谁覆盖谁」变成靠特异度猜。
+   再排除 `.mermaid-block` 内的 `pre`（0.7 定案 D1）：Mermaid 未渲染态是
+   「容器虚线框 + 可读源码」，源码再套一层边框圆角就是框中框；
+   框归 `.mermaid-block`，框内源码的排版（字号 / 行高 / padding）由
+   `.mermaid-block pre` 一条规则给出。 */
 .prose > pre,
-.prose :not(.code-block__content) > pre {
-  margin-block: 1.9em;
+.prose :not(.code-block__content, .mermaid-block) > pre {
+  margin-block: var(--prose-gap-wide);
   padding: 1rem 1.25rem;
   border: 1px solid var(--edge);
   border-radius: var(--radius-md);
@@ -268,7 +343,7 @@
 }
 
 .prose > pre code,
-.prose :not(.code-block__content) > pre code {
+.prose :not(.code-block__content, .mermaid-block) > pre code {
   background: none;
   padding: 0;
   font-size: inherit;
@@ -335,6 +410,8 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* 表格字号阶即规范（0.7 定案 D8）：th = caption 13px / 600 / 大写、td = small 14px，
+   数值有出处，不留「为什么比正文小」的悬案；text-align 禁令见上。 */
 .prose th {
   font-weight: 600;
   font-size: var(--text-caption);
@@ -342,6 +419,13 @@
   text-transform: uppercase;
   color: var(--text-secondary);
   border-bottom-color: var(--edge-strong);
+}
+
+/* tbody 偶数行极淡底纹（采纳自 Shiro zebra，0.7 定案 §7.5）：
+   底纹从 --edge 派生（与行线同源），只够在宽表里牵引视线，
+   不与行分隔线争夺注意力。 */
+.prose tbody tr:nth-child(even) {
+  background: var(--table-stripe-bg);
 }
 
 .prose tbody tr:last-child td {
@@ -357,8 +441,9 @@
   margin-inline: auto;
 }
 
+/* figure 只有上下间距（并入 --prose-gap-wide，0.7 定案 §7.6），无边框。 */
 .prose figure {
-  margin: 2em 0;
+  margin-block: var(--prose-gap-wide);
 }
 
 .prose figcaption {
@@ -369,9 +454,11 @@
   color: var(--text-secondary);
 }
 
-/* ── 数学 / Mermaid ─────────────────────────────────────────── */
+/* ── 数学 / Mermaid ───────────────────────────────────────────
+   .katex 的 1.04 是「公式校正系数」（KaTeX 自身按 ex 排版偏小），用 calc
+   相对正文根固定（0.7 定案 B4）：进引用 / 提示块后不再二次相乘。 */
 .prose .katex {
-  font-size: 1.04em;
+  font-size: calc(var(--text-body) * 1.04);
 }
 
 .prose .katex-display {
@@ -381,8 +468,16 @@
   padding-block: 0.2em;
 }
 
+/* 块级公式的容器：渲染器保留该 div（无 JS 时公式仍有结构），
+   显式给出间距与横向滚动（0.7 定案 E1），不再靠通用节奏与 KaTeX 自身 margin 拼出来。 */
+.prose .math-block {
+  margin-block: var(--prose-gap-wide);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
 .prose .mermaid-block {
-  margin: 1.9em 0;
+  margin-block: var(--prose-gap-wide);
   padding: 1rem;
   border: 1px dashed var(--edge-strong);
   border-radius: var(--radius-md);
@@ -460,6 +555,33 @@
   text-indent: 2em;
 }
 
+/* ── 日记通栏引用 + 首字下沉（0.7 试点，docs/MARKDOWN-STYLE.md §13.1）────
+   采纳自 Shiro `.markdown--note` / Kami 的日记形态：blockquote 撑出页边成
+   通栏（负边距 + accent 8% 底、去竖线），首段首字下沉（2.4em，serif）。
+   底纹消费 --prose-quote-wash（tokens.css 统一派生），不在组件层就地调色。
+   普通文章的 .prose 不受影响；试点观感经视觉验收后才升为正式规范。 */
+.prose--diary blockquote {
+  margin-inline: calc(-1 * var(--spacing-gutter));
+  padding: 1em 1.35em;
+  border-left: 0;
+  background: var(--prose-quote-wash);
+}
+
+.prose--diary blockquote > p {
+  text-indent: 0;
+}
+
+.prose--diary > p:first-child::first-letter {
+  float: left;
+  margin-right: 0.2em;
+  font-family: var(--font-serif);
+  font-size: 2.4em;
+  /* line-height: 1 是图标盒式的装饰档位：首字下沉的浮块高度 = 2.4em，
+     决定正文前几行让位的范围，不是文本行高 */
+  line-height: 1;
+  color: var(--text-heading);
+}
+
 /* ── 紧凑变体：AI 精读摘要使用同一套排版，但降低层级 ─────────── */
 .prose--compact {
   font-size: var(--text-small);
@@ -475,15 +597,8 @@
   margin-top: 1.9em;
 }
 
-.prose--compact :is(pre, table, blockquote) {
-  font-size: 0.95em;
-}
-
-@media (width < 40rem) {
-  .prose--compact {
-    font-size: 0.9375rem;
-  }
-}
+/* compact 的单层 0.95 乘法允许保留（0.7 定案 B4）：compact 根字号是固定 Token，
+   此处是单层乘法，且 blockquote 已不再放大，域内不叠加。 */
 
 /* ── AI 精读的引用上标 ──────────────────────────────────────────
    `<ref/>` 被解析成 `sup.insight-ref`：命中原文的带链接，定位不到的
