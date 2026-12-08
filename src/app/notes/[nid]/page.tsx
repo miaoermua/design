@@ -319,9 +319,8 @@ export default async function DiaryPage({ params, searchParams }: DiaryPageProps
             </div>
           ) : null}
 
-          <AiDisclosure disclosure={diary.aiDisclosure} locale={locale} />
-
-          <footer className="rounded-rule-top rounded-rule-strong mt-14 border-t border-dashed border-[var(--edge-strong)] pt-6">
+          <footer className="mt-14">
+            {/* 边线由 ArticleInfo 自己的 border-top（rounded-rule-top）负责，footer 只留布局间距 */}
             <ArticleInfo
               title={diary.title}
               author={identity?.owner.name ?? null}
@@ -331,6 +330,9 @@ export default async function DiaryPage({ params, searchParams }: DiaryPageProps
               timeZone={timeZone}
               locale={locale}
             />
+
+            {/* AI 参与声明紧贴文章信息，作为同一信息区块的一部分 */}
+            <AiDisclosure disclosure={diary.aiDisclosure} locale={locale} />
 
             <p className="meta mt-6 flex flex-wrap items-center gap-x-1">
               {diary.readCount !== null ? (

@@ -339,8 +339,6 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               <span className="h-px w-10 rounded-[var(--radius-full)] bg-[var(--edge)]" />
             </div>
 
-            <AiDisclosure disclosure={article.aiDisclosure} locale={locale} />
-
             <footer className="mt-10">
               <ArticleInfo
                 title={article.title}
@@ -353,11 +351,11 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 showLicense={article.copyright}
               />
 
+              {/* AI 参与声明紧贴文章信息，作为同一信息区块的一部分 */}
+              <AiDisclosure disclosure={article.aiDisclosure} locale={locale} />
+
               <div className="rounded-rule-top mt-10 flex items-center justify-between border-t border-dashed border-[var(--edge)] pt-6">
-                <Link
-                  href="/posts"
-                  className="link-quiet text-small text-[var(--text-secondary)]"
-                >
+                <Link href="/posts" className="link-quiet text-small text-[var(--text-secondary)]">
                   {t(locale, 'article.backToList')}
                 </Link>
               </div>
