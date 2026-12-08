@@ -266,7 +266,7 @@ export default async function DiaryPage({ params, searchParams }: DiaryPageProps
 
           <div className="mt-8">
             {rendered ? (
-              <Prose html={rendered.html} />
+              <Prose html={rendered.html} className="prose--diary" />
             ) : (
               <div className="border border-dashed border-[var(--edge)] px-5 py-6">
                 <p className="text-small text-[var(--text-heading)]">

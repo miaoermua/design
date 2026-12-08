@@ -229,6 +229,25 @@ describe('Markdown 真实 DOM 与 CSS 选择器契约', () => {
     expect(html).toContain('<td align="right">c</td>')
   })
 
+  it('日记首行缩进：只作用于顶层非首段，且日记页真实消费该变体', () => {
+    const prose = cssText.get('prose.css') as string
+    const indent = declarationsFor(prose, '.prose--diary > p:not(:first-child)')
+
+    expect(indent, '找不到日记首行缩进声明块').not.toBeNull()
+    expect(indent, '首行缩进应为 2em（两个全角字）').toContain('text-indent: 2em')
+
+    // 只挂直接子段落 `>`：引用 / 列表 / callout 内的段落有自己的结构线，
+    // 不能被日记变体带着缩进。断言选择器里确实是 `>` 且没有后代形式。
+    expect(selectorsIn(prose).some((s) => s.includes('.prose--diary > p'))).toBe(true)
+    expect(
+      selectorsIn(prose).some((s) => /\.prose--diary\s+p(?!:)/.test(s) && !s.includes('>')),
+    ).toBe(false)
+
+    // 文章正文不得吃缩进：Prose 变体只在日记页显式传入
+    const diaryPage = readFileSync(join(SRC, 'app/notes/[nid]/page.tsx'), 'utf8')
+    expect(diaryPage, '日记页必须给 Prose 传 prose--diary').toContain('prose--diary')
+  })
+
   it('反向：样式表里的 md-* 类都有生产者（修饰类按前缀判定）', () => {
     const mdClasses = [...styledClasses].filter((name) => name.startsWith('md-'))
     const orphans = mdClasses.filter((name) => {
