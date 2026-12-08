@@ -1016,7 +1016,8 @@
 }
 
 /* ── 文章信息 ──────────────────────────────────────────────────
- * 定位：正文的收束性元数据 + 转载 / 许可边界。
+ * 定位：正文的收束性元数据。转载 / 许可的条款在独立的
+ * .article-copyright 区块（本文件下方），两者用分隔线分开。
  * 全部使用设计系统里最小的一级字号（--text-meta），
  * 键值两列对齐，扫读即可，不与正文争注意力。
  */
@@ -1077,16 +1078,108 @@
   text-decoration-color: var(--accent);
 }
 
-.article-info__license {
+/* ── 文章版权区块 ──────────────────────────────────────────────
+ * 从 ArticleInfo 拆出来的独立条款段（Shiro 的 PostCopyright 同构）：
+ * 事实信息与许可条款用一条分隔线分开。顶线沿用 .article-info 的
+ * rounded-rule-top 体系（--edge 颜色），留白比信息区块内部更大，
+ * 让「内容性质变了」先于文字被看到。
+ */
+
+.article-copyright {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--edge);
+}
+
+.article-copyright__license {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  margin-top: 1rem;
   font-family: var(--font-sans);
   font-size: var(--text-meta);
   line-height: 1.75;
   /* 许可声明是可读文字，不用装饰色 --text-tertiary */
   color: var(--text-secondary);
+}
+
+/* CC 链接的协议全称 tooltip：悬停 / 键盘聚焦可见，触屏用 title 兜底。
+   结构与 .comment-composer__whisper-tooltip 同一轻量方案，不引依赖。 */
+.article-copyright__hint {
+  position: relative;
+  display: inline-block;
+}
+
+.article-copyright__tooltip {
+  position: absolute;
+  z-index: var(--z-sticky);
+  left: 0;
+  bottom: calc(100% + 0.5rem);
+  width: min(17rem, calc(100vw - 2.5rem));
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  line-height: 1.5;
+  color: var(--text-secondary);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.article-copyright__hint:hover .article-copyright__tooltip,
+.article-copyright__hint:focus-within .article-copyright__tooltip {
+  visibility: visible;
+}
+
+/* ── 日记 CC 徽标 ──────────────────────────────────────────────
+ * 日记没有 copyright 字段，长条款段落收缩成 meta 行末尾的一个图标。
+ * 徽标是行内元素，tooltip 展开时不受 meta 行的 overflow 影响。
+ */
+
+.article-cc-badge {
+  position: relative;
+  display: inline-block;
+  vertical-align: -0.15em;
+  line-height: 1;
+}
+
+.article-cc-badge a {
+  display: inline-flex;
+  color: var(--text-secondary);
+  transition: color var(--duration-fast) var(--ease-out-soft);
+}
+
+.article-cc-badge a:hover {
+  color: var(--accent-strong);
+}
+
+.article-cc-badge__icon {
+  display: block;
+  font-size: 1.125em;
+}
+
+.article-cc-badge__tooltip {
+  position: absolute;
+  z-index: var(--z-sticky);
+  right: 0;
+  bottom: calc(100% + 0.5rem);
+  width: min(17rem, calc(100vw - 2.5rem));
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  line-height: 1.5;
+  color: var(--text-secondary);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.article-cc-badge:hover .article-cc-badge__tooltip,
+.article-cc-badge:focus-within .article-cc-badge__tooltip {
+  visibility: visible;
 }
 
 @media (width < 40rem) {

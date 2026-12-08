@@ -2,10 +2,12 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Container } from '@/components/ui/container'
+import { CcIcon } from '@/components/ui/cc-icon'
 import { CoverImage } from '@/components/ui/cover-image'
 import { Prose } from '@/components/ui/prose'
 import { AiDisclosure } from '@/components/reading/ai-disclosure'
 import { ArticleInfo } from '@/components/reading/article-info'
+import { LICENSE_URL } from '@/components/reading/article-copyright'
 import { ReadingAside, ReadingInline } from '@/components/reading/reading-tools'
 import { StaleBanner } from '@/components/reading/stale-banner'
 import { ArticleRoomJoin } from '@/components/realtime/article-room-join'
@@ -349,6 +351,27 @@ export default async function DiaryPage({ params, searchParams }: DiaryPageProps
                   })}
                 </span>
               ) : null}
+              {/*
+                日记的许可声明收缩成一个 CC 图标（Shiro 的 NoteMetaCC 同构）：
+                日记没有 `copyright` 字段，不渲染文章页那种条款段落，
+                但许可本身是事实，用一行里最安静的方式标出来。
+              */}
+              <span className="meta-sep">
+                <span className="article-cc-badge">
+                  <a
+                    href={LICENSE_URL}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    aria-label={t(locale, 'article.info.licenseFull')}
+                    title={t(locale, 'article.info.licenseFull')}
+                  >
+                    <CcIcon className="article-cc-badge__icon" />
+                  </a>
+                  <span role="tooltip" className="article-cc-badge__tooltip">
+                    {t(locale, 'article.info.licenseFull')}
+                  </span>
+                </span>
+              </span>
             </p>
             <Link href={NOTE_LIST_PATH} className="link-quiet meta mt-5 inline-block">
               {t(locale, 'diary.backAll')}
