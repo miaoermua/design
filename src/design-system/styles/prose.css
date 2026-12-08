@@ -37,18 +37,15 @@
 
 .prose h2 {
   font-size: var(--text-h2);
-  margin-top: 1.82em;
+  /* 1.82em 是「线 + 0.73em 间距」时代的数值；线删掉后把那段高度还给留白 */
+  margin-top: 2.6em;
 }
 
-/* h2 上方用一道极细虚线分隔，形成编辑式分节 */
-.prose h2:not(:first-child)::before {
-  content: '';
-  display: block;
-  width: 3.5rem;
-  border-top: 1px dashed var(--edge-strong);
-  border-radius: var(--radius-full);
-  margin-bottom: 0.73em;
-}
+/* h2 上方不再画装饰虚线：分节交给留白与标题字号。
+   DESIGN-SYSTEM §1「能用留白表达分组时，不再叠加边框；重复出现的分隔线必须提供
+   实际辨识价值，否则删除」——每个 h2 上方一条线属于重复装饰，而且正文作者已经能用
+   `---` 主动分节，两者叠在一起会互相削弱。Kami 与 Shiro 的正文标题也都只有字重与
+   间距，没有任何 ::before 线。删线后把上间距加回来，节与节之间仍读得出断开。 */
 
 /* 标题后的首个内容块收紧至约 19px；后续块仍按通用节奏留白 */
 .prose > h2 + :not(h1, h2, h3, h4) {
@@ -385,7 +382,8 @@
    窄屏真正需要收紧的只是标题上方的留白。 */
 @media (width < 40rem) {
   .prose h2 {
-    margin-top: 1.45em;
+    /* 同桌面：宽屏 2.6em → 窄屏 2.1em，仍是删线后的留白补偿 */
+    margin-top: 2.1em;
   }
 }
 
@@ -419,10 +417,6 @@
 .prose--compact :is(h1, h2, h3) {
   font-size: var(--text-body);
   margin-top: 1.9em;
-}
-
-.prose--compact h2:not(:first-child)::before {
-  margin-bottom: 0.8em;
 }
 
 .prose--compact :is(pre, table, blockquote) {
