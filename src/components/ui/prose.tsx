@@ -1,4 +1,5 @@
 import { CodeBlockEnhancer } from '@/components/markdown/code-block-enhancer'
+import { DetailsPrintEnhancer } from '@/components/markdown/details-print-enhancer'
 import { MediaEnhancer } from '@/components/markdown/media-enhancer'
 import { SpoilerEnhancer } from '@/components/markdown/spoiler-enhancer'
 import { cn } from '@/lib/utils/cn'
@@ -21,6 +22,7 @@ export function Prose({ html, className }: ProseProps) {
       <CodeBlockEnhancer />
       <MediaEnhancer />
       <SpoilerEnhancer />
+      <DetailsPrintEnhancer />
     </>
   )
 }
