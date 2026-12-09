@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { SRC, stripCssComments, themeValues } from './helpers/design-tokens'
 
 /**
- * Phase 4A：自托管中文字体的构建期契约
+ * 自托管中文字体的构建期契约
  *
  * 这些断言不检查「好看」，只保证字体管线的几个硬条件不被后续改动悄悄破坏：
  *   - 样式表里没有任何外部字体地址（运行期不得回落到第三方 CDN）；

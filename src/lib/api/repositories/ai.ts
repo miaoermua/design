@@ -6,7 +6,7 @@ import type { ArticleInsights, ArticleSummary } from '../domain/ai'
 /**
  * AI 资源读取（只读，绝不让后端生成）
  *
- * 三条硬规则，来自 PHASE-5C-C-AI-INTEGRATION 审计：
+ * 三条硬规则：
  *
  *   1. **必须带 `onlyDb=true`**。不带它，core 在库中没有内容时会调用 LLM 并写库；
  *      阅读页每次渲染都可能变成一次生成任务。这里把它写死在查询参数里，

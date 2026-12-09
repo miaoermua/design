@@ -8,7 +8,7 @@ import { renderMarkdown } from '@/lib/content/markdown'
 import { VISUAL_TEST_ENRICHMENTS } from '@/visual-tests/fixtures/link-cards'
 
 /**
- * Phase 4D 视觉验收专用页面。
+ * 视觉验收专用页面。
  *
  * 作用：把 `src/visual-tests/fixtures/markdown-full.md` 交给真实的 Markdown 渲染管线，
  * 套上与文章详情页相同的版心 / 纸面 / 目录结构，用于按固定视口与主题截图。
@@ -32,7 +32,7 @@ function readFixture(): string {
 
 export const metadata: Metadata = {
   title: 'Markdown 视觉验收样张',
-  description: 'Phase 4D 视觉验收专用样张，覆盖 Folio 支持的全部 Markdown 扩展。',
+  description: '视觉验收专用样张，覆盖 Folio 支持的全部 Markdown 扩展。',
   robots: { index: false, follow: false },
 }
 
@@ -49,7 +49,7 @@ export default async function MarkdownVisualTestsPage() {
         <div className="mx-auto grid max-w-[calc(var(--measure-post)+var(--pad-paper-inline)+var(--pad-paper-inline))] gap-12 xl:max-w-[calc(var(--shell-post)+var(--pad-paper-inline)+var(--pad-paper-inline))] xl:grid-cols-[minmax(0,calc(var(--measure-post)+var(--pad-paper-inline)+var(--pad-paper-inline)))_var(--rail-toc)] xl:gap-x-[var(--gap-rail)]">
           <div className="reading-sheet mx-auto w-full max-w-[calc(var(--measure-post)+var(--pad-paper-inline)+var(--pad-paper-inline))] min-w-0">
             <header className="pt-10 sm:pt-0">
-              <p className="meta">Phase 4D · VISUAL FIXTURE</p>
+              <p className="meta">VISUAL FIXTURE</p>
               <h1 className="text-headline mt-5 font-sans text-[var(--text-heading)]">
                 Markdown 视觉验收样张
               </h1>

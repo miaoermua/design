@@ -417,4 +417,4 @@ describe('图片预览与材质边界', () => {
 })
 
 // 静态检查无法覆盖：CSS 计算样式、backdrop-filter 实际渲染、亮暗主题截图对比。
-// 这三项需要浏览器视觉验收，见 docs/audits/PHASE-4B-CSS-DEFECT-FIXES.md。
+// 这三项需要浏览器视觉验收。
