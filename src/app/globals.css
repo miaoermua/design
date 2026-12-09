@@ -12,6 +12,8 @@
 @import '../design-system/styles/link-pop.css';
 @import '../design-system/styles/reading.css';
 @import '../design-system/styles/controls.css';
+/* 通用底部托盘：赞赏托盘与导航抽屉共用的形态。见文件头说明 */
+@import '../design-system/styles/bottom-sheet.css';
 /* 通知（Sonner）适配：层级、Token 映射、方角。见文件头说明 */
 @import '../design-system/styles/sonner.css';
 /* 系统高对比度与增强对比：只在对应的媒体查询里生效，常规浏览零影响 */
@@ -1065,46 +1067,18 @@
 
 /* ── 菜单面板 ─────────────────────────────────────────────────── */
 
+/*
+ * 贴底、满宽、上缘大圆角、实色不透明、自下而上入场——这些形态收在通用的
+ * `.bottom-sheet`（design-system/styles/bottom-sheet.css），与赞赏托盘共用；
+ * 这里只补抽屉自己的差异：垫在胶囊之下的层级（--nav）与内部排布。
+ * 高度按内容自适应，长到 50dvh 才封顶滚动（封顶后由 `.nav-panel__scroll`
+ * 内部滚动）。内容一直铺到视口底边、从导航岛背后穿过——岛压在列表上面，
+ * 隔着那层安全区一边压暗一边透出底下的行。末项不被岛吃掉靠的是滚动区末尾
+ * 的 `::after` 占位（见 `.nav-panel__scroll`），不是面板的内边距。
+ */
 .nav-panel {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  /*
-   * 托盘垫在胶囊之下：胶囊（`.nav-shell`）是它的兄弟节点、在它之后渲染，
-   * 所以这里用最底层级。若给 --z-sticky，托盘会盖住 .nav-glass，
-   * 胶囊变成一块没有材质的实心块。
-   */
-  z-index: var(--z-base);
   display: flex;
   flex-direction: column;
-  /*
-   * 手机上的形态：贴视口底边、左右满宽无缝的抽屉。高度按内容自适应——
-   * 目录短就矮，目录长到 50dvh（`--nav-panel-max`）才封顶，
-   * 封顶后由 `.nav-panel__scroll` 内部滚动，去掉「永远撑满 3/4 屏」的固定高度感。
-   * 内容一直铺到视口底边、从导航岛背后穿过——岛压在列表上面，隔着那层
-   * 安全区一边压暗一边透出底下的行。末项不被岛吃掉靠的是滚动区末尾的
-   * `::after` 占位（见 `.nav-panel__scroll`），不是面板的内边距：
-   * 面板留白的话，内容会在安全区上方戛然而止，下面空一条，遮罩也就没意义了。
-   * 上缘大圆角、下缘不圆：border-radius 走 token 给四角，再用两个 longhand
-   * 把下端清零——四值简写会把字面值混进圆角检查，这种写法两头都合规。
-   */
-  max-height: var(--nav-panel-max);
-  overflow: hidden;
-  border-radius: var(--radius-sheet);
-  border-end-start-radius: 0;
-  border-end-end-radius: 0;
-  pointer-events: auto;
-  /*
-   * 面板刻意做实色，不走毛玻璃：卡片只有 60px 高，透一点无妨；
-   * 面板下面压着整段正文，即使 97% 不透明也能看见标题的淡影。
-   * 与 `material.css` 里 `.glass-panel` 的判断一致 —— 浮层优先可读性。
-   */
-  background-color: var(--surface-raised);
-  border: var(--border-hairline) solid var(--nav-edge);
-  /* 下缘贴着视口底边，画线反而像被裁断的一截 */
-  border-bottom: 0;
-  box-shadow: var(--nav-shadow);
 }
 
 /* 桌面（真有 hover）没有托盘：所有入口都在顶栏或悬停下拉里 */
