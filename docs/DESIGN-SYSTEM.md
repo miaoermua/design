@@ -286,7 +286,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | `--font-code`（代码内容族） | `JetBrains Mono` | `Noto Sans SC`（代码里的中文注释/字符串，与正文同一套自托管字体）        | `ui-monospace`、`SFMono-Regular`、`SF Mono`、`Menlo`、`Consolas`   | `monospace`  |
 | `--font-mono`（装饰等宽族）  | `ui-monospace`  | —                                                                         | `SFMono-Regular`、`SF Mono`、`Menlo`、`Consolas`                   | `monospace`  |
 
-**字体来源与策略**（自托管，Phase 4A 起）：
+**字体来源与策略**（自托管）：
 
 - 中文正文/UI/标题用 **Noto Sans SC**（可变 100–900），首屏身份名与引用用 **Noto Serif SC**（可变 200–900）。二者均为 **SIL Open Font License 1.1**。
 - 字体文件来自 Google Fonts 官方 CSS 接口分发的 WOFF2 切片，抓取后随仓库托管；**运行期不产生第三方字体请求**。
@@ -594,7 +594,7 @@ Frost 的去向：`--color-frost` 不再以 RGB 三元组形式服务玻璃 tint
 - Mermaid：未渲染态是 `--edge-strong` **虚线**占位框 + `--surface-raised` 底；渲染成功后改为实线 `--edge`。框归 `.mermaid-block`，框内源码的排版（字号 / 行高 / padding）由 `.mermaid-block pre` 一条规则给出。图表取色由 `mermaid-hydrator.tsx` 把 Token 解析成 sRGB（`theme: 'base'`）。
 - 提示块：Callout 与 Banner 的正文字号统一 `--text-body`——同一提示家族两种正文字号是缺陷；两者的差异只在形态（标题栏块 vs 圆点通栏），语气 → 颜色映射只在 `containers.css`。
 - 脚注、@提及：`footnotes.css` / `mentions.css`。这两层里有直接消费第 1 层调色板的写法，与 §2 的"组件只消费第 2 层"并不完全一致，见 §14.3。
-- **已失效的选择器（已删除）**：`.prose .spoiler` 与 `.prose .callout` 这两段规则不匹配任何真实产出（渲染器给出 `.md-spoiler` / `.md-callout` / `.md-banner`，见 `inline-marks.ts:72`、`containers.css:12-38`），Phase 4B 已把它们从 `prose.css` 移除，`tests/markdown-css-contract.test.ts` 会阻止它们回来。不要再以"兼容旧选择器"为理由恢复。
+- **已失效的选择器（已删除）**：`.prose .spoiler` 与 `.prose .callout` 这两段规则不匹配任何真实产出（渲染器给出 `.md-spoiler` / `.md-callout` / `.md-banner`，见 `inline-marks.ts:72`、`containers.css:12-38`），已从 `prose.css` 移除，`tests/markdown-css-contract.test.ts` 会阻止它们回来。不要再以"兼容旧选择器"为理由恢复。
 
 ### 10.1 Markdown 样式职责（谁负责什么）
 
@@ -610,7 +610,7 @@ Markdown 扩展一律使用**真实渲染器输出的 `.md-*` 类名**；CSS 必
 | `reading.css`                    | AI 摘要卡、AI 精读窗口（含窗口内的 Markdown 排版）、评论区；只消费语义 Token，不新增全局材质                |
 
 - **Callout 类型配色只有一个实现**：`.md-callout--*` 的左边线与标题色在 `containers.css`；`prose.css` **不得**再出现同名规则，否则两个文件会争夺同一属性、调色时只改一处就静默失效。
-- **Callout 的装饰色与文字色必须分开**：`--notice-tone` 只做左边线、圆点与 8% 底纹（装饰下限 3:1），标题文字用 `--notice-ink`（下限 4.5:1）。中性提示没有功能色，`--notice-ink` 取 `--text-primary`，**不得**复用 `--edge-strong` 这类描边色——Phase 4D-1 之前二者共用同一变量，实测标题只有 1.5:1。
+- **Callout 的装饰色与文字色必须分开**：`--notice-tone` 只做左边线、圆点与 8% 底纹（装饰下限 3:1），标题文字用 `--notice-ink`（下限 4.5:1）。中性提示没有功能色，`--notice-ink` 取 `--text-primary`，**不得**复用 `--edge-strong` 这类描边色——早期二者共用同一变量，实测标题只有 1.5:1。
 - **Spoiler 是渐进增强**：无 JS 时内容必须正常可读（默认可见，不靠 CSS 兜底隐藏）；JS 初始化后容器带 `data-spoiler-ready="true"`，展开后该项带 `data-revealed="true"`。**不得**用旧的 `.prose .spoiler` 一类选择器把内容永久隐藏——那会让无 JS 读者看不到正文。
 - **代码块也是渐进增强**：折叠由客户端按「内容是否超过视口一半」施加，短块不出现控件，`expand` 与用户手动展开后不再折叠；`.code-block__body` 默认不限高，**不得**把 `max-height` 写成无条件的，否则无 JS 时长代码块会被永久截断且没有展开入口。
 - **代码卡的骨架只在服务端产出一次**（`highlight.ts` → `renderCard`）。客户端只补复制按钮与折叠，**不得重新解析已生成的 Shiki HTML**、不得把行号塞进 `<pre>` 里——行号是 `<pre>` 的兄弟节点，复制时才天然取不到。
@@ -697,7 +697,7 @@ tests/markdown-css-contract.test.ts                   ← 渲染器类名 ↔ CS
 tests/self-hosted-fonts.test.ts                       ← 字体资源 / 许可 / 字体栈契约
 ```
 
-**本节不包含截图。** 仓库里没有 `docs/design/shots/`，也没有 `PHASE-0-AUDIT.md` / `PHASE-1-3-REPORT.md` —— 旧版本清单引用过这三个不存在的路径，现已删除。视觉验收以运行站点为准（见 §14.10）；历史审计截图位于 `docs/audits/`，不属于设计系统交付物。
+**本节不包含截图。** 视觉验收以运行站点为准（见 §14.10）；历史审计截图位于 `docs/audits/`，不属于设计系统交付物。
 
 ---
 
@@ -751,8 +751,8 @@ tests/self-hosted-fonts.test.ts                       ← 字体资源 / 许可 
 ### 14.2 字号角色与衬线一致性
 
 - 字号角色映射见 §5.1：**15 个 Token**各自有明确语义，**同一 px 不代表同一语义**（`--text-h3` 与 `--text-lead` 都是 1.125rem，前者是层级、后者是语气）；其中 `--text-backdrop` / `--text-watermark` 是叠字水印装饰层，刻意大于被衬托的中文标题、不进正文比例尺。**A**（`tests/design-doc-sync.test.ts` 校验映射表里的 Token 真实存在）。
-- **标题字号与行高的配对（Phase 3A，A）**：四个标题档位（display / pageheading / headline / title）现在都用「一个工具类同时给出 font-size + line-height + letter-spacing」的方式消费，组件层不再出现标题上的 `leading-[...]` 任意值覆盖，也不再出现 `text-[calc(var(--text-display)*0.78)]` 这类自算字号。原实现的四处覆盖（首页 h1 `leading-[1.2]`、文章 h1 `0.78/0.82 + 1.25/1.2`、PageHeader `1.24`、日记 h1 `1.28`）已分别并入 Token。
-- 新增 `--text-pageheading` 与 `--text-headline` 的判断依据见 §5：原实现用 `display × 0.78/0.82/0.92` 三个系数表达「内页页头」与「文章标题」两个语义，但系数不是语义、`calc` 出来的行高也无处可查，且 640px 断点换系数时产生 11.7px 台阶。新增后的值与原终值逐一实测对齐（见 `docs/audits/PHASE-3A.md`），因此首屏观感不变。
+- **标题字号与行高的配对（A）**：四个标题档位（display / pageheading / headline / title）现在都用「一个工具类同时给出 font-size + line-height + letter-spacing」的方式消费，组件层不再出现标题上的 `leading-[...]` 任意值覆盖，也不再出现 `text-[calc(var(--text-display)*0.78)]` 这类自算字号。原实现的四处覆盖（首页 h1 `leading-[1.2]`、文章 h1 `0.78/0.82 + 1.25/1.2`、PageHeader `1.24`、日记 h1 `1.28`）已分别并入 Token。
+- 新增 `--text-pageheading` 与 `--text-headline` 的判断依据见 §5：原实现用 `display × 0.78/0.82/0.92` 三个系数表达「内页页头」与「文章标题」两个语义，但系数不是语义、`calc` 出来的行高也无处可查，且 640px 断点换系数时产生 11.7px 台阶。新增后的值与原终值逐一实测对齐，因此首屏观感不变。
 - 特殊排版用法现状（**A**，已重新盘点）：文章行标题已改用 `--text-rowtitle`；归档 32px 年月与标签页动态字号在后续重构中已不存在。**仍保留的 6 处字面量字号**全部登记在 `tests/typography-contract.test.ts` 的 `ALLOWED_LITERAL_SIZES`（带理由）：40px 日记日号、28px 归档年份、17px 页头描述、17px 空态说明、18px 搜索输入、15px 搜索占位。新增第 7 处会让测试失败，删除实现则对应白名单条目失效——两个方向都拦。
 - 导语衬线**已统一**（**A**）：文章页与首页 Hero 都用 `--font-serif`，行高统一取 `--text-lead--line-height`。`tests/typography-contract.test.ts` 双向守护——导语段落缺 `font-serif`、或自己写 `leading-[...]` 覆盖，都会失败（两个大号标签用法在例外清单里，带理由）。
 
@@ -796,7 +796,7 @@ hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知
 
 ### 14.5 Blur 与材质层级
 
-现状是 **A/已定案**：`material.css` 头注释（Phase 4B 修正）与实现一致 —— 材质层的 `backdrop-filter` 只出现在 `.glass-*`，另有两处**组件专属**模糊单独记录。
+现状是 **A/已定案**：`material.css` 头注释与实现一致 —— 材质层的 `backdrop-filter` 只出现在 `.glass-*`，另有两处**组件专属**模糊单独记录。
 
 | 材质                                                    | 位置                     | 模糊                                                | 参数归属                            |
 | ------------------------------------------------------- | ------------------------ | --------------------------------------------------- | ----------------------------------- |
@@ -894,13 +894,13 @@ hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知
 1. **主题内部引用**：`--focus-ring-color`、`--shadow-color` 只被 `tokens.css` 内其它 Token 消费 —— 删除会破坏定义链。
 2. **调色板 → 别名链**：`--color-paper-raised`、`--color-ink-*`、`--color-heading`、`--color-line-strong` 等只在 `tokens.css` 内被第 2 层引用，是**分层正常现象**。
 3. **工具类间接消费**：`@theme` 里的 Token 会生成 Tailwind 工具类（`font-serif`、`text-display`、`text-lead`、`border-line` 等已在用）。**静态源码扫描无法可靠判定这一层的死 Token**（详见 §14.9），因此不在自动检查范围内断言它们死了。
-4. **Token 的消费者被删了，但 Token 本身还在用**：`--color-paper-deep` 的 prose 消费者（`.prose .spoiler`）已在 Phase 4B 随失效选择器一并删除，但暗色值仍被 `--material-ambient` 消费（§3.1）。**亮色暂无消费者不等于可以删除**——它是有意保留的预留位，删除属于设计决策。
+4. **Token 的消费者被删了，但 Token 本身还在用**：`--color-paper-deep` 的 prose 消费者（`.prose .spoiler`）已随失效选择器一并删除，但暗色值仍被 `--material-ambient` 消费（§3.1）。**亮色暂无消费者不等于可以删除**——它是有意保留的预留位，删除属于设计决策。
 
 **处理原则**：默认只记录、不删除 —— 删除 Token 属于设计决策（可能是有意保留的预留位），且必须同批改 §3/§4/§6 与暗色覆盖。**本轮唯一例外**是上面那条：七处证据全部为零，且已于同批删除定义、白名单与文档行。`tests/design-color-system.test.ts` 另有「已删除 Token 不允许复活」的反向断言。
 
 本轮同时删除的两个导航别名（原 nav-icon / nav-ink-muted）不属于死 Token：它们有消费者，只是与 `--nav-ink` 无独立视觉职责，属于**合并**而非删除，见 §4.1。
 
-死 CSS 的识别（**A**，Phase 4B 已实现）：`tests/markdown-css-contract.test.ts` 把渲染器输出 ↔ CSS 选择器 ↔ 死类扫描串起来检查 —— 正文扩展块必须以渲染器真实产出的 `md-*` 类名命中，`.prose .spoiler` / `.prose .callout` 这类旧选择器一旦回来即失败。范围是正文扩展块，不是全站 CSS AST。
+死 CSS 的识别（**A**，已实现）：`tests/markdown-css-contract.test.ts` 把渲染器输出 ↔ CSS 选择器 ↔ 死类扫描串起来检查 —— 正文扩展块必须以渲染器真实产出的 `md-*` 类名命中，`.prose .spoiler` / `.prose .callout` 这类旧选择器一旦回来即失败。范围是正文扩展块，不是全站 CSS AST。
 
 ### 14.9 自动化守护范围与盲区
 
@@ -919,11 +919,11 @@ hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知
 | tertiary 装饰白名单 / accent 不作文字色 / 小字号×弱色                | `design-color-system.test.ts`（本轮新增）                       | A（覆盖范围与盲区写在测试文件头）                                                       |
 | `.glass-control` 类与五个专用材质参数不得复活；frost 语义链保留      | `design-color-system.test.ts` / `markdown-css-contract.test.ts` | A                                                                                       |
 | 文档 Token 存在性 / 精确值 / 字体栈 / §13 路径                       | `design-doc-sync.test.ts`                                       | A                                                                                       |
-| Markdown 渲染器输出 ↔ CSS 选择器（`.md-*`）                          | `markdown-css-contract.test.ts`（Phase 4B 新增）                | A                                                                                       |
+| Markdown 渲染器输出 ↔ CSS 选择器（`.md-*`）                          | `markdown-css-contract.test.ts`                                | A                                                                                       |
 | 失效选择器回归（`.prose .spoiler` / `.prose .callout`）              | `markdown-css-contract.test.ts`                                 | A                                                                                       |
 | Callout 类型配色只有 `containers.css` 一处实现                       | `markdown-css-contract.test.ts`                                 | A                                                                                       |
-| 导航双态：单 DOM / 三态转换 / 迟滞阈值 / 48rem 断点归属 / 交互冻结   | `nav-dual-state.test.tsx`                                       | A（真实浏览器观感另见 `docs/audits/PHASE-nav-dual-state.md`）                           |
-| 自托管字体：202 分片 / manifest / OFL / 无外部地址                   | `self-hosted-fonts.test.ts`（Phase 4A 新增）                    | A                                                                                       |
+| 导航双态：单 DOM / 三态转换 / 迟滞阈值 / 48rem 断点归属 / 交互冻结   | `nav-dual-state.test.tsx`                                       | A                                                                                       |
+| 自托管字体：202 分片 / manifest / OFL / 无外部地址                   | `self-hosted-fonts.test.ts`                                    | A                                                                                       |
 | 字体栈单一来源（`tokens.css` 定义、`fonts.css` 只声明 `@font-face`） | `self-hosted-fonts.test.ts`                                     | A                                                                                       |
 | `@theme` 调色板层是否被工具类消费                                    | —                                                               | **盲区**：需要 Tailwind 的类名提取，用正则冒充会误报，故不做                            |
 | 半透明玻璃背后是图片/渐变时的实际底色                                | —                                                               | **盲区**：矩阵只对五种代表性纯色背后底色取极值，见 `design-color-system.test.ts` 文件头 |
