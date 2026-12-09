@@ -40,6 +40,8 @@ function isPopupCandidate(link: Element): boolean {
   if (link.closest('.heading-anchor')) return false
   if (link.closest('.footnote-ref, .footnotes, .md-mention')) return false
   if (link.closest('picture, a > img, img')) return false
+  // 链接卡片自己就是 URL 的视觉表达，再弹一个 URL 浮窗是同一句话说两遍
+  if (link.closest('.md-link-card')) return false
   const href = link.getAttribute('href') ?? ''
   return /^https?:\/\//i.test(href)
 }

@@ -106,7 +106,8 @@
   blockquote,
   table,
   .md-callout,
-  .md-banner {
+  .md-banner,
+  .md-link-card {
     break-inside: avoid;
     page-break-inside: avoid;
   }

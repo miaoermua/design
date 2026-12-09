@@ -26,6 +26,12 @@ import { createGalleryExtension } from './gallery'
 import { highlightCode, plainCodeBlock } from './highlight'
 import type { ImageSize } from './inline-media'
 import { createInlineMarkExtensions } from './inline-marks'
+import {
+  toEnrichmentIndex,
+  type EnrichmentIndex,
+  type EnrichmentResult,
+} from '@/lib/api/domain/enrichment'
+import { pickEnrichment, renderLinkCard, renderLinkCardPlaceholder } from './link-card'
 import { createMentionExtension } from './mentions'
 import { safeUrl, sanitizeRenderedHtml } from './sanitize'
 import { createSlugger, stripHtml } from './slug'
@@ -145,12 +151,29 @@ interface RenderState {
    * `aspect-ratio` 并占好位；没命中就什么都不加——**不猜比例**。
    */
   imageSizes: ReadonlyMap<string, ImageSize>
+  /**
+   * 链接卡片数据，按文档里那条 URL 的原文索引。
+   *
+   * 形状与 mx core `enrichments` 一致，服务端原样透传即可（普通对象或 Map 都收）：
+   * 有键 -> 独占段落的链接渲染成卡片；本站开了卡片但这条没数据 -> 占位卡；
+   * 整张表为空（本站没有这项能力）-> 保持普通链接，渲染结果与 0.6 逐字节一致。
+   */
+  enrichments: ReadonlyMap<string, EnrichmentResult>
+  /**
+   * 正在渲染脚注定义体。
+   *
+   * 脚注里那条 URL 是**引用来源**，就该是一条链接：缩在编号列表里的一张卡既打断
+   * 列表编号，又会把「这条注」变成一屏卡片墙。卡片只属于正文。
+   */
+  inFootnote: boolean
 }
 
-/** `renderMarkdown` 的可选输入，现在只有「正文图尺寸」一项 */
+/** `renderMarkdown` 的可选输入 */
 export interface RenderOptions {
   /** 见 `imageSizeIndex()`；不传则所有图都不带尺寸（旧行为） */
   imageSizes?: ReadonlyMap<string, ImageSize>
+  /** 链接卡片数据（见 `RenderState.enrichments`）；不传则不出卡片 */
+  enrichments?: EnrichmentIndex
 }
 
 /**
@@ -168,6 +191,37 @@ function claimId(state: RenderState, base: string): string {
   }
   state.usedIds.add(id)
   return id
+}
+
+/**
+ * 脚注引用处出卡（对齐 Kami 的 `footnoteRef` 规则）。
+ *
+ * 作者把「相关阅读」写成脚注：正文里一个 `[^1]`，定义里一条 URL。Kami 会在**引用位置**
+ * 直接渲染 `<LinkCard>`，卡片因此出现在正文中；Folio 若只在文末脚注列表里出卡，
+ * 正文就永远看不到卡片。
+ *
+ * 判据：这段里引用了某个脚注，而该脚注的定义**整条就是一个链接**、且这条 URL 有数据。
+ * 卡片由此挂在该段落之后（块级，不塞进 `<p>` 里）。脚注列表里的链接保持链接。
+ */
+function footnoteCardFor(state: RenderState, token: Tokens.Paragraph): string {
+  if (state.inFootnote) return ''
+  const ref = (token.tokens ?? []).find((item) => item.type === 'footnoteRef') as
+    { label?: string } | undefined
+  const label = ref?.label
+  if (!label) return ''
+
+  const definition = state.footnotes.definitions.get(label) ?? []
+  const only = definition.length === 1 ? definition[0] : undefined
+  if (only?.type !== 'paragraph') return ''
+
+  const inner = (only as Tokens.Paragraph).tokens ?? []
+  if (inner.length !== 1 || inner[0]?.type !== 'link') return ''
+
+  const href = safeUrl((inner[0] as Tokens.Link).href)
+  if (!href) return ''
+
+  const data = pickEnrichment(state.enrichments, href)
+  return (data && renderLinkCard(data, href)) || ''
 }
 
 function createRenderer(state: RenderState): Renderer {
@@ -199,6 +253,43 @@ function createRenderer(state: RenderState): Renderer {
       )}">#</a>`,
       `</h${depth}>`,
     ].join('')
+  }
+
+  /**
+   * 段落：独占一条裸链接时尝试出卡片（mx 扩展）。
+   *
+   * 判定：**这个段落里只有这一个链接**（带不带文字都算）。与上游同一条判据——
+   * Shiro 的 `MParagraph` 判 `children.length === 1`，core 的 `pickSingleLinkParagraph`
+   * 判「段落里正好一个 link token」，两者都不看链接文字是什么。
+   * 句中的链接（段落里还有别的节点）一律保持正文样式，不会变成卡。
+   *
+   * 命中但 `enrichments` 里没有这条 URL 时，产出**占位卡**而不是退回普通链接：
+   * 裸链接是作者声明「这里是一张卡」，退成下划线等于悄悄抹掉这个声明。占位卡里
+   * 写明失败原因（不弹 toast），数据回填后刷新即可。
+   */
+  renderer.paragraph = function (this: Renderer, token: Tokens.Paragraph): string {
+    const tokens = token.tokens ?? []
+    const sole = tokens.length === 1 ? tokens[0] : undefined
+    if (!state.inFootnote && sole?.type === 'link') {
+      const link = sole as Tokens.Link
+      // 危险协议不进卡片（safeUrl 已经返回 null，这里不再重复判定 href）
+      const href = safeUrl(link.href)
+      if (href) {
+        const data = pickEnrichment(state.enrichments, href)
+        const card = data ? renderLinkCard(data, href) : null
+        if (card) return card
+        // 占位只在「本站确实开了 enrichment、这条却没解析出来」时出现：
+        // 整张表是空的说明这个站没有这项能力（或整篇都是新导入的），
+        // 那种情况下满篇报错没有意义，保持普通链接
+        if (state.enrichments.size > 0) {
+          const placeholder = renderLinkCardPlaceholder(href)
+          if (placeholder) return placeholder
+        }
+      }
+    }
+    const html = Renderer.prototype.paragraph.call(this, token)
+    const card = footnoteCardFor(state, token)
+    return card ? `${html}${card}` : html
   }
 
   renderer.code = function (token: Tokens.Code): string {
@@ -321,13 +412,20 @@ export async function renderMarkdown(
     footnotes: createFootnoteState(locale),
     mentionHrefs: new Set(),
     imageSizes: options.imageSizes ?? new Map(),
+    enrichments: toEnrichmentIndex(options.enrichments),
+    inFootnote: false,
   }
   const engine = createMarkdownEngine(state)
   const html = await engine.parse(markdown)
 
   // 脚注列表挂在正文之后：它由本模块产出（不是作者输入），同样要过一遍清洗
+  // 脚注定义体的渲染走同一个 parser：期间关掉卡片，脚注里只留链接
+  state.inFootnote = true
+  const footnotesHtml = renderFootnoteList(state.footnotes)
+  state.inFootnote = false
+
   const sanitized = sanitizeRenderedHtml(
-    `${typeof html === 'string' ? html : ''}${renderFootnoteList(state.footnotes)}`,
+    `${typeof html === 'string' ? html : ''}${footnotesHtml}`,
     {
       headingIds: state.headingIds,
       mermaidSources: state.mermaidSources,
