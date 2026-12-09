@@ -59,6 +59,20 @@ describe('Blog / Note：摘要 + 精读 + 评论', () => {
     expect(code.indexOf('insights={insights}')).toBeGreaterThan(summary)
   })
 
+  it('文章页摘要是三级瀑布：AI 摘要 > 手写摘要 > 不显示，且互斥', () => {
+    const code = source(ARTICLE_PAGE)
+    const card = code.indexOf('<AISummaryCard')
+    const fallback = code.indexOf('<ArticleSummaryFallback')
+
+    // 手写兜底必须接在 AI 摘要缺席的分支上，两者不会同时出现
+    expect(card).toBeGreaterThan(-1)
+    expect(fallback).toBeGreaterThan(card)
+    expect(code.slice(card, fallback)).toContain(': article.summary ?')
+
+    // 手写摘要不再挂在标题下方（摘一位只有一个）
+    expect(code).not.toMatch(/article-hero[\s\S]{0,400}text-lead/)
+  })
+
   it('摘要卡按内容 id 挂 key：换文章不会带着上一篇的展开状态与内容', () => {
     for (const [path, id] of [
       [ARTICLE_PAGE, 'article.id'],

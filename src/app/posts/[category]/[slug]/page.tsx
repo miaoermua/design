@@ -12,7 +12,7 @@ import { StaleBanner } from '@/components/reading/stale-banner'
 import { requireFeature } from '@/core/registry/guard'
 import { getThemeConfig } from '@/core/config/theme'
 import { readArticleInsights } from '@/features/ai-insights'
-import { AISummaryCard, readArticleSummary } from '@/features/ai-summary'
+import { AISummaryCard, ArticleSummaryFallback, readArticleSummary } from '@/features/ai-summary'
 import { CommentsSection } from '@/features/comments'
 import { LiveArticleUpdater } from '@/features/articles/live/live-updater'
 import { isDonateVisible, readDonateConfig } from '@/features/donate'
@@ -223,11 +223,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 <div className="mt-5">{heading}</div>
               )}
 
-              {article.summary ? (
-                <p className="text-lead mt-4 font-sans text-[var(--text-secondary)] sm:mt-5">
-                  {article.summary}
-                </p>
-              ) : null}
+              {/* 手写摘要不留在标题下方：摘要位只出现一个，见下方三级瀑布 */}
 
               {/* 元信息行只留时间与阅读数据；喜欢 / 分享 / 订阅在操作栏，赞赏在阅读辅助栏。 */}
               <div className="meta rounded-rule-top mt-7 flex flex-wrap items-center gap-x-1 border-t border-dashed border-[var(--edge)] pt-4">
@@ -282,8 +278,11 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               locale={locale}
             />
 
+            {/* 摘要位三级瀑布：AI 摘要 > 手写摘要 > 什么都不显示（互斥，不切换） */}
             {summary ? (
               <AISummaryCard key={article.id} summary={summary} insights={insights} />
+            ) : article.summary ? (
+              <ArticleSummaryFallback summary={article.summary} />
             ) : null}
 
             <ReadingInline items={rendered?.toc ?? []} targetId="article-content" />

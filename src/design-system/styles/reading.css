@@ -146,6 +146,28 @@
   overflow-wrap: anywhere;
 }
 
+/* ── 手写摘要兜底 ────────────────────────────────────────────────
+ * AI 摘要缺席时的替身，两者互斥、不同时出现。
+ * 刻意做得比 AI 卡更安静：没有盒子、没有图标、没有折叠——
+ * 它只是作者的一句导读，不该长得像一个功能模块。
+ * 左侧一条 accent 细线与 AI 卡的「多出来的一张纸」区分开。
+ */
+
+.summary-fallback {
+  margin-top: 1.75rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--accent-line);
+}
+
+.summary-fallback__text {
+  font-family: var(--font-sans);
+  /* 16px：与 AI 摘要正文同一档，两者是同位内容 */
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
 /* ── 赞赏二维码层 ──────────────────────────────────────────────
  * 桌面使用整页遮罩；触屏设备用贴底托盘，二维码与说明共用一套内容。
  */
