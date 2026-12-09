@@ -8,6 +8,7 @@
 @import '../design-system/styles/containers.css';
 @import '../design-system/styles/footnotes.css';
 @import '../design-system/styles/mentions.css';
+@import '../design-system/styles/link-pop.css';
 @import '../design-system/styles/reading.css';
 @import '../design-system/styles/controls.css';
 /* 通知（Sonner）适配：层级、Token 映射、方角。见文件头说明 */
