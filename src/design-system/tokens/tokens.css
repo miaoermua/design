@@ -208,6 +208,7 @@
   /* ══ 6. 圆角 / 边框 / 阴影 ═════════════════════════════════════ */
   --radius-sm: 4px; /* 输入、缩略图、代码块 */
   --radius-md: 8px; /* 卡片、弹窗、Dock */
+  --radius-sheet: 1.5rem; /* 手机底部托盘：只圆上缘 */
   --radius-full: 999px; /* 胶囊、头像 */
   /* 兼容别名：旧消费者继续可用，值已归到三档 */
   --radius-xs: var(--radius-sm);
@@ -348,7 +349,8 @@
   --nav-bar-height: 3.5rem;
   --nav-gap: var(--space-2);
   --nav-inset: var(--space-3);
-  --nav-panel-max: min(34rem, 72dvh);
+  /* 手机抽屉高度：视口 3/4（含顶部把手与底部胶囊那一段） */
+  --nav-panel-max: 75dvh;
   --nav-topbar-height: 4.25rem;
   --nav-dock-height: 3rem;
   --nav-dock-width: 35rem;

@@ -226,7 +226,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | `--nav-dock-offset`   | `var(--space-3)`    | Dock 与视口顶边的距离    |
 | `--nav-gap`           | `var(--space-2)`    | 卡片与面板之间的缝       |
 | `--nav-inset`         | `var(--space-3)`    | 移动端与物理边缘的距离   |
-| `--nav-panel-max`     | `min(34rem, 72dvh)` | 菜单面板最大高度         |
+| `--nav-panel-max`     | 75dvh               | 手机菜单抽屉高度（视口 3/4） |
 
 ---
 
@@ -356,6 +356,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | ----------- | ------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------- |
 | 小圆角      | `--radius-sm`       | 4px                                                                                                  | 输入、缩略图、代码块   |
 | 中圆角      | `--radius-md`       | 8px                                                                                                  | 卡片、弹窗、Dock       |
+| 托盘圆角    | `--radius-sheet`    | 1.5rem                                                                                               | 手机底部菜单托盘：只圆上缘，下缘贴视口底边为 0 |
 | 全圆角      | `--radius-full`     | 999px                                                                                                | 胶囊、头像             |
 | 兼容别名    | `--radius-xs`       | `var(--radius-sm)`                                                                                   | 旧消费者               |
 | 兼容别名    | `--radius-pill`     | `var(--radius-full)`                                                                                 | 旧消费者               |
@@ -416,7 +417,7 @@ Tailwind 默认四档，全部 rem，CSS 里统一使用 range 语法：
 | `.paper-grain`   | 单层 `feTurbulence` SVG 噪点，`position: fixed`，`opacity var(--material-grain-opacity)`                                                                                                | 全站 1 层，不随内容滚动                                                                                                |
 | `.paper-ambient` | 两组径向渐变（顶部受光 + 右下阴影），对比度极低                                                                                                                                         | 全站 1 层                                                                                                              |
 | `.reading-sheet` | `<640` 无底色；`≥640` 铺 `--reading-surface` + `--edge-frost` 细边 + `--shadow-raise`；`≥1024` 内边距 3.5rem                                                                            | 文章/日记详情各 1 个                                                                                                   |
-| `.glass-nav`     | 纸面底 `--nav-backdrop` + `backdrop-filter: saturate(var(--nav-saturate)) blur(var(--nav-blur))`（亮 14px / 暗 12px）+ `--nav-edge` 发丝边 + `--nav-shadow`。**底色调是暖纸，不是冰色**。移动端底部胶囊（`<48rem`）通过 `--nav-dock-*` 参数换成更轻的一档：页面底 82%、blur 16px / saturate 140%、墨色 6% 发丝边（暗色自动为柔白）、两层柔和扩散阴影，外框 `--radius-pill` 全圆（高 60px、左右内边距 12px）、内部头像 / 导航项 / 菜单键统一 44px 热区同心 | Floating Dock、右下工具胶囊、移动端底部胶囊（三处都挂在宿主的 `.nav-glass` 层）；Editorial Bar 状态下该层 `opacity: 0` |
+| `.glass-nav`     | 纸面底 `--nav-backdrop` + `backdrop-filter: saturate(var(--nav-saturate)) blur(var(--nav-blur))`（亮 14px / 暗 12px）+ `--nav-edge` 发丝边 + `--nav-shadow`。**底色调是暖纸，不是冰色**。移动端底部胶囊（`<48rem`）通过 `--nav-dock-*` 参数换成更轻的一档：页面底 82%、blur 16px / saturate 140%、墨色 6% 发丝边（暗色自动为柔白）、两层柔和扩散阴影，外框 `--radius-pill` 全圆（高 60px、左右内边距 16px）、内部四段式网格：头像 44px / 文章 76px / 日记 76px / 分隔线 1px + 关闭 44px，全部 44px 热区同高同心 | Floating Dock、右下工具胶囊、移动端底部胶囊（三处都挂在宿主的 `.nav-glass` 层）；Editorial Bar 状态下该层 `opacity: 0` |
 | `.glass-panel`   | 实色 `--surface-raised` + 边框 + `--shadow-pop`（**刻意不做玻璃**，避免菜单下正文与菜单文字叠加）                                                                                       | 搜索面板                                                                                                               |
 
 `.glass-nav` 用 `--nav-backdrop`（暖纸），是全站唯一的玻璃材质。`.glass-bar` 曾是一块「大面积冰色薄片」的预留类，全站从没有 DOM 生产者，`scripts/visual/contrast.mjs` 里 `.glass-bar a` 的采样目标也一直匹配不到元素；已删除该类及其专用 alpha 参数。它**没有**被并入导航。将来若真需要整行玻璃，必须连同真实生产者一起新增。
@@ -527,7 +528,7 @@ Frost 的去向：`--color-frost` 不再以 RGB 三元组形式服务玻璃 tint
 | -------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `SiteHeader`                                 | `layout/site-header.tsx`                    | 服务端壳：从 `core/navigation` 取快捷栏 / 菜单主导航 / 更多，按 Feature 开关收敛后下发；自身不渲染交互                                                                                                                                                                                      |
 | `SiteHeaderClient`                           | `layout/site-header-client.tsx`             | 一棵 DOM 三种状态（`data-mode`：`top` Editorial Bar / `floating` Dock / `hidden`）：桌面双态、移动底部悬浮；只含头像 / 博客 / 日记 / 菜单四个入口；右下工具组挂载点；下拉悬停与菜单打开时冻结滚动形态                                                                                       |
-| `SiteNavMenu`                                | `layout/site-nav-menu.tsx`                  | 桌面与移动共用同一份内容的菜单面板：站点身份 → 主导航 → 更多（原生 `<details>` 分组）；**不再挂设置**，`tocSlot` 为目录预留位                                                                                                                                                               |
+| `SiteNavMenu`                                | `layout/site-nav-menu.tsx`                  | 桌面与移动共用同一份内容的菜单面板：站点身份（头像 + 站名，回首页）→ 目录（`<details>` 可折叠，`tocSlot` 为内容位）→ 页面 / 文章 / 日记 / 探索 / 友链 / 更多（原生 `<details>` 分组，顺序与桌面顶栏一致）；**不再挂设置**                                                                                                                                                               |
 | `FooterSettings`                             | `layout/footer-settings.tsx`                | 全站唯一的设置区：左语言选择器（图标 + 名称 + 向上弹出的菜单）/ 右三态主题（Sun → Monitor → Moon）。语言走 `useLocaleSwitcher`，主题走 `useThemePreference`，不另存状态。挂在页脚**右侧**那一栏（`.site-footer__settings`），桌面端整体靠右、手机端落到信息区下方                           |
 | `ToolbarGroup` / `ToolbarButton`             | `layout/toolbar-button.tsx`                 | 40px 方格（`--radius-pill`），**自身无材质**：玻璃与光斑由 `.toolbar-dock` 的 `.glass-nav` + `.nav-spotlight` 提供；悬停/激活复用 `--nav-item-hover` / `--nav-item-active`，tooltip 仅 hover / focus-visible                                                                                |
 | `SiteFooter`                                 | `layout/site-footer.tsx`                    | 上部 Shiro 分类导航（`footer.linkSections`：分类名 › 链接）；下部左右两区——年份 + 衬线名字 + 签名 / Powered by + ICP，右侧语言与主题。`｜` 统一用 `.footer-sep`                                                                                                                             |

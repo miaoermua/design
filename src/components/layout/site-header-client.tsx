@@ -244,6 +244,42 @@ export function SiteHeaderClient({
   return (
     <>
       <header ref={rootRef} data-mode={mode} className="site-nav">
+        {/* 抽屉与胶囊是兄弟：panel → scrim → nav-shell（胶囊）就是层次——
+            抽屉最下、安全区遮罩垫在抽屉之上、胶囊压在最后。 */}
+        {mounted ? (
+          <SiteNavMenu
+            id={MENU_ID}
+            closing={closing}
+            nav={nav}
+            messages={messages}
+            siteName={siteName}
+            avatarUrl={avatarUrl}
+            onNavigate={() => closeMenu(false)}
+            onDismiss={() => closeMenu(false)}
+            panelRef={panelRef}
+            tocSlot={
+              tocItems.length >= 2 ? (
+                <div className="nav-toc__list">
+                  <TocList items={tocItems} variant="rail" onSelect={() => closeMenu(false)} />
+                </div>
+              ) : undefined
+            }
+          />
+        ) : null}
+
+        {/*
+          导航岛的安全区遮罩：只铺胶囊那一条（视口底边 → 胶囊上沿），
+          不压正文。渲染在抽屉之后、胶囊之前，所以它垫在抽屉上面、
+          又不会盖住胶囊。`pointer-events: none` 由 CSS 保证。
+        */}
+        {mounted ? (
+          <span
+            aria-hidden="true"
+            className="nav-scrim"
+            data-motion={closing ? 'leave' : 'enter'}
+          />
+        ) : null}
+
         <div className="nav-shell">
           <div
             ref={cardRef}
@@ -467,33 +503,6 @@ export function SiteHeaderClient({
                 </span>
               </button>
             </div>
-
-            {mounted ? (
-              <SiteNavMenu
-                id={MENU_ID}
-                closing={closing}
-                nav={nav}
-                messages={messages}
-                siteName={siteName}
-                avatarUrl={avatarUrl}
-                onNavigate={() => closeMenu(false)}
-                panelRef={panelRef}
-                tocSlot={
-                  tocItems.length >= 2 ? (
-                    <section aria-label={messages['toc.label']} className="nav-toc">
-                      <p className="nav-panel__label">{messages['toc.title']}</p>
-                      <div className="nav-toc__list">
-                        <TocList
-                          items={tocItems}
-                          variant="rail"
-                          onSelect={() => closeMenu(false)}
-                        />
-                      </div>
-                    </section>
-                  ) : undefined
-                }
-              />
-            ) : null}
           </div>
         </div>
 
