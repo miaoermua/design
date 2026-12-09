@@ -254,9 +254,33 @@ function TemplatedHero({
 
   return (
     <section className="pt-[calc(var(--spacing-section)*1.5)] lg:pl-[calc(var(--rail-home)+var(--gap-rail))]">
-      <div className="flex flex-col-reverse items-center gap-8 lg:flex-row lg:items-start lg:justify-between lg:gap-16">
-        {/* ── 左侧：文字内容 ────────────────────────── */}
-        <div className="min-w-0 flex-1 text-center lg:text-left">
+      {/* 头像在文档流里排第一：移动端它视觉在最上，不能让它最后才渲染
+          （此前用 flex-col-reverse 反转视觉顺序，头像在 DOM 尾部导致加载跳动）。
+          桌面端用 order 把头像放回右侧。 */}
+      <div className="flex flex-col items-center gap-8 lg:flex-row lg:items-start lg:justify-between lg:gap-16">
+        {/* ── 头像（移动端在上，桌面端在右） ─────────── */}
+        {avatar ? (
+          <div
+            className="hero-block-rise shrink-0 lg:order-2"
+            style={{ '--block-delay': avatarDelay } as React.CSSProperties}
+          >
+            <CoverImage
+              src={avatar}
+              alt={name}
+              width={200}
+              height={200}
+              priority
+              className={cn(
+                'rounded-full border border-[var(--edge)]',
+                // 移动端 160px，桌面 200px
+                'size-40 lg:size-[12.5rem]',
+              )}
+            />
+          </div>
+        ) : null}
+
+        {/* ── 文字内容 ─────────────────────────────── */}
+        <div className="min-w-0 flex-1 text-center lg:order-1 lg:text-left">
           {/* 模板化标题：逐字上浮动画 */}
           <div className="text-display [&_*]:inline-block [&_br]:block [&_br]:h-2">
             {hero.title.template.map((element, index) => {
@@ -300,27 +324,6 @@ function TemplatedHero({
             </ul>
           ) : null}
         </div>
-
-        {/* ── 右侧：头像 ──────────────────────────── */}
-        {avatar ? (
-          <div
-            className="hero-block-rise shrink-0"
-            style={{ '--block-delay': avatarDelay } as React.CSSProperties}
-          >
-            <CoverImage
-              src={avatar}
-              alt={name}
-              width={200}
-              height={200}
-              priority
-              className={cn(
-                'rounded-full border border-[var(--edge)]',
-                // 移动端 160px，桌面 200px
-                'size-40 lg:size-[12.5rem]',
-              )}
-            />
-          </div>
-        ) : null}
       </div>
     </section>
   )
