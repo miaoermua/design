@@ -294,19 +294,16 @@
   text-align: center;
 }
 
-.donate-layer--tray .donate-layer__backdrop {
-  place-items: end center;
-  padding: 0;
-  background: var(--scrim-ink);
-}
-
-.donate-layer--tray .donate-layer__panel {
+/*
+ * 托盘形态的赞赏面板：外壳换成通用底部托盘（`.bottom-sheet--donate`，
+ * 见 bottom-sheet.css）——贴底、满宽、上缘大圆角、高度按内容自适应都归它，
+ * 这里只留内容区自己的排布：宽度收窄居中、内部留白与安全区。
+ */
+.donate-layer__panel--sheet {
   width: min(100%, 40rem);
   max-height: min(82dvh, 44rem);
+  margin-inline: auto;
   padding: 1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
-  border-bottom: 0;
-  border-radius: var(--radius-md);
-  animation: rise-in var(--duration-base) var(--ease-out-soft);
 }
 
 /* ── 悬停预览卡（桌面指针）──────────────────────────────────────
@@ -330,12 +327,12 @@
   flex: 0 0 auto;
 }
 
-.donate-layer--tray .donate-layer__qrcode {
+.bottom-sheet--donate .donate-layer__qrcode {
   width: min(8rem, 40vw);
 }
 
-.donate-layer--tray .donate-layer__image,
-.donate-layer--tray .donate-layer__failed {
+.bottom-sheet--donate .donate-layer__image,
+.bottom-sheet--donate .donate-layer__failed {
   width: min(8rem, 40vw);
   height: min(8rem, 40vw);
 }

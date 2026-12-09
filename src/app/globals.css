@@ -1096,83 +1096,13 @@
   }
 }
 
-/* 展开 / 收起：移动端整片自下而上，桌面端自上而下。
-   同一组类名，方向由断点决定，不靠 JS 判断视口。
-
-   移动端是「整片从底部升起」而不是 10px 淡入：sheet 要让人看见它从哪儿来。
-   托盘现在 bottom: 0，自身高度就是它离视口底边的距离，所以裸 100% 已经把
-   整片推出去（底部胶囊那一段是本元素自己的内边距，也在 100% 里）。 */
-@keyframes nav-panel-up-in {
-  from {
-    transform: translate3d(0, 100%, 0);
-  }
-
-  to {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes nav-panel-up-out {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-
-  to {
-    transform: translate3d(0, 100%, 0);
-  }
-}
-
-@keyframes nav-panel-down-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, -6px, 0);
-  }
-
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes nav-panel-down-out {
-  from {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-
-  to {
-    opacity: 0;
-    transform: translate3d(0, -6px, 0);
-  }
-}
-
-.nav-panel[data-motion='enter'] {
-  animation: nav-panel-up-in var(--duration-base) var(--ease-out-soft) both;
-}
-
-.nav-panel[data-motion='leave'] {
-  animation: nav-panel-up-out var(--duration-fast) var(--ease-out-soft) both;
-  pointer-events: none;
-}
-
 /*
- * 自上而下那组只属于「大屏 + 顶部下拉」的旧形态。现在 ≥48rem 只有触屏
- * 兜底才会出现托盘（hover:hover 那边 display: none），它同样该从底部升起，
- * 所以把覆盖收在 hover:hover 这一档——桌面行为不变，iPad 不再从上方飘下来。
+ * 展开 / 收起的动画收在通用底部托盘里（bottom-sheet.css 的
+ * `bottom-sheet-up-in` / `bottom-sheet-up-out`，挂在 `.bottom-sheet[data-motion]`）。
+ * 自上而下那组旧关键帧已无消费者（≥48rem 只有触屏兜底出托盘、同样自下而上），
+ * 一并删除，不留死代码。
  */
-@media (width >= 48rem) and (hover: hover) {
-  .nav-panel[data-motion='enter'] {
-    animation-name: nav-panel-down-in;
-  }
-
-  .nav-panel[data-motion='leave'] {
-    animation-name: nav-panel-down-out;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .nav-panel[data-motion='enter'],
-  .nav-panel[data-motion='leave'],
   .nav-scrim[data-motion='enter'],
   .nav-scrim[data-motion='leave'] {
     animation: none;

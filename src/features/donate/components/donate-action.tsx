@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
+import { BottomSheet } from '@/components/ui/bottom-sheet'
 import { MingCuteIcon } from '@/components/ui/mingcute-icon'
 import { useLocale } from '@/lib/i18n/client'
 import { t, tf } from '@/lib/i18n/dictionary'
@@ -344,25 +345,25 @@ export function DonateAction({
           )
         : null}
 
-      {/* 模态：键盘 Enter（桌面）与无 URL 触屏（托盘）的可达路径 */}
+      {/* 模态：键盘 Enter（桌面）与无 URL 触屏（托盘）的可达路径。
+          两种形态共用通用底部托盘（BottomSheet）：居中模态（overlay）是
+          「遮罩 + 面板」的 donate-layer，贴底托盘（tray）是 bottom-sheet。 */}
       {(layer === 'overlay' || layer === 'tray') && typeof document !== 'undefined'
         ? createPortal(
-            <div className={cn('donate-layer', `donate-layer--${layer}`)}>
-              <div
-                className="donate-layer__backdrop"
+            layer === 'tray' ? (
+              <BottomSheet
+                variant="donate"
+                panelRef={panelRef}
+                id={panelId}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                tabIndex={-1}
                 onMouseDown={(event) => {
                   if (event.target === event.currentTarget) close()
                 }}
               >
-                <section
-                  ref={panelRef}
-                  id={panelId}
-                  role="dialog"
-                  aria-modal="true"
-                  aria-labelledby={titleId}
-                  tabIndex={-1}
-                  className="donate-layer__panel"
-                >
+                <section className="donate-layer__panel donate-layer__panel--sheet">
                   <header className="donate-layer__head">
                     <div>
                       <h2 id={titleId} className="donate-layer__title">
@@ -382,8 +383,46 @@ export function DonateAction({
                   </header>
                   {qrcodeList}
                 </section>
+              </BottomSheet>
+            ) : (
+              <div className="donate-layer donate-layer--overlay">
+                <div
+                  className="donate-layer__backdrop"
+                  onMouseDown={(event) => {
+                    if (event.target === event.currentTarget) close()
+                  }}
+                >
+                  <section
+                    ref={panelRef}
+                    id={panelId}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby={titleId}
+                    tabIndex={-1}
+                    className="donate-layer__panel"
+                  >
+                    <header className="donate-layer__head">
+                      <div>
+                        <h2 id={titleId} className="donate-layer__title">
+                          {label}
+                        </h2>
+                        <p className="donate-layer__hint">{t(locale, 'donate.scanHint')}</p>
+                      </div>
+                      <button
+                        ref={closeRef}
+                        type="button"
+                        className="donate-layer__close"
+                        aria-label={t(locale, 'donate.close')}
+                        onClick={close}
+                      >
+                        <MingCuteIcon name="mingcute:close-line" />
+                      </button>
+                    </header>
+                    {qrcodeList}
+                  </section>
+                </div>
               </div>
-            </div>,
+            ),
             document.body,
           )
         : null}

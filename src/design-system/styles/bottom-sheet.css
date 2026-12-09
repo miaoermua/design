@@ -1,7 +1,7 @@
 /*
  * 通用底部托盘（Bottom Sheet）
  *
- * 全站只有这一套：赞赏托盘（`donate-layer--tray`）与导航抽屉（`.nav-panel`）
+ * 全站只有这一套：赞赏托盘（`.bottom-sheet--donate`）与导航抽屉（`.nav-panel`）
  * 共用这里的形态——贴视口底边、满宽、上缘大圆角（--radius-sheet）、下缘不圆、
  * 实色不透明（浮层优先可读性，判断与 material.css 的 .glass-panel 一致）、
  * 上缘细描边 + 投影、自下而上入场。

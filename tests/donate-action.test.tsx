@@ -54,12 +54,12 @@ describe('DonateAction 基础渲染', () => {
 })
 
 describe('点击交互（触摸 / 无 hover 环境）', () => {
-  it('点击打开，再次点击关闭', () => {
+  it('点击打开通用底部托盘，再次点击关闭', () => {
     const { trigger } = renderAction()
 
     fireEvent.click(trigger)
     expect(screen.getByRole('dialog')).toBeTruthy()
-    expect(document.body.querySelector('.donate-layer--tray')).toBeTruthy()
+    expect(document.body.querySelector('.bottom-sheet--donate')).toBeTruthy()
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
 
     fireEvent.click(trigger)
@@ -84,13 +84,13 @@ describe('点击交互（触摸 / 无 hover 环境）', () => {
     expect(screen.getByText('支付宝')).toBeTruthy()
   })
 
-  it('点击外部关闭', () => {
+  it('点托盘空白处（托盘自身即关闭面）关闭', () => {
     const { trigger } = renderAction()
     fireEvent.click(trigger)
     expect(screen.getByRole('dialog')).toBeTruthy()
 
-    const backdrop = document.body.querySelector('.donate-layer__backdrop') as HTMLElement
-    fireEvent.mouseDown(backdrop)
+    const sheet = document.body.querySelector('.bottom-sheet--donate') as HTMLElement
+    fireEvent.mouseDown(sheet)
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
@@ -115,7 +115,7 @@ describe('移动端托盘与 Pages URL 直达', () => {
 
     // 入口本身就是链接：jsdom 不做导航，只验证没有浮层、没有拦截默认行为
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(document.body.querySelector('.donate-layer--tray')).toBeNull()
+    expect(document.body.querySelector('.bottom-sheet--donate')).toBeNull()
     expect(trigger.getAttribute('href')).toBe('https://support.example.com/donate')
   })
 })

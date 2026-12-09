@@ -12,6 +12,7 @@ import {
 } from 'react'
 import { hasLanding, HOME_NAV, isNavItemActive, type NavEntry } from '@/core/navigation'
 import type { MessageKey } from '@/lib/i18n/dictionary'
+import { BottomSheet } from '@/components/ui/bottom-sheet'
 import { CoverImage } from '@/components/ui/cover-image'
 import { MingCuteIcon } from '@/components/ui/mingcute-icon'
 
@@ -205,11 +206,12 @@ export function SiteNavMenu({
   }, [dismiss])
 
   return (
-    <div
-      ref={panelRef}
+    <BottomSheet
+      variant="nav"
+      panelRef={panelRef}
       id={id}
       className="nav-panel"
-      data-motion={closing ? 'leave' : 'enter'}
+      closing={closing}
       // 关闭动画期间对辅助技术已经不可见，避免重复播报同一份链接
       aria-hidden={closing ? 'true' : undefined}
     >
@@ -304,7 +306,7 @@ export function SiteNavMenu({
           </ul>
         </nav>
       </div>
-    </div>
+    </BottomSheet>
   )
 }
 
