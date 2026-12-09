@@ -349,8 +349,8 @@
   --nav-bar-height: 3.5rem;
   --nav-gap: var(--space-2);
   --nav-inset: var(--space-3);
-  /* 手机抽屉高度：视口 3/4（含顶部把手与底部胶囊那一段） */
-  --nav-panel-max: 75dvh;
+  /* 手机抽屉高度上限：按内容自适应，最长到视口一半才封顶滚动 */
+  --nav-panel-max: 50dvh;
   --nav-topbar-height: 4.25rem;
   --nav-dock-height: 3rem;
   --nav-dock-width: 35rem;

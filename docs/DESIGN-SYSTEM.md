@@ -226,7 +226,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | `--nav-dock-offset`   | `var(--space-3)`    | Dock 与视口顶边的距离    |
 | `--nav-gap`           | `var(--space-2)`    | 卡片与面板之间的缝       |
 | `--nav-inset`         | `var(--space-3)`    | 移动端与物理边缘的距离   |
-| `--nav-panel-max`     | 75dvh               | 手机菜单抽屉高度（视口 3/4） |
+| `--nav-panel-max`     | 50dvh               | 手机菜单抽屉高度上限（按内容自适应） |
 
 ---
 

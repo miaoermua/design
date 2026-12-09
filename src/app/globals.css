@@ -1079,17 +1079,17 @@
   display: flex;
   flex-direction: column;
   /*
-   * 手机上的形态：贴视口底边、左右满宽无缝的抽屉，占视口 3/4
-   * （`--nav-panel-max`，含底部胶囊那一段与顶部把手），
-   * 超出部分由 `.nav-panel__scroll` 内部滚动。
+   * 手机上的形态：贴视口底边、左右满宽无缝的抽屉。高度按内容自适应——
+   * 目录短就矮，目录长到 50dvh（`--nav-panel-max`）才封顶，
+   * 封顶后由 `.nav-panel__scroll` 内部滚动，去掉「永远撑满 3/4 屏」的固定高度感。
    * 内容一直铺到视口底边、从导航岛背后穿过——岛压在列表上面，隔着那层
-   * 安全区一边压暗一边透出底下的行。末项不被岛吃掉靠的是滚动区自己的
-   * `padding-bottom`（见 `.nav-panel__scroll`），不是面板的内边距：
+   * 安全区一边压暗一边透出底下的行。末项不被岛吃掉靠的是滚动区末尾的
+   * `::after` 占位（见 `.nav-panel__scroll`），不是面板的内边距：
    * 面板留白的话，内容会在安全区上方戛然而止，下面空一条，遮罩也就没意义了。
    * 上缘大圆角、下缘不圆：border-radius 走 token 给四角，再用两个 longhand
    * 把下端清零——四值简写会把字面值混进圆角检查，这种写法两头都合规。
    */
-  height: var(--nav-panel-max);
+  max-height: var(--nav-panel-max);
   overflow: hidden;
   border-radius: var(--radius-sheet);
   border-end-start-radius: 0;
