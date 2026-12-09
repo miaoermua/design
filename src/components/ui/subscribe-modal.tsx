@@ -128,10 +128,14 @@ function EmailSection({ types, locale }: { types: SubscribeType[]; locale: Local
 
         setStatus('sent')
         setMessage(t(locale, 'subscribe.success'))
+        // 行内提示之外再弹一条 toast：弹窗可能被随手关掉，
+        // 通知要能脱离这个上下文存活
+        notify({ level: 'success', title: t(locale, 'subscribe.successToast') })
         form.reset()
       } catch {
         setStatus('failed')
         setMessage(t(locale, 'subscribe.failed'))
+        notify({ level: 'error', title: t(locale, 'subscribe.failedToast') })
       }
     },
     [types, locale, status],

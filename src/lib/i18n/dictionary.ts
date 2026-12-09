@@ -496,6 +496,8 @@ const zhCN = {
   'subscribe.notifyEnabled': '已开启浏览器通知',
   'subscribe.notifyDisabled': '已关闭浏览器通知',
   'subscribe.notifyDenied': '浏览器拒绝了通知权限，需要到站点设置里手动允许',
+  'subscribe.successToast': '订阅成功，确认邮件已发出',
+  'subscribe.failedToast': '订阅请求失败，请稍后再试',
 
   // ── 实时更新 / AI / 打赏 ──────────────────────────────────────
   'live.updated': '文章已更新',
@@ -1035,6 +1037,8 @@ const en: Record<MessageKey, string> = {
   'subscribe.notifyEnabled': 'Browser notifications turned on',
   'subscribe.notifyDisabled': 'Browser notifications turned off',
   'subscribe.notifyDenied': 'Permission was denied — allow it in your browser site settings',
+  'subscribe.successToast': 'Subscribed — confirmation email sent',
+  'subscribe.failedToast': 'Subscription request failed. Please try again later.',
 
   'live.updated': 'Article updated',
   'live.updatedHint': 'Body and table of contents are now up to date',
