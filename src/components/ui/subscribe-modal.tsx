@@ -69,24 +69,22 @@ export function SubscribeModal({
       <DialogHeader
         titleId={titleId}
         title={t(locale, 'subscribe.heading')}
-        intro={t(locale, 'subscribe.intro')}
         closeLabel={t(locale, 'subscribe.close')}
         onClose={onClose}
       />
 
       {/* 内容区：唯一的滚动区 */}
-      <div className="folio-dialog__body">
+      <div className="folio-dialog__body subscribe-modal__body">
         {/* ── 邮件订阅 ── */}
         {types.length > 0 ? <EmailSection types={types} locale={locale} /> : null}
 
-        {/* ── RSS ── */}
-        <RssSection locale={locale} />
-
-        {/* ── 浏览器通知 ── */}
-        <NotifySection locale={locale} />
-
-        {/* ── 外部频道 ── */}
-        {channels.length > 0 ? <ChannelSection channels={channels} locale={locale} /> : null}
+        {/* ── 其余方式：RSS / 浏览器通知 / 外部频道，排成一行轻量的方式条 ── */}
+        <div className="subscribe-modal__methods">
+          <span className="subscribe-modal__methods-label">{t(locale, 'subscribe.methodsLabel')}</span>
+          <RssSection locale={locale} />
+          <NotifySection locale={locale} />
+          {channels.length > 0 ? <ChannelSection channels={channels} locale={locale} /> : null}
+        </div>
       </div>
     </Dialog>
   )
@@ -206,19 +204,19 @@ function EmailSection({ types, locale }: { types: SubscribeType[]; locale: Local
 
 function RssSection({ locale }: { locale: Locale }) {
   return (
-    <section className="folio-dialog__section">
-      <p className="folio-dialog__label">{t(locale, 'subscribe.rssTitle')}</p>
+    <div className="subscribe-modal__method">
+      <span className="folio-dialog__label">{t(locale, 'subscribe.rssTitleShort')}</span>
       <Link
         href="/feed"
         target="_blank"
         rel="noopener noreferrer"
         className="subscribe-modal__rss-link"
+        aria-label={t(locale, 'subscribe.rssTitle')}
       >
         /feed
         <span aria-hidden="true">↗</span>
       </Link>
-      <p className="folio-dialog__hint">{t(locale, 'subscribe.rssHint')}</p>
-    </section>
+    </div>
   )
 }
 
@@ -263,23 +261,19 @@ function NotifySection({ locale }: { locale: Locale }) {
   const disabled = state === 'blocked' || state === 'unsupported'
 
   return (
-    <section className="folio-dialog__section">
-      <div className="subscribe-modal__notify-row">
-        <div className="subscribe-modal__notify-info">
-          <p className="folio-dialog__label">{t(locale, 'subscribe.notifyTitle')}</p>
-          <p className="folio-dialog__hint">{t(locale, 'subscribe.notifyHint')}</p>
-        </div>
-        <button
-          type="button"
-          onClick={handleToggle}
-          disabled={disabled}
-          aria-pressed={state === 'on'}
-          className="folio-btn folio-btn--secondary folio-btn--sm shrink-0"
-        >
-          {stateLabel}
-        </button>
-      </div>
-    </section>
+    <div className="subscribe-modal__method subscribe-modal__notify">
+      <span className="folio-dialog__label">{t(locale, 'subscribe.notifyTitleShort')}</span>
+      <button
+        type="button"
+        onClick={handleToggle}
+        disabled={disabled}
+        aria-pressed={state === 'on'}
+        title={t(locale, 'subscribe.notifyHint')}
+        className="folio-btn folio-btn--secondary folio-btn--sm shrink-0"
+      >
+        {stateLabel}
+      </button>
+    </div>
   )
 }
 
@@ -287,8 +281,8 @@ function NotifySection({ locale }: { locale: Locale }) {
 
 function ChannelSection({ channels, locale }: { channels: SubscribeChannel[]; locale: Locale }) {
   return (
-    <section className="folio-dialog__section">
-      <p className="folio-dialog__label">{t(locale, 'subscribe.channelsLabel')}</p>
+    <div className="subscribe-modal__method subscribe-modal__channels-method">
+      <span className="folio-dialog__label">{t(locale, 'subscribe.channelsTitleShort')}</span>
       <ul className="subscribe-modal__channels">
         {channels.map((channel) => (
           <li key={channel.id}>
@@ -308,7 +302,6 @@ function ChannelSection({ channels, locale }: { channels: SubscribeChannel[]; lo
           </li>
         ))}
       </ul>
-      <p className="folio-dialog__hint">{t(locale, 'subscribe.channelNote')}</p>
-    </section>
+    </div>
   )
 }

@@ -471,22 +471,11 @@
   color: var(--accent-strong);
 }
 
-/* 浏览器通知 */
-.subscribe-modal__notify-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.subscribe-modal__notify-info {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
 /* 频道列表 */
 .subscribe-modal__channels {
-  margin-top: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .subscribe-modal__channel {
@@ -501,6 +490,59 @@
 
 .subscribe-modal__channel:hover {
   color: var(--accent-strong);
+}
+
+/* ── 桌面端精致化：方式条 ──────────────────────────────────────
+ * RSS / 浏览器通知 / 频道收进邮件表单下方的单行方式条：
+ * 短标签 + 紧凑控件，砍掉逐段说明文字，减少两套 section 分隔线的堆叠感。
+ * 窄屏（< 40rem）退回纵向堆叠，保持手机上的可点面积。
+ */
+
+.subscribe-modal__methods {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--edge);
+}
+
+.subscribe-modal__methods-label {
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.subscribe-modal__method {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.subscribe-modal__method .subscribe-modal__rss-link {
+  margin-top: 0;
+}
+
+.subscribe-modal__channels-method .subscribe-modal__channels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+@media (width < 40rem) {
+  .subscribe-modal__methods {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .subscribe-modal__channels-method {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 /* ── AI 精读窗口 ──────────────────────────────────────────────── */

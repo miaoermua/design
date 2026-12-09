@@ -41,7 +41,7 @@ describe('SubscribePanel 三种订阅方式', () => {
     openModal({ channels: CHANNELS })
 
     expect(screen.getByLabelText('邮箱地址')).toBeTruthy()
-    expect(screen.getByRole('link', { name: /feed/ }).getAttribute('href')).toBe('/feed')
+    expect(screen.getByRole('link', { name: 'RSS 订阅' }).getAttribute('href')).toBe('/feed')
     expect(screen.getByRole('link', { name: /Telegram 频道/ }).getAttribute('href')).toBe(
       'https://t.me/folio_demo',
     )
@@ -58,8 +58,8 @@ describe('SubscribePanel 三种订阅方式', () => {
 
   it('没有配置频道时不渲染频道区块，也不留空标题', () => {
     openModal()
-    expect(screen.queryByText('频道订阅')).toBeNull()
-    expect(screen.getByText('RSS 订阅')).toBeTruthy()
+    expect(screen.queryByText('频道')).toBeNull()
+    expect(screen.getByText('RSS')).toBeTruthy()
   })
 
   it('邮件订阅不可用、只剩频道时，弹窗仍然打开且焦点在面板上', async () => {

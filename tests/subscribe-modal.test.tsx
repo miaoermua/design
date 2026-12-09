@@ -176,14 +176,15 @@ describe('SubscribeModal：焦点管理', () => {
 })
 
 describe('SubscribeModal：四种渠道', () => {
-  it('邮件可用 + 有频道时，四块齐全', () => {
+  it('邮件可用 + 有频道时，四块齐全（方式条用短标签）', () => {
     render(<Harness channels={CHANNELS} />)
     openVia()
 
     expect(screen.getByText('邮件')).toBeTruthy()
-    expect(screen.getByText('RSS 订阅')).toBeTruthy()
-    expect(screen.getByText('浏览器通知')).toBeTruthy()
-    expect(screen.getByText('频道订阅')).toBeTruthy()
+    expect(screen.getByText('订阅方式')).toBeTruthy()
+    expect(screen.getByText('RSS')).toBeTruthy()
+    expect(screen.getByText('通知')).toBeTruthy()
+    expect(screen.getByText('频道')).toBeTruthy()
   })
 
   it('types 为空时不渲染邮件表单，其余三块仍在', () => {
@@ -191,23 +192,32 @@ describe('SubscribeModal：四种渠道', () => {
     openVia()
 
     expect(screen.queryByPlaceholderText('name@example.com')).toBeNull()
-    expect(screen.getByText('RSS 订阅')).toBeTruthy()
-    expect(screen.getByText('浏览器通知')).toBeTruthy()
-    expect(screen.getByText('频道订阅')).toBeTruthy()
+    expect(screen.getByText('RSS')).toBeTruthy()
+    expect(screen.getByText('通知')).toBeTruthy()
+    expect(screen.getByText('频道')).toBeTruthy()
   })
 
   it('channels 为空时不渲染频道块', () => {
     render(<Harness channels={[]} />)
     openVia()
 
-    expect(screen.queryByText('频道订阅')).toBeNull()
+    expect(screen.queryByText('频道')).toBeNull()
+  })
+
+  it('不再堆叠逐段说明文字（导语 / RSS 提示 / 频道备注都已砍掉）', () => {
+    render(<Harness channels={CHANNELS} />)
+    openVia()
+
+    expect(screen.queryByText('选一种跟得上更新的方式。')).toBeNull()
+    expect(screen.queryByText('用阅读器主动拉取，不需要留下邮箱。')).toBeNull()
+    expect(screen.queryByText('跳转到外部频道，站内不记录订阅状态。')).toBeNull()
   })
 
   it('RSS 是新窗口打开的外链，并带 rel 防护', () => {
     render(<Harness />)
     openVia()
 
-    const link = screen.getByRole('link', { name: /feed/ })
+    const link = screen.getByRole('link', { name: 'RSS 订阅' })
     expect(link.getAttribute('href')).toBe('/feed')
     expect(link.getAttribute('target')).toBe('_blank')
     expect(link.getAttribute('rel')).toContain('noopener')
