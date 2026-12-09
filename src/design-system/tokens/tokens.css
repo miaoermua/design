@@ -18,7 +18,7 @@
  *   - 层级：base / sticky / dock / toast / overlay / media / modal
  *   - 动效：fast 150 / base 240 / slow 420ms
  *
- * 主题：亮色为中性白 + 锌灰墨 + 靛蓝强调；暗色独立取值，不是亮色反相。
+ * 主题：亮色为中性白 + 锌灰墨 + Clear Periwinkle 强调（2026-12 起）；暗色独立取值，不是亮色反相。
  * 旧版「暖纸 × 薰衣草蓝 × 颗粒材质」已整体移除：颗粒与环境光让页面偏复古，
  * 与「现代的优质阅读」方向冲突。衬线字体只保留给首屏身份名（见 --font-serif）。
  */
@@ -49,13 +49,14 @@
   --color-line: #e4e4e7;
   --color-line-strong: #d4d4d8;
 
-  /* 强调：靛蓝。accent 只做边界 / 填充（≥3:1），文字一律走 accent-strong（≥4.5:1）。 */
-  --color-accent: #4f46e5;
-  --color-accent-soft: #818cf8;
-  --color-accent-strong: #4338ca;
-  --color-accent-wash: #eef2ff;
-  --color-accent-line: #c7d2fe;
-  --color-accent-active: #3730a3;
+  /* 强调：Clear Periwinkle（2026-12 用户拍板）。accent 只做边界 / 填充（≥3:1），
+     文字一律走 accent-strong（≥4.5:1）。accent 对 frost 3.16 / paper 3.85 是物理天花板，不再往亮改。 */
+  --color-accent: #657eb8;
+  --color-accent-soft: #9fb2dd;
+  --color-accent-strong: #4c6497;
+  --color-accent-wash: #f0f3fa;
+  --color-accent-line: #d5def0;
+  --color-accent-active: #3f547f;
 
   /* 功能色：只服务状态 */
   --color-danger: #b91c1c;
@@ -389,7 +390,7 @@
 }
 
 /*
- * 暗色：近黑中性底 + 柔白墨 + 提亮的靛蓝。
+ * 暗色：近黑中性底 + 柔白墨 + 提亮的 Clear Periwinkle。
  * 独立取值，不是亮色反相：底色更接近黑、强调色更亮、阴影纯黑。
  */
 [data-theme='dark'] {
@@ -408,12 +409,12 @@
   --color-line: #27272a;
   --color-line-strong: #3f3f46;
 
-  --color-accent: #818cf8;
-  --color-accent-soft: #6366f1;
-  --color-accent-strong: #a5b4fc;
-  --color-accent-wash: #211f3d;
-  --color-accent-line: #3730a3;
-  --color-accent-active: #6366f1;
+  --color-accent: #8ba3e0;
+  --color-accent-soft: #6a7fb0;
+  --color-accent-strong: #a8b9e8;
+  --color-accent-wash: #1f2338;
+  --color-accent-line: #4a5f9f;
+  --color-accent-active: #7d95d8;
 
   --color-danger: #f87171;
   --color-warning: #fbbf24;

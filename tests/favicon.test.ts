@@ -41,9 +41,9 @@ describe('favicon：metadata 接线', () => {
 describe('favicon：默认图标配色与设计系统一致', () => {
   const icon = read('src/app/icon.svg')
 
-  it('使用中性白底与靛蓝强调，不再是旧暖纸色', () => {
+  it('使用中性白底与主题色强调（Clear Periwinkle），不再是旧暖纸色', () => {
     expect(icon).toContain('#ffffff')
-    expect(icon).toContain('#4f46e5')
+    expect(icon).toContain('#657eb8')
     expect(icon).not.toContain('#f7f3ec')
     expect(icon).not.toContain('#8c4a32')
   })

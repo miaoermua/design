@@ -68,9 +68,9 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 
 ## 3. 色彩
 
-亮色是**中性白 + 锌灰墨 + 靛蓝**，暗色是**近黑 + 柔白 + 提亮靛蓝**。两套独立取值，
+亮色是**中性白 + 锌灰墨 + Clear Periwinkle（2026-12 起）**，暗色是**近黑 + 柔白 + 提亮 Periwinkle**。两套独立取值，
 不是亮色反相：暗色底更接近黑、强调色更亮、阴影纯黑。旧版暖纸颗粒与薰衣草蓝已移除——
-颗粒让页面偏复古，与「现代的优质阅读」方向冲突。
+颗粒让页面偏复古，与「现代的优质阅读」方向冲突；旧靛蓝强调（#4f46e5）也已在 2026-12 被 Clear Periwinkle 替换。
 
 ### 3.1 亮色（默认，`:root`）
 
@@ -84,17 +84,17 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | 冰         | `--color-frost`         | `#e4e4e7` | 只服务 `--edge-frost`（阅读纸面外框、浮层描边）                            |
 | 正文       | `--color-ink`           | `#27272a` | 段落。纸面 14.89                                                           |
 | 强正文     | `--color-ink-soft`      | `#18181b` | 强调段、`strong`。纸面 17.72                                               |
-| 次级       | `--color-ink-muted`     | `#52525b` | 一切需要读的次级文字，含 13px meta；全表面 ≥ 4.5:1（最差 wash 6.91）       |
-| 装饰       | `--color-ink-faint`     | `#8b8b94` | 图标、分隔点、图表线、未激活控件（非文本 ≥ 3:1，最差 wash 3.02）           |
+| 次级       | `--color-ink-muted`     | `#52525b` | 一切需要读的次级文字，含 13px meta；全表面 ≥ 4.5:1（最差 wash 6.96）       |
+| 装饰       | `--color-ink-faint`     | `#8b8b94` | 图标、分隔点、图表线、未激活控件（非文本 ≥ 3:1，最差 wash 3.04）           |
 | 标题       | `--color-heading`       | `#09090b` | h1–h6、卡片标题                                                            |
 | 边界       | `--color-line`          | `#e4e4e7` | 1px 实线分隔                                                               |
 | 强边界     | `--color-line-strong`   | `#d4d4d8` | 需要更清楚的分隔、输入描边                                                 |
-| 主题色     | `--color-accent`        | `#4f46e5` | 交互边界 / 填充（非文本 ≥ 3:1，纸面 6.29）                                |
-| 主题浅     | `--color-accent-soft`   | `#818cf8` | 下划线装饰、光斑、mark 背景                                                |
-| 主题深     | `--color-accent-strong` | `#4338ca` | **唯一可用于文字的强调色**；全表面 ≥ 4.5:1（最差 wash 7.07）              |
-| 主题洗     | `--color-accent-wash`   | `#eef2ff` | 选中底、标签底、`::selection`                                              |
-| 主题线     | `--color-accent-line`   | `#c7d2fe` | kicker 前短横线、引线                                                      |
-| 主题按     | `--color-accent-active` | `#3730a3` | 按下态预留，当前无消费者                                                  |
+| 主题色     | `--color-accent`        | `#657eb8` | 交互边界 / 填充（非文本 ≥ 3:1，纸面 3.85，frost 3.16 为物理天花板）       |
+| 主题浅     | `--color-accent-soft`   | `#9fb2dd` | 装饰：列表圆点、引用左线、mark 与导航 hover / 光斑的混合基色              |
+| 主题深     | `--color-accent-strong` | `#4c6497` | **唯一可用于文字的强调色**；全表面 ≥ 4.5:1（最差 frost 4.63）             |
+| 主题洗     | `--color-accent-wash`   | `#f0f3fa` | 选中底、标签底、`::selection`                                              |
+| 主题线     | `--color-accent-line`   | `#d5def0` | kicker 前短横线、引线                                                      |
+| 主题按     | `--color-accent-active` | `#3f547f` | 按下态预留，当前无消费者                                                  |
 | 危险       | `--color-danger`        | `#b91c1c` | 经 `--state-danger` 消费；纸面 6.47                                        |
 | 警告       | `--color-warning`       | `#854d0e` | 经 `--state-warning` 消费；纸面 6.85                                       |
 | 成功       | `--color-success`       | `#166534` | 经 `--state-success` 消费；纸面 7.13                                       |
@@ -122,12 +122,12 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | 标题       | `#fafafa`                | 纸面 18.84                                                 |
 | 边界       | `#27272a`                | 1px 分隔                                                   |
 | 强边界     | `#3f3f46`                | 输入描边、浮层边                                           |
-| 主题色     | `#818cf8`                | 纸面 6.59；边界 / 填充                                     |
-| 主题浅     | `#6366f1`                | 光斑、下划线                                               |
-| 主题深     | `#a5b4fc`                | 文字色；纸面 9.86                                          |
-| 主题洗     | `#211f3d`                | 选中底；纸面 10.70                                         |
-| 主题线     | `#3730a3`                | kicker 横线                                                |
-| 主题按     | `#6366f1`                | 按下态预留                                                 |
+| 主题色     | `#8ba3e0`                | 纸面 7.88；边界 / 填充                                     |
+| 主题浅     | `#6a7fb0`                | 光斑、引用左线与列表圆点的混合基色（暗色下仍 ≥ 4.4:1）    |
+| 主题深     | `#a8b9e8`                | 文字色；纸面 10.08                                         |
+| 主题洗     | `#1f2338`                | 选中底；纸面 1.27（与纸面的差异靠色相，不靠明度）         |
+| 主题线     | `#4a5f9f`                | kicker 横线                                                |
+| 主题按     | `#7d95d8`                | 按下态预留                                                 |
 | 危险       | `#f87171`                | 纸面 7.11                                                  |
 | 警告       | `#fbbf24`                | 纸面 11.78                                                 |
 | 成功       | `#4ade80`                | 纸面 11.29                                                 |
@@ -762,37 +762,34 @@ tests/self-hosted-fonts.test.ts                       ← 字体资源 / 许可 
 线（2 级）：`line` 实线 / `line-strong` 虚线与引用左线。
 **A**：`--surface*` / `--text*` / `--edge*` 与调色板的一一对应关系由 `tests/design-doc-sync.test.ts` 校验（文档 §4 的"代理到"必须与源码同批改动）。
 
-**正文链接的下划线必须用 `--accent`，不能用 `--accent-soft`**（**A**，2026-11-17 修正）
+**正文链接的下划线必须用 `--accent`，不能用 `--accent-soft`**（**A**，2026-11-17 修正；2026-12-09 Clear Periwinkle 换色后重算）
 
 正文链接是 `color: inherit` —— 与周围文字**完全同色**（实测 `linkVsBody = 1`），下划线是唯一的识别线索。它因此不属于「装饰」，必须满足 WCAG 1.4.11 的 3:1 非文本对比：
 
 | 下划线色                   | 亮/阅读面 | 亮/页面底 | 暗/阅读面 | 暗/页面底 | 判定              |
 | -------------------------- | --------- | --------- | --------- | --------- | ----------------- |
-| `--accent-soft`（旧）      | 2.94      | 2.82      | 1.95      | 2.11      | ❌ 四处全部 < 3:1 |
-| **`--accent`（现）**       | **4.94**  | **4.73**  | **8.69**  | **9.38**  | ✅                |
-| `--accent-strong`（hover） | 6.63      | 6.36      | 6.77      | 7.31      | ✅                |
+| `--accent-soft`（旧）      | 2.12      | 2.04      | 4.49      | 4.94      | ❌ 亮色两处 < 3:1 |
+| **`--accent`（现）**       | **4.02**  | **3.85**  | **7.17**  | **7.88**  | ✅                |
+| `--accent-strong`（hover） | 5.87      | 5.62      | 9.17      | 10.08     | ✅                |
 
-> **口径与取数方式**（2026-11-17 实测校正）：四个面都是**浏览器里真实渲染出来的颜色**，不是拿 `tokens.css` 的 hex 手算——`--reading-surface` 在暗色下是 `color-mix(in oklab, …)`，computed 值形如 `oklab(0.222803 0.00355288 -0.00683348)`，必须先经 canvas 采样成 sRGB 才能算对比度。
+> **口径与取数方式**（2026-12-09 重算）：四个面都按 `tokens.css` 的配方计算——亮色阅读面 = `--color-paper-lift`（`#ffffff`），暗色阅读面 = `color-mix(in oklab, raised 94%, paper)` = `rgb(23,23,26)`，页面底取 `--color-paper`。暗色阅读面是 `color-mix` 合成色，必须先经 OKLab 插值解析成 sRGB 再算对比度（`tests/design-color-system.test.ts` 的 `mixOklab` 有浏览器 8bit 结果的 oracle 自检）。
 >
-> | 面                      | 亮色实测           | 暗色实测        |
-> | ----------------------- | ------------------ | --------------- |
-> | 阅读面 `.reading-sheet` | `rgb(255,255,255)` | `rgb(28,27,30)` |
-> | 页面底 `body`           | `rgb(251,250,247)` | `rgb(20,19,22)` |
+> **本节曾有两个错误数字必须作废**（旧靛蓝时期）：`--accent` 暗色曾写 10.64、hover 曾写 8.29。它们是把 `oklab()` 的前三个数字当成 RGB 0–255 直接代入亮度公式得出的（`0.22` 被当成接近零的通道值），量级完全失真。教训：**涉及 `color-mix` / `oklab` 的表面，必须先在浏览器里解析成 sRGB 再算**。
 >
-> **本节曾有两个错误数字必须作废**：`--accent` 暗色曾写 10.64、hover 曾写 8.29。它们是把 `oklab()` 的前三个数字当成 RGB 0–255 直接代入亮度公式得出的（`0.22` 被当成接近零的通道值），量级完全失真。正确值是 8.69（阅读面）与 6.77。教训：**涉及 `color-mix` / `oklab` 的表面，必须先在浏览器里解析成 sRGB 再算**。
+> 换色后 `--accent-soft` 在暗色反而过线（4.49 / 4.94），但**结论不变**：下划线色必须两套主题一致地用 `--accent`，不能按主题切色——亮色 soft 仍只有 2.04 / 2.12，且「静置与 hover 必须不同色」由 `--accent` → `--accent-strong` 保证。
 
-hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知的层次；`focus-visible` 走全局 `--focus-ring`（`--accent`，浏览器实测 outline 为 `solid 2px rgb(88,111,168)` 亮 / `rgb(168,184,228)` 暗）。全站未定义 `:visited` 样式，访问过的链接外观不变 —— 这是既定取舍（文章链接多为一次性跳转，标记已读收益低），不是缺陷。
+hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知的层次；`focus-visible` 走全局 `--focus-ring`（`--accent`，outline 为 `solid 2px rgb(101,126,184)` 亮 / `rgb(139,163,224)` 暗，即 `#657eb8` / `#8ba3e0` 的不透明换算）。全站未定义 `:visited` 样式，访问过的链接外观不变 —— 这是既定取舍（文章链接多为一次性跳转，标记已读收益低），不是缺陷。
 
 `tests/design-color-system.test.ts` 有 4 条断言锁住这一点：静置与 hover 都必须声明下划线色、静置色在所有承载表面 ≥3:1、hover 与静置必须不同色、`color: inherit` 与 `text-decoration: underline` 必须同时存在（否则链接完全不可辨）。
 
 分层例外（**A**，本轮收敛）：§2 说组件只消费第 2 层，现在只剩**一处受控例外** —— 图片预览的**反色浮层**（`media.css` 的遮罩/前景、`reading.css` 的一处遮罩）必须直接取 `--color-ink` / `--color-paper`，因为它的语义就是「遮罩用墨、前景用纸」，套正向语义别名反而会在暗色下失效。例外以文件+Token 为单位登记在 `tests/design-color-system.test.ts`，新增一处就会失败，登记项失效也会失败。
 
-原先的散乱引用已全部归入语义层：`prose.css` 的圆点/引用左线改走 `--accent-soft` 与 `--accent-line`；功能色改走 `--state-*`（Callout / Banner / Ins / diff / Toaster / 表单错误）；`--accent-wash` 类底色改走 `--accent-wash`。历史判断保留在本段，不再作为待办。
+原先的散乱引用已全部归入语义层：`prose.css` 的列表圆点与引用左线走 `--accent-soft`，`--accent-line` 由 `.ai-gen` 左线与 code-block 展开钮 hover 边框消费；功能色改走 `--state-*`（Callout / Banner / Ins / diff / Toaster / 表单错误）；`--accent-wash` 类底色改走 `--accent-wash`。历史判断保留在本段，不再作为待办。
 
 ### 14.4 Accent 使用纪律
 
 - 规则：主题色承担交互识别，**不做大面积填充**；正文永远是墨色（§1、§3.1）。
-- 状态：**A**。本轮把 Accent 拆成两条可测职责：`--accent` 是**装饰与交互边界**（细线、焦点环、进度条描边、指示点、下划线颜色、按钮填充，非文本 ≥3:1，亮色最差 4.35），`--accent-strong` 是**唯一可用于文字的强调色**（全表面 ≥4.5:1，亮色最差 5.85）。`--accent-active` 是调色板级的按下态预留，当前无别名、无消费者。`tests/design-color-system.test.ts` 直接禁止 `color: var(--accent)` 与 `text-[var(--accent)]`，四处曾把 accent 当文字用的 hover/角标已改为 `--accent-strong`。
+- 状态：**A**。本轮把 Accent 拆成两条可测职责：`--accent` 是**装饰与交互边界**（细线、焦点环、进度条描边、指示点、下划线颜色、按钮填充，非文本 ≥3:1，2026-12-09 Clear Periwinkle 后亮色最差 3.16 / frost，暗色最差 4.18 / frost），`--accent-strong` 是**唯一可用于文字的强调色**（全表面 ≥4.5:1，亮色最差 4.63 / frost，暗色最差 5.36 / frost）。`--accent-active` 是调色板级的按下态预留，当前无别名、无消费者。`tests/design-color-system.test.ts` 直接禁止 `color: var(--accent)` 与 `text-[var(--accent)]`，四处曾把 accent 当文字用的 hover/角标已改为 `--accent-strong`。
 - `--accent-strong` 与 `--color-info` 在 v2 里已拉开（ΔE 23.99，v1 只有 7.54）但语义不同：前者是交互，后者是状态，**不合并**；`--accent-soft` 与 `--accent-line` 是填充与描边两种用途，**不合并**；`--edge-frost` 与 `--accent-line` 一个是中性冰面框、一个是强调细线，**不合并**。理由见 §3.3。
 - **明确不作为测试**：用源码统计去证明"Accent 视觉面积 ≤5%"是不可靠的 —— 源码里出现的次数与渲染面积没有对应关系（一个 `bg-accent-wash` 可以铺满整屏，也可以只有 2px）。因此本条**只作为视觉纪律**，由 §14.10 的人工验收负责，不新增会误报的自动测试。
 
@@ -949,7 +946,7 @@ hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知
 | 320px 极窄屏        | 通过 | 页面横向溢出 0、真正越界元素 0；正文 16.5 字/行；引用/表格/列表/代码块子元素泄漏均为 0                                         |
 | 320px 滚到底遮挡    | 通过 | 三档视口 `coveredByNavPx = 0`（浮动底栏不遮蔽末行）                                                                            |
 | 日文混排            | 通过 | 见 §5.2「日文字形」；平台字体命中率 100%                                                                                       |
-| 正文链接可辨识度    | 通过 | 静置下划线 4.94:1(亮)/8.69:1(暗) 实测；hover 6.63/6.77 为规则级验证；focus-visible 实测 outline 2px `--accent`（口径见 §14.3） |
+| 正文链接可辨识度    | 通过 | 静置下划线 / hover / focus 数值为 2026-12-09 Clear Periwinkle 换色后的**计算值**（亮 3.85 / 5.62，暗 7.88 / 9.09，均对 raised；阅读面见 §14.3），非重新浏览器实测；focus-visible 结构实测 outline 2px `--accent`（口径见 §14.3） |
 
 **仍未实测（不得写成 PASS）**：
 
