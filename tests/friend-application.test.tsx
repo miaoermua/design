@@ -130,6 +130,35 @@ describe('FriendApplication', () => {
     expect(await screen.findByText('已复制 MX 友链数据，可粘贴到你的友链配置中。')).toBeTruthy()
   })
 
+  it('links the site name to the site URL and offers copy/download for the avatar', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse({ status: 'ok', canApply: true })),
+    )
+
+    render(<FriendApplication siteIdentity={SITE_IDENTITY} />)
+
+    // 站点名本身就是超链接，href 指向站点地址
+    const siteLink = await screen.findByRole('link', { name: 'Example Site' })
+    expect(siteLink.getAttribute('href')).toBe('https://example.com')
+    // 地址不再单独摊开一行
+    expect(screen.queryByText('https://example.com')).toBeNull()
+
+    // 头像：复制与下载两个动作
+    const copyButton = screen.getByRole('button', { name: '复制' })
+    const downloadLink = screen.getByRole('link', { name: '下载' })
+    expect(downloadLink.getAttribute('href')).toBe('https://example.com/avatar.png')
+
+    fireEvent.click(copyButton)
+    expect(writeText).toHaveBeenCalledWith('https://example.com/avatar.png')
+    expect(await screen.findByText('头像链接已复制。')).toBeTruthy()
+  })
+
   it('falls back to the MX site icon when the owner avatar is unavailable', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', {
