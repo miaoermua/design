@@ -56,9 +56,15 @@ export interface V2PostRow {
   available_translations?: string[] | null
 }
 
-/** 文章详情：在行基础上多一个 liked（匿名访问为 false/null） */
+/**
+ * 文章详情：在行基础上多一个 `liked`（匿名访问为 false/null）与 `enrichments`。
+ *
+ * `enrichments` 是 core 的链接卡片表（键 = 正文里那条 URL 的原文）。v12 形态把它
+ * 直接挂在正文对象根上，v13+ 才搬进 `meta`；Folio 走 v2 前缀，拿到的就是根上这份。
+ */
 export interface V2PostDetail extends V2PostRow {
   liked?: boolean | null
+  enrichments?: Record<string, unknown> | null
 }
 
 /** `{ data, pagination }` 中的文章列表 */

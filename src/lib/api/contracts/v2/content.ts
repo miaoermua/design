@@ -30,6 +30,8 @@ export interface V2PageRow {
   order?: number
   created_at: IsoDateString
   modified_at?: IsoDateString | null
+  /** 链接卡片表：只在**详情**响应里有，列表行不带（键 = 正文里那条 URL 的原文） */
+  enrichments?: Record<string, unknown> | null
   /** 实测：该语言下是否已有译文 */
   is_translated?: boolean
   source_lang?: string | null

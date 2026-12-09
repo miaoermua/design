@@ -8,6 +8,8 @@ import {
   toPageResult,
 } from '../adapters/common'
 import type { Attachment, PageResult } from '../domain/common'
+import type { EnrichmentRecord } from '../adapters/enrichment'
+import { toEnrichments } from '../adapters/enrichment'
 
 export interface PageContent {
   /** 页面实体 id：评论等按 refId 关联的能力需要它 */
@@ -19,6 +21,8 @@ export interface PageContent {
   /** 正文图尺寸来源（core 的 images 带 width/height） */
   images: Attachment[]
   updatedAt: string | null
+  /** 正文里的链接卡片数据（键 = 那条 URL 的原文） */
+  enrichments: EnrichmentRecord
 }
 
 /**
@@ -80,5 +84,6 @@ export async function getPageBySlug(
     contentFormat: readString(row, 'content_format', 'contentFormat') ?? 'markdown',
     images: toAttachments(row.images),
     updatedAt: readString(row, 'modified_at', 'modifiedAt'),
+    enrichments: toEnrichments(row.enrichments),
   }
 }

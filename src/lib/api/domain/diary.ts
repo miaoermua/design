@@ -1,5 +1,6 @@
 import type { Attachment } from './common'
 import type { AiDisclosure } from './disclosure'
+import type { EnrichmentRecord } from '../adapters/enrichment'
 
 export interface DiaryTopic {
   id: string
@@ -35,6 +36,8 @@ export interface Diary {
   likeCount: number | null
   /** AI 参与声明（`meta.aiGen`）；null 表示作者未声明 */
   aiDisclosure: AiDisclosure | null
+  /** 正文里的链接卡片数据（键 = 那条 URL 的原文）；同上 */
+  enrichments: EnrichmentRecord
 }
 
 export interface DiaryListQuery {

@@ -139,6 +139,7 @@ export default async function DiaryPage({ params, searchParams }: DiaryPageProps
     isMarkdown && diary.content.trim()
       ? await renderMarkdown(diary.content, locale, {
           imageSizes: imageSizeIndex(diary.images),
+          enrichments: diary.enrichments,
         })
       : null
   // core 的 `images` 是正文里抽出来的全部图片（`::: gallery` / `::: carousel`

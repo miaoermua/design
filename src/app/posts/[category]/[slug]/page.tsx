@@ -111,6 +111,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     isMarkdown && article.content.trim()
       ? await renderMarkdown(article.content, locale, {
           imageSizes: imageSizeIndex(article.images),
+          // 链接卡片：core 的 `enrichments`，键是正文里那条 URL 的原文
+          enrichments: article.enrichments,
         })
       : null
   const estimate = isMarkdown && article.content.trim() ? readingMinutes(article.content) : null

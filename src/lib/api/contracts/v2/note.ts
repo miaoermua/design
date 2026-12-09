@@ -52,6 +52,8 @@ export interface V2NoteRow {
 
 export interface V2NoteDetail extends V2NoteRow {
   liked?: boolean | null
+  /** 链接卡片表（键 = 正文里那条 URL 的原文）；形状见 `adapters/enrichment` */
+  enrichments?: Record<string, unknown> | null
 }
 
 /**
