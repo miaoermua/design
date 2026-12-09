@@ -523,17 +523,19 @@ describe('文字颜色使用纪律（静态可识别范围）', () => {
 /* ──────────────────────────────────────────────────────────────────────────── */
 
 /**
- * 链接可辨识度（WCAG 1.4.1「不能只靠颜色」+ 1.4.11「非文本对比 3:1」）
+ * 正文链接的可辨识度（WCAG 1.4.1 / 1.4.11，0.7 定案）
  *
- * 正文链接的 `color` 是 `inherit` —— 与周围文字**完全同色**，
- * 所以下划线是唯一的识别线索。它因此不能是「装饰级」的弱色：
- * 一旦下划线低于 3:1，链接在低视力用户眼里就是普通文字，
- * 这同时违反 1.4.1（缺少非颜色线索）与 1.4.11（线索对比不足）。
+ * 规矩改了：链接**静置无下划线**（chrome 自绘的 text-decoration 贴字形太近，
+ * 会和 hover 生长条错位成双线；Shiro / Kami 也只有 hover 那一条），
+ * 静置识别全靠文字色，hover / focus 才画出 accent 生长条。
  *
- * 断言的是「下划线在任何承载正文的表面上 ≥ 3:1」，
- * 而不是钉死某个 Token 名 —— 换色可以，但不能换回不合格的值。
+ * 因此门槛这样钉：
+ *   - 静置文字色按**文字**门槛 ≥ 4.5:1（原来是给下划线留的 3:1，只许升）；
+ *   - hover 那条线是装饰（≥ 3:1），颜色与文字同源。
+ *
+ * 断言的是「换哪个 Token 都行，但对比度不许掉到门槛下」，不钉死 Token 名。
  */
-describe('正文链接下划线的可辨识度', () => {
+describe('正文链接的可辨识度（静置靠颜色、hover 才画线）', () => {
   const linkCss = stripCssComments(readFileSync(`${SRC}/design-system/styles/prose.css`, 'utf8'))
 
   /** 取某个选择器的规则块内容 */
@@ -543,46 +545,135 @@ describe('正文链接下划线的可辨识度', () => {
     return re.exec(linkCss)?.[1] ?? ''
   }
 
-  const DECORATION = /text-decoration-color:\s*var\((--[a-z0-9-]+)\)/
+  const COLOR_RE = /color:\s*var\((--[a-z0-9-]+)\)/
+  const BAR_RE = /radial-gradient\(\s*50%\s+\d+px\s+at\s+50%\s+50%,\s*var\((--[a-z0-9-]+)\)/
 
-  it('静置态与 hover 态都显式声明了下划线颜色', () => {
-    expect(ruleBody('.prose a'), '.prose a 缺少 text-decoration-color').toMatch(DECORATION)
-    expect(ruleBody('.prose a:hover'), '.prose a:hover 缺少 text-decoration-color').toMatch(
-      DECORATION,
-    )
-  })
+  /** Token → 该主题下的实际色值（先按 --color-* 找，找不到再用原名） */
+  const tokenColor = (theme: Theme, token: string): string => {
+    const p = palette(theme)
+    const value = p.get(token.replace(/^--/, '--color-')) ?? p.get(token)
+    expect(value, `${theme} 中找不到 ${token} 对应的调色板值`).toBeDefined()
+    return value!
+  }
 
-  it('静置态下划线在纸面与卡片面都 ≥ 3:1（两套主题）', () => {
-    const token = DECORATION.exec(ruleBody('.prose a'))?.[1]
-    expect(token).toBeDefined()
-
+  const ratiosBelow = (token: string, min: number): string[] => {
     const problems: string[] = []
     for (const theme of THEMES) {
+      const c = tokenColor(theme, token)
       const p = palette(theme)
-      const color = p.get(token!.replace(/^--/, '--color-')) ?? p.get(token!)
-      expect(color, `${theme} 中找不到 ${token} 对应的调色板值`).toBeDefined()
       for (const surface of ['--color-paper', '--color-paper-raised']) {
         const bg = p.get(surface)
         if (!bg) continue
-        const ratio = contrast(color!, bg)
-        if (ratio < 3) problems.push(`${theme} ${token} / ${surface} = ${ratio.toFixed(2)} < 3`)
+        const ratio = contrast(c, bg)
+        if (ratio < min) {
+          problems.push(`${theme} ${token} / ${surface} = ${ratio.toFixed(2)} < ${min}`)
+        }
       }
     }
-    expect(problems, '链接下划线对比度不足:\n' + problems.join('\n')).toEqual([])
+    return problems
+  }
+
+  it('静置态没有下划线：不声明 text-decoration 线，也不留 offset', () => {
+    const body = ruleBody('.prose a')
+    expect(body).toMatch(/text-decoration:\s*none/)
+    expect(body, '静置态不该再声明下划线颜色').not.toMatch(/text-decoration-color/)
+    expect(body, '静置态不该再留下划线偏移').not.toMatch(/text-underline-offset/)
   })
 
-  it('hover 态与静置态用不同颜色（悬停必须有视觉反馈）', () => {
-    const base = DECORATION.exec(ruleBody('.prose a'))?.[1]
-    const hover = DECORATION.exec(ruleBody('.prose a:hover'))?.[1]
-    expect(base).toBeDefined()
-    expect(hover).toBeDefined()
-    expect(base).not.toBe(hover)
+  it('静置态文字色在纸面与卡片面都 ≥ 4.5:1（两套主题，门槛不降）', () => {
+    const token = COLOR_RE.exec(ruleBody('.prose a'))?.[1]
+    expect(token, '.prose a 缺少文字色声明').toBeDefined()
+    const problems = ratiosBelow(token!, 4.5)
+    expect(problems, '静置链接文字对比度不足:\n' + problems.join('\n')).toEqual([])
   })
 
-  it('链接与正文同色，因此下划线不可省略（WCAG 1.4.1）', () => {
-    // 本项目选「同色 + 下划线」；一旦有人把 underline 改成 none，
-    // 链接就只剩颜色差异 —— 而颜色其实也没变，等于完全不可辨。
-    expect(linkCss).toMatch(/\.prose a\s*\{[^}]*color:\s*inherit/)
-    expect(linkCss).toMatch(/\.prose a\s*\{[^}]*text-decoration:\s*underline/)
+  it('hover / focus 才出现生长条（双层：细线 1px 常显、粗线 0→2px 生长）', () => {
+    const grow = /\.prose a:hover,\s*\.prose a:focus-visible\s*\{([^}]*)\}/.exec(linkCss)
+    expect(grow, 'hover 与 focus-visible 应共享同一条生长条规则').not.toBeNull()
+    // hover 时两层都 100%：1px 细线 + 2px 粗线
+    expect(grow![1]).toMatch(/background-size:\s*100%\s+1px,\s*100%\s+2px/)
+    // 静置时粗线 0% 宽（只画细线）
+    expect(ruleBody('.prose a')).toMatch(/background-size:\s*100%\s+1px,\s*0%\s+2px/)
+  })
+
+  it('生长条（粗线）用主题色且 ≥ 3:1；常显细线走结构灰', () => {
+    const bar = BAR_RE.exec(linkCss)?.[1]
+    expect(bar, '生长条应使用主题色 Token').toBeDefined()
+    const text = COLOR_RE.exec(ruleBody('.prose a'))?.[1]
+    expect(bar, '生长条与静置文字应同源（粗线跟着文字色走）').toBe(text)
+    const problems = ratiosBelow(bar!, 3)
+    expect(problems, '生长条对比度不足:\n' + problems.join('\n')).toEqual([])
+
+    // 常显的 1px 细线是结构灰（--edge-strong，对齐 Shiro 的中性细线），
+    // 不是主题色——识别线索由文字色承担，细线不抢注意力。
+    const thin = /linear-gradient\(\s*var\((--[a-z0-9-]+)\)/.exec(ruleBody('.prose a'))?.[1]
+    expect(thin, '细线应声明 linear-gradient 颜色').toBeDefined()
+    expect(thin, '细线应是结构灰 --edge-strong').toBe('--edge-strong')
+  })
+})
+
+/**
+ * 链接 hover 生长动效（0.7 定案 docs/MARKDOWN-STYLE.md §13.1，采纳自 Shiro）
+ *
+ * 这条线是链接唯一的「线」：静置不画，hover / focus 时从左向右生长
+ * （background-size 0 → 100%），画在**原下划线的位置**而不是贴着字形。
+ * 长条按仓库的 R 角约定画成胶囊：radial-gradient 两端各留 ~0.8% 淡出当圆角端，
+ * 垂直半径写死 100px 保证 2px 直条上下是硬边。断言钉住：位置下压过、
+ * R 角胶囊形态、reduced-motion 降级、静置态不画线。
+ */
+describe('链接 hover 生长动效（Shiro 式 R 角长条）', () => {
+  const linkCss = stripCssComments(readFileSync(`${SRC}/design-system/styles/prose.css`, 'utf8'))
+
+  const ruleBody = (selector: string): string => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const re = new RegExp(escaped + '\\s*\\{([^}]*)\\}')
+    return re.exec(linkCss)?.[1] ?? ''
+  }
+
+  /** .prose a 只有一个规则块（含 background-image） */
+  const growBody = (): string => ruleBody('.prose a')
+
+  it('生长条用径向渐变画胶囊（R 角长条），端点有淡出圆角', () => {
+    const body = growBody()
+    // 形态：radial-gradient（垂直半径写死、色核接近满值再透明）
+    expect(body).toMatch(
+      /radial-gradient\(\s*50%\s+\d+px\s+at\s+50%\s+50%,\s*var\(--[a-z0-9-]+\).*?99\.\d+%,\s*transparent\s*\)/s,
+    )
+  })
+
+  it('生长条从左缘起笔（background-position 水平为 0）且初始不可见', () => {
+    const body = growBody()
+    // 静置时只有 1px 细线，2px 粗线 background-size 是 0%
+    expect(body).toMatch(/background-size:\s*100%\s+1px,\s*0%\s+2px/)
+    expect(body).toMatch(/background-position:\s*0\s/)
+    expect(body).toMatch(/background-repeat:\s*no-repeat/)
+  })
+
+  it('生长条画在原下划线位置，比旧版（1.1em）下压约 2~3px', () => {
+    const body = growBody()
+    const positionY = /background-position:\s*0\s+([\d.]+)em/.exec(body)?.[1]
+    expect(positionY, '生长条垂直位置应以 em 声明').toBeDefined()
+    const y = parseFloat(positionY!)
+    // 旧值 1.1em 贴着字形底部；下压 2~3px @16px ≈ 0.125~0.19em
+    expect(y).toBeGreaterThanOrEqual(1.1 + 0.12)
+    expect(y).toBeLessThanOrEqual(1.1 + 0.2)
+  })
+
+  it('transition 只驱动 background-size', () => {
+    const body = growBody()
+    expect(body).toMatch(/background-size var\(--duration-/)
+    // 不再过渡下划线颜色（线本身已经不存在了）
+    expect(body).not.toMatch(/text-decoration-color var\(--duration-/)
+    // 生长动画必须有缓动，不是 linear 生硬填充
+    expect(body).toMatch(/var\(--ease-/)
+  })
+
+  it('reduced-motion 下生长退化为瞬时出现（= 直接出现），无需单独规则', () => {
+    // 全局降级规则仍存在且覆盖 .prose 内所有过渡
+    const reduce = linkCss.slice(linkCss.indexOf('prefers-reduced-motion'))
+    expect(reduce).toMatch(/\.prose \*\s*\{[^}]*transition-duration:\s*0ms/)
+    // 降级后 hover / focus 仍保留生长条（反馈不丢）
+    const grow = /\.prose a:hover,\s*\.prose a:focus-visible\s*\{([^}]*)\}/.exec(linkCss)
+    expect(grow?.[1] ?? '').toMatch(/background-size:\s*100%\s+\d+px/)
   })
 })

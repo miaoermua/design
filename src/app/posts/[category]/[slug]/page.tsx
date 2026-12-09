@@ -5,12 +5,14 @@ import { Container } from '@/components/ui/container'
 import { CoverImage } from '@/components/ui/cover-image'
 import { Prose } from '@/components/ui/prose'
 import { AiDisclosure } from '@/components/reading/ai-disclosure'
+import { ArticleCopyright } from '@/components/reading/article-copyright'
 import { ArticleInfo } from '@/components/reading/article-info'
 import { ReadingAside, ReadingInline } from '@/components/reading/reading-tools'
+import { StaleBanner } from '@/components/reading/stale-banner'
 import { requireFeature } from '@/core/registry/guard'
 import { getThemeConfig } from '@/core/config/theme'
 import { readArticleInsights } from '@/features/ai-insights'
-import { AISummaryCard, readArticleSummary } from '@/features/ai-summary'
+import { AISummaryCard, ArticleSummaryFallback, readArticleSummary } from '@/features/ai-summary'
 import { CommentsSection } from '@/features/comments'
 import { LiveArticleUpdater } from '@/features/articles/live/live-updater'
 import { isDonateVisible, readDonateConfig } from '@/features/donate'
@@ -109,6 +111,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     isMarkdown && article.content.trim()
       ? await renderMarkdown(article.content, locale, {
           imageSizes: imageSizeIndex(article.images),
+          // 链接卡片：core 的 `enrichments`，键是正文里那条 URL 的原文
+          enrichments: article.enrichments,
         })
       : null
   const estimate = isMarkdown && article.content.trim() ? readingMinutes(article.content) : null
@@ -221,11 +225,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 <div className="mt-5">{heading}</div>
               )}
 
-              {article.summary ? (
-                <p className="text-lead mt-4 font-sans text-[var(--text-secondary)] sm:mt-5">
-                  {article.summary}
-                </p>
-              ) : null}
+              {/* 手写摘要不留在标题下方：摘要位只出现一个，见下方三级瀑布 */}
 
               {/* 元信息行只留时间与阅读数据；喜欢 / 分享 / 订阅在操作栏，赞赏在阅读辅助栏。 */}
               <div className="meta rounded-rule-top mt-7 flex flex-wrap items-center gap-x-1 border-t border-dashed border-[var(--edge)] pt-4">
@@ -273,8 +273,18 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               ) : null}
             </header>
 
+            <StaleBanner
+              publishedAt={article.createdAt}
+              modifiedAt={article.modifiedAt}
+              timeZone={timeZone}
+              locale={locale}
+            />
+
+            {/* 摘要位三级瀑布：AI 摘要 > 手写摘要 > 什么都不显示（互斥，不切换） */}
             {summary ? (
               <AISummaryCard key={article.id} summary={summary} insights={insights} />
+            ) : article.summary ? (
+              <ArticleSummaryFallback summary={article.summary} />
             ) : null}
 
             <ReadingInline items={rendered?.toc ?? []} targetId="article-content" />
@@ -331,8 +341,6 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               <span className="h-px w-10 rounded-[var(--radius-full)] bg-[var(--edge)]" />
             </div>
 
-            <AiDisclosure disclosure={article.aiDisclosure} locale={locale} />
-
             <footer className="mt-10">
               <ArticleInfo
                 title={article.title}
@@ -342,14 +350,16 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 modifiedAt={article.modifiedAt}
                 timeZone={timeZone}
                 locale={locale}
-                showLicense={article.copyright}
               />
 
+              {/* AI 参与声明紧贴文章信息，作为同一信息区块的一部分 */}
+              <AiDisclosure disclosure={article.aiDisclosure} locale={locale} />
+
+              {/* 版权区块独立成段（Shiro 的 PostCopyright 同构）：分隔线之上是事实，之下是条款 */}
+              <ArticleCopyright locale={locale} showLicense={article.copyright} />
+
               <div className="rounded-rule-top mt-10 flex items-center justify-between border-t border-dashed border-[var(--edge)] pt-6">
-                <Link
-                  href="/posts"
-                  className="link-quiet text-small text-[var(--text-secondary)]"
-                >
+                <Link href="/posts" className="link-quiet text-small text-[var(--text-secondary)]">
                   {t(locale, 'article.backToList')}
                 </Link>
               </div>

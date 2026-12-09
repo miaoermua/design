@@ -68,9 +68,9 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 
 ## 3. 色彩
 
-亮色是**中性白 + 锌灰墨 + 靛蓝**，暗色是**近黑 + 柔白 + 提亮靛蓝**。两套独立取值，
+亮色是**中性白 + 锌灰墨 + Clear Periwinkle（2026-12 起）**，暗色是**近黑 + 柔白 + 提亮 Periwinkle**。两套独立取值，
 不是亮色反相：暗色底更接近黑、强调色更亮、阴影纯黑。旧版暖纸颗粒与薰衣草蓝已移除——
-颗粒让页面偏复古，与「现代的优质阅读」方向冲突。
+颗粒让页面偏复古，与「现代的优质阅读」方向冲突；旧靛蓝强调（#4f46e5）也已在 2026-12 被 Clear Periwinkle 替换。
 
 ### 3.1 亮色（默认，`:root`）
 
@@ -84,17 +84,17 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | 冰         | `--color-frost`         | `#e4e4e7` | 只服务 `--edge-frost`（阅读纸面外框、浮层描边）                            |
 | 正文       | `--color-ink`           | `#27272a` | 段落。纸面 14.89                                                           |
 | 强正文     | `--color-ink-soft`      | `#18181b` | 强调段、`strong`。纸面 17.72                                               |
-| 次级       | `--color-ink-muted`     | `#52525b` | 一切需要读的次级文字，含 13px meta；全表面 ≥ 4.5:1（最差 wash 6.91）       |
-| 装饰       | `--color-ink-faint`     | `#8b8b94` | 图标、分隔点、图表线、未激活控件（非文本 ≥ 3:1，最差 wash 3.02）           |
+| 次级       | `--color-ink-muted`     | `#52525b` | 一切需要读的次级文字，含 13px meta；全表面 ≥ 4.5:1（最差 wash 6.96）       |
+| 装饰       | `--color-ink-faint`     | `#8b8b94` | 图标、分隔点、图表线、未激活控件（非文本 ≥ 3:1，最差 wash 3.04）           |
 | 标题       | `--color-heading`       | `#09090b` | h1–h6、卡片标题                                                            |
 | 边界       | `--color-line`          | `#e4e4e7` | 1px 实线分隔                                                               |
 | 强边界     | `--color-line-strong`   | `#d4d4d8` | 需要更清楚的分隔、输入描边                                                 |
-| 主题色     | `--color-accent`        | `#4f46e5` | 交互边界 / 填充（非文本 ≥ 3:1，纸面 6.29）                                |
-| 主题浅     | `--color-accent-soft`   | `#818cf8` | 下划线装饰、光斑、mark 背景                                                |
-| 主题深     | `--color-accent-strong` | `#4338ca` | **唯一可用于文字的强调色**；全表面 ≥ 4.5:1（最差 wash 7.07）              |
-| 主题洗     | `--color-accent-wash`   | `#eef2ff` | 选中底、标签底、`::selection`                                              |
-| 主题线     | `--color-accent-line`   | `#c7d2fe` | kicker 前短横线、引线                                                      |
-| 主题按     | `--color-accent-active` | `#3730a3` | 按下态预留，当前无消费者                                                  |
+| 主题色     | `--color-accent`        | `#657eb8` | 交互边界 / 填充（非文本 ≥ 3:1，纸面 3.85，frost 3.16 为物理天花板）       |
+| 主题浅     | `--color-accent-soft`   | `#9fb2dd` | 装饰：列表圆点、引用左线、mark 与导航 hover / 光斑的混合基色              |
+| 主题深     | `--color-accent-strong` | `#4c6497` | **唯一可用于文字的强调色**；全表面 ≥ 4.5:1（最差 frost 4.63）             |
+| 主题洗     | `--color-accent-wash`   | `#f0f3fa` | 选中底、标签底、`::selection`                                              |
+| 主题线     | `--color-accent-line`   | `#d5def0` | kicker 前短横线、引线                                                      |
+| 主题按     | `--color-accent-active` | `#3f547f` | 按下态预留，当前无消费者                                                  |
 | 危险       | `--color-danger`        | `#b91c1c` | 经 `--state-danger` 消费；纸面 6.47                                        |
 | 警告       | `--color-warning`       | `#854d0e` | 经 `--state-warning` 消费；纸面 6.85                                       |
 | 成功       | `--color-success`       | `#166534` | 经 `--state-success` 消费；纸面 7.13                                       |
@@ -122,12 +122,12 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | 标题       | `#fafafa`                | 纸面 18.84                                                 |
 | 边界       | `#27272a`                | 1px 分隔                                                   |
 | 强边界     | `#3f3f46`                | 输入描边、浮层边                                           |
-| 主题色     | `#818cf8`                | 纸面 6.59；边界 / 填充                                     |
-| 主题浅     | `#6366f1`                | 光斑、下划线                                               |
-| 主题深     | `#a5b4fc`                | 文字色；纸面 9.86                                          |
-| 主题洗     | `#211f3d`                | 选中底；纸面 10.70                                         |
-| 主题线     | `#3730a3`                | kicker 横线                                                |
-| 主题按     | `#6366f1`                | 按下态预留                                                 |
+| 主题色     | `#8ba3e0`                | 纸面 7.88；边界 / 填充                                     |
+| 主题浅     | `#6a7fb0`                | 光斑、引用左线与列表圆点的混合基色（暗色下仍 ≥ 4.4:1）    |
+| 主题深     | `#a8b9e8`                | 文字色；纸面 10.08                                         |
+| 主题洗     | `#1f2338`                | 选中底；纸面 1.27（与纸面的差异靠色相，不靠明度）         |
+| 主题线     | `#4a5f9f`                | kicker 横线                                                |
+| 主题按     | `#7d95d8`                | 按下态预留                                                 |
 | 危险       | `#f87171`                | 纸面 7.11                                                  |
 | 警告       | `#fbbf24`                | 纸面 11.78                                                 |
 | 成功       | `#4ade80`                | 纸面 11.29                                                 |
@@ -226,7 +226,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | `--nav-dock-offset`   | `var(--space-3)`    | Dock 与视口顶边的距离    |
 | `--nav-gap`           | `var(--space-2)`    | 卡片与面板之间的缝       |
 | `--nav-inset`         | `var(--space-3)`    | 移动端与物理边缘的距离   |
-| `--nav-panel-max`     | `min(34rem, 72dvh)` | 菜单面板最大高度         |
+| `--nav-panel-max`     | 50dvh               | 手机菜单抽屉高度上限（按内容自适应） |
 
 ---
 
@@ -271,7 +271,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | `--text-small`                                    | 摘要、按钮、表单、筛选胶囊                                               |
 | `--text-caption`                                  | 图注、表头、页脚第二行                                                   |
 | `--text-meta`                                     | 日期、阅读数、kicker、页脚信息                                           |
-| `--text-code`                                     | 行内代码与代码块                                                         |
+| `--text-code`                                     | 行内代码、kbd、代码块（正文 / 行号 / 文件名 / 语言标识）                 |
 | `--text-backdrop`                                 | `PageHeader` / `IndexPageHeader` 的 h1 叠字水印（`.backdrop-title`）     |
 | `--text-watermark`                                | `.section-label` 区块标签、`comments__title` 评论标题的叠字水印          |
 
@@ -283,17 +283,17 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | ---------------------- | --------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------ |
 | `--font-serif`（身份名） | `Noto Serif SC` | `Source Han Serif SC` → `Songti SC`（macOS）→ `SimSun`（Windows）         | `Georgia` → `Times New Roman`                                      | `serif`      |
 | `--font-sans`（正文与标题）  | `Noto Sans SC`  | `PingFang SC`（macOS）→ `Hiragino Sans GB` → `Microsoft YaHei`（Windows） | `ui-sans-serif`、`-apple-system`、`Segoe UI`                       | `sans-serif` |
-| `--font-code`（围栏代码块） | `JetBrains Mono` | `Noto Sans SC`（代码里的中文注释/字符串，与正文同一套自托管字体）        | `ui-monospace`、`SFMono-Regular`、`SF Mono`、`Menlo`、`Consolas`   | `monospace`  |
-| `--font-mono`（其余等宽）  | `ui-monospace`  | —                                                                         | `SFMono-Regular`、`JetBrains Mono`、`SF Mono`、`Menlo`、`Consolas` | `monospace`  |
+| `--font-code`（代码内容族） | `JetBrains Mono` | `Noto Sans SC`（代码里的中文注释/字符串，与正文同一套自托管字体）        | `ui-monospace`、`SFMono-Regular`、`SF Mono`、`Menlo`、`Consolas`   | `monospace`  |
+| `--font-mono`（装饰等宽族）  | `ui-monospace`  | —                                                                         | `SFMono-Regular`、`SF Mono`、`Menlo`、`Consolas`                   | `monospace`  |
 
-**字体来源与策略**（自托管，Phase 4A 起）：
+**字体来源与策略**（自托管）：
 
 - 中文正文/UI/标题用 **Noto Sans SC**（可变 100–900），首屏身份名与引用用 **Noto Serif SC**（可变 200–900）。二者均为 **SIL Open Font License 1.1**。
 - 字体文件来自 Google Fonts 官方 CSS 接口分发的 WOFF2 切片，抓取后随仓库托管；**运行期不产生第三方字体请求**。
 - 使用官方 **101 片 `unicode-range` 子集**，`unicode-range` 原样保留、不手工改写。
-- `--font-mono` 不参与中文本地化，等宽仍是系统栈。
-- **围栏代码块用 `--font-code`**：自托管 **JetBrains Mono**（可变 100–800，仅 latin + latin-ext 两个官方切片，约 55 KB），CJK 回退到 `Noto Sans SC`——等宽栈里没有中文字形，代码里的中文若只靠 `monospace` 会掉到系统字体，与周围等宽英文不是同一套字形。`@font-face` 声明在**手工维护**的 `code-fonts.css`（不参与 `fonts.css` 的生成流程，原因见该文件头注释）。
-- `--font-code` 与 `--font-mono` 的分工、当前覆盖范围与**尚未迁移**的场景见 §14.13。
+- `--font-mono` 不参与中文本地化，等宽仍是系统栈。**`--font-mono` 里没有 `'JetBrains Mono'`**：该名字曾出现在栈里，但它是自托管注册的族名，导致「装饰场景的拉丁字符实际命中自托管字体、文档却声称系统栈」的静默漂移——已删名，两栈自此同名不同族、从栈名即可读出分工（0.7 定案，见 `docs/MARKDOWN-STYLE.md` §2）。
+- **一切承载代码 / 键位内容的等宽走 `--font-code`**：自托管 **JetBrains Mono**（可变 100–800，仅 latin + latin-ext 两个官方切片，约 55 KB），CJK 回退到 `Noto Sans SC`——等宽栈里没有中文字形，代码里的中文若只靠 `monospace` 会掉到系统字体，与周围等宽英文不是同一套字形。服务对象：围栏代码块四处（正文 / 行号 / 文件名 / 语言标识）与**行内 `code`、`kbd`、`.katex-error`**。`@font-face` 声明在**手工维护**的 `code-fonts.css`（不参与 `fonts.css` 的生成流程，原因见该文件头注释）。
+- `--font-code` 与 `--font-mono` 的分工与覆盖范围见 §14.13。
 - 职责分离：**`fonts.css` / `code-fonts.css` 只声明 `@font-face`**，**`tokens.css` 只定义语义字体栈**。
 
 规则：
@@ -339,7 +339,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | 页边距    | `--spacing-gutter`        | `clamp(1.25rem, 0.189rem + 4.528vw, 2rem)` | 页面左右           |
 | 区块间距  | `--spacing-section`       | `var(--space-11)`                 | 区块之间                 |
 | 区块内部  | `--spacing-stack`         | `var(--space-6)`                  | 标题与内容之间           |
-| 正文      | `--measure-post`          | `clamp(44rem, 31.2rem + 16vw, 50rem)` | 文章正文，流式 704–800px（≈41–47 汉字/行） |
+| 正文      | `--measure-post`          | `clamp(44rem, 31.2rem + 18.8vw, 57rem)` | 文章正文，流式 704–912px（≈33–43 汉字/行）。学 Shiro 不设 800px 早封顶，上限对齐 Kami 宽屏 65em≈910px |
 | 日记      | `--measure-note`          | 40rem                             | 日记正文（≈37 汉字/行），稳定不随宽屏扩展 |
 | 导语      | `--measure-copy`          | 48rem                             | 导语 / 摘要 / 说明       |
 | 目录轨    | `--rail-toc`              | 13rem                             | 文章/日记目录轨          |
@@ -356,6 +356,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | ----------- | ------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------- |
 | 小圆角      | `--radius-sm`       | 4px                                                                                                  | 输入、缩略图、代码块   |
 | 中圆角      | `--radius-md`       | 8px                                                                                                  | 卡片、弹窗、Dock       |
+| 托盘圆角    | `--radius-sheet`    | 1.5rem                                                                                               | 手机底部菜单托盘：只圆上缘，下缘贴视口底边为 0 |
 | 全圆角      | `--radius-full`     | 999px                                                                                                | 胶囊、头像             |
 | 兼容别名    | `--radius-xs`       | `var(--radius-sm)`                                                                                   | 旧消费者               |
 | 兼容别名    | `--radius-pill`     | `var(--radius-full)`                                                                                 | 旧消费者               |
@@ -416,7 +417,7 @@ Tailwind 默认四档，全部 rem，CSS 里统一使用 range 语法：
 | `.paper-grain`   | 单层 `feTurbulence` SVG 噪点，`position: fixed`，`opacity var(--material-grain-opacity)`                                                                                                | 全站 1 层，不随内容滚动                                                                                                |
 | `.paper-ambient` | 两组径向渐变（顶部受光 + 右下阴影），对比度极低                                                                                                                                         | 全站 1 层                                                                                                              |
 | `.reading-sheet` | `<640` 无底色；`≥640` 铺 `--reading-surface` + `--edge-frost` 细边 + `--shadow-raise`；`≥1024` 内边距 3.5rem                                                                            | 文章/日记详情各 1 个                                                                                                   |
-| `.glass-nav`     | 纸面底 `--nav-backdrop` + `backdrop-filter: saturate(var(--nav-saturate)) blur(var(--nav-blur))`（亮 14px / 暗 12px）+ `--nav-edge` 发丝边 + `--nav-shadow`。**底色调是暖纸，不是冰色**。移动端底部胶囊（`<48rem`）通过 `--nav-dock-*` 参数换成更轻的一档：页面底 82%、blur 16px / saturate 140%、墨色 6% 发丝边（暗色自动为柔白）、两层柔和扩散阴影，外框 `--radius-pill` 全圆（高 60px、左右内边距 12px）、内部头像 / 导航项 / 菜单键统一 44px 热区同心 | Floating Dock、右下工具胶囊、移动端底部胶囊（三处都挂在宿主的 `.nav-glass` 层）；Editorial Bar 状态下该层 `opacity: 0` |
+| `.glass-nav`     | 纸面底 `--nav-backdrop` + `backdrop-filter: saturate(var(--nav-saturate)) blur(var(--nav-blur))`（亮 14px / 暗 12px）+ `--nav-edge` 发丝边 + `--nav-shadow`。**底色调是暖纸，不是冰色**。移动端底部胶囊（`<48rem`）通过 `--nav-dock-*` 参数换成更轻的一档：页面底 82%、blur 16px / saturate 140%、墨色 6% 发丝边（暗色自动为柔白）、两层柔和扩散阴影，外框 `--radius-pill` 全圆（高 60px、左右内边距 16px）、内部四段式网格：头像 44px / 文章 76px / 日记 76px / 分隔线 1px + 关闭 44px，全部 44px 热区同高同心 | Floating Dock、右下工具胶囊、移动端底部胶囊（三处都挂在宿主的 `.nav-glass` 层）；Editorial Bar 状态下该层 `opacity: 0` |
 | `.glass-panel`   | 实色 `--surface-raised` + 边框 + `--shadow-pop`（**刻意不做玻璃**，避免菜单下正文与菜单文字叠加）                                                                                       | 搜索面板                                                                                                               |
 
 `.glass-nav` 用 `--nav-backdrop`（暖纸），是全站唯一的玻璃材质。`.glass-bar` 曾是一块「大面积冰色薄片」的预留类，全站从没有 DOM 生产者，`scripts/visual/contrast.mjs` 里 `.glass-bar a` 的采样目标也一直匹配不到元素；已删除该类及其专用 alpha 参数。它**没有**被并入导航。将来若真需要整行玻璃，必须连同真实生产者一起新增。
@@ -527,7 +528,7 @@ Frost 的去向：`--color-frost` 不再以 RGB 三元组形式服务玻璃 tint
 | -------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `SiteHeader`                                 | `layout/site-header.tsx`                    | 服务端壳：从 `core/navigation` 取快捷栏 / 菜单主导航 / 更多，按 Feature 开关收敛后下发；自身不渲染交互                                                                                                                                                                                      |
 | `SiteHeaderClient`                           | `layout/site-header-client.tsx`             | 一棵 DOM 三种状态（`data-mode`：`top` Editorial Bar / `floating` Dock / `hidden`）：桌面双态、移动底部悬浮；只含头像 / 博客 / 日记 / 菜单四个入口；右下工具组挂载点；下拉悬停与菜单打开时冻结滚动形态                                                                                       |
-| `SiteNavMenu`                                | `layout/site-nav-menu.tsx`                  | 桌面与移动共用同一份内容的菜单面板：站点身份 → 主导航 → 更多（原生 `<details>` 分组）；**不再挂设置**，`tocSlot` 为目录预留位                                                                                                                                                               |
+| `SiteNavMenu`                                | `layout/site-nav-menu.tsx`                  | 桌面与移动共用同一份内容的菜单面板：站点身份（头像 + 站名，回首页）→ 目录（`<details>` 可折叠，`tocSlot` 为内容位）→ 页面 / 文章 / 日记 / 探索 / 友链 / 更多（原生 `<details>` 分组，顺序与桌面顶栏一致）；**不再挂设置**                                                                                                                                                               |
 | `FooterSettings`                             | `layout/footer-settings.tsx`                | 全站唯一的设置区：左语言选择器（图标 + 名称 + 向上弹出的菜单）/ 右三态主题（Sun → Monitor → Moon）。语言走 `useLocaleSwitcher`，主题走 `useThemePreference`，不另存状态。挂在页脚**右侧**那一栏（`.site-footer__settings`），桌面端整体靠右、手机端落到信息区下方                           |
 | `ToolbarGroup` / `ToolbarButton`             | `layout/toolbar-button.tsx`                 | 40px 方格（`--radius-pill`），**自身无材质**：玻璃与光斑由 `.toolbar-dock` 的 `.glass-nav` + `.nav-spotlight` 提供；悬停/激活复用 `--nav-item-hover` / `--nav-item-active`，tooltip 仅 hover / focus-visible                                                                                |
 | `SiteFooter`                                 | `layout/site-footer.tsx`                    | 上部 Shiro 分类导航（`footer.linkSections`：分类名 › 链接）；下部左右两区——年份 + 衬线名字 + 签名 / Powered by + ICP，右侧语言与主题。`｜` 统一用 `.footer-sep`                                                                                                                             |
@@ -576,20 +577,24 @@ Frost 的去向：`--color-frost` 不再以 RGB 三元组形式服务玻璃 tint
 
 ## 10. Markdown 视觉
 
-- 正文 `.prose`：`--font-sans` + `--text-body`（17px）/ 1.82 + `letter-spacing: 0.004em`（`prose.css:8-16`）。
-- 标题：`.prose :is(h1,h2,h3,h4)` 用 `--font-serif` + 600 + `letter-spacing: -0.01em`；`h2` = `--text-h2` + 上方 1.82em（≤640px 为 1.45em）与虚线分隔，`h3` = `--text-h3` + 上方 1.78em，`h1` = `--text-title` + 2.6em。间距实值见 §5 的 `.prose` 垂直节奏。
-- 链接：**颜色继承正文**，靠下划线识别 —— `text-decoration-color: --accent-soft`、1px、offset 0.22em；hover 升到 `--accent` + 2px（`prose.css:74-88`）。`--accent-strong` 不是链接的默认色。
-- 引用：`border-left: 2px solid var(--color-accent-soft)` + `--text-secondary` + `--font-serif` + `font-style: normal`（中文斜体难读）+ `1.04em` / lh 1.85（`prose.css:158-167`）。
-- 列表：`ul` 用 4px 圆点 `::before`，色为 `--color-accent-soft`（`prose.css:124-133`）；`ol > li::marker` 用 `--text-tertiary` + mono + 0.85em。
-- 行内代码：`.prose code` = `--font-mono` + `0.875em`（相对正文，不是 `--text-code`）+ `--code-surface` 底 + `--radius-sm` + `overflow-wrap: anywhere`。**尚未迁移到 `--font-code`**，见 §14.13。
-- 围栏代码块：**是一个独立组件，不再由 `prose.css` 画外壳**。服务端一次产出 `.code-block`（标题栏 + 行号槽 + 滚动区 + 原样 Shiki `<pre>`），外观全在 `code-block.css`；`prose.css` 只保留「作者手写裸 `<pre>`」的兜底（`.prose > pre` / 非 `__content` 下的 `pre`），且显式排除卡片内部，避免同一属性两处定义。行高、字号、内边距、`white-space` 的取舍与三条硬约束写在 `code-block.css` 顶部注释里。**代码正文 / 行号槽 / 文件名 / 语言标识统一用 `--font-code`**（自托管 JetBrains Mono），覆盖范围见 §14.13。
-- 裸 `<pre>` 兜底：用 `--edge` 描边、`--radius-md`、`--code-surface` 底、`--text-code` / `--text-code--line-height`、`tab-size: 2`（`prose.css:205-216`），着色交给 Shiki。
-- 表格：`th` 用 `--text-caption` + 600 + `letter-spacing: 0.04em` + `text-transform: uppercase`（`prose.css:254-262`），行分隔 `--edge`；窄屏横向滚动。
-- 图片：`.prose figure` **只有 `margin: 2em 0`，没有边框**（`prose.css:280-282`）；`figcaption` 居中 + `--text-caption` + `--text-secondary`（`prose.css:284-290`）。Gallery/Carousel 沿用 `media.css`，只换 Token。
-- KaTeX：`.prose .katex` 放大到 `1.04em`，`.katex-display` 用 `overflow-x: auto` 允许独立公式横向滚动（`prose.css:293-302`）。
-- Mermaid：未渲染态是 `--edge-strong` **虚线**占位框 + `--surface-raised` 底（`prose.css:304-316`）；渲染成功后改为实线 `--edge`（`prose.css:317-320`）。图表取色由 `mermaid-hydrator.tsx` 把 Token 解析成 sRGB（`theme: 'base'`，`mermaid-hydrator.tsx:103`）。
-- 脚注、@提及、提示块：`footnotes.css` / `mentions.css` / `containers.css`。这三层里有直接消费第 1 层调色板的写法（`--color-accent-soft`、`--color-accent-wash`、`--color-danger` 等），与 §2 的"组件只消费第 2 层"并不完全一致，见 §14.3。
-- **已失效的选择器（已删除）**：`.prose .spoiler` 与 `.prose .callout` 这两段规则不匹配任何真实产出（渲染器给出 `.md-spoiler` / `.md-callout` / `.md-banner`，见 `inline-marks.ts:72`、`containers.css:12-38`），Phase 4B 已把它们从 `prose.css` 移除，`tests/markdown-css-contract.test.ts` 会阻止它们回来。不要再以"兼容旧选择器"为理由恢复。
+> 本节与 `prose.css` / `containers.css` 现行实现同步（2026-12-08，随 0.7 Markdown 样式规范落地）；Markdown 域的完整规范与定案记录见 `docs/MARKDOWN-STYLE.md`，Token 值以 `tokens.css` 为准。
+
+- 正文 `.prose`：`--font-sans` + `--text-body`（17px）/ lh 1.75（`--text-body--line-height`）+ `letter-spacing: var(--tracking-normal)`（= 0）；全断点统一，窄屏不压字号。
+- 标题：`.prose :is(h1–h6)` 一律 `--font-sans` + 600 + `--text-heading` + `text-wrap: balance`，衬线只出现在 `.prose blockquote`。`h1` = `--text-title`、`h2` = `--text-h2`（上方 `--prose-gap-section`；上方装饰虚线已删，分节交给留白与字号）、`h3` = `--text-h3` + 自身伴生行高 `--text-h3--line-height`（1.5）、`h4` = `1rem` / 600（与正文 17px/400 以字号 + 字重双维区分）；渲染器把 h5/h6 钳到 h4，CSS 对 h5/h6 兜底同 h4。标题锚点定位 `scroll-margin-top` 由导航 Token 派生：`calc(var(--nav-topbar-height) + var(--space-6))`。
+- 块级间距走 `.prose` 作用域的四档阶 `--prose-gap-tight`（0.5em）/ `--prose-gap`（1.35em）/ `--prose-gap-wide`（1.9em）/ `--prose-gap-section`（2.6em），首尾块贴边。已登记例外：`hr` 3em、h2 后首个内容块 1.12em、窄屏（`<40rem`）h2 上方 2.1em、`.footnotes` 上方 3.5em。
+- 链接：**颜色继承正文**，靠下划线识别 —— 静置 `text-decoration-color: --accent`、1px、offset 0.22em；hover 升 `--accent-strong`，加粗改为**背景线从左向右生长**（`background-size 0→100%`，纯 CSS），替代 thickness 跳变；`prefers-reduced-motion` 下降级为直接变粗。对比度论证与实测值见 §14.3。
+- 引用：左竖线 2px `--accent-soft` 归 `prose.css` 直接以 `border-left` 实现（已退出 `globals.css` 的 `rounded-rule-left` 体系，端点不做圆角）+ `--text-secondary` + `--font-serif` + `font-style: normal`（中文斜体难读）+ lh 1.75；正文字号不放大（1em），层级靠衬线、颜色与左线表达。
+- 列表：`ul` 用 4px 圆点 `::before`，色为 `--accent-soft`；`ol > li::marker` 用 `--text-secondary` + `--font-mono`（装饰族）+ 0.85em；`li` 的唯一子元素是单个段落时该 `p` 行内化（`display: inline`），不产生额外块距。
+- 行内代码与 kbd：统一 `--font-code`（自托管 JetBrains Mono，与围栏代码块同字形）+ `--text-code`（14px 固定值，不用 em 相对缩放）+ `--code-surface` 底 + `overflow-wrap: anywhere`；kbd 额外保留控件拟态描边（下边 2px）——kbd 是「按键」的拟物、code 是「内容」。
+- 围栏代码块：**是一个独立组件，不再由 `prose.css` 画外壳**。服务端一次产出 `.code-block`（标题栏 + 行号槽 + 滚动区 + 原样 Shiki `<pre>`），外观全在 `code-block.css`；`prose.css` 只保留「作者手写裸 `<pre>`」的兜底，且显式排除卡片内部与 `.mermaid-block`，避免同一属性两处定义。行高、字号、内边距、`white-space` 的取舍与三条硬约束写在 `code-block.css` 顶部注释里。**代码正文 / 行号槽 / 文件名 / 语言标识 / 行内 code / kbd 统一用 `--font-code`**（自托管 JetBrains Mono），覆盖范围见 §14.13。
+- 裸 `<pre>` 兜底：用 `--edge` 描边、`--radius-md`、`--code-surface` 底、`--text-code` / `--text-code--line-height`、`tab-size: 2`，着色交给 Shiki；兜底选择器同时排除 `.code-block__content` 与 `.mermaid-block` 内的 `pre`（Mermaid 未渲染态是「容器虚线框 + 可读源码」，不再框中框）。
+- 表格：`th` 用 `--text-caption` + 600 + `--tracking-wide` + `text-transform: uppercase` + `--text-secondary`，底线 `--edge-strong`；`td` 用 `--text-small` / lh 1.5，行分隔 `--edge`，末行无底线；tbody 偶数行极淡底纹（`--table-stripe-bg`，由 `tokens.css` 从 `--edge` 派生）。单元格**不声明 `text-align`**，对齐交给 GFM align 属性；宽表由 `.md-table` 外壳横向滚动。
+- 图片：`.prose figure` **只有上下间距（`--prose-gap-wide`），没有边框**；`figcaption` 居中 + `--text-caption` + `--text-secondary`。Gallery/Carousel 沿用 `media.css`，只换 Token。
+- KaTeX：`.prose .katex` = `calc(var(--text-body) * 1.04)`（校正系数相对正文根固定，进引用 / 提示块不再二次相乘）；`.math-block` 显式 `margin-block: var(--prose-gap-wide)`；`.katex-display` 用 `overflow-x: auto` 允许独立公式横向滚动。
+- Mermaid：未渲染态是 `--edge-strong` **虚线**占位框 + `--surface-raised` 底；渲染成功后改为实线 `--edge`。框归 `.mermaid-block`，框内源码的排版（字号 / 行高 / padding）由 `.mermaid-block pre` 一条规则给出。图表取色由 `mermaid-hydrator.tsx` 把 Token 解析成 sRGB（`theme: 'base'`）。
+- 提示块：Callout 与 Banner 的正文字号统一 `--text-body`——同一提示家族两种正文字号是缺陷；两者的差异只在形态（标题栏块 vs 圆点通栏），语气 → 颜色映射只在 `containers.css`。
+- 脚注、@提及：`footnotes.css` / `mentions.css`。这两层里有直接消费第 1 层调色板的写法，与 §2 的"组件只消费第 2 层"并不完全一致，见 §14.3。
+- **已失效的选择器（已删除）**：`.prose .spoiler` 与 `.prose .callout` 这两段规则不匹配任何真实产出（渲染器给出 `.md-spoiler` / `.md-callout` / `.md-banner`，见 `inline-marks.ts:72`、`containers.css:12-38`），已从 `prose.css` 移除，`tests/markdown-css-contract.test.ts` 会阻止它们回来。不要再以"兼容旧选择器"为理由恢复。
 
 ### 10.1 Markdown 样式职责（谁负责什么）
 
@@ -605,7 +610,7 @@ Markdown 扩展一律使用**真实渲染器输出的 `.md-*` 类名**；CSS 必
 | `reading.css`                    | AI 摘要卡、AI 精读窗口（含窗口内的 Markdown 排版）、评论区；只消费语义 Token，不新增全局材质                |
 
 - **Callout 类型配色只有一个实现**：`.md-callout--*` 的左边线与标题色在 `containers.css`；`prose.css` **不得**再出现同名规则，否则两个文件会争夺同一属性、调色时只改一处就静默失效。
-- **Callout 的装饰色与文字色必须分开**：`--notice-tone` 只做左边线、圆点与 8% 底纹（装饰下限 3:1），标题文字用 `--notice-ink`（下限 4.5:1）。中性提示没有功能色，`--notice-ink` 取 `--text-primary`，**不得**复用 `--edge-strong` 这类描边色——Phase 4D-1 之前二者共用同一变量，实测标题只有 1.5:1。
+- **Callout 的装饰色与文字色必须分开**：`--notice-tone` 只做左边线、圆点与 8% 底纹（装饰下限 3:1），标题文字用 `--notice-ink`（下限 4.5:1）。中性提示没有功能色，`--notice-ink` 取 `--text-primary`，**不得**复用 `--edge-strong` 这类描边色——早期二者共用同一变量，实测标题只有 1.5:1。
 - **Spoiler 是渐进增强**：无 JS 时内容必须正常可读（默认可见，不靠 CSS 兜底隐藏）；JS 初始化后容器带 `data-spoiler-ready="true"`，展开后该项带 `data-revealed="true"`。**不得**用旧的 `.prose .spoiler` 一类选择器把内容永久隐藏——那会让无 JS 读者看不到正文。
 - **代码块也是渐进增强**：折叠由客户端按「内容是否超过视口一半」施加，短块不出现控件，`expand` 与用户手动展开后不再折叠；`.code-block__body` 默认不限高，**不得**把 `max-height` 写成无条件的，否则无 JS 时长代码块会被永久截断且没有展开入口。
 - **代码卡的骨架只在服务端产出一次**（`highlight.ts` → `renderCard`）。客户端只补复制按钮与折叠，**不得重新解析已生成的 Shiki HTML**、不得把行号塞进 `<pre>` 里——行号是 `<pre>` 的兄弟节点，复制时才天然取不到。
@@ -692,7 +697,7 @@ tests/markdown-css-contract.test.ts                   ← 渲染器类名 ↔ CS
 tests/self-hosted-fonts.test.ts                       ← 字体资源 / 许可 / 字体栈契约
 ```
 
-**本节不包含截图。** 仓库里没有 `docs/design/shots/`，也没有 `PHASE-0-AUDIT.md` / `PHASE-1-3-REPORT.md` —— 旧版本清单引用过这三个不存在的路径，现已删除。视觉验收以运行站点为准（见 §14.10）；历史审计截图位于 `docs/audits/`，不属于设计系统交付物。
+**本节不包含截图。** 视觉验收以运行站点为准（见 §14.10）；历史审计截图位于 `docs/audits/`，不属于设计系统交付物。
 
 ---
 
@@ -746,8 +751,8 @@ tests/self-hosted-fonts.test.ts                       ← 字体资源 / 许可 
 ### 14.2 字号角色与衬线一致性
 
 - 字号角色映射见 §5.1：**15 个 Token**各自有明确语义，**同一 px 不代表同一语义**（`--text-h3` 与 `--text-lead` 都是 1.125rem，前者是层级、后者是语气）；其中 `--text-backdrop` / `--text-watermark` 是叠字水印装饰层，刻意大于被衬托的中文标题、不进正文比例尺。**A**（`tests/design-doc-sync.test.ts` 校验映射表里的 Token 真实存在）。
-- **标题字号与行高的配对（Phase 3A，A）**：四个标题档位（display / pageheading / headline / title）现在都用「一个工具类同时给出 font-size + line-height + letter-spacing」的方式消费，组件层不再出现标题上的 `leading-[...]` 任意值覆盖，也不再出现 `text-[calc(var(--text-display)*0.78)]` 这类自算字号。原实现的四处覆盖（首页 h1 `leading-[1.2]`、文章 h1 `0.78/0.82 + 1.25/1.2`、PageHeader `1.24`、日记 h1 `1.28`）已分别并入 Token。
-- 新增 `--text-pageheading` 与 `--text-headline` 的判断依据见 §5：原实现用 `display × 0.78/0.82/0.92` 三个系数表达「内页页头」与「文章标题」两个语义，但系数不是语义、`calc` 出来的行高也无处可查，且 640px 断点换系数时产生 11.7px 台阶。新增后的值与原终值逐一实测对齐（见 `docs/audits/PHASE-3A.md`），因此首屏观感不变。
+- **标题字号与行高的配对（A）**：四个标题档位（display / pageheading / headline / title）现在都用「一个工具类同时给出 font-size + line-height + letter-spacing」的方式消费，组件层不再出现标题上的 `leading-[...]` 任意值覆盖，也不再出现 `text-[calc(var(--text-display)*0.78)]` 这类自算字号。原实现的四处覆盖（首页 h1 `leading-[1.2]`、文章 h1 `0.78/0.82 + 1.25/1.2`、PageHeader `1.24`、日记 h1 `1.28`）已分别并入 Token。
+- 新增 `--text-pageheading` 与 `--text-headline` 的判断依据见 §5：原实现用 `display × 0.78/0.82/0.92` 三个系数表达「内页页头」与「文章标题」两个语义，但系数不是语义、`calc` 出来的行高也无处可查，且 640px 断点换系数时产生 11.7px 台阶。新增后的值与原终值逐一实测对齐，因此首屏观感不变。
 - 特殊排版用法现状（**A**，已重新盘点）：文章行标题已改用 `--text-rowtitle`；归档 32px 年月与标签页动态字号在后续重构中已不存在。**仍保留的 6 处字面量字号**全部登记在 `tests/typography-contract.test.ts` 的 `ALLOWED_LITERAL_SIZES`（带理由）：40px 日记日号、28px 归档年份、17px 页头描述、17px 空态说明、18px 搜索输入、15px 搜索占位。新增第 7 处会让测试失败，删除实现则对应白名单条目失效——两个方向都拦。
 - 导语衬线**已统一**（**A**）：文章页与首页 Hero 都用 `--font-serif`，行高统一取 `--text-lead--line-height`。`tests/typography-contract.test.ts` 双向守护——导语段落缺 `font-serif`、或自己写 `leading-[...]` 覆盖，都会失败（两个大号标签用法在例外清单里，带理由）。
 
@@ -758,43 +763,40 @@ tests/self-hosted-fonts.test.ts                       ← 字体资源 / 许可 
 线（2 级）：`line` 实线 / `line-strong` 虚线与引用左线。
 **A**：`--surface*` / `--text*` / `--edge*` 与调色板的一一对应关系由 `tests/design-doc-sync.test.ts` 校验（文档 §4 的"代理到"必须与源码同批改动）。
 
-**正文链接的下划线必须用 `--accent`，不能用 `--accent-soft`**（**A**，2026-11-17 修正）
+**正文链接的下划线必须用 `--accent`，不能用 `--accent-soft`**（**A**，2026-11-17 修正；2026-12-09 Clear Periwinkle 换色后重算）
 
 正文链接是 `color: inherit` —— 与周围文字**完全同色**（实测 `linkVsBody = 1`），下划线是唯一的识别线索。它因此不属于「装饰」，必须满足 WCAG 1.4.11 的 3:1 非文本对比：
 
 | 下划线色                   | 亮/阅读面 | 亮/页面底 | 暗/阅读面 | 暗/页面底 | 判定              |
 | -------------------------- | --------- | --------- | --------- | --------- | ----------------- |
-| `--accent-soft`（旧）      | 2.94      | 2.82      | 1.95      | 2.11      | ❌ 四处全部 < 3:1 |
-| **`--accent`（现）**       | **4.94**  | **4.73**  | **8.69**  | **9.38**  | ✅                |
-| `--accent-strong`（hover） | 6.63      | 6.36      | 6.77      | 7.31      | ✅                |
+| `--accent-soft`（旧）      | 2.12      | 2.04      | 4.49      | 4.94      | ❌ 亮色两处 < 3:1 |
+| **`--accent`（现）**       | **4.02**  | **3.85**  | **7.17**  | **7.88**  | ✅                |
+| `--accent-strong`（hover） | 5.87      | 5.62      | 9.17      | 10.08     | ✅                |
 
-> **口径与取数方式**（2026-11-17 实测校正）：四个面都是**浏览器里真实渲染出来的颜色**，不是拿 `tokens.css` 的 hex 手算——`--reading-surface` 在暗色下是 `color-mix(in oklab, …)`，computed 值形如 `oklab(0.222803 0.00355288 -0.00683348)`，必须先经 canvas 采样成 sRGB 才能算对比度。
+> **口径与取数方式**（2026-12-09 重算）：四个面都按 `tokens.css` 的配方计算——亮色阅读面 = `--color-paper-lift`（`#ffffff`），暗色阅读面 = `color-mix(in oklab, raised 94%, paper)` = `rgb(23,23,26)`，页面底取 `--color-paper`。暗色阅读面是 `color-mix` 合成色，必须先经 OKLab 插值解析成 sRGB 再算对比度（`tests/design-color-system.test.ts` 的 `mixOklab` 有浏览器 8bit 结果的 oracle 自检）。
 >
-> | 面                      | 亮色实测           | 暗色实测        |
-> | ----------------------- | ------------------ | --------------- |
-> | 阅读面 `.reading-sheet` | `rgb(255,255,255)` | `rgb(28,27,30)` |
-> | 页面底 `body`           | `rgb(251,250,247)` | `rgb(20,19,22)` |
+> **本节曾有两个错误数字必须作废**（旧靛蓝时期）：`--accent` 暗色曾写 10.64、hover 曾写 8.29。它们是把 `oklab()` 的前三个数字当成 RGB 0–255 直接代入亮度公式得出的（`0.22` 被当成接近零的通道值），量级完全失真。教训：**涉及 `color-mix` / `oklab` 的表面，必须先在浏览器里解析成 sRGB 再算**。
 >
-> **本节曾有两个错误数字必须作废**：`--accent` 暗色曾写 10.64、hover 曾写 8.29。它们是把 `oklab()` 的前三个数字当成 RGB 0–255 直接代入亮度公式得出的（`0.22` 被当成接近零的通道值），量级完全失真。正确值是 8.69（阅读面）与 6.77。教训：**涉及 `color-mix` / `oklab` 的表面，必须先在浏览器里解析成 sRGB 再算**。
+> 换色后 `--accent-soft` 在暗色反而过线（4.49 / 4.94），但**结论不变**：下划线色必须两套主题一致地用 `--accent`，不能按主题切色——亮色 soft 仍只有 2.04 / 2.12，且「静置与 hover 必须不同色」由 `--accent` → `--accent-strong` 保证。
 
-hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知的层次；`focus-visible` 走全局 `--focus-ring`（`--accent`，浏览器实测 outline 为 `solid 2px rgb(88,111,168)` 亮 / `rgb(168,184,228)` 暗）。全站未定义 `:visited` 样式，访问过的链接外观不变 —— 这是既定取舍（文章链接多为一次性跳转，标记已读收益低），不是缺陷。
+hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知的层次；`focus-visible` 走全局 `--focus-ring`（`--accent`，outline 为 `solid 2px rgb(101,126,184)` 亮 / `rgb(139,163,224)` 暗，即 `#657eb8` / `#8ba3e0` 的不透明换算）。全站未定义 `:visited` 样式，访问过的链接外观不变 —— 这是既定取舍（文章链接多为一次性跳转，标记已读收益低），不是缺陷。
 
 `tests/design-color-system.test.ts` 有 4 条断言锁住这一点：静置与 hover 都必须声明下划线色、静置色在所有承载表面 ≥3:1、hover 与静置必须不同色、`color: inherit` 与 `text-decoration: underline` 必须同时存在（否则链接完全不可辨）。
 
 分层例外（**A**，本轮收敛）：§2 说组件只消费第 2 层，现在只剩**一处受控例外** —— 图片预览的**反色浮层**（`media.css` 的遮罩/前景、`reading.css` 的一处遮罩）必须直接取 `--color-ink` / `--color-paper`，因为它的语义就是「遮罩用墨、前景用纸」，套正向语义别名反而会在暗色下失效。例外以文件+Token 为单位登记在 `tests/design-color-system.test.ts`，新增一处就会失败，登记项失效也会失败。
 
-原先的散乱引用已全部归入语义层：`prose.css` 的圆点/引用左线改走 `--accent-soft` 与 `--accent-line`；功能色改走 `--state-*`（Callout / Banner / Ins / diff / Toaster / 表单错误）；`--accent-wash` 类底色改走 `--accent-wash`。历史判断保留在本段，不再作为待办。
+原先的散乱引用已全部归入语义层：`prose.css` 的列表圆点与引用左线走 `--accent-soft`，`--accent-line` 由 `.ai-gen` 左线与 code-block 展开钮 hover 边框消费；功能色改走 `--state-*`（Callout / Banner / Ins / diff / Toaster / 表单错误）；`--accent-wash` 类底色改走 `--accent-wash`。历史判断保留在本段，不再作为待办。
 
 ### 14.4 Accent 使用纪律
 
 - 规则：主题色承担交互识别，**不做大面积填充**；正文永远是墨色（§1、§3.1）。
-- 状态：**A**。本轮把 Accent 拆成两条可测职责：`--accent` 是**装饰与交互边界**（细线、焦点环、进度条描边、指示点、下划线颜色、按钮填充，非文本 ≥3:1，亮色最差 4.35），`--accent-strong` 是**唯一可用于文字的强调色**（全表面 ≥4.5:1，亮色最差 5.85）。`--accent-active` 是调色板级的按下态预留，当前无别名、无消费者。`tests/design-color-system.test.ts` 直接禁止 `color: var(--accent)` 与 `text-[var(--accent)]`，四处曾把 accent 当文字用的 hover/角标已改为 `--accent-strong`。
+- 状态：**A**。本轮把 Accent 拆成两条可测职责：`--accent` 是**装饰与交互边界**（细线、焦点环、进度条描边、指示点、下划线颜色、按钮填充，非文本 ≥3:1，2026-12-09 Clear Periwinkle 后亮色最差 3.16 / frost，暗色最差 4.18 / frost），`--accent-strong` 是**唯一可用于文字的强调色**（全表面 ≥4.5:1，亮色最差 4.63 / frost，暗色最差 5.36 / frost）。`--accent-active` 是调色板级的按下态预留，当前无别名、无消费者。`tests/design-color-system.test.ts` 直接禁止 `color: var(--accent)` 与 `text-[var(--accent)]`，四处曾把 accent 当文字用的 hover/角标已改为 `--accent-strong`。
 - `--accent-strong` 与 `--color-info` 在 v2 里已拉开（ΔE 23.99，v1 只有 7.54）但语义不同：前者是交互，后者是状态，**不合并**；`--accent-soft` 与 `--accent-line` 是填充与描边两种用途，**不合并**；`--edge-frost` 与 `--accent-line` 一个是中性冰面框、一个是强调细线，**不合并**。理由见 §3.3。
 - **明确不作为测试**：用源码统计去证明"Accent 视觉面积 ≤5%"是不可靠的 —— 源码里出现的次数与渲染面积没有对应关系（一个 `bg-accent-wash` 可以铺满整屏，也可以只有 2px）。因此本条**只作为视觉纪律**，由 §14.10 的人工验收负责，不新增会误报的自动测试。
 
 ### 14.5 Blur 与材质层级
 
-现状是 **A/已定案**：`material.css` 头注释（Phase 4B 修正）与实现一致 —— 材质层的 `backdrop-filter` 只出现在 `.glass-*`，另有两处**组件专属**模糊单独记录。
+现状是 **A/已定案**：`material.css` 头注释与实现一致 —— 材质层的 `backdrop-filter` 只出现在 `.glass-*`，另有两处**组件专属**模糊单独记录。
 
 | 材质                                                    | 位置                     | 模糊                                                | 参数归属                            |
 | ------------------------------------------------------- | ------------------------ | --------------------------------------------------- | ----------------------------------- |
@@ -892,13 +894,13 @@ hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知
 1. **主题内部引用**：`--focus-ring-color`、`--shadow-color` 只被 `tokens.css` 内其它 Token 消费 —— 删除会破坏定义链。
 2. **调色板 → 别名链**：`--color-paper-raised`、`--color-ink-*`、`--color-heading`、`--color-line-strong` 等只在 `tokens.css` 内被第 2 层引用，是**分层正常现象**。
 3. **工具类间接消费**：`@theme` 里的 Token 会生成 Tailwind 工具类（`font-serif`、`text-display`、`text-lead`、`border-line` 等已在用）。**静态源码扫描无法可靠判定这一层的死 Token**（详见 §14.9），因此不在自动检查范围内断言它们死了。
-4. **Token 的消费者被删了，但 Token 本身还在用**：`--color-paper-deep` 的 prose 消费者（`.prose .spoiler`）已在 Phase 4B 随失效选择器一并删除，但暗色值仍被 `--material-ambient` 消费（§3.1）。**亮色暂无消费者不等于可以删除**——它是有意保留的预留位，删除属于设计决策。
+4. **Token 的消费者被删了，但 Token 本身还在用**：`--color-paper-deep` 的 prose 消费者（`.prose .spoiler`）已随失效选择器一并删除，但暗色值仍被 `--material-ambient` 消费（§3.1）。**亮色暂无消费者不等于可以删除**——它是有意保留的预留位，删除属于设计决策。
 
 **处理原则**：默认只记录、不删除 —— 删除 Token 属于设计决策（可能是有意保留的预留位），且必须同批改 §3/§4/§6 与暗色覆盖。**本轮唯一例外**是上面那条：七处证据全部为零，且已于同批删除定义、白名单与文档行。`tests/design-color-system.test.ts` 另有「已删除 Token 不允许复活」的反向断言。
 
 本轮同时删除的两个导航别名（原 nav-icon / nav-ink-muted）不属于死 Token：它们有消费者，只是与 `--nav-ink` 无独立视觉职责，属于**合并**而非删除，见 §4.1。
 
-死 CSS 的识别（**A**，Phase 4B 已实现）：`tests/markdown-css-contract.test.ts` 把渲染器输出 ↔ CSS 选择器 ↔ 死类扫描串起来检查 —— 正文扩展块必须以渲染器真实产出的 `md-*` 类名命中，`.prose .spoiler` / `.prose .callout` 这类旧选择器一旦回来即失败。范围是正文扩展块，不是全站 CSS AST。
+死 CSS 的识别（**A**，已实现）：`tests/markdown-css-contract.test.ts` 把渲染器输出 ↔ CSS 选择器 ↔ 死类扫描串起来检查 —— 正文扩展块必须以渲染器真实产出的 `md-*` 类名命中，`.prose .spoiler` / `.prose .callout` 这类旧选择器一旦回来即失败。范围是正文扩展块，不是全站 CSS AST。
 
 ### 14.9 自动化守护范围与盲区
 
@@ -917,11 +919,11 @@ hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知
 | tertiary 装饰白名单 / accent 不作文字色 / 小字号×弱色                | `design-color-system.test.ts`（本轮新增）                       | A（覆盖范围与盲区写在测试文件头）                                                       |
 | `.glass-control` 类与五个专用材质参数不得复活；frost 语义链保留      | `design-color-system.test.ts` / `markdown-css-contract.test.ts` | A                                                                                       |
 | 文档 Token 存在性 / 精确值 / 字体栈 / §13 路径                       | `design-doc-sync.test.ts`                                       | A                                                                                       |
-| Markdown 渲染器输出 ↔ CSS 选择器（`.md-*`）                          | `markdown-css-contract.test.ts`（Phase 4B 新增）                | A                                                                                       |
+| Markdown 渲染器输出 ↔ CSS 选择器（`.md-*`）                          | `markdown-css-contract.test.ts`                                | A                                                                                       |
 | 失效选择器回归（`.prose .spoiler` / `.prose .callout`）              | `markdown-css-contract.test.ts`                                 | A                                                                                       |
 | Callout 类型配色只有 `containers.css` 一处实现                       | `markdown-css-contract.test.ts`                                 | A                                                                                       |
-| 导航双态：单 DOM / 三态转换 / 迟滞阈值 / 48rem 断点归属 / 交互冻结   | `nav-dual-state.test.tsx`                                       | A（真实浏览器观感另见 `docs/audits/PHASE-nav-dual-state.md`）                           |
-| 自托管字体：202 分片 / manifest / OFL / 无外部地址                   | `self-hosted-fonts.test.ts`（Phase 4A 新增）                    | A                                                                                       |
+| 导航双态：单 DOM / 三态转换 / 迟滞阈值 / 48rem 断点归属 / 交互冻结   | `nav-dual-state.test.tsx`                                       | A                                                                                       |
+| 自托管字体：202 分片 / manifest / OFL / 无外部地址                   | `self-hosted-fonts.test.ts`                                    | A                                                                                       |
 | 字体栈单一来源（`tokens.css` 定义、`fonts.css` 只声明 `@font-face`） | `self-hosted-fonts.test.ts`                                     | A                                                                                       |
 | `@theme` 调色板层是否被工具类消费                                    | —                                                               | **盲区**：需要 Tailwind 的类名提取，用正则冒充会误报，故不做                            |
 | 半透明玻璃背后是图片/渐变时的实际底色                                | —                                                               | **盲区**：矩阵只对五种代表性纯色背后底色取极值，见 `design-color-system.test.ts` 文件头 |
@@ -945,7 +947,7 @@ hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知
 | 320px 极窄屏        | 通过 | 页面横向溢出 0、真正越界元素 0；正文 16.5 字/行；引用/表格/列表/代码块子元素泄漏均为 0                                         |
 | 320px 滚到底遮挡    | 通过 | 三档视口 `coveredByNavPx = 0`（浮动底栏不遮蔽末行）                                                                            |
 | 日文混排            | 通过 | 见 §5.2「日文字形」；平台字体命中率 100%                                                                                       |
-| 正文链接可辨识度    | 通过 | 静置下划线 4.94:1(亮)/8.69:1(暗) 实测；hover 6.63/6.77 为规则级验证；focus-visible 实测 outline 2px `--accent`（口径见 §14.3） |
+| 正文链接可辨识度    | 通过 | 静置下划线 / hover / focus 数值为 2026-12-09 Clear Periwinkle 换色后的**计算值**（亮 3.85 / 5.62，暗 7.88 / 9.09，均对 raised；阅读面见 §14.3），非重新浏览器实测；focus-visible 结构实测 outline 2px `--accent`（口径见 §14.3） |
 
 **仍未实测（不得写成 PASS）**：
 
@@ -1008,13 +1010,13 @@ hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知
 
 **待定项**：五档配色的最终取值、暗色下的观感、数量为空时的排版，以及是否把尖角换成更钝的楔形，均未定。
 
-### 14.13 等宽字体覆盖范围（部分迁移）
+### 14.13 等宽字体覆盖范围（0.7 定案）
 
-> **状态：代码块已迁移（A），其余等宽场景仍是 C —— 尚未实施，不构成当前事实。**
+> **状态（A）**：两栈分工已定案并随 0.7 落地——承载代码 / 键位内容的等宽一律 `--font-code`（自托管 JetBrains Mono），装饰等宽一律 `--font-mono`（纯系统栈）。定案记录见 `docs/MARKDOWN-STYLE.md` §2。
 
-`--font-code`（自托管 JetBrains Mono）**只服务围栏代码块这一个组件**。原因是这张卡片里的四个部分——代码正文、行号槽、文件名、语言标识——必须同一套字形，混两套等宽会像两张纸拼的；因此 `code-block.css` 里这四处统一消费 `--font-code`。
+`--font-code` 与 `--font-mono` 的分工收口：**一切承载代码 / 键位内容的等宽走 `--font-code`**，因为代码块里的四个部分——代码正文、行号槽、文件名、语言标识——必须同一套字形，混两套等宽会像两张纸拼的；行内 `code` / `kbd` 同段出现时若与围栏块字形不同，是缺陷不是风格。
 
-**已迁移（A，有契约测试守护）**
+**消费 `--font-code`（A，有契约测试守护）**
 
 | 位置 | 选择器 |
 | ---- | ------ |
@@ -1022,13 +1024,14 @@ hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知
 | 行号槽 | `.code-block__gutter` |
 | 文件名 | `.code-block__filename` |
 | 语言标识 | `.code-block__lang` |
+| 行内代码 | `.prose code`（`prose.css`） |
+| 键盘键 | `.prose kbd`（`prose.css`） |
+| 公式渲染失败回退 | `.prose code.katex-error`（被 `.prose code` 命中，无需单独规则） |
 
-**尚未迁移（C，仍走 `--font-mono` 系统栈）** —— 这些位置**没有**改，等宽观感与迁移前完全一致：
+**消费 `--font-mono`（装饰等宽，A）** —— 只做「数字对齐 / 技术感」的装饰，回归纯系统栈（栈里没有 `'JetBrains Mono'` 名字，拉丁字符不再静默命中自托管字体）：
 
 | 位置 | 选择器 / 位置 |
 | ---- | ------------- |
-| 行内代码 | `.prose code`（`prose.css`） |
-| 键盘键 | `.prose kbd`（`prose.css`） |
 | 有序列表序号 | `.prose ol > li::marker`（`prose.css`） |
 | 标题悬停锚点 `#` | `.prose .heading-anchor`（`prose.css`） |
 | 相册计数器 | `.md-gallery__counter`（`media.css`） |
@@ -1037,13 +1040,9 @@ hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知
 | 首页 Hero 行内代码样式 | `components/home/hero.tsx` 的 `font-mono` |
 | layout 的一段 meta 文本 | `app/layout.tsx` 的 `font-mono` |
 
-**为什么先只改代码块**：真正承载代码内容的只有代码块（与行内代码）；其余是拿等宽当「技术感 / 数字对齐」的装饰用法——计数器用等宽确实利于数字对齐，但锚点、序号、kbd 并不严格需要。一次性全换会把影响面铺到正文各处小字，收益却集中在代码块。
-
 **栈序约束（实测，别改）**：`--font-code` 里 `'Noto Sans SC'` 必须排在 `ui-monospace` / `Menlo` 这些系统族**之前**。macOS 的 CoreText 在首字族缺字时直接做系统替换，不会继续往后找 CSS 列表——把它放最后时，代码里的中文实测落到系统回退（100px 下「中」宽 97.67px）而不是 Noto（100px）；挪到 `'JetBrains Mono'` 之后才真正命中 Noto。ASCII 侧不受影响：仍是 JetBrains Mono 的 0.6em（100px 下 60px，系统等宽为 60.22px）。
 
-**待定项**：
+**残余事项**：
 
-- 行内代码是否跟进（它同样承载代码内容，是最该迁移的下一处，但会改变正文里所有 `` `code` `` 的字形）。
-- 上表其余位置是否跟进，或反过来把 `--font-mono` 栈里从未托管的 `JetBrains Mono` 名字删掉——现在它与 `--font-code` 并存，容易让人以为系统栈也接上了自托管字体。
 - 西里尔 / 希腊 / 越南文未托管，落到系统等宽；代码里极罕见，但未实测。
 - 跨平台（Windows / Linux / Android）代码块的实际字形与连字观感：**NOT TESTED**。

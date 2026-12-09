@@ -1,8 +1,10 @@
 import type { V2PostDetail, V2PostRow } from '../contracts/v2/post'
 import type { Article, ArticleDetail, ArticleCategoryRef } from '../domain/article'
 import { readAiDisclosure } from './disclosure'
+import { toEnrichments } from './enrichment'
 import {
   readArray,
+  readField,
   readNumber,
   readString,
   stringArray,
@@ -72,5 +74,6 @@ export function toArticleDetail(row: V2PostDetail): ArticleDetail {
     related: related.map((item) => toArticle(item as V2PostRow)),
     liked: typeof row.liked === 'boolean' ? row.liked : null,
     aiDisclosure: readAiDisclosure(row.meta),
+    enrichments: toEnrichments(readField(row, 'enrichments', 'enrichments')),
   }
 }

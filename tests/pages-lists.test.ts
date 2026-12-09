@@ -48,6 +48,7 @@ function makeDiary(over: Partial<Diary>): Diary {
     title: '日记',
     content: '',
     contentFormat: 'markdown',
+    enrichments: {},
     publishedAt: '2026-03-02T00:00:00.000Z',
     mood: null,
     weather: null,

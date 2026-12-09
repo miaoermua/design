@@ -210,18 +210,21 @@ describe('Markdown 真实 DOM 与 CSS 选择器契约', () => {
     expect(cells, '找不到 .prose :is(th, td) 声明块').not.toBeNull()
     // 作者样式里的 text-align 会压过浏览器对 align 属性的默认样式，
     // 把 GFM 的居中 / 右对齐整列压平成左对齐。
-    expect(cells, 'th / td 不得声明 text-align，否则会压平 align 属性').not.toContain(
-      'text-align',
-    )
+    expect(cells, 'th / td 不得声明 text-align，否则会压平 align 属性').not.toContain('text-align')
 
     // 数字列的对齐增强：只按 align 属性挂 tabular-nums，不按内容猜列
-    const numeric = declarationsFor(prose, ".prose :is(td, th):is([align='right'], [align='center'])")
+    const numeric = declarationsFor(
+      prose,
+      ".prose :is(td, th):is([align='right'], [align='center'])",
+    )
     expect(numeric, '数字列的对齐增强选择器缺失').not.toBeNull()
     expect(numeric, '对齐列应使用 tabular-nums').toContain('tabular-nums')
 
     // 渲染链路：对齐语法真实产出 align 属性（sanitize 白名单放行），
     // 未写对齐的列不产出属性——浏览器默认即左对齐。
-    const { html } = await renderMarkdown('| 左 | 中 | 右 |\n| :--- | :---: | ---: |\n| a | b | c |')
+    const { html } = await renderMarkdown(
+      '| 左 | 中 | 右 |\n| :--- | :---: | ---: |\n| a | b | c |',
+    )
     expect(html).toContain('<th align="left">')
     expect(html).toContain('<th align="center">')
     expect(html).toContain('<th align="right">')
@@ -229,9 +232,96 @@ describe('Markdown 真实 DOM 与 CSS 选择器契约', () => {
     expect(html).toContain('<td align="right">c</td>')
   })
 
-  it('日记首行缩进：只作用于顶层非首段，且日记页真实消费该变体', () => {
+  it('Mermaid 未渲染态不再框中框：裸 pre 兜底排除 .mermaid-block（0.7 D1）', () => {
     const prose = cssText.get('prose.css') as string
-    const indent = declarationsFor(prose, '.prose--diary > p:not(:first-child)')
+    // 兜底选择器必须在排除 __content 之外再排除 .mermaid-block：
+    // Mermaid 未渲染态是「容器虚线框 + 可读源码」，源码再套一层边框就是双框。
+    expect(prose).toContain(':not(.code-block__content, .mermaid-block) > pre')
+    // 历史写法（只排除 __content）不允许回来
+    expect(prose).not.toContain(':not(.code-block__content) > pre')
+  })
+
+  it('引用竖线归 prose.css 唯一所有：globals 不再画 blockquote::before（0.7 D4）', () => {
+    const globals = normalizeEol(
+      stripCssComments(readFileSync(join(SRC, 'app/globals.css'), 'utf8')),
+    )
+    // 竖线的 ::before 画线挂钩必须只剩 .ai-gen / .comment__replies；
+    // .prose blockquote 一旦回来，prose.css 里改颜色又会静默失效。
+    expect(globals).not.toMatch(/\.rounded-rule-left[^\n]*,\n\.prose blockquote/)
+    expect(globals).not.toContain('.prose blockquote::before')
+    // prose.css 侧用 border-left 直接实现
+    const prose = cssText.get('prose.css') as string
+    const bq = declarationsFor(prose, '.prose blockquote')
+    expect(bq, '找不到 .prose blockquote 声明块').not.toBeNull()
+    expect(bq).toContain('border-left: 2px solid var(--accent-soft)')
+  })
+
+  it('提示块正文字号统一 --text-body（0.7 D3）', () => {
+    const containers = cssText.get('containers.css') as string
+    const calloutBody = declarationsFor(containers, '.md-callout__body')
+    const bannerBody = declarationsFor(containers, '.md-banner__body')
+    expect(calloutBody).toContain('font-size: var(--text-body)')
+    expect(bannerBody).toContain('font-size: var(--text-body)')
+    expect(bannerBody).not.toContain('var(--text-small)')
+  })
+
+  it('0.7 Markdown 样式定案的 CSS 契约（字号 / 间距阶 / Token 改名）', () => {
+    const prose = cssText.get('prose.css') as string
+    const tokens = normalizeEol(
+      stripCssComments(readFileSync(join(SRC, 'design-system/tokens/tokens.css'), 'utf8')),
+    )
+    const containers = cssText.get('containers.css') as string
+
+    // 四档间距阶在 .prose 作用域声明（0.7 C3/D6），规则只消费变量
+    for (const gap of [
+      '--prose-gap-tight: 0.5em',
+      '--prose-gap: 1.35em',
+      '--prose-gap-wide: 1.9em',
+      '--prose-gap-section: 2.6em',
+    ]) {
+      expect(prose, `缺少间距阶 ${gap}`).toContain(gap)
+    }
+    expect(containers).toContain('var(--prose-gap, 1.9em)')
+
+    // em 只允许乘一层（0.7 B4）：引用与正文同字号，blockquote p 二次放大不得回来
+    expect(prose).not.toContain('1.04em')
+    expect(prose).not.toContain('1.02em')
+
+    // h4 与正文以字号 + 字重双维区分（0.7 C1）：字号 1rem 定值在本条，
+    // 字重 600 由 .prose :is(h1–h6) 共享规则给出（globals 与 prose.css 的标题基线）
+    const h4 = declarationsFor(prose, '.prose :is(h4, h5, h6)')
+    expect(h4).toContain('font-size: 1rem')
+    expect(prose).toMatch(/\.prose :is\(h1, h2, h3, h4, h5, h6\)\s*\{[^}]*font-weight: 600/)
+
+    // h3 消费自己的伴生行高（0.7 C2）
+    const h3 = declarationsFor(prose, '.prose h3')
+    expect(h3).toContain('var(--text-h3--line-height)')
+
+    // 行内 code / kbd 与代码块同字形同字号（0.7 B1/B3）
+    expect(prose).toMatch(/\.prose code\s*\{[^}]*var\(--font-code\)/)
+    expect(prose).toMatch(/\.prose kbd\s*\{[^}]*var\(--font-code\)/)
+
+    // mark 底色消费 --mark-bg（0.7 D2），不再与 --accent-wash 平行定义
+    expect(prose).toMatch(/\.prose mark\s*\{[^}]*var\(--mark-bg\)/)
+
+    // .math-block 显式间距（0.7 E1）
+    expect(prose).toMatch(/\.prose \.math-block\s*\{[^}]*--prose-gap-wide/)
+
+    // scroll-margin-top 由导航 Token 派生（0.7 C4）
+    expect(prose).toContain('scroll-margin-top: calc(var(--nav-topbar-height) + var(--space-6))')
+    expect(prose).not.toContain('scroll-margin-top: 6rem')
+
+    // compact 窄屏倒挂覆盖已删除（0.7 B5）
+    expect(prose).not.toContain('0.9375rem')
+
+    // 遮罩墨色按真实用途命名（0.7 D9），旧名不允许回来
+    expect(tokens).toContain('--scrim-ink:')
+    expect(tokens).not.toContain('--inline-code-ink')
+  })
+
+  it('日记首行缩进：作用于全部顶层段落，且日记页真实消费该变体', () => {
+    const prose = cssText.get('prose.css') as string
+    const indent = declarationsFor(prose, '.prose--diary > p')
 
     expect(indent, '找不到日记首行缩进声明块').not.toBeNull()
     expect(indent, '首行缩进应为 2em（两个全角字）').toContain('text-indent: 2em')
@@ -246,6 +336,19 @@ describe('Markdown 真实 DOM 与 CSS 选择器契约', () => {
     // 文章正文不得吃缩进：Prose 变体只在日记页显式传入
     const diaryPage = readFileSync(join(SRC, 'app/notes/[nid]/page.tsx'), 'utf8')
     expect(diaryPage, '日记页必须给 Prose 传 prose--diary').toContain('prose--diary')
+  })
+
+  it('日记首字下沉已撤：首段回归普通 2em 首行缩进', () => {
+    const prose = cssText.get('prose.css') as string
+
+    // 首字下沉的 ::first-letter 规则不得复活——用户不要首字大字的效果。
+    expect(prose).not.toContain('::first-letter')
+    expect(selectorsIn(prose).some((s) => s.includes('::first-letter'))).toBe(false)
+
+    // 通栏引用（.prose--diary blockquote）保留：它与首字下沉是两件独立的事
+    const quote = declarationsFor(prose, '.prose--diary blockquote')
+    expect(quote, '找不到日记通栏引用声明块').not.toBeNull()
+    expect(quote).toContain('background: var(--prose-quote-wash)')
   })
 
   it('反向：样式表里的 md-* 类都有生产者（修饰类按前缀判定）', () => {
@@ -314,4 +417,4 @@ describe('图片预览与材质边界', () => {
 })
 
 // 静态检查无法覆盖：CSS 计算样式、backdrop-filter 实际渲染、亮暗主题截图对比。
-// 这三项需要浏览器视觉验收，见 docs/audits/PHASE-4B-CSS-DEFECT-FIXES.md。
+// 这三项需要浏览器视觉验收。

@@ -15,7 +15,7 @@ yarn-error.log*
 next-env.d.ts
 coverage/
 
-# Phase 4D 视觉基线截图：本地产物，不随仓库分发（脚本与测量 JSON 仍然入库）
-docs/audits/assets/phase-4d/screenshots/
-docs/audits/*.md
+# 审计文档只留本地：过程材料，不进发布历史
+docs/audits/
 *.lock
+.alma-snapshots

@@ -1,54 +1,55 @@
-# Folio 设计系统变更记录
+# Folio 更新日志
 
-> 本文件只记录「改了什么、为什么」，按时间追加。现行规则在 `DESIGN-SYSTEM.md`，
-> 不在这里找标准答案。
+记录每个版本用户可感知的变化：新功能、样式改版、修复与行为调整。
+现行设计规范在 `DESIGN-SYSTEM.md`，功能事实快照在 `FEATURE.md`，这里不做标准答案。
 
->
-> **同步记录**：Phase 4A（自托管中文 Web Font：Noto Sans SC / Noto Serif SC）与 Phase 4B（Markdown 失效选择器删除、材质/媒体注释与契约测试）已并入主线，本文按两者的实际实现更新了 §2、§3.1、§5.2、§10（含 10.1/10.2）、§13、§14.1、§14.3、§14.5、§14.8、§14.9、§14.10。本次顶部玻璃参数调整为亮/暗均 24px blur，亮色 alpha 0.82 / saturate 1.4、暗色 tint 36 44 47 / saturate 1.25；并移除导航胶囊的内缘高光与描边。
->
-> **2026-11-13 视觉收敛**：导航入口标签成为唯一的菜单触发器（移除旁挂省略号按钮与装饰箭头，触屏改为「先展开、再导航」两段式），新增 `.glass-control` 让工具组四个圆按钮共用一套冰面参数，页脚收敛为两行并统一 `.footer-sep`。同步 §1、§5.2、§7、§9、§14.5。
->
-> **2026-11-13 友链卡片改为明信片 + 独立邮票**：`.friend-postcard` 取代原来的整卡邮票，卡片是暖纸明信片（桌面 312 × 144 ≈ 2.17:1，窄屏 312 × 140 ≈ 2.23:1，高度写死；桌面一行两枚、手机一列一张），右上角贴一枚 96px（窄屏 88px）的方形齿孔邮票（齿距 6px / 凹口 1.9px，四层 radial-gradient 取交集），邮票里是「同源模糊底 + 72px（窄屏 64px）圆形清晰头像」；日戳 76px（窄屏 68px），圆心落在邮票左下角，圆跨过邮票左缘与下缘形成骑缝，圆底 156 越过卡底 144、多的 12px 由 `overflow: hidden` 裁掉形成压边效果，且与 72px 主头像圆心相距 78.8px 只压模糊底、不盖主图；纸面用**卡片自建纸纹**（`--pc-grain`：0.62 的细颗粒 × 0.035 的疏密调制，`feComposite k1=1` 相乘），不再复用全站 `--material-grain-image`；纹理色走 `--pc-grain-ink` 的中性暖灰 / 暖白，刻意避开带青蓝的 `--text-heading`，纸底也不掺暗色下偏冷的 `--surface-sunk`，因此两种主题都不发蓝，也不会出现「一朵朵云」或斜纹网格。**卡片不再使用 `.glass-control`**，冰面恢复为只服务导航与浮标的材质，§1 的例外条款随之失效。样式从 `globals.css` 抽到 `src/features/friends/friend-postcard.css`，由 `globals.css` 顶部 `@import` 汇总。同步 §1、§2、§7。
->
-> **2026-11-14 明信片宽度锁定 + 纸色转白 + 纸纹减量**：① 宽度从 `width: 100%` + `max-width` 改为绝对值 `width: var(--pc-w)`（19.5rem = 312px）配 `margin-inline: auto`。原因是父级 `<li>` 在 `justify-items-center` 下会收缩到内容宽，百分比宽度成了循环依赖 —— 长站名的卡被撑到上限、短站名的卡只剩内容宽，几张信封并排宽度不一致；现在所有卡片一律同宽同高，`max-width: 100%` 只负责极窄视口不溢出。日戳左缘与文字右缘的相切关系也不受影响：两侧都以 `-pad - stamp - gap` 从各自方向对齐，与卡片宽度无关。② 纸色由「偏蓝」转「偏白」：纸底 `--surface-raised` 84% × `--surface-lift` 16% 改为 **55% × 45%**（读成白纸，只留一点米调托住暖纸气质）；纸纹墨色 `--pc-grain-ink` 从 `--text-primary` 58% × `--surface-lift`（纯白）改为 **46% × `--surface`**（暖纸底）—— 纯白会把颗粒的中性偏冷显出来，满屏细砂平均后整张纸发青；暗色下另给 `.friend-postcard__paper` 掺一成 `--text-primary`，把冷调深墨 `#1b1f21` 抬成深灰纸。合成后实测：亮色 `#f0f0eb`（B−R = −5，仍偏暖）、暗色 `#3b3f3f`（B−R = +4，从 +6 收窄）。③ 纸纹 `opacity` 由 0.32 降到 **0.26**（暗色 0.28，因为暗色下颗粒是提亮不是压暗），有效覆盖率由 15.2% 降到 12.4%，减量两成，颗粒仍可辨但不再像一层噪点壳。同步 §7。
->
-> **2026-11-15 右下工具组改用导航玻璃 + 光斑**：三枚独立圆形冰面按钮（`.glass-control`）改为**一整块与顶栏同源的玻璃胶囊**——`.toolbar-dock` 自己携带 `.nav-glass.glass-nav` 与 `.nav-spotlight` 两层，三个按钮退化为胶囊内的透明格子（`--radius-sm`、无边框、无独立 `backdrop-filter`）。材质参数一律走 `--nav-*`（实测两处 `backdrop-filter` 均为 `saturate(1.12) blur(22px)`、底色同为 `--nav-backdrop` 的 82% 暖纸），悬停/激活改用 `--nav-item-hover` / `--nav-item-active`，不再出现「顶栏偏蓝、浮标偏灰」。指针跟踪逻辑抽成 `useSpotlight(ref)` 一个 hook，顶栏卡片与工具胶囊共用，仍是 rAF + CSS 变量、不进 React 状态。光斑半径参数化为 `--nav-spotlight-size`：顶栏 11rem，胶囊收 5rem——48px 宽的宿主用 11rem 会整块均匀染色，看不出光点移动。`.glass-control` 因此退出消费（保留定义，与 `.glass-bar` 同例）。同步 §1、§5.2、§7、§9、§14.5、§14.8。
->
-> **2026-11-15 导航药丸化 + 选中态细线 + 模糊减量**：① 导航卡片 `.nav-card` 与工具胶囊 `.toolbar-dock` 的 `border-radius` 从 `--radius-md`（6px）改为 `--radius-pill`（999px），形成药丸/胶囊形态。卡片内部的 `.nav-link`、`.nav-menu-trigger`、`.nav-avatar` 的圆角也一并改为 `--radius-pill`，工具按钮 `ToolbarButton` 同步。② 顶栏选中态从 `background-color: --nav-item-active`（洗底）改为**底部 1px 细线**（`::after` 渐变横线，两端透明、中间 `--accent-strong`）+ 文字色 `--accent-strong`，hover 保持浅底不变。③ `--nav-blur` 从 22px/20px 降至 14px/12px，`--nav-backdrop` 补偿透明度从 82%/88% 提到 85%/90%。不引入 framer-motion 依赖——细线不做 layoutId 滑动。同步 §5.2、§6、§7。
->
-> **2026-11-15 主题配色实验：暖纸 × 薰衣草蓝（v1 Glacier → v2 Lavender Blue）**：只改调色板值、语义层与文档，组件层零改动。① 纸：`#f3f0e7`（L\* 94.8 / b\* +4.7 的牛皮米黄）→ `#fbfaf7`（L\* 98.3 / b\* +1.5，中性微暖），下沉面与更深面同步提亮。② 墨：正文 `#525650` → `#4a4a45`、次级 `#646760` → `#6b6b64`、装饰 `#85877f` → `#85857d`，全部中性化；**标题 `#344f58`（青绿）→ `#2c2a26`（中性深灰）** —— 标题与旧强调同族，是「强调不强调」的主因之一。③ 强调：`#63888e`（C\* 11–13，人眼读不出色相）→ `#586fa8`（C\* 34 / h 283°），三兄弟职责不变（`accent` 边界与填充 / `accent-strong` 唯一文字色 / 新增 `accent-active` 按下态预留），暗色一套同向反演。④ `--shadow-color` 由偏绿的 `34 40 38` 改为中性偏紫的 `43 40 48`。⑤ 导航玻璃 alpha 由 85% / 90% 收回 82% / 88%（**这是一次往返**：上一条「导航药丸化 + 模糊减量」先把 82/88 提到 85/90 补偿模糊下调，本轮再按 §4.1 的既有契约压回 82/88。最终值以源码为准 ＝ 82%/88%，两条记录方向相反不是笔误），与 `--nav-backdrop` 的既有契约和本文 §4.1 对齐（源码漂移，非配色决策）。⑥ 文档新增 §3.4，说明为什么**不**引入 `diary-*` 与 `rose-*`：前者的暗色五值与 accent 族逐字节相同、亮色唯一差异值 `#7188c7` 在 12px 日期行只有 3.33；后者无任何消费者。⑦ 顺带修掉三处既有红灯：友链明信片暗色块里三个 `rgb()` 字面量（其中 `rgb(198 215 217 / 0.12)` 是旧标题色的复制粘贴）、`.friend-postmark` 未声明的 `--postmark-rotate`（值由 TSX 内联注入，补默认值以消除静态扫描误报）、`say-grid.tsx` 用 `--text-tertiary` 承载 12px 日期（改 `--text-secondary`）。同步 §1、§3（含 3.1–3.4）、§11、§14.4。
->
-> **2026-11-15 博文日记页面样式重构**：① 文章详情页去掉 `reading-sheet`（无界、无白底纸面），正文直接铺在页面 surface 上，对齐 Shiro 无界做法。② 日记详情页保留 `reading-sheet` 白底纸面，正文用新 Token `--container-diary: 40rem`（≈36 汉字/行），比文章的 `--container-prose: 48rem` 窄 8rem，形成视觉区分。③ 博文列表页去掉 `border-t` 与 `divide-y` 虚线分隔，改为 `flex flex-col gap-4` 的无边框纯净预览。④ `--container-prose` 从 40rem 加宽到 48rem（对齐 Shiro `max-w-3xl`），`--container-wide` 从 68rem 加宽到 72rem。同步 §6。（**历史条目，勿照抄**：本段提到的 `--container-diary` / `--container-prose` 在后续「阅读宽度体系」改造中已改名为 `--measure-note` / `--measure-post` 并删除，现值见 §6。）
->
-> **2026-11-15 阅读辅助区样式重构**：参考 Shiro 侧栏做法，全面调整桌面端阅读辅助区的视觉和谐度。① `ReadingAside` 去掉虚线分隔（`border-t border-dashed`），改用间距分区；目录标题改为 `text-meta font-medium tracking-[0.06em] uppercase` 小型大写标签。② 阅读进度从桌面端圆环（`ReadingProgressRing`）改为竖向线性进度条（`ReadingProgressBar`）：高度 2rem、宽 1px、底色 `--edge`、填充色 `--accent` 从底部上升、旁边显示百分比数字。移动端折叠目录仍保留圆环进度。③ 目录列表活跃项竖线从 `w-px`（1px）改为 `w-[2px] rounded-full`，加强 accent 色可见性。④ `.action-rail-button` 的 `border-radius` 从 `--radius-sm` 改为 `--radius-pill`（药丸化），hover 色从 `--text-heading` 改为 `--accent-strong` + `--accent-wash` 底色。⑤ 桌面端（≥80rem）操作按钮隐藏文字标签只留图标（sr-only 方式），图标放大到 1.25rem，对齐 Shiro 纯图标竖排做法。同步 §7。
->
-> **2026-11-15 一言与项目页面**：新增 `/says` 一言页面与 `/projects` 项目页面，完成 Mix Space 云函数 says/projects 的前端对接。① 完整 API 层：contracts（`V2Say`、`V2Project`）→ domain → adapters → repositories，mock 数据与路由同步覆盖。② Feature Registry 新增 `says: true`、`projects: true`。③ 导航 `ALL_NAV` 新增两个 `section: 'more'` 入口，自动归入菜单「更多」分区。④ 一言页面设计：暖纸底 + 双列网格（`sm:grid-cols-2`）+ 左缘 3px 彩色竖线（色相由 id 哈希）+ `surface-raised` 卡片 + `shadow-raise` + 出处/作者/相对时间。⑤ 项目页面设计：三列响应式网格（1→2→3 列）+ 圆形头像/首字母 fallback（色相由 name 哈希）+ 药丸行动链接（GitHub / 预览 / 文档）+ hover 上浮 + `shadow-pop`。⑥ i18n 中英双语完整覆盖（zh-CN 12 键、en 12 键；`LOCALES` 只有这两种，不是"三语"）。同步 §9。
->
-> **2026-11-15 `.glass-control` 死链清理**：上一条「保留定义」的决定被本轮取代——颜色系统审计确认 `.glass-control` 在工具组改用 `.toolbar-dock` 的 `.glass-nav` 后已无任何 DOM 生产者（`toolbar-button.tsx` 只渲染胶囊内的透明格子，`tests/search-entry.test.tsx` 明确禁止按钮携带该类），遂按 `.glass-bar` 先例删除该类及其 `@supports` / `prefers-reduced-transparency` 分支，连同五个专用材质参数（tint 三元组、两档 alpha、blur、saturate，亮暗两套）。`--color-frost` 不受影响：仍经 `--edge-frost` 服务阅读纸面外框与 `.glass-panel` 边框；`--material-glass-rim` 保留（`.glass-panel` 顶缘高光）。契约测试改为反向断言：类与五个参数不得复活，tint/frost 逐通道同源断言随之移除。工具栏视觉零变化（删除的类本就没有消费者）。同步 §3.1、§3.3、§7、§14.5、§14.8。
+## 0.7.0（2026-12-09）
 
-> **2026-11-16 设置入口统一迁到页脚**：右下工具胶囊只留「回到顶部」，主题与语言从浮标和导航菜单里全部撤出，改为页脚设置区——语言选择器（Languages 图标 + 当前语言名 + 向上弹出的菜单，`menu` / `menuitemradio` 语义）与三态主题（Sun → Monitor → Moon，原生 radio + `radiogroup`）紧挨成一组。语言仍写 `folio-lang` cookie + `router.refresh()`（唯一写入点搬到 `use-locale-switcher.ts`），主题仍走 `useThemePreference`（`system` = 删除键）。删除 `NavSettings`、`LanguageButton`、`ThemeToggle` 三个组件，连线上的 `--nav-settings-surface` 一并移除（失去全部消费者，登记表无需扩列）。契约测试同步：`theme-preference` / `footer-settings` 改为驱动三段单选，菜单测试新增「菜单里不再有 radio」，工具胶囊按钮数从 3 改为 1。同步 §7、§9、§14。
->
-> **2026-11-16 Footer 改为左右分区**：上一版把设置区横在信息区**上方**、整块 `flex flex-col`，结果所有内容都挤在左半边、右侧一大片空白；当时给 `.footer-settings` 加的 `padding-right: 4.5rem`（为 fixed 回顶浮标避让）对一条左对齐的 flex 行也根本不起作用。本轮改为两个**平级区域**：`.site-footer__info`（两行信息）与 `.site-footer__settings`（语言 + 主题），由 `.site-footer__inner` 的 grid 负责布局——≥48rem 为 `minmax(0,1fr) auto` + 设置区 `justify-content: flex-end` 贴右；<48rem 单列，信息在上、设置在下且都靠左。信息区第二行从「独立的一排链接 + 一行 Powered by」合并成**一条可换行的流**（`Powered by … Design.` / 备案 / `footer.links` 同处一个 `<p>`，链接 `nowrap`、间距由 `row-gap` 给），不再拆成多段。避让重新推导：设置区在桌面端已贴右，与浮标（`right: 1.5rem`、`bottom: 8rem`）水平重叠区被 233px 宽的控件组让开，实测五个视口 × 两主题相交面积为 0；手机端设置区落到最底下、靠左，页脚底部让出 4rem（原 6rem 是为「设置区在最上面」时的补偿，现在会留出无内容空白）。实测 390 / 768 / 1024 / 1280 / 1440：第二行在 ≥1024 为 1 行、768 为 2 行、390 为 2 行，五档 `scrollWidth - innerWidth` 均为 0（`scripts/visual/footer-layout.mjs`）。同步 §5.7、§7、§9、§14.2。
->
-> **2026-11-16 桌面导航双态（Editorial Bar / Floating Dock）**：桌面顶栏从「单态悬浮卡片」升级为**一套 DOM、三种状态**，由 `<header data-mode>` 切换：`top` 为通栏透明的 Editorial Bar（`--nav-topbar-height` 4.25rem、与 `Container` 的 `--container-wide` + `--spacing-gutter` 逐像素对齐、`.nav-glass` 与 `.nav-spotlight` 在该态 `opacity: 0` / `display: none`），`hidden` 整块滑出并按 `visibility: hidden` 真正离开可聚焦树，`floating` 收紧为居中 560 × 50px、16px 微圆角、带玻璃与光斑的 Dock。状态机重写为 `top / hidden / floating` 三态并集中阈值：离开顶部 72px、回到顶部 40px（迟滞死区）、下滚累计 96px 隐藏、上滚累计 40px 显示；初始位置、`pageshow`、`popstate` 按位置重新落定，恢复中段页面不会先画一帧顶部栏；菜单 / 搜索打开与下拉悬停期间冻结形态，解锁 / 下拉解除时按位置恢复成可见的 Dock（`restore()`，避免把刚落回焦点的按钮一起收走）。**不做双 DOM**：导航数据、菜单开关、`aria-controls` 的 ID 与 Tab 顺序都保持唯一。移动端零改动——三态规则全部写在 `@media (min-width: 48rem)` 内，`<48rem` 块里不出现 `data-mode`。占位块改用 `--nav-topbar-height`，两态切换正文不跳。新增 Token：`--nav-topbar-height` / `--nav-dock-height` / `--nav-dock-width` / `--nav-dock-radius` / `--nav-dock-offset`（布局值，非颜色）；`--nav-bar-height` / `--nav-gap` / `--nav-inset` / `--nav-panel-max` 从 `globals.css` 的 `:root` 迁入 `tokens.css`。滚动阈值**不进 Token**（JS 读不到 CSS 变量，写进去就是第二份事实）。实测：1024 / 1104 / 1280 / 1440 / 1920 五档三态与对齐、1440 下两态的下拉与菜单、320 / 375 / 390 / 430 四档手机回归、768 断点归属，全部通过（`scripts/visual/nav-dual-state.mjs`）。新增 `tests/nav-dual-state.test.tsx`（18 例）守护单 DOM、状态机、冻结与断点边界。同步 §4.1、§6、§7、§9。
->
-> **2026-11-16 文档与源码对齐（v0.2 合并前审计 T3）**：本轮只改文档与测试，**不动任何 Token 值、颜色、字号**。修掉六处会让"以本文为准"失效的错误：① §2 的「三层结构」改为**四层**（`@theme` / 语义别名 / 组件专属 `--nav-*`·`--note-*` / 材质 `--material-*`），并写清每层的消费权限——旧文把 `--material-*` 归进别名层、又规定"组件只消费第 2 层"，与 `--nav-*` 的实际消费自相矛盾；② §6 删掉三个**源码里已不存在**的 Token（`--container-prose` / `--container-diary` / `--spacing-gutter-lg`，它们被 `--measure-post` / `--measure-note` 与 `clamp()` 版 gutter 取代），补记 9 个从未进文档的布局 Token（`--measure-post|note|page|copy`、`--rail-toc|side`、`--shell-post|note|page`）与 `--gap-rail|side`、`--pad-paper-*`，并诚实标注 `--shell-page` **当前无消费者**；③ `--nav-blur` 的 §4.1 值 22/20 改为源码的 **14/12**（§7 本来就写 14/12，两处打架）；④ `--shadow-color` 的 34 40 38 改为 **43 40 48**；⑤ §5 仍把 `.nav-label` / `.nav-panel-link` 当现行类，实际早已由 `.nav-link` / `.nav-row` 取代，且 `.meta` 的行号引用已漂移 → 改为符号引用、不写行号；⑥ 断点表删掉不存在的 `--spacing-gutter-lg`、补上真实存在的 `md`（48rem，友链两列 + 导航双态起点）与 `69rem`（1104px 侧栏阈值），并把"没有 `md:` 使用"改成事实。另修：`--text-tertiary` 白名单 10 → **11 处**；「i18n 三语」→ **中英双语**（`LOCALES` 只有两种）；§9 的 `DiaryEntry` 描述从"多图 3 列缩略"改为**摘要 + 单张代表图**，`ArticleRow` 标题从"16→20px"改为实际的 `text-[1.625rem]`（26px，待 Token 化）；两条 2026-11-15 记录的先后按提交历史（`5856d6c` blur 14/alpha 85 → `291bfdd` alpha 82）**对调并注明这是一次往返**。§14.9 补 `nav-dual-state.test.tsx` 一行。配套修复：`tests/helpers/design-tokens.ts` 的路径分隔符与行尾归一（见 `.gitattributes`），此前 `design-color-system` 与 `markdown-css-contract` 的守卫在 Windows 上**恒不命中**。
-> **2026-11-16 第二/三组：体验与兼容性收敛**：① **正文图补宽高**（T4）：`renderMarkdown` 新增 `RenderOptions.imageSizes`，`imageSizeIndex()` 从 core 的附件元数据建 `src → 宽高` 索引，命中才输出 `width`/`height`（未命中一个属性都不加，不猜比例）；相册静态轨道与**客户端增强后的 `<img>`** 共用同一份索引（`media-enhancer` 从 DOM 属性回读，否则重建节点会丢掉尺寸）。实测最长日记 CLS 从 **0.9244 → 0**，尺寸覆盖 471/475。② **打印样式**（T5，新增 `print.css`）与 **系统高对比度**（T13，新增 `forced-colors.css`），见 §7.2。③ **`--text-rowtitle` 新档位**（T7）：文章列表行标题过去写成 `text-[1.625rem]`，实为缺一档；固定 26px（不能用 clamp 的 `--text-title`，桌面会爬到 32–34px）。④ `--shell-page` 从「零消费者」改为真实使用（`/about` 的 `max-w`），并写明 **1104px = 65rem + 双侧 gutter**。⑤ `--text-tertiary` 白名单唯一承载可读文字的那条（分页禁用项）补上了真正的判定依据。
-> **2026-11-18 首页编辑栅格（单列索引）**：上一轮 minimal 目录把文章区拉成通栏单列「表格」——每行右侧大片空白、行间虚线，与日记三列、More 居中各说各话。本轮全页统一到一套编辑栅格：≥lg 为 `--rail-home`（11rem，新增 Token）左轨 + 自适应内容列，轨距复用 `--gap-rail`；Hero 头像与区块标题（含 action 链接，竖排贴顶——`justify-between` 在拉伸高度下会把 action 推到轨底）落左轨，身份名、统计行、文章索引、日记栅格、More 按钮行落内容列，一条对齐线贯穿全页；<lg 退化单列（标题行在上、内容在下）。**文章区保持单列**：一行一篇，标题左、日期贴右缘同基线（≥sm；<sm 日期落标题下方），不做双列卡片阵（用户明确否决双列），行距 `gap-y-8` 与日记同族；日记区 <xl 单列（预览行宽收 `--measure-note`）、≥xl 三列，同样不经过双列阶段。`.home-more` 居中改左对齐。区块分隔统一「`--spacing-section` 留白 + 虚线 + `--spacing-stack` 内边距」，消掉旧版 pt-10 与 mt-5rem 叠加的双间距；Hero 经典布局去掉 pb，留白交给区块分隔。顺带删除上一轮相关阅读改版后零消费者的 `ArticleCard`（无消费者、无测试、§13 清单无引用），并修正 §5.1 / §9 对它和 `ArticleRow` 的过时描述。实测 390 / 768 / 1024 / 1280 亮色 + 1280 暗色：`scrollWidth - innerWidth` 均 0、无破图。真后端（`api.miaoer.net`，PORT=3000）复验又暴露两处并同批修掉：① 真站配置走**模板化 Hero**，它原先不进编辑栅格、上下各 160px 内边距与区块外距叠出约 240px 死留白——≥lg 整体缩进内容列（`lg:pl` = rail+gap）、头像贴版心右缘，竖向改顶 1.5×section、底部交给区块分隔，对齐线与留白节奏与经典布局一致；② GitHub 品牌黑作前景在暗色纸面上整枚不可见——`toSocialItems` 按 WCAG 相对亮度归一：L<0.05 或 L>0.95 的 hex 品牌色落回 null（语义次级色），中间亮度与 CSS var 色保留原值，新增 4 例单元测试覆盖拒绝与允许路径。真数据（6 篇长标题文章、3 日记、2 More 入口）五视口溢出 0、无破图；截图等待加长到 3s 以覆盖 Hero 逐字动画完成态。同步 §5.1、§6、§9。
-> **2026-11-30 编辑索引栅格统一首页 / 文章列表 / 日记列表（v0.5）**：三页过去各用一套版式——首页是左轨栅格，`/articles` 是通栏行列表，`/notes/list` 是左竖线时间轴 + 摘要下方 320–340px 大图（实测 1280 宽一页 10 条 4138px）。本轮抽出共享组件 `components/ui/index-grid.tsx`：`INDEX_GRID`（≥lg `--rail-home` 左轨 + 内容列，轨距 `--gap-rail`，<lg 单列）、`INDEX_RULE`（`--spacing-section` 留白 + 虚线 + `--spacing-stack`）、`IndexSection`（左轨可在 ≥lg 吸顶）、`IndexRailLabel`（左轨主标签 `text-h2` 衬线 + 一行 meta）、`IndexPageHeader`（kicker 落左轨，标题 / 导语 / 元信息 / 筛选落内容列）。规则只有一条：**左轨只放标签，内容列只放内容**。① 首页三个区块改用 `IndexSection`，视觉不变；首页日记卡改为「纸条」：顶部 1px `--edge` 发丝线 + 摘要三行（120 字）。② `/articles` 页头与列表落内容列（后续一条取消了年份分组）；`ArticleRow` 本身不改。③ `/notes/list` 去掉左竖线时间轴，每天一节：左轨 `MM.DD` + 「年 · 星期」；条目元信息行只留时刻 · 状态 · 书签 · 阅读数（阅读数并入同一行）；代表图改为文字右侧固定 4:3 缩略框（窄屏 72px / ≥sm 144px，`object-cover`，尺寸由 CSS 决定，零位移），同页实测 4138 → 2668px。④ 列表页分页与内容列左缘对齐（`INDEX_CONTENT_OFFSET`）。不新增 Token，`--rail-home` 的职责从「首页左轨」扩为「索引页左轨」。实测真后端 1280 亮/暗、768、390：`scrollWidth - innerWidth` 均 0。同步 §6、§9。
->
-> **2026-11-30 首页日记右轨 · About 并入 Pages · 回顶与导航细线（v0.5）**：① `IndexSection` 新增 `railSide="end"`（镜像栅格 `INDEX_GRID_END`：内容列在左、`--rail-home` 标签轨在右；DOM 顺序仍是「标签 → 内容」，<lg 单列时标签在上）。首页日记区使用它，「日记 / 全部日记 →」右对齐落在右轨，与上方文章区的左轨形成左右交替。两套栅格各是完整类串，不叠加覆盖列模板（两个 `lg:grid-cols-*` 并存时生效顺序由 Tailwind 生成顺序决定，实测会错）。② 删除 `src/app/about/` 与 `features/about`、`featureFlags.about`、`about.*` 文案键：关于页就是 slug=about 的独立页面，统一走 `/pages/[slug]`；`pagePath()` 不再特判 about；`next.config.ts` 增加 `/about → /pages/about` 308，旧链接与页脚配置里的 `/about` 继续可用；sitemap 去掉 `/about`。③ 右下「回到顶部」在页面顶部时不显示：`.toolbar-dock` 的 `data-at-top` 直接取顶栏状态机的 `top` 态（离开 72px / 回到 40px 迟滞），与顶栏同时切换；隐藏方式与菜单让位同一条规则（visibility + pointer-events，离开 Tab 序）。④ 顶栏选中细线改为按**文字宽度**自适应：旧值 `left/right: 20%` 按含内边距的盒宽计算，两字标签（盒 60px、字 28px）的线 36px 比字还长；现取「盒宽 − 2 × `--nav-link-pad`」的 56% 居中（`--nav-link-pad` 是 `.nav-link` 的局部变量，桌面 0.7rem / 移动 1rem 与 padding-inline 同源），实测「首页」线宽 15.8px。同步 §6、§7、§9。
->
-> **2026-11-30 控件与二级窗口统一 + 列表页收尾（v0.5）**：① **按钮**：新增 `design-system/styles/controls.css`，全站按钮只剩 `.folio-btn` 一族——`--primary`（墨色实底，每个窗口最多一个）/ `--secondary`（描边）/ `--ghost`（无边框）+ `--sm` 尺寸；形状统一药丸，选中态统一 `aria-pressed="true"` → accent 描边 + `--accent-wash` 底。首页「更多」、订阅提交与通知开关、友链申请触发 / 提交 / 复制、评论提交、评论排序全部迁入，删掉原来六套互不相干的写法（墨色方块、描边方块、墨色药丸、描边药丸、下划线、透明格子）。输入框统一 `.folio-input`。② **二级窗口**：`Dialog` 新增 `size`（sm 26rem / md 34rem / lg 46rem）与 `DialogHeader`；面板内结构件统一为 `.folio-dialog__head / __title（--text-rowtitle）/ __intro / __body / __foot / __section / __label / __hint`。订阅、友链申请、AI 精读三个窗口删掉各自的 head/title/body/foot 外观规则，只保留自身布局。③ `/articles` **不再按年份分组**：博文是主题性内容，年份只作为行内日期；年份分组只留给日记与探索归档。④ 首页日记改为单列「日期戳 + 标题 + 两行摘要」（`MM.DD` 衬线 `text-h2` + 「年 · 星期」），与 `/notes/list` 同一种时间语言；文章区仍是标题在前、日期贴右。⑤ `/says` 改为便利贴墙：纸色复用标签索引签的 `--note-*` 五档，按 id 哈希（`tagTone`）分配，CSS columns 瀑布流 1/2/3 列；删除组件层 `hsl()` 硬编码色。⑥ `/explore` 进入编辑索引栅格：`IndexPageHeader`；归档的年份落左轨吸顶（附「N 条」），月份 + 日 + 标题落内容列、类型标签贴右；标签 / 分类两段各占一节，标题落左轨。归档年份的 `text-[1.75rem]` 字面量改为 `text-h2`，白名单同步删除。⑦ `.home-more__count` 由 0.95em（11.4px，原登记为装饰豁免）改为 `--text-meta` 12px，豁免与祖先登记一并删除；无生产者的 `.home-more__subscribe / __panel*` 死规则删除。同步 §5、§9。
->
-> **2026-11-30 字号阶梯统一（v0.5）**：原字号是逐个调出来的（22px 的 h2 与 22px 的行标题同值、15px small 与 14px code 交错、clamp 标题桌面一路放大到 40px），没有统一比例。改为对齐 Yohaku 的比例尺：display 34–40 → **32–36**，pageheading 26–36 → **28–32**，headline 24–34 → **26–30**，title 24–30 → **24–28**，rowtitle 22 → **20**，h2 22 → **24**，small 15 → **14**，lead 行高 1.8 → 1.75；body 17 / h3 18 / caption 13 / meta 12 / code 14 不变。标题字重 600 → **500**。同步 §5。
->
-> **2026-11-30 About 页取消身份卡侧栏（v0.5）**：`/about` 改为与 `/pages/:slug` 完全相同的版式——`Container prose` 版心 + `PageHeader` + 虚线分隔 + 正文 + 评论（并补上实时房间加入，与其他独立页面一致计入「谁在读」）。作者头像 / 简介 / 社交列表只在首页 Hero 出现，不再重复。随之失去全部消费者的四个布局 Token `--measure-page`、`--rail-side`、`--gap-side`、`--shell-page` 按 §14.8 删除，1104px（69rem）侧栏断点一并消失；`design-color-system` 白名单里 About 箭头那条同步移除。同步 §6。
->
-> **2026-11-25 页脚改为 Shiro 分类导航**：按用户要求不保留兼容层，删除旧 `footer.links`，只接受官方 `footer.linkSections[]`（`name` + `links[{name, href, external}]`）。页脚顺序改为「分类导航 → 版权/签名 → Powered by/ICP → 右下语言与主题」；<48rem 分类竖排，≥48rem 横排且可折行。链接地址允许根相对路径、http(s) 与 mailto；`external` 省略时按地址推导，显式声明与地址类型矛盾时丢弃该条。分类最多 6 组、每组最多 8 条，组内按 href 去重。同步 §5.2、§9。
->
-> **2026-11-26 友链明信片：列数改容器查询 + 字号下调一档**：克制的排版微调。卡片仍是 312 × 144（窄屏 312 × 140），邮票、邮戳、纸面装饰、背景 / 边框 / 阴影 / 圆角全部不动。① **列数不再看视口**：`friends/page.tsx` 的 `Container` 加 `@container`，网格改用 Tailwind 容器变体 —— `@min-[41.5rem]:`（664px = 2 × 312 + 40）转两列、`@min-[63.5rem]:`（1016px = 3 × 312 + 2 × 40）转三列，阈值取「刚好放得下、不压缩卡片」的最小可用宽度；原 `md:`（768px 视口）两列规则删除。因为 `--container-wide` 72rem 封顶，视口 ≥1080px 时容器可用宽度就 ≥1016px，笔记本与宽桌面得到同样的三列。② **名称 18px → 16px**（`--text-h3` → `1rem`；衬线、字重 500、行高 1.5 不变），**简介 13px → 12px**（`--text-caption` → `--text-meta`；颜色不变，行高仍取 1.6）。16px 在 Token 里没有对应角色，按用户明确要求写绝对值，不新增 Token。实测 44 条真实友链（三列）：两行标题 6 → 2 张，被两行截断的简介 2 → 0 条。同步 §5 / §5.1 / §6。
->
-> **2026-11-26 友链：已过期的单开一类**：`/friends` 在信封网格下方新增「已过期的友链」一段（间距 3rem），每条只有站名 + 描述两行文字，不做卡片。数据取 `state === 2`（`LinkState.Expired`）且未隐藏，与已通过的一类分开取（`listExpiredFriendLinks`）；审核中、已屏蔽、已拒绝仍然不展示。站名**不可点击**，但保留下划线：粗细 1px、抬升 0.22em 与 `.prose a` 一致，颜色转灰 —— 文字取 `--text-secondary`、下划线取 `--text-tertiary`（相对页面底色实测：文字 亮 5.14:1 / 暗 7.22:1，下划线 亮 3.56:1 / 暗 4.85:1），读成「失效的链接」而不是普通链接。**`--text-tertiary` 只用于这条装饰线，不用于文字**（浅色 3.56:1 不到 4.5:1）。字号沿用上一条的 16px / 12px；轨道与信封网格相同（`19.5rem` 定宽列、`2.5rem` 列距、同一组容器断点），两块逐列对齐。同步 §9 字重表。
->
-> **2026-11-25 阅读正文加宽（对照 Shiro）**：`--measure-post` 44 → **52rem**（704 → 832px，≈49 汉字/行 @17px），`--measure-note` 40 → **44rem**（640 → 704px，≈41 汉字/行），博文∶日记 = 1.18。依据是对 hoshiroko.com（Shiro，根字号 14px）的实测：博文正文 920px / 15.4px ≈ 60 字/行，日记纸面 840px（左右 padding 45）正文 748px ≈ 49 字/行，比例 1.23 —— 本主题取中间档，不追 60 字/行。派生 shell 需同时放得进 1280 视口的容器内容宽（1088）：`--shell-post` = 832 + 36 + 208 = **1076**，`--shell-note` = 704 + 2×56 + 36 + 208 = **1060**，都留有余量，因此 `--container-wide` 与 xl 断点不动。同步 §6。
+这一版的主线是 Markdown 排版：正文样式全面对齐新规范，阅读细节逐项打磨。
+
+### Markdown 正文
+
+- 新增 0.7 Markdown 样式规范，正文的标题、间距、行内元素按规范统一改版。
+- 独立成段的链接改为渲染成链接卡片，内容详情接口提供卡片数据；无数据时保持普通链接。
+- 正文链接新增 URL hover 浮层，下划线在悬停时生长展开。
+- 强调色换为 Clear Periwinkle，正文链接样式同步改版。
+- 代码块改用自托管的 JetBrains Mono，不再依赖系统等宽字体。
+- GFM 任务列表有了专门样式；宽表格改为横向滚动，不再挤压列宽。
+- 提示块（callout）间距统一，折叠代码块在打印时自动展开。
+- 移除了 h2 上方的装饰线，分割线按层级区分轻重。
+
+### 阅读页
+
+- 文章超过 60 天未更新时，正文上方显示「内容可能已过时」横幅。
+- AI 摘要缺失时回退显示作者手写摘要；手写与 AI 摘要互斥。
+- 版权信息从文章信息区拆出，日记正文附带 CC 协议徽标。
+- AI 说明移到页脚，紧邻文章信息。
+- 超宽屏下正文最大宽度放宽到 912px。
+- 日记正文首段恢复首行缩进；此前试验性的 drop cap 已移除。
+- 中英双语水印锚定到右侧轨道，不再压在正文上。
+
+### 布局与导航
+
+- 移动端导航抽屉改为底部弹出的全宽 sheet。
+- 首页 Hero 头像在移动端优先渲染，缩短首屏空白。
+- 文章侧栏的标签区精简。
+- 邮件订阅成功或失败时显示 toast 反馈。
+
+### 内部调整（无感知变化）
+
+- Token 重命名：`--inline-code-ink` → `--scrim-ink`。
+- 审计文档不再随仓库分发。
+
+## 0.6.0（2026-12-07）
+
+- 首页、文章列表、日记列表统一为编辑索引栅格：左轨只放标签，内容列只放内容。
+- 字号阶梯按统一比例尺重排，标题字重下调一档。
+- 全站按钮与二级窗口统一为一套控件样式。
+- 页脚改为分类导航结构。
+- 关于页并入 Pages，`/about` 自动跳转 `/pages/about`。
+- 友链明信片改为容器查询驱动列数，过期友链单独分区展示。
+- 正文阅读宽度加宽（对照 Shiro 实测调整）。
+
+## 更早版本
+
+0.2.x–0.5.x 的变更见 git tag（`v0.2.2` / `v0.3.0` / `v0.4.0` / `v0.5.0` / `v0.6.0`）。

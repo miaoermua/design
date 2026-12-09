@@ -5,6 +5,13 @@ import type { Locale } from '@/lib/i18n/config'
 import { t } from '@/lib/i18n/dictionary'
 import { tagPath } from '@/lib/routes'
 
+/**
+ * 文章列表辅助区（搜索 + 热门标签）。
+ *
+ * 「标签」眉题已移除（纸签自己带语义，aria-label 仍留在 aside 上），
+ * 「所有标签」出口保留但去掉尾部箭头——文案不再复用 `category.allTags`
+ * （带 `→`），改用不带箭头的 `category.allTagsPlain`。
+ */
 export function ArticleSidebar({
   tags,
   locale,
@@ -32,7 +39,6 @@ export function ArticleSidebar({
       {searchEnabled ? <SearchTrigger label={t(locale, 'search.submit')} /> : null}
       {taxonomyEnabled && popularTags.length > 0 ? (
         <div className={searchEnabled ? 'rounded-rule-top mt-4 border-t border-[var(--edge)] pt-5' : undefined}>
-          <h2 className="meta mb-3">{t(locale, 'tags.sectionTags')}</h2>
           <ul className="flex flex-wrap gap-2">
             {popularTags.map((tag) => (
               <li key={tag.name}>
@@ -54,7 +60,7 @@ export function ArticleSidebar({
               href="/explore?tab=tags"
               className="text-small mt-5 inline-block text-[var(--text-secondary)] underline underline-offset-4 hover:text-[var(--accent-strong)]"
             >
-              {t(locale, 'category.allTags')}
+              {t(locale, 'category.allTagsPlain')}
             </Link>
           ) : null}
         </div>

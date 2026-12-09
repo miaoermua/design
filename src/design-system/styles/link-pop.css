@@ -1,0 +1,74 @@
+/*
+ * 正文链接 URL 浮窗（.md-link-pop，link-url-enhancer 生产）
+ *
+ * hover / focus 正文链接时在链接下方弹出，显示 href 原文——采纳自 Shiro 的
+ * MarkdownLink + FloatPopover（docs/MARKDOWN-STYLE.md §13.1）。样式对齐参考
+ * 截图：白（--surface-raised）圆角小卡、细边框、轻阴影，URL 文字带下划线。
+ *
+ * 动画（Shiro 参数换算到 CSS）：
+ *   - 进场 spring stiffness 300 / damping 20 ≈ 阻尼比 0.58 的轻回弹，
+ *     用 cubic-bezier(0.34, 1.56, 0.64, 1) 近似（back-out 家族，过冲 ~8%）；
+ *     y:10px → 0 + 淡入，时长取 --duration-base（240ms）——spring 到静止
+ *     约在此量级，比线性 0.3s 更有「顶出来」的手感。
+ *   - 退场 0.2s tween 淡出，不加位移。
+ *
+ * reduced-motion 不需要单独规则：全局降级把 animation/transition 归零后，
+ * 卡片退化为直接出现 / 消失，反馈不丢。
+ *
+ * 定位由 enhancer 用 fixed + 内联 left/top 完成（下方优先、放不下翻上方），
+ * 这里只声明 fixed 与层级。层级取 --z-overlay：浮在正文与阅读工具之上，
+ * 低于媒体预览 / 弹窗。
+ */
+
+.md-link-pop {
+  position: fixed;
+  z-index: var(--z-overlay);
+  max-width: min(420px, calc(100vw - 16px));
+  padding: 0.4em 0.7em;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-raised);
+  pointer-events: none; /* 纯提示，不抢指针 / 不挡点击 */
+  animation: md-link-pop-in var(--duration-base) cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.md-link-pop--out {
+  animation: md-link-pop-out 0.2s ease-out forwards;
+}
+
+.md-link-pop__url {
+  display: block;
+  font-family: var(--font-code);
+  font-size: var(--text-code);
+  line-height: 1.5;
+  color: var(--text-secondary);
+  /* URL 原文可能很长：换行 + 任意断点，不撑破卡片 */
+  overflow-wrap: anywhere;
+  /* 下划线是这张卡的内容语言（对齐 Shiro 浮窗截图），只此一处 */
+  text-decoration: underline;
+  text-decoration-color: var(--edge-strong);
+  text-underline-offset: 2px;
+}
+
+@keyframes md-link-pop-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes md-link-pop-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}

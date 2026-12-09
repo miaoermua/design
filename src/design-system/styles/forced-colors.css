@@ -49,6 +49,25 @@
     border: 1px solid CanvasText;
   }
 
+  /* 链接卡片：纸面底与 hover 变色同时失效，边界只剩这一圈线，
+     且收窄到阈值 —— 若沿用 `--edge`，强制色下它可能被换成与背景同色 */
+  .md-link-card {
+    border-color: CanvasText;
+  }
+
+  /* 占位卡靠虚线边区分「没有内容的卡」，强制色下虚线会退化成实线，
+     只剩提示文字——补一条左侧竖线，让它仍然看得出是「一张没加载出来的卡」 */
+  .md-link-card--missing {
+    border-left: 2px solid CanvasText;
+    padding-left: 0.7em;
+  }
+
+  /* 骨架条用的是 near-white 的 `--surface-sunk`，强制色下会与纸面同色消失 */
+  .md-link-card__skeleton-bar,
+  .md-link-card__skeleton-thumb {
+    border: 1px solid CanvasText;
+  }
+
   /* ── 2. 只靠颜色表达的状态：补上结构差异 ─────────────────────── */
 
   /* 当前页：屏幕上是"浅底 + 加粗"，强制色下浅底消失，只剩加粗 ——

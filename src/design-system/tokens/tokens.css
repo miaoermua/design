@@ -18,7 +18,7 @@
  *   - 层级：base / sticky / dock / toast / overlay / media / modal
  *   - 动效：fast 150 / base 240 / slow 420ms
  *
- * 主题：亮色为中性白 + 锌灰墨 + 靛蓝强调；暗色独立取值，不是亮色反相。
+ * 主题：亮色为中性白 + 锌灰墨 + Clear Periwinkle 强调（2026-12 起）；暗色独立取值，不是亮色反相。
  * 旧版「暖纸 × 薰衣草蓝 × 颗粒材质」已整体移除：颗粒与环境光让页面偏复古，
  * 与「现代的优质阅读」方向冲突。衬线字体只保留给首屏身份名（见 --font-serif）。
  */
@@ -49,13 +49,14 @@
   --color-line: #e4e4e7;
   --color-line-strong: #d4d4d8;
 
-  /* 强调：靛蓝。accent 只做边界 / 填充（≥3:1），文字一律走 accent-strong（≥4.5:1）。 */
-  --color-accent: #4f46e5;
-  --color-accent-soft: #818cf8;
-  --color-accent-strong: #4338ca;
-  --color-accent-wash: #eef2ff;
-  --color-accent-line: #c7d2fe;
-  --color-accent-active: #3730a3;
+  /* 强调：Clear Periwinkle（2026-12 用户拍板）。accent 只做边界 / 填充（≥3:1），
+     文字一律走 accent-strong（≥4.5:1）。accent 对 frost 3.16 / paper 3.85 是物理天花板，不再往亮改。 */
+  --color-accent: #657eb8;
+  --color-accent-soft: #9fb2dd;
+  --color-accent-strong: #4c6497;
+  --color-accent-wash: #f0f3fa;
+  --color-accent-line: #d5def0;
+  --color-accent-active: #3f547f;
 
   /* 功能色：只服务状态 */
   --color-danger: #b91c1c;
@@ -78,13 +79,15 @@
   --font-serif:
     'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', Georgia, 'Times New Roman', serif;
   --font-mono:
-    ui-monospace, SFMono-Regular, 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+    ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
   /* 代码专用栈：自托管 JetBrains Mono 打头（带连字，字形为代码优化），CJK 回退到
      与正文同一套自托管 Noto Sans SC —— 等宽栈里没有中文字形，代码里的中文注释
      若只靠 `monospace` 会掉到系统字体，与周围等宽英文不是同一套字形。
-     与 --font-mono 的分工：--font-code 只给「承载代码内容」的围栏代码块用；
-     其余等宽场景（行内 code、kbd、列表序号、锚点、计数器、错误详情）仍走
-     --font-mono 的系统栈，见 DESIGN-SYSTEM.md 的等宽覆盖范围一节。
+     与 --font-mono 的分工（0.7 定案）：一切承载代码 / 键位内容的等宽
+     （围栏代码块四处、行内 code、kbd、.katex-error）走 --font-code；
+     --font-mono 只做「数字对齐 / 技术感」的装饰（ol 序号、锚点、计数器、错误详情），
+     且**不含 'JetBrains Mono'**——该名字曾造成「装饰场景拉丁字符实际命中自托管字体」
+     的静默漂移，删名后两栈同名不同族，从栈名即可读出分工。
      **`'Noto Sans SC'` 必须排在 `ui-monospace` / `Menlo` 这些系统族之前**：
      macOS 的 CoreText 会在第一个字族缺字时直接用系统替换字体补位，不会再往后
      找 CSS 列表——把它放最后，中文实测落到系统回退（100px 下宽 97.67px），
@@ -172,8 +175,11 @@
   --spacing-stack: var(--space-6);
 
   /* ══ 5. 版心 ════════════════════════════════════════════════════ */
-  /* 文章流式版心：随视口在 704–800px 间扩展（1440≈710 / 1600≈753 / 1920≈787），不另设断点 */
-  --measure-post: clamp(44rem, 31.2rem + 16vw, 50rem); /* 704–800px · 文章正文 */
+  /* 文章流式版心：随视口在 704–912px 间扩展（1440≈710 / 1600≈786 / 1920≈912），不另设断点。
+     学 Shiro：正文不设 800px 封顶、持续流式扩展（Shiro 本身无独立 measure、1280 外壳全流式；
+     Kami 50em→65em 即 700→910px）。上限对齐 Kami 宽屏 65em≈910px，xl 下整壳 1156px 仍在
+     1280 版心内；每行字数 ~33→~43 汉字，仍在舒适区间 */
+  --measure-post: clamp(44rem, 31.2rem + 18.8vw, 57rem); /* 704–912px · 文章正文 */
   --measure-note: 40rem; /* 640px · 日记正文，保持稳定不随宽屏扩展 */
   --measure-copy: 48rem; /* 768px · 导语 / 摘要 / 说明 */
   --rail-toc: 13rem; /* 208px · 目录轨 */
@@ -202,6 +208,7 @@
   /* ══ 6. 圆角 / 边框 / 阴影 ═════════════════════════════════════ */
   --radius-sm: 4px; /* 输入、缩略图、代码块 */
   --radius-md: 8px; /* 卡片、弹窗、Dock */
+  --radius-sheet: 1.5rem; /* 手机底部托盘：只圆上缘 */
   --radius-full: 999px; /* 胶囊、头像 */
   /* 兼容别名：旧消费者继续可用，值已归到三档 */
   --radius-xs: var(--radius-sm);
@@ -258,7 +265,13 @@
   --mark-bg: color-mix(in srgb, var(--accent-soft) 42%, transparent);
   /* 行内代码底 = --code-surface；曾有的 --inline-code-bg 仅被 AI 卡误用，已随
      卡片底座统一（AI 卡归位 surface-lift）一并删除 */
-  --inline-code-ink: color-mix(in oklab, var(--color-ink) 68%, transparent);
+  /* 遮罩墨色：donate / 精读窗口等「墨底反色浮层」的遮罩。原名额
+     --inline-code-ink 名不副实（行内代码早已改用 --code-surface），0.7 改为按真实
+     用途命名。消费者：reading.css 的遮罩底。 */
+  --scrim-ink: color-mix(in oklab, var(--color-ink) 68%, transparent);
+  /* 表格斑马纹：tbody 偶数行极淡底纹，从 --edge 派生（与行线同源），极淡到只够
+     在宽表里「牵引视线」而不与行分隔线争夺注意力。 */
+  --table-stripe-bg: color-mix(in srgb, var(--edge) 40%, transparent);
 
   --code-header-bg: color-mix(in srgb, var(--text-primary) 5%, var(--code-surface));
   --code-header-border: color-mix(in srgb, var(--edge) 80%, transparent);
@@ -281,6 +294,10 @@
   --notice-banner-border: color-mix(in oklab, var(--state-success) 55%, transparent);
   --notice-banner-bg: color-mix(in oklab, var(--state-success) 12%, transparent);
 
+  /* 日记变体通栏引用的试点底纹（accent 8%）：与 callout 的 tone 底纹同思路，
+     在 tokens 统一派生，prose.css 不就地调色。试点观感经视觉验收后才升为正式规范。 */
+  --prose-quote-wash: color-mix(in oklab, var(--accent) 8%, transparent);
+
   /* 文字 */
   --text-primary: var(--color-ink);
   --text-strong: var(--color-ink-soft);
@@ -301,6 +318,13 @@
   --edge: var(--color-line);
   --edge-strong: var(--color-line-strong);
   --edge-frost: color-mix(in srgb, var(--color-frost) 72%, var(--color-ink) 8%);
+
+  /* 线条层级：同一条 1px 线在页面里承担三种语义，颜色必须分档，否则每道分隔
+     都在争夺同一种注意力（页脚因此和普通 section 分不开）。取值与 --edge 系
+     当前对齐，分层是为了让「哪一级该更深」成为一处可改的决定，而不是散落各处
+     各自挑颜色。第三级（弱辅助线）等减线改动时再加，先不造无人消费的 Token。 */
+  --rule-strong: var(--edge-strong); /* L1 结构边界：主体内容结束（页脚顶线） */
+  --rule-default: var(--edge); /* L2 内容分组：区块之间、表格行 */
 
   /* 强调 */
   --accent: var(--color-accent);
@@ -325,7 +349,8 @@
   --nav-bar-height: 3.5rem;
   --nav-gap: var(--space-2);
   --nav-inset: var(--space-3);
-  --nav-panel-max: min(34rem, 72dvh);
+  /* 手机抽屉高度上限：按内容自适应，最长到视口一半才封顶滚动 */
+  --nav-panel-max: 50dvh;
   --nav-topbar-height: 4.25rem;
   --nav-dock-height: 3rem;
   --nav-dock-width: 35rem;
@@ -370,7 +395,7 @@
 }
 
 /*
- * 暗色：近黑中性底 + 柔白墨 + 提亮的靛蓝。
+ * 暗色：近黑中性底 + 柔白墨 + 提亮的 Clear Periwinkle。
  * 独立取值，不是亮色反相：底色更接近黑、强调色更亮、阴影纯黑。
  */
 [data-theme='dark'] {
@@ -389,12 +414,12 @@
   --color-line: #27272a;
   --color-line-strong: #3f3f46;
 
-  --color-accent: #818cf8;
-  --color-accent-soft: #6366f1;
-  --color-accent-strong: #a5b4fc;
-  --color-accent-wash: #211f3d;
-  --color-accent-line: #3730a3;
-  --color-accent-active: #6366f1;
+  --color-accent: #8ba3e0;
+  --color-accent-soft: #6a7fb0;
+  --color-accent-strong: #a8b9e8;
+  --color-accent-wash: #1f2338;
+  --color-accent-line: #4a5f9f;
+  --color-accent-active: #7d95d8;
 
   --color-danger: #f87171;
   --color-warning: #fbbf24;

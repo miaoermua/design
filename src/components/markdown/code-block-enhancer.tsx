@@ -177,6 +177,24 @@ export function CodeBlockEnhancer(): ReactElement {
       expand.hidden = !overflow
     }
 
+    /**
+     * 折叠时若有整行高亮（`.line.highlighted` / diff 行），自动把第一处
+     * 滚到折叠窗口里（采纳自 Shiro，0.7 定案 docs/MARKDOWN-STYLE.md §13.1）：
+     * 作者标出重点行，折叠却把它裁在视窗外，标记就失去了意义。
+     * 只在折叠态生效（展开态整块可见，无需滚动）；纯 JS 交互，不改 CSS。
+     */
+    const scrollToHighlighted = (block: HTMLElement): void => {
+      if (block.dataset.collapsed !== 'true') return
+      const target = block.querySelector<HTMLElement>(
+        '.code-block__content .line.highlighted, .code-block__content .line.diff',
+      )
+      const body = block.querySelector<HTMLElement>('.code-block__body')
+      if (!target || !body) return
+      // scrollIntoView 会带动整页滚动；这里只滚卡片内部的截断容器
+      const targetTop = target.offsetTop - body.offsetTop
+      body.scrollTop = Math.max(targetTop - body.clientHeight / 2 + target.clientHeight / 2, 0)
+    }
+
     const mounted: HTMLElement[] = []
 
     for (const block of blocks) {
@@ -201,6 +219,7 @@ export function CodeBlockEnhancer(): ReactElement {
       block.appendChild(expand)
 
       measure(block)
+      scrollToHighlighted(block)
     }
 
     // 视口变化会改变「一半」的高度，重新判定一次；已手动展开的块跳过

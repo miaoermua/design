@@ -1,0 +1,89 @@
+/*
+ * 通用底部托盘（Bottom Sheet）
+ *
+ * 全站只有这一套：赞赏托盘（`.bottom-sheet--donate`）与导航抽屉（`.nav-panel`）
+ * 共用这里的形态——贴视口底边、满宽、上缘大圆角（--radius-sheet）、下缘不圆、
+ * 实色不透明（浮层优先可读性，判断与 material.css 的 .glass-panel 一致）、
+ * 上缘细描边 + 投影、自下而上入场。
+ *
+ * 各托盘通过 `.bottom-sheet--<name>` 叠加自己的差异：
+ *   - `.bottom-sheet--nav`   垫在胶囊之下（--z-base），高度按内容自适应
+ *   - `.bottom-sheet--donate` 模态层级（--z-modal），高度按内容自适应
+ * 尺寸与内部排布仍归各自的 BEM 类（`.nav-panel__scroll`、`.donate-layer__panel`）。
+ */
+
+.bottom-sheet {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  /*
+   * 高度按内容自适应：内容短就矮，长到 `--nav-panel-max` 才封顶滚动
+   * （封顶后由托盘自己的滚动区接管，见 `.nav-panel__scroll`）。
+   * 上缘大圆角、下缘不圆：border-radius 走 token 给四角，再用两个 longhand
+   * 把下端清零——四值简写会把字面值混进圆角检查，这种写法两头都合规。
+   */
+  max-height: var(--nav-panel-max);
+  overflow: hidden;
+  border-radius: var(--radius-sheet);
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  background-color: var(--surface-raised);
+  border: var(--border-hairline) solid var(--nav-edge);
+  /* 下缘贴着视口底边，画线反而像被裁断的一截 */
+  border-bottom: 0;
+  box-shadow: var(--nav-shadow);
+}
+
+.bottom-sheet--nav {
+  /*
+   * 垫在胶囊之下：胶囊（`.nav-shell`）是它的兄弟节点、在它之后渲染，
+   * 所以这里用最底层级。若给 --z-sticky，托盘会盖住 .nav-glass，
+   * 胶囊变成一块没有材质的实心块。
+   */
+  z-index: var(--z-base);
+  pointer-events: auto;
+}
+
+.bottom-sheet--donate {
+  z-index: var(--z-modal);
+}
+
+/* 入场：整片从底部升起，与托盘的收起动画成对 */
+.bottom-sheet[data-motion='enter'] {
+  animation: bottom-sheet-up-in var(--duration-base) var(--ease-out-soft) both;
+}
+
+.bottom-sheet[data-motion='leave'] {
+  animation: bottom-sheet-up-out var(--duration-fast) var(--ease-out-soft) both;
+  pointer-events: none;
+}
+
+@keyframes bottom-sheet-up-in {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes bottom-sheet-up-out {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-sheet[data-motion='enter'],
+  .bottom-sheet[data-motion='leave'] {
+    animation: none;
+  }
+}

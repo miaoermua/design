@@ -135,17 +135,19 @@ describe('rem 计算后小于 12px', () => {
 
 describe('em 计算后小于 12px', () => {
   it('同一条 em 规则在不同祖先下得到不同结论（这正是必须登记祖先的原因）', () => {
-    // 真实存在于 prose.css：.prose code { font-size: 0.875em }
-    const codeRule = rules.find((r) => r.selector === '.prose code')
-    expect(codeRule).toBeDefined()
+    // 真实存在于 prose.css：.prose kbd 之外再构造一条 em 规则演示（用脚注回跳提示）。
+    // 历史案例 .prose code { 0.875em } 已随 0.7 定案改为 --text-code 固定值，
+    // 不再是 em，白名单里的 footnote-inner 豁免也一并删除。
+    const hintRule = rules.find((r) => r.selector === '.prose .footnote-backref__hint')
+    expect(hintRule).toBeDefined()
 
-    const resolved = resolveRulePx(codeRule!, rules)
-    // 登记的祖先是脚注区 13px → 11.375px（小字号）
-    expect(resolved.px).toBeCloseTo(11.375, 3)
+    const resolved = resolveRulePx(hintRule!, rules)
+    // 登记的祖先是脚注区 13px → 0.9em × 13 = 11.7px（小字号）
+    expect(resolved.px).toBeCloseTo(11.7, 3)
 
-    // 若换成正文 17px 作基准，同一条规则是 14.875px（达标）——
-    // 说明「CSS 里写着 0.875em」本身回答不了「它是否小于 12px」
-    expect(Number((0.875 * 17).toFixed(3))).toBeCloseTo(14.875, 3)
+    // 若换成正文 17px 作基准，同一条规则是 15.3px（达标）——
+    // 说明「CSS 里写着 0.9em」本身回答不了「它是否小于 12px」
+    expect(Number((0.9 * 17).toFixed(3))).toBeCloseTo(15.3, 3)
   })
 
   it('嵌套场景：0.9em × 13px = 11.7px', () => {
@@ -156,12 +158,12 @@ describe('em 计算后小于 12px', () => {
     expect(resolved.basis).toContain('.footnotes')
   })
 
-  it('嵌套场景：0.7em × 17px（h4 是最小标题档）= 11.9px', () => {
+  it('嵌套场景：0.7em × 16px（h4 是最小标题档，0.7 定案后 = 1rem）= 11.2px', () => {
     const anchor = rules.find((r) => r.selector === '.prose .heading-anchor')
     expect(anchor).toBeDefined()
     const resolved = resolveRulePx(anchor!, rules)
-    expect(resolved.px).toBeCloseTo(11.9, 3)
-    expect(resolved.basis).toContain('.prose h4')
+    expect(resolved.px).toBeCloseTo(11.2, 3)
+    expect(resolved.basis).toContain('.prose :is(h4, h5, h6)')
   })
 
   it('em 结果 >= 12px 的规则不产生命中（避免把合格项当问题）', () => {

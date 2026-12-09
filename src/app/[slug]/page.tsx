@@ -70,6 +70,7 @@ export default async function PageDetailPage({ params }: PageDetailProps) {
     isMarkdown && page.content.trim()
       ? await renderMarkdown(page.content, locale, {
           imageSizes: imageSizeIndex(page.images),
+          enrichments: page.enrichments,
         })
       : null
 

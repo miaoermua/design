@@ -47,6 +47,50 @@
   color: var(--text-secondary);
 }
 
+/* 站点名即链接：地址不再单独占一行，名字本身可点 */
+.friend-application__site-link {
+  color: var(--accent-strong);
+  text-decoration: underline;
+  text-decoration-color: var(--edge-strong);
+  text-underline-offset: 3px;
+  transition: color var(--duration-fast) var(--ease-out-soft);
+}
+
+.friend-application__site-link:hover {
+  color: var(--text-heading);
+  text-decoration-color: var(--accent-strong);
+}
+
+/* 头像动作：复制 / 下载两个轻量按钮，不摊开长 URL */
+.friend-application__avatar-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.friend-application__avatar-action {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  color: var(--text-heading);
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-out-soft),
+    border-color var(--duration-fast) var(--ease-out-soft),
+    background-color var(--duration-fast) var(--ease-out-soft);
+}
+
+.friend-application__avatar-action:hover {
+  border-color: var(--accent-strong);
+  background: var(--accent-wash);
+  color: var(--accent-strong);
+}
+
 .friend-application__copy-row {
   display: flex;
   flex-wrap: wrap;

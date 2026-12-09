@@ -23,6 +23,7 @@ function makeDiary(over: Partial<Diary> & { id: string; nid: number }): Diary {
     slug: null,
     content: '',
     contentFormat: 'markdown',
+    enrichments: {},
     publishedAt: '2026-01-01T00:00:00.000Z',
     modifiedAt: null,
     mood: null,

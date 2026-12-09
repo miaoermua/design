@@ -7,9 +7,13 @@
 @import '../design-system/styles/media.css';
 @import '../design-system/styles/containers.css';
 @import '../design-system/styles/footnotes.css';
+@import '../design-system/styles/link-card.css';
 @import '../design-system/styles/mentions.css';
+@import '../design-system/styles/link-pop.css';
 @import '../design-system/styles/reading.css';
 @import '../design-system/styles/controls.css';
+/* 通用底部托盘：赞赏托盘与导航抽屉共用的形态。见文件头说明 */
+@import '../design-system/styles/bottom-sheet.css';
 /* 通知（Sonner）适配：层级、Token 映射、方角。见文件头说明 */
 @import '../design-system/styles/sonner.css';
 /* 系统高对比度与增强对比：只在对应的媒体查询里生效，常规浏览零影响 */
@@ -28,6 +32,7 @@
 @import '../features/diaries/diary-card.css';
 @import '../features/friends/friend-postcard.css';
 @import '../features/friends/friend-application.css';
+@import '../components/reading/stale-banner.css';
 
 /*
  * 基础层：纸面、环境光、焦点、选择色。
@@ -170,6 +175,7 @@
 .comments__list > .comment:not(:first-child),
 .comment-composer--reply,
 .article-info,
+.article-copyright,
 .friend-application,
 .folio-dialog__head,
 .folio-dialog__foot,
@@ -187,6 +193,7 @@
 .comments__list > .comment:not(:first-child),
 .comment-composer--reply,
 .article-info,
+.article-copyright,
 .friend-application,
 .folio-dialog__foot,
 .folio-dialog__section + .folio-dialog__section,
@@ -203,6 +210,7 @@
 .comments__list > .comment:not(:first-child)::before,
 .comment-composer--reply::before,
 .article-info::before,
+.article-copyright::before,
 .friend-application::before,
 .folio-dialog__foot::before,
 .folio-dialog__section + .folio-dialog__section::before,
@@ -215,7 +223,7 @@
   top: calc(-1 * var(--border-rule));
   height: var(--border-rule);
   border-top: inherit;
-  border-top-color: var(--rounded-rule-color, var(--edge));
+  border-top-color: var(--rounded-rule-color, var(--rule-default));
   border-radius: var(--radius-full);
   pointer-events: none;
 }
@@ -268,8 +276,10 @@
   pointer-events: none;
 }
 
+/* .prose blockquote 已退出 rounded-rule-left 体系（0.7 定案 D4）：引用竖线
+   （颜色与粗细）归 prose.css 唯一所有，用 border-left 直接实现。此处若保留
+   ::before 画线挂钩，prose.css 里改颜色永远不生效——那是「改了不生效」陷阱的根因。 */
 .rounded-rule-left,
-.prose blockquote,
 .ai-gen,
 .comment__replies {
   position: relative;
@@ -277,7 +287,6 @@
 }
 
 .rounded-rule-left::before,
-.prose blockquote::before,
 .ai-gen::before,
 .comment__replies::before {
   content: '';
@@ -289,11 +298,6 @@
   border-left-color: var(--line-color, var(--edge));
   border-radius: var(--radius-full);
   pointer-events: none;
-}
-
-.prose blockquote {
-  --line-width: 2px;
-  --line-color: var(--accent-soft);
 }
 
 .ai-gen {
@@ -342,6 +346,13 @@
   padding-inline: var(--spacing-gutter);
   /* 容器横跨整屏时不能吃掉正文的点击：只有卡片本身可交互 */
   pointer-events: none;
+  /*
+   * 菜单面板与遮罩共用：面板底缘到视口底边的距离（胶囊上沿 + 一个 gap）。
+   * 面板靠它收在胶囊上方，遮罩靠它在胶囊下方铺一段渐变；手机断点覆盖它。
+   */
+  --nav-panel-lift: calc(
+    var(--nav-bar-height) + var(--nav-gap) + var(--nav-inset) + env(safe-area-inset-bottom, 0px)
+  );
 }
 
 .nav-shell {
@@ -891,13 +902,47 @@
     --nav-saturate: 1.4;
     /* 比默认值多抬 5px：小屏上给手势条区域再多留一点呼吸感 */
     bottom: calc(var(--nav-inset) + 5px + env(safe-area-inset-bottom, 0px));
+    /* 胶囊在手机上是 60px（比 --nav-bar-height 高）且整体多抬 5px：
+       面板底缘 = 胶囊上沿 + 一个 gap，绝不压到胶囊 */
+    --nav-panel-lift: calc(
+      var(--nav-inset) + 5px + env(safe-area-inset-bottom, 0px) + 3.75rem + var(--nav-gap)
+    );
   }
 
+  /*
+   * 胶囊是四段式：头像 | 文章 | 日记 | 关闭。
+   *
+   * 用显式轨道而不是 gap + padding 拼出来：头像与关闭各 2.75rem（同一热区高度），
+   * 中间两个导航段等宽 4.75rem，分隔线自己占 1px、两侧各 8px。
+   * 44 + 76 + 76 + 8 + 1 + 8 + 44 = 257，加左右 16px 内边距正好 289px
+   * ——宽度与改动前一致，内部却有了确定的四段。
+   * 段宽固定意味着文字严格居中，选中底色也严格落在自己那一段里，
+   * 不会再出现「左边挤一条缝、右边空一截」的偏心。
+   */
   .nav-card {
     height: 3.75rem;
-    gap: 0.5rem;
+    gap: 0;
     padding: 0.5rem 1rem;
     border-radius: var(--radius-pill);
+  }
+
+  .nav-quick,
+  .nav-quick__list > li {
+    min-width: 0;
+  }
+
+  .nav-quick__list {
+    display: grid;
+    grid-template-columns: 2.75rem repeat(2, 4.75rem);
+    align-items: center;
+    gap: 0;
+  }
+
+  /* 每段自己的盒子里居中：头像居中、文字居中，与轨道宽窄无关 */
+  .nav-quick__list > li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .nav-avatar {
@@ -912,19 +957,30 @@
     height: 2rem;
   }
 
+  /* 文字定位交给轨道：左右内边距归零，链接铺满自己那一段 */
   .nav-link {
-    --nav-link-pad: 1.25rem;
+    --nav-link-pad: 0;
 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
     height: 2.75rem;
+    text-align: center;
   }
 
+  /* 关闭区：分隔线 + 44px 热区，网格而不是靠 gap 撑 */
   .nav-actions {
-    gap: 0.5rem;
+    display: grid;
+    grid-template-columns: var(--border-hairline) 2.75rem;
+    column-gap: 0.5rem;
+    align-items: center;
+    margin-inline-start: 0.5rem;
   }
 
-  /* 分隔线左右各让 4px：与前后元素的视觉间隙纳入同一节奏 */
   .nav-rule {
-    margin-inline: 0.25rem;
+    height: 1.5rem;
+    margin-inline: 0;
   }
 
   .nav-menu-trigger {
@@ -1011,110 +1067,144 @@
 
 /* ── 菜单面板 ─────────────────────────────────────────────────── */
 
+/*
+ * 贴底、满宽、上缘大圆角、实色不透明、自下而上入场——这些形态收在通用的
+ * `.bottom-sheet`（design-system/styles/bottom-sheet.css），与赞赏托盘共用；
+ * 这里只补抽屉自己的差异：垫在胶囊之下的层级（--nav）与内部排布。
+ * 高度按内容自适应，长到 50dvh 才封顶滚动（封顶后由 `.nav-panel__scroll`
+ * 内部滚动）。内容一直铺到视口底边、从导航岛背后穿过——岛压在列表上面，
+ * 隔着那层安全区一边压暗一边透出底下的行。末项不被岛吃掉靠的是滚动区末尾
+ * 的 `::after` 占位（见 `.nav-panel__scroll`），不是面板的内边距。
+ */
 .nav-panel {
-  position: fixed;
-  right: var(--spacing-gutter);
-  bottom: calc(
-    var(--nav-bar-height) + var(--nav-gap) + var(--nav-inset) + env(safe-area-inset-bottom, 0px)
-  );
-  left: var(--spacing-gutter);
-  z-index: var(--z-sticky);
   display: flex;
   flex-direction: column;
-  max-height: var(--nav-panel-max);
-  overflow: hidden;
-  border-radius: var(--radius-md);
-  pointer-events: auto;
-  /*
-   * 面板刻意做实色，不走毛玻璃：卡片只有 60px 高，透一点无妨；
-   * 面板下面压着整段正文，即使 97% 不透明也能看见标题的淡影。
-   * 与 `material.css` 里 `.glass-panel` 的判断一致 —— 浮层优先可读性。
-   */
-  background-color: var(--surface-raised);
-  border: var(--border-hairline) solid var(--nav-edge);
-  box-shadow: var(--nav-shadow);
 }
 
-@media (width >= 48rem) {
+/* 桌面（真有 hover）没有托盘：所有入口都在顶栏或悬停下拉里 */
+@media (width >= 48rem) and (hover: hover) {
   .nav-panel {
     display: none;
   }
 }
 
-/* 展开 / 收起：移动端自下而上，桌面端自上而下。
-   同一组类名，方向由断点决定，不靠 JS 判断视口。 */
-@keyframes nav-panel-up-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 10px, 0);
-  }
-
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
+/* 大屏触屏兜底：满宽横跨 1024px 会像一整条横幅，收窄到 32rem 居中 */
+@media (width >= 48rem) and (hover: none) {
+  .nav-panel {
+    max-width: 32rem;
+    margin-inline: auto;
   }
 }
 
-@keyframes nav-panel-up-out {
-  from {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-
-  to {
-    opacity: 0;
-    transform: translate3d(0, 10px, 0);
-  }
-}
-
-@keyframes nav-panel-down-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, -6px, 0);
-  }
-
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes nav-panel-down-out {
-  from {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-
-  to {
-    opacity: 0;
-    transform: translate3d(0, -6px, 0);
-  }
-}
-
-.nav-panel[data-motion='enter'] {
-  animation: nav-panel-up-in var(--duration-base) var(--ease-out-soft) both;
-}
-
-.nav-panel[data-motion='leave'] {
-  animation: nav-panel-up-out var(--duration-fast) var(--ease-out-soft) both;
-  pointer-events: none;
-}
-
-@media (width >= 48rem) {
-  .nav-panel[data-motion='enter'] {
-    animation-name: nav-panel-down-in;
-  }
-
-  .nav-panel[data-motion='leave'] {
-    animation-name: nav-panel-down-out;
-  }
-}
-
+/*
+ * 展开 / 收起的动画收在通用底部托盘里（bottom-sheet.css 的
+ * `bottom-sheet-up-in` / `bottom-sheet-up-out`，挂在 `.bottom-sheet[data-motion]`）。
+ * 自上而下那组旧关键帧已无消费者（≥48rem 只有触屏兜底出托盘、同样自下而上），
+ * 一并删除，不留死代码。
+ */
 @media (prefers-reduced-motion: reduce) {
-  .nav-panel[data-motion='enter'],
-  .nav-panel[data-motion='leave'] {
+  .nav-scrim[data-motion='enter'],
+  .nav-scrim[data-motion='leave'] {
     animation: none;
   }
+}
+
+/*
+ * 导航岛的安全区遮罩：只铺胶囊那一条，不碰正文。
+ *
+ * - 位置从视口底边抬到胶囊上沿（`--nav-panel-lift`），宽度满屏：
+ *   正好盖住导航岛自己占的那段安全区，正文一个字都不压。
+ * - 底边最暗、往上淡出：岛下面有底色托着，岛与页面之间才有分界；
+ *   反过来的话，页面顶端会被蒙上一层灰。
+ * - `pointer-events: none`：绝不拦截胶囊与正文的点击，它只是颜色。
+ * - 渲染在抽屉之后、胶囊之前：垫在抽屉上面、压在胶囊下面。
+ * - 桌面（hover:hover）不出现：那边没有底部岛，也就不需要这条托底。
+ */
+.nav-scrim {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: none;
+  height: var(--nav-panel-lift);
+  pointer-events: none;
+  /* 用阴影色而不是调色板：这一段就是导航岛阴影往下落地的那一截 */
+  background: linear-gradient(
+    to top,
+    rgb(var(--shadow-color) / 0.22) 0%,
+    rgb(var(--shadow-color) / 0.14) 45%,
+    rgb(var(--shadow-color) / 0.05) 78%,
+    rgb(var(--shadow-color) / 0) 100%
+  );
+  animation: nav-scrim-in var(--duration-base) var(--ease-out-soft) both;
+}
+
+.nav-scrim[data-motion='leave'] {
+  animation: nav-scrim-out var(--duration-fast) var(--ease-out-soft) both;
+}
+
+@keyframes nav-scrim-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nav-scrim-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+/* 有托盘就有遮罩：手机全宽，以及大屏触屏那档收窄兜底 */
+@media (width < 48rem), (width >= 48rem) and (hover: none) {
+  .nav-scrim {
+    display: block;
+  }
+}
+
+@media print {
+  .nav-scrim {
+    display: none;
+  }
+}
+
+/*
+ * 抽屉把手：一条长圆角细条，是这一层唯一的手势区。
+ * `touch-action: none` 只写在它身上——列表照常滚动，拖它不滚页面。
+ * 松手逻辑在 `site-nav-menu.tsx` 里（拖过 96px 收起，未过弹回）。
+ */
+.nav-panel__handle {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 1.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+
+.nav-panel__handle:active {
+  cursor: grabbing;
+}
+
+.nav-panel__handle-grip {
+  width: 3rem;
+  height: 0.25rem;
+  border-radius: var(--radius-full);
+  background-color: var(--accent-soft);
 }
 
 /* 滚动只发生在这里：Settings 是面板的固定尾部，不会被内容挤走 */
@@ -1124,7 +1214,9 @@
   gap: 0.25rem;
   flex: 1 1 auto;
   min-height: 0;
-  padding: 0.5rem;
+  /* 内容整体内缩 16px：抽屉是满宽的，内容不能贴边；
+     竖向仍留 8px，把手与首行之间不需要再多一圈空白 */
+  padding: 0.5rem 1rem;
   overflow-y: auto;
   overscroll-behavior: contain;
   /* 不用 scrollbar-gutter: stable：Windows 上滚动条占宽度，会在卡片右侧
@@ -1132,6 +1224,20 @@
      （Mac 的 overlay 滚动条不占位，差异只在 Windows 显形）。
      溢出时细滚动条临时挤占内容宽度，打开哪个下拉是稳定状态，不会来回跳。 */
   scrollbar-width: thin;
+}
+
+/*
+ * 岛（胶囊 + 安全区）压在列表上：末项要能滚到岛上方，中间那些行则照常
+ * 从岛背后穿过。
+ *
+ * 留白用 ::after 占位而不是 `padding-bottom`：滚动容器是 flex 列，
+ * Chrome 不把 flex 容器的底部内边距算进可滚动范围，末项会永久卡在岛下面。
+ */
+.nav-panel__scroll::after {
+  content: '';
+  display: block;
+  flex: none;
+  height: calc(var(--nav-panel-lift) + 0.5rem);
 }
 
 .nav-identity {
@@ -1161,13 +1267,8 @@
   color: var(--nav-ink-strong);
 }
 
-.nav-identity__text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
 .nav-identity__name {
+  min-width: 0;
   overflow: hidden;
   font-size: var(--text-small);
   font-weight: 600;
@@ -1177,35 +1278,51 @@
   white-space: nowrap;
 }
 
-.nav-identity__hint {
-  font-size: var(--text-meta);
-  line-height: 1.3;
-  letter-spacing: var(--tracking-wide);
-  color: var(--nav-ink);
+.nav-toc {
+  /* 站点头像行 / 目录 / 导航三段之间的呼吸：分隔线与内容都落在 16px 内缩线上 */
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: var(--border-hairline) dashed var(--edge-strong);
+  border-top-color: transparent;
 }
 
-.nav-panel__label {
-  padding: 0.25rem 0.5rem 0.25rem;
+/* 目录折叠头：与分组折叠头同一套视觉（`details` + 小号大写标签 + chevron） */
+.nav-toc__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
   font-size: var(--text-meta);
   font-weight: 500;
   line-height: var(--text-meta--line-height);
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
   color: var(--text-secondary);
+  cursor: pointer;
+  list-style: none;
+  transition:
+    color var(--duration-fast) var(--ease-out-soft),
+    background-color var(--duration-fast) var(--ease-out-soft);
 }
 
-.nav-toc {
-  margin-top: 0.5rem;
-  padding-top: 0.5rem;
-  padding-inline: 0.25rem;
-  border-top: var(--border-hairline) dashed var(--edge-strong);
-  border-top-color: transparent;
+.nav-toc__summary::-webkit-details-marker {
+  display: none;
+}
+
+.nav-toc__summary:hover {
+  color: var(--text-heading);
+  background-color: var(--nav-item-hover);
+}
+
+details[open] > .nav-toc__summary .nav-group__chevron {
+  transform: rotate(90deg);
 }
 
 .nav-toc__list {
   max-height: 14rem;
   overflow-y: auto;
-  padding-inline: 0.25rem;
   scrollbar-width: thin;
 }
 
@@ -1217,8 +1334,8 @@
 }
 
 .nav-section[data-has-toc='true'] {
-  margin-top: 0.5rem;
-  padding-top: 0.5rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
   border-top: var(--border-hairline) dashed var(--edge-strong);
   border-top-color: transparent;
 }
@@ -1576,10 +1693,18 @@ details[open] > .toc-summary .toc-chevron {
   transform: translateY(-58%);
 }
 
-/* 右对齐的轨（首页日记区）：英文随中文贴右缘，不向左探出轨道 */
-.backdrop-title--end::before {
-  left: auto;
-  right: -0.02em;
+/* 右对齐的轨（首页日记区）：英文随中文贴右缘，不向左探出轨道。
+   `--end` 挂在区块标题容器（SectionHeading 的根节点）上，而 `::before` 在里层的
+   标签上，所以既要匹配同元素、也要匹配后代——只写 `.backdrop-title--end::before`
+   匹配不到任何东西，英文仍从中文左缘向右探出，和右对齐的中文错开。
+   同时只在 ≥lg 生效：窄屏轨道退化为单列、中文回到左对齐，英文若仍贴右缘就会
+   和中文分处两端。 */
+@media (width >= 80rem) {
+  .backdrop-title--end::before,
+  .backdrop-title--end .backdrop-title::before {
+    left: auto;
+    right: -0.02em;
+  }
 }
 
 @supports (content: 'x' / '') {
@@ -1614,6 +1739,19 @@ details[open] > .toc-summary .toc-chevron {
 /* ── Footer 布局：分类导航在上，信息区在左、设置区在右 ────────────
    `.site-footer__nav` 使用 Shiro 的「分类名 › 链接组」结构；
    `.site-footer__inner` 仍是两个平级区域：信息 / 语言与主题。 */
+
+/* 页脚 = L1 结构边界：主体内容在这里结束，而不是"又一个 section 开始了"。
+   不铺底色（接续暖纸），靠三件事同时作用把它和普通区块分开：
+     1) 线权重更高：--rule-strong，普通区块用 --rule-default；
+     2) 上方留白更大：区块线之上是 --spacing-section（80px），这里再加一段
+        32px，使顶线到导航内容约 56px，形成"收束"而不是"继续"；
+     3) 内容分层：导航 / 版权 / 出处三组，元信息本身已弱化。
+   顶线由 `rounded-rule-top` 的 ::before 绘制，颜色走它的 `--rounded-rule-color`
+   钩子——直接改 border-top-color 不会影响那条线。 */
+.site-footer {
+  --rounded-rule-color: var(--rule-strong);
+  padding-block-start: 2rem;
+}
 
 .site-footer__nav {
   padding-block: var(--spacing-stack) calc(var(--spacing-stack) * 0.75);

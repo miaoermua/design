@@ -11,7 +11,6 @@ Folio 是基于 Mix Space 官方协议 API v2 / Core 12.x 的前端主题，不�
 - `AGENTS.md`：Agent 的默认工程约束；用户对当前任务的明确要求可提出例外。
 - `docs/DESIGN-SYSTEM.md`：视觉规范权威，不是只读文档；按用户要求或实现需要可以修改。Token 具体值以 `src/design-system/tokens/tokens.css` 为准。
 - `docs/FEATURE.md`：已实现功能的事实快照，不是任务清单。
-- `docs/audits/PHASE-*.md`：阶段事实与验收证据，进度以报告为准。
 - `README.md` / `.env.example`：运行方式与配置项。
 
 ---

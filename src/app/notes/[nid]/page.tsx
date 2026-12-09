@@ -2,11 +2,14 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Container } from '@/components/ui/container'
+import { CcIcon } from '@/components/ui/cc-icon'
 import { CoverImage } from '@/components/ui/cover-image'
 import { Prose } from '@/components/ui/prose'
 import { AiDisclosure } from '@/components/reading/ai-disclosure'
 import { ArticleInfo } from '@/components/reading/article-info'
+import { LICENSE_URL } from '@/components/reading/article-copyright'
 import { ReadingAside, ReadingInline } from '@/components/reading/reading-tools'
+import { StaleBanner } from '@/components/reading/stale-banner'
 import { ArticleRoomJoin } from '@/components/realtime/article-room-join'
 import { requireFeature } from '@/core/registry/guard'
 import { getThemeConfig } from '@/core/config/theme'
@@ -136,6 +139,7 @@ export default async function DiaryPage({ params, searchParams }: DiaryPageProps
     isMarkdown && diary.content.trim()
       ? await renderMarkdown(diary.content, locale, {
           imageSizes: imageSizeIndex(diary.images),
+          enrichments: diary.enrichments,
         })
       : null
   // core 的 `images` 是正文里抽出来的全部图片（`::: gallery` / `::: carousel`
@@ -260,6 +264,13 @@ export default async function DiaryPage({ params, searchParams }: DiaryPageProps
             </p>
           </header>
 
+          <StaleBanner
+            publishedAt={diary.publishedAt}
+            modifiedAt={diary.modifiedAt}
+            timeZone={timeZone}
+            locale={locale}
+          />
+
           {summary ? <AISummaryCard key={diary.id} summary={summary} insights={insights} /> : null}
 
           <ReadingInline items={rendered?.toc ?? []} targetId="diary-content" />
@@ -311,9 +322,8 @@ export default async function DiaryPage({ params, searchParams }: DiaryPageProps
             </div>
           ) : null}
 
-          <AiDisclosure disclosure={diary.aiDisclosure} locale={locale} />
-
-          <footer className="rounded-rule-top rounded-rule-strong mt-14 border-t border-dashed border-[var(--edge-strong)] pt-6">
+          <footer className="mt-14">
+            {/* 边线由 ArticleInfo 自己的 border-top（rounded-rule-top）负责，footer 只留布局间距 */}
             <ArticleInfo
               title={diary.title}
               author={identity?.owner.name ?? null}
@@ -323,6 +333,9 @@ export default async function DiaryPage({ params, searchParams }: DiaryPageProps
               timeZone={timeZone}
               locale={locale}
             />
+
+            {/* AI 参与声明紧贴文章信息，作为同一信息区块的一部分 */}
+            <AiDisclosure disclosure={diary.aiDisclosure} locale={locale} />
 
             <p className="meta mt-6 flex flex-wrap items-center gap-x-1">
               {diary.readCount !== null ? (
@@ -339,6 +352,27 @@ export default async function DiaryPage({ params, searchParams }: DiaryPageProps
                   })}
                 </span>
               ) : null}
+              {/*
+                日记的许可声明收缩成一个 CC 图标（Shiro 的 NoteMetaCC 同构）：
+                日记没有 `copyright` 字段，不渲染文章页那种条款段落，
+                但许可本身是事实，用一行里最安静的方式标出来。
+              */}
+              <span className="meta-sep">
+                <span className="article-cc-badge">
+                  <a
+                    href={LICENSE_URL}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    aria-label={t(locale, 'article.info.licenseFull')}
+                    title={t(locale, 'article.info.licenseFull')}
+                  >
+                    <CcIcon className="article-cc-badge__icon" />
+                  </a>
+                  <span role="tooltip" className="article-cc-badge__tooltip">
+                    {t(locale, 'article.info.licenseFull')}
+                  </span>
+                </span>
+              </span>
             </p>
             <Link href={NOTE_LIST_PATH} className="link-quiet meta mt-5 inline-block">
               {t(locale, 'diary.backAll')}

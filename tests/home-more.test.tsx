@@ -170,7 +170,7 @@ describe('首页更多：订阅入口', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: '订阅' }))
 
-    expect(screen.getByRole('link', { name: /feed/ }).getAttribute('href')).toBe('/feed')
+    expect(screen.getByRole('link', { name: 'RSS 订阅' }).getAttribute('href')).toBe('/feed')
   })
 
   it('弹窗内有浏览器通知开关', () => {

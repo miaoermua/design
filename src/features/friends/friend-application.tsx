@@ -11,6 +11,7 @@ import type { FriendApplicationFailureReason } from './application-errors'
 type CapabilityState = 'loading' | 'open' | 'closed' | 'unknown'
 type FormState = 'idle' | 'submitting' | 'sent' | 'failed'
 type CopyState = 'idle' | 'copied' | 'failed'
+type AvatarCopyState = 'idle' | 'copied' | 'failed'
 type PublicFriendLinkData = Pick<
   FriendLinkApplicationInput,
   'author' | 'name' | 'url' | 'avatar' | 'description'
@@ -97,6 +98,7 @@ export function FriendApplication({ siteIdentity }: { siteIdentity: SiteIdentity
   const [formState, setFormState] = useState<FormState>('idle')
   const [message, setMessage] = useState<string | null>(null)
   const [copyState, setCopyState] = useState<CopyState>('idle')
+  const [avatarCopyState, setAvatarCopyState] = useState<AvatarCopyState>('idle')
   const siteLinkData = toPublicFriendLinkData(siteIdentity)
   const siteAvatar = getSiteAvatar(siteIdentity)
 
@@ -147,6 +149,17 @@ export function FriendApplication({ siteIdentity }: { siteIdentity: SiteIdentity
       setCopyState('copied')
     } catch {
       setCopyState('failed')
+    }
+  }
+
+  /** 复制头像 URL：只复制链接本身，方便直接贴进友链配置 */
+  async function copyAvatarUrl(url: string) {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard API is unavailable')
+      await navigator.clipboard.writeText(url)
+      setAvatarCopyState('copied')
+    } catch {
+      setAvatarCopyState('failed')
     }
   }
 
@@ -204,20 +217,70 @@ export function FriendApplication({ siteIdentity }: { siteIdentity: SiteIdentity
         <h3 className="friend-application__site-title">{t(locale, 'friends.siteInfoHeading')}</h3>
         {siteIdentity ? (
           <dl className="friend-application__details">
-            {(
-              [
-                ['friends.siteTitleLabel', siteIdentity.title],
-                ['friends.siteDescriptionLabel', siteIdentity.description],
-                ['friends.siteAddressLabel', siteIdentity.siteUrl],
-                ['friends.siteIconLabel', siteAvatar],
-                ['friends.siteOwnerLabel', siteIdentity.owner.name],
-              ] satisfies Array<[MessageKey, string | null]>
-            ).map(([labelKey, value]) => (
-              <div key={labelKey} className="friend-application__detail">
-                <dt>{t(locale, labelKey)}</dt>
-                <dd>{value || t(locale, 'friends.siteInfoMissing')}</dd>
-              </div>
-            ))}
+            {/* 站点名字与站点地址合并成一个超链接：名字可点，href 指向地址 */}
+            <div className="friend-application__detail">
+              <dt>{t(locale, 'friends.siteTitleLabel')}</dt>
+              <dd>
+                {siteIdentity.siteUrl ? (
+                  <a
+                    className="friend-application__site-link"
+                    href={siteIdentity.siteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {siteIdentity.title}
+                  </a>
+                ) : (
+                  siteIdentity.title || t(locale, 'friends.siteInfoMissing')
+                )}
+              </dd>
+            </div>
+            <div className="friend-application__detail">
+              <dt>{t(locale, 'friends.siteDescriptionLabel')}</dt>
+              <dd>{siteIdentity.description || t(locale, 'friends.siteInfoMissing')}</dd>
+            </div>
+            {/* 头像不再直接摊开一串 URL：改成「复制或下载」一个动作 */}
+            <div className="friend-application__detail">
+              <dt>{t(locale, 'friends.siteIconLabel')}</dt>
+              <dd>
+                {siteAvatar ? (
+                  <span className="friend-application__avatar-actions">
+                    <button
+                      type="button"
+                      className="friend-application__avatar-action"
+                      onClick={() => copyAvatarUrl(siteAvatar)}
+                    >
+                      {t(locale, 'friends.siteIconAction')}
+                    </button>
+                    <a
+                      className="friend-application__avatar-action"
+                      href={siteAvatar}
+                      download
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t(locale, 'friends.siteIconDownload')}
+                    </a>
+                    {avatarCopyState === 'copied' ? (
+                      <span role="status" className="friend-application__status">
+                        {t(locale, 'friends.siteIconCopied')}
+                      </span>
+                    ) : null}
+                    {avatarCopyState === 'failed' ? (
+                      <span role="alert" className="friend-application__message friend-application__message--error">
+                        {t(locale, 'friends.siteIconCopyFailed')}
+                      </span>
+                    ) : null}
+                  </span>
+                ) : (
+                  t(locale, 'friends.siteInfoMissing')
+                )}
+              </dd>
+            </div>
+            <div className="friend-application__detail">
+              <dt>{t(locale, 'friends.siteOwnerLabel')}</dt>
+              <dd>{siteIdentity.owner.name || t(locale, 'friends.siteInfoMissing')}</dd>
+            </div>
           </dl>
         ) : (
           <p role="status" className="friend-application__status">

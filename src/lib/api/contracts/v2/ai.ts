@@ -2,7 +2,6 @@
  * Mix Space API v2 — AI 摘要 / AI 精读契约
  *
  * 来源：`git show v12.10.0:apps/core/src/modules/ai/...` + api.miaoer.net 实测
- * （见 docs/audits/PHASE-5C-C-AI-INTEGRATION.md）
  *
  * 两个端点都是公开的，都只接受 **内容 ID**（slug 会被 EntityIdDto 判 422），
  * 且都支持 `onlyDb=true`：带它才「不触发生成」。缺少该参数时 core 会调 LLM 并写库。

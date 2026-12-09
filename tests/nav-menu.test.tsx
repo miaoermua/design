@@ -355,10 +355,11 @@ describe('手机抽屉里的「本文目录」', () => {
       '#h-sub',
     ])
 
-    // B. 博客导航：紧随其后，带自己的标题，并用 data-has-toc 标出「上面还有目录」
+    // B. 博客导航：紧随其后，用 data-has-toc 标出「上面还有目录」；
+    //    分区靠虚线分隔，不再写「主导航」这类小标题
     const navSection = node.querySelector('.nav-section') as HTMLElement
     expect(navSection.getAttribute('data-has-toc')).toBe('true')
-    expect(navSection.textContent).toContain(messages['nav.main'])
+    expect(navSection.textContent).not.toContain(messages['nav.main'])
     // 目录里的锚点不能混进站点导航的列表
     expect(navSection.querySelector('.nav-toc')).toBeNull()
   })
@@ -467,22 +468,23 @@ describe('桌面顶栏的排布契约', () => {
 })
 
 describe('菜单：完整导航与分区', () => {
-  it('主导航是文章 / 日记 / 探索 / 友链 / 页面，最后一行是「更多」', () => {
+  it('主导航与桌面顶栏同序：页面 / 文章 / 日记 / 探索 / 友链，最后一行是「更多」', () => {
     renderHeader()
     const node = openMenu()
 
     const main = node.querySelector('nav') as HTMLElement
-    // 顶层行（不含折叠区里的子项）：文章折叠 / 日记 / 探索 / 友链 / 页面折叠 / 更多
+    // 顶层行（不含折叠区里的子项）：页面折叠 / 文章折叠 / 日记 / 探索 / 友链 / 更多
+    // 「页面」是纯目录，数据里排在友链之后，抽屉里提到最前与顶栏读起来一致
     const rows = [...main.querySelectorAll(':scope > ul > li')].map((li) =>
       (li.querySelector('summary, a') as HTMLElement).textContent?.trim(),
     )
 
     expect(rows).toEqual([
+      messages['nav.pages'],
       messages['nav.articles'],
       messages['nav.diaries'],
       messages['nav.explore'],
       messages['nav.friends'],
-      messages['nav.pages'],
       messages['nav.more'],
     ])
   })
@@ -491,7 +493,10 @@ describe('菜单：完整导航与分区', () => {
     renderHeader()
     const node = openMenu()
 
-    const details = node.querySelector('details') as HTMLElement
+    // 第一个 details 现在是「页面」那一组，按标题点名取文章组
+    const details = [...node.querySelectorAll('details')].find((item) =>
+      item.querySelector('summary')?.textContent?.includes(messages['nav.articles']),
+    ) as HTMLElement
     expect(details).toBeTruthy()
     // 折叠头 = 文章，不再是另一份「文章分类」分组
     expect(details.querySelector('summary')?.textContent).toContain(messages['nav.articles'])

@@ -1,5 +1,6 @@
 import type { Attachment } from './common'
 import type { AiDisclosure } from './disclosure'
+import type { EnrichmentRecord } from '../adapters/enrichment'
 
 /** 文章所属分类（官方 category 内嵌对象的最小投影） */
 export interface ArticleCategoryRef {
@@ -50,6 +51,11 @@ export interface ArticleDetail extends Article {
   liked: boolean | null
   /** AI 参与声明（`meta.aiGen`）；null 表示作者未声明 */
   aiDisclosure: AiDisclosure | null
+  /**
+   * 正文里的链接卡片数据，键是**文档里那条 URL 的原文**。
+   * 空对象表示这篇没有卡片（或后端未开启 enrichment），渲染退化为普通链接。
+   */
+  enrichments: EnrichmentRecord
 }
 
 export type ArticleSort = 'createdAt' | 'modifiedAt' | 'title'

@@ -146,6 +146,28 @@
   overflow-wrap: anywhere;
 }
 
+/* ── 手写摘要兜底 ────────────────────────────────────────────────
+ * AI 摘要缺席时的替身，两者互斥、不同时出现。
+ * 刻意做得比 AI 卡更安静：没有盒子、没有图标、没有折叠——
+ * 它只是作者的一句导读，不该长得像一个功能模块。
+ * 左侧一条 accent 细线与 AI 卡的「多出来的一张纸」区分开。
+ */
+
+.summary-fallback {
+  margin-top: 1.75rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--accent-line);
+}
+
+.summary-fallback__text {
+  font-family: var(--font-sans);
+  /* 16px：与 AI 摘要正文同一档，两者是同位内容 */
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
 /* ── 赞赏二维码层 ──────────────────────────────────────────────
  * 桌面使用整页遮罩；触屏设备用贴底托盘，二维码与说明共用一套内容。
  */
@@ -162,7 +184,7 @@
   display: grid;
   place-items: center;
   padding: clamp(1rem, 5vh, 2.5rem);
-  background: var(--inline-code-ink);
+  background: var(--scrim-ink);
   backdrop-filter: blur(8px);
   animation: fade-in var(--duration-fast) var(--ease-out-soft);
 }
@@ -272,19 +294,16 @@
   text-align: center;
 }
 
-.donate-layer--tray .donate-layer__backdrop {
-  place-items: end center;
-  padding: 0;
-  background: var(--inline-code-ink);
-}
-
-.donate-layer--tray .donate-layer__panel {
+/*
+ * 托盘形态的赞赏面板：外壳换成通用底部托盘（`.bottom-sheet--donate`，
+ * 见 bottom-sheet.css）——贴底、满宽、上缘大圆角、高度按内容自适应都归它，
+ * 这里只留内容区自己的排布：宽度收窄居中、内部留白与安全区。
+ */
+.donate-layer__panel--sheet {
   width: min(100%, 40rem);
   max-height: min(82dvh, 44rem);
+  margin-inline: auto;
   padding: 1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
-  border-bottom: 0;
-  border-radius: var(--radius-md);
-  animation: rise-in var(--duration-base) var(--ease-out-soft);
 }
 
 /* ── 悬停预览卡（桌面指针）──────────────────────────────────────
@@ -308,12 +327,12 @@
   flex: 0 0 auto;
 }
 
-.donate-layer--tray .donate-layer__qrcode {
+.bottom-sheet--donate .donate-layer__qrcode {
   width: min(8rem, 40vw);
 }
 
-.donate-layer--tray .donate-layer__image,
-.donate-layer--tray .donate-layer__failed {
+.bottom-sheet--donate .donate-layer__image,
+.bottom-sheet--donate .donate-layer__failed {
   width: min(8rem, 40vw);
   height: min(8rem, 40vw);
 }
@@ -346,7 +365,7 @@
   display: grid;
   place-items: center;
   padding: clamp(1rem, 5vh, 2.5rem);
-  background: var(--inline-code-ink);
+  background: var(--scrim-ink);
   backdrop-filter: blur(8px);
   animation: fade-in var(--duration-fast) var(--ease-out-soft);
 }
@@ -449,22 +468,11 @@
   color: var(--accent-strong);
 }
 
-/* 浏览器通知 */
-.subscribe-modal__notify-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.subscribe-modal__notify-info {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
 /* 频道列表 */
 .subscribe-modal__channels {
-  margin-top: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .subscribe-modal__channel {
@@ -479,6 +487,59 @@
 
 .subscribe-modal__channel:hover {
   color: var(--accent-strong);
+}
+
+/* ── 桌面端精致化：方式条 ──────────────────────────────────────
+ * RSS / 浏览器通知 / 频道收进邮件表单下方的单行方式条：
+ * 短标签 + 紧凑控件，砍掉逐段说明文字，减少两套 section 分隔线的堆叠感。
+ * 窄屏（< 40rem）退回纵向堆叠，保持手机上的可点面积。
+ */
+
+.subscribe-modal__methods {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--edge);
+}
+
+.subscribe-modal__methods-label {
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.subscribe-modal__method {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.subscribe-modal__method .subscribe-modal__rss-link {
+  margin-top: 0;
+}
+
+.subscribe-modal__channels-method .subscribe-modal__channels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+@media (width < 40rem) {
+  .subscribe-modal__methods {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .subscribe-modal__channels-method {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 /* ── AI 精读窗口 ──────────────────────────────────────────────── */
@@ -951,12 +1012,13 @@
 
 /* ── AI 参与声明 ────────────────────────────────────────────────
  * 定位：作者对创作过程的主动披露。信息量小、位置安静，
- * 用左缘细线 + 最小字号表示「这是正文之后的附注」，
+ * 用左缘细线 + 最小字号表示「这是文末信息区块的一部分」，
+ * 紧贴文章信息（ArticleInfo）之后，不夹在正文与信息区块之间；
  * 不套卡片、不用强调色块——它不是警告，也不是卖点。
  */
 
 .ai-gen {
-  margin-top: 2.5rem;
+  margin-top: 1rem;
   padding: 0.15rem 0 0.15rem 0.75rem;
   border-left: 2px solid var(--accent-line);
 }
@@ -1015,7 +1077,8 @@
 }
 
 /* ── 文章信息 ──────────────────────────────────────────────────
- * 定位：正文的收束性元数据 + 转载 / 许可边界。
+ * 定位：正文的收束性元数据。转载 / 许可的条款在独立的
+ * .article-copyright 区块（本文件下方），两者用分隔线分开。
  * 全部使用设计系统里最小的一级字号（--text-meta），
  * 键值两列对齐，扫读即可，不与正文争注意力。
  */
@@ -1076,16 +1139,108 @@
   text-decoration-color: var(--accent);
 }
 
-.article-info__license {
+/* ── 文章版权区块 ──────────────────────────────────────────────
+ * 从 ArticleInfo 拆出来的独立条款段（Shiro 的 PostCopyright 同构）：
+ * 事实信息与许可条款用一条分隔线分开。顶线沿用 .article-info 的
+ * rounded-rule-top 体系（--edge 颜色），留白比信息区块内部更大，
+ * 让「内容性质变了」先于文字被看到。
+ */
+
+.article-copyright {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--edge);
+}
+
+.article-copyright__license {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  margin-top: 1rem;
   font-family: var(--font-sans);
   font-size: var(--text-meta);
   line-height: 1.75;
   /* 许可声明是可读文字，不用装饰色 --text-tertiary */
   color: var(--text-secondary);
+}
+
+/* CC 链接的协议全称 tooltip：悬停 / 键盘聚焦可见，触屏用 title 兜底。
+   结构与 .comment-composer__whisper-tooltip 同一轻量方案，不引依赖。 */
+.article-copyright__hint {
+  position: relative;
+  display: inline-block;
+}
+
+.article-copyright__tooltip {
+  position: absolute;
+  z-index: var(--z-sticky);
+  left: 0;
+  bottom: calc(100% + 0.5rem);
+  width: min(17rem, calc(100vw - 2.5rem));
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  line-height: 1.5;
+  color: var(--text-secondary);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.article-copyright__hint:hover .article-copyright__tooltip,
+.article-copyright__hint:focus-within .article-copyright__tooltip {
+  visibility: visible;
+}
+
+/* ── 日记 CC 徽标 ──────────────────────────────────────────────
+ * 日记没有 copyright 字段，长条款段落收缩成 meta 行末尾的一个图标。
+ * 徽标是行内元素，tooltip 展开时不受 meta 行的 overflow 影响。
+ */
+
+.article-cc-badge {
+  position: relative;
+  display: inline-block;
+  vertical-align: -0.15em;
+  line-height: 1;
+}
+
+.article-cc-badge a {
+  display: inline-flex;
+  color: var(--text-secondary);
+  transition: color var(--duration-fast) var(--ease-out-soft);
+}
+
+.article-cc-badge a:hover {
+  color: var(--accent-strong);
+}
+
+.article-cc-badge__icon {
+  display: block;
+  font-size: 1.125em;
+}
+
+.article-cc-badge__tooltip {
+  position: absolute;
+  z-index: var(--z-sticky);
+  right: 0;
+  bottom: calc(100% + 0.5rem);
+  width: min(17rem, calc(100vw - 2.5rem));
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  line-height: 1.5;
+  color: var(--text-secondary);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.article-cc-badge:hover .article-cc-badge__tooltip,
+.article-cc-badge:focus-within .article-cc-badge__tooltip {
+  visibility: visible;
 }
 
 @media (width < 40rem) {

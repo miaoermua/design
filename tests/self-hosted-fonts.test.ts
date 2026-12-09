@@ -1,10 +1,10 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { SRC, stripCssComments } from './helpers/design-tokens'
+import { SRC, stripCssComments, themeValues } from './helpers/design-tokens'
 
 /**
- * Phase 4A：自托管中文字体的构建期契约
+ * 自托管中文字体的构建期契约
  *
  * 这些断言不检查「好看」，只保证字体管线的几个硬条件不被后续改动悄悄破坏：
  *   - 样式表里没有任何外部字体地址（运行期不得回落到第三方 CDN）；
@@ -344,7 +344,7 @@ describe('自托管代码字体：JetBrains Mono', () => {
     expect(mono).not.toContain('Noto')
   })
 
-  it('代码块组件统一消费 --font-code，围栏代码块外不扩散', () => {
+  it('代码块组件与行内等宽统一消费 --font-code', () => {
     const codeBlock = stripCssComments(
       readFileSync(join(SRC, 'design-system/styles/code-block.css'), 'utf8'),
     )
@@ -364,12 +364,17 @@ describe('自托管代码字体：JetBrains Mono', () => {
     // code-block.css 里不应再有 --font-mono（那会与 --font-code 混用）
     expect(codeBlock).not.toContain('var(--font-mono)')
 
-    // 尚未迁移的场景仍走 --font-mono：行内代码、kbd、锚点、计数器
+    // 0.7 定案（docs/MARKDOWN-STYLE.md §2）：行内 code 与 kbd 跟进 --font-code，
+    // 同段落里行内代码与围栏代码块必须是同一套字形
     const prose = stripCssComments(
       readFileSync(join(SRC, 'design-system/styles/prose.css'), 'utf8'),
     )
-    expect(prose, '行内代码尚未迁移').toContain('var(--font-mono)')
-    expect(prose).not.toContain('var(--font-code)')
+    expect(prose, '行内代码应与代码块同字形').toContain('var(--font-code)')
+
+    // --font-mono 回归纯系统栈：栈里没有 JetBrains Mono（B2 定案）
+    const tokens = themeValues()
+    const mono = (tokens.get('--font-mono') ?? '').replace(/\s+/g, ' ')
+    expect(mono).not.toContain('JetBrains Mono')
   })
 
   it('layout 在 fonts.css 之后引入 code-fonts.css', () => {

@@ -11,7 +11,7 @@
  *   POST /comments/guest/reply/:parentId （匿名回复，父级可以是任意层级）
  *
  * 三类内容（post / note / page）都能读；单篇关闭评论在 Core 侧不存在，
- * 只有站点级 `disable_comment`，见 `docs/audits/PHASE-5C-C-COMMENTS-AUDIT.md`。
+ * 只有站点级 `disable_comment`。
  */
 
 import type { EntityId, IsoDateString, V2Pagination } from './common'
