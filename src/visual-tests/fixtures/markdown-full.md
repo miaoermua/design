@@ -121,6 +121,7 @@ export const SITE_NAME = '喵二の小博客'
 空代码块也保留一行行号，不会塌成空白条：
 
 ```ts
+
 ```
 
 长代码块默认折叠到半屏高度，底部是渐变遮罩与展开按钮；按钮出现前正文保持完整可读：
@@ -350,7 +351,31 @@ graph TD
 
 提及按平台前缀渲染成链接：{GH@miaoermua}、{TW@miaoermua}、{TG@miaoer}。只有 GH / TW / TG 三个大写前缀会被解析。
 
-## 十八、收尾
+## 十八、链接卡片
+
+独占一段的**链接**会变成卡片（带不带文字都算），数据来自 `enrichments`。段里还有别的字就保持正文样式，最后两行是反例。
+
+https://github.com/mx-space/core
+
+https://github.com/mx-space/core/issues/2689
+
+https://example.com/posts/2026/link-card
+
+https://www.themoviedb.org/movie/693134-dune-part-two
+
+https://arxiv.org/abs/2405.00001
+
+正文里夹着的 https://github.com/mx-space/core 保持下划线——句中的链接不变成卡片；脚注里的链接同样只做链接。
+
+没有缓存数据的裸链接会出占位卡，卡里写明原因（不弹 toast）：
+
+https://github.com/no-such-owner/no-such-repo
+
+脚注引用处也出卡（作者把相关阅读写成脚注时）：稳定版见 [^card]。
+
+[^card]: https://github.com/mx-space/core
+
+## 十九、收尾
 
 上面每个二级标题之间都用水平线与留白分隔；这一段用于确认文章末尾的收束间距。网络最后是通的，代价是一个周末和两根网线。
 

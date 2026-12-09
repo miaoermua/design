@@ -109,6 +109,8 @@
 | 提及徽章     | `--accent-wash` 底 + 平台前缀标签，**任何状态无下划线**                               | 底色换 `--surface-sunk` + 文字 `--accent-strong`                 | `.md-mention` `[现状]`；`mentions.css` 文件头「下划线 hover 出现」的注释与本表矛盾，随实现修正 |
 | 图片链接     | 整图即点击区，无下划线                                                                | 预览光标 + 控件显现                                              | 相册 / 轮播 / 单图预览 `[现状]`                                                                |
 
+第五种形态不在本表：**独占段落且文字就是 URL 的裸链接**升格成链接卡片，识别线索是整块边框而不是下划线，且**不弹 URL 浮窗**。见 §7.10 `[定案]`。
+
 ### 6.2 其余行内元素
 
 | 元素           | 规范                                                                                                                                                            | 状态                                                                                    |
@@ -177,6 +179,52 @@
 - 脚注：交互全 CSS（`:target` / `:hover` / `:focus-visible`）、双向跳转、多次引用显示「第 N 处」`[现状]`；行内码字号豁免随 §3.2 定案删除。
 - 提及：`{GH@name}` / `{TW@name}` / `{TG@name}` 三前缀、前缀标签 ≥ 12px、链接语义 `[现状]`；注释矛盾见 §6.1。
 
+### 7.10 链接卡片（mx 扩展）
+
+**命名对齐上游**（不做特立独行的词）：数据层叫 `enrichment`（core 的模块、`EnrichmentResult`、`enrichments` 表），渲染层叫 `link-card` / `LinkCard`（Yohaku / Shiro / Kami / mx-cli 同一套）。上游源码里**没有任何连写 `linkcard` 的标识符**，唯一连写的是 npm 包名 `@haklex/rich-renderer-linkcard`；本文与代码一律用 `link-card` + `md-link-card`。
+
+**一句话：卡片是正文里的一块软板，不是 UI 组件，也不是脚注的装饰。** 版式直接对齐 Kami / Shiro 的 `link-card`：**居中、上限 32rem、浅灰软底、8px 圆角、左边标题 + 摘要、右边一张 3.5rem 方图**。没有 kicker 行、没有星标 / 属性行、没有阴影——上游两家都没有，卡片上每多一行，正文就多一份和文章抢注意力的东西 `[定案]`。
+
+尺寸对照（上游 → 这里）：Kami `390px / 84px 高 / 8px 圆角 / 15px 标题 / 13px 摘要单行`；Shiro `32rem / 6.5rem 高 / 12px 圆角 / 18px 标题 / 15px 摘要两行 / 56px 方图`。Folio 取中间并全部走 Token：`32rem` + `margin-inline: auto`、`--radius-md`（8px）、`--text-body` 标题（最多两行）、`--text-caption` 摘要（最多两行）、`3.5rem` 方图、底色 `--surface-sunk`（hover 抬回 `--surface-raised`）。不引入 `backdrop-filter`：纸面上不需要玻璃感。
+
+**触发**：两条入口，判据都只有一条——**「这一处除了这条链接没有别的东西」** `[定案]`。
+
+1. **独占段落**：段落里只有这一个链接节点（`[文字](url)` 和裸 URL 都算）。与上游同判据：Shiro 的 `MParagraph` 判 `children.length === 1`，core 的 `pickSingleLinkParagraph` 判「段落里正好一个 link token」，都不看链接文字。句中的链接一律保持正文样式。
+2. **脚注引用处**：正文里写 `[^1]`、定义里那条**就是一条 URL** 时，卡片渲染在**引用所在的段落后**（对齐 Kami 的 `footnoteRef` 规则）。脚注列表里那条链接仍然是链接——列表是出处的清单，不该变卡片墙。
+
+**数据**：入参是 `renderMarkdown(md, locale, { enrichments })`。类型名 `EnrichmentResult` 直接取自 mx core（只声明卡片消费的字段，`id` / `captureImage` / `links` / `raw` 不声明但可接受多传），不另造 `LinkCardData` 之类的新名字，**键是文档里那条 URL 的原文**。
+
+取数链路：详情接口（post / note / page）在 v2 形态下把整张表挂在**响应根**上（v13+ 才搬进 `meta`），`adapters/enrichment.ts` 负责 snake / camel 双读并丢掉无标题条目，领域层落到 `ArticleDetail.enrichments`，页面原样交给 `renderMarkdown` `[现状]`。
+
+**两种形态** `[定案]`：
+
+| 形态   | 修饰类     | 判定                                                                                       | 版式                         |
+| ------ | ---------- | ------------------------------------------------------------------------------------------ | ---------------------------- |
+| 默认   | （无）     | 其余（github / arxiv / leetcode / **self** / web…）                                        | 文字左、3.5rem 方图右        |
+| poster | `--poster` | `movie` / `tv` / `book` / `music` / `album` / `song`，以及 `media` / `book` / `music` 三类 | 2:3 竖图左（4.5rem）、文字右 |
+
+站内链接（`category: 'self'`）走**默认档**：相关阅读是一组卡片，不是一组下划线；没给 `thumbnailImage` 就不出图位，所以站内卡片是纯文字的同一张卡 `[定案]`。
+
+**字段纪律** `[定案]`：
+
+- 标题最多两行（`--text-body` / 500），摘要最多两行（`--text-caption` / `--text-secondary`）。两者都 `line-clamp`，卡片高度必须可预期。
+- 图只取一张：默认档用 `thumbnailImage`（方图），poster 档用 `previewImage ?? thumbnailImage`（竖图）。缺图就不出图位，不留灰块。
+- **`attributes` 不渲染**：星标、fork、评分、语言这些交给正文或列表页去说，卡片上不放第三行信息（Kami / Shiro 同样不渲染）。
+- `color`（provider 主色）不消费：0.7 的卡片是单色的，正文里唯一的彩色是强调色，卡片只在 hover 时让标题取 `--accent-strong`。
+
+**占位与失败** `[定案]`：
+
+- 本站**确实开了卡片**（`enrichments` 非空）、但这条 URL 没解析出来时，产出 `--missing` 占位卡：与真卡同宽同骨架，虚线边区分「还没有内容」，顶部标签显示主机名。
+- 占位卡里写固定文案 `API 存在问题稍后打开也许就能够看到呢～`，**走卡内文字，不走 toast**——卡片的失败就该长在卡片的位置上，漂浮通知会盖住正文且不可回看。
+- 灰条是**静态**的：这是失败态，不是加载中。永远转下去的骨架屏正是本项目在 Kami 上见过的那种坏形态，不做。
+- 整张表是空的（本站没有这项能力 / 整篇刚导入）时**不报错**，保持普通链接——满篇红字比没有卡片更糟。空表与不传在渲染结果上逐字节相同（`tests/link-card.test.ts` 守护）。
+
+**归属与边界**：
+
+- 样式只在 `link-card.css`；打印避断归 `print.css`，强制色边界归 `forced-colors.css`（各自只有一个归属文件）`[现状]`。
+- 链接卡片的 URL 浮窗（§6.1 / `link-pop.css`）**不再触发**——卡片自己就是 URL 的视觉表达，弹窗是同一句话说两遍 `[定案]`。
+- 未做：iframe 类嵌入（tweet / bilibili / youtube / gist）、GitHub 文件嵌入（`blob` + `#Lx-Ly` 拉源码渲染）。它们不是卡片，是另一类块，留给后续批次。
+
 ## 8. 断点与响应式
 
 - 全站断点 40 / 48 / 64 / 80rem（§6.6）；`.prose` 域内允许的响应式差异**只有**：窄屏 h2 间距（§4 例外）与 compact 变体（删除倒挂覆盖后无窄屏字号规则）。
@@ -233,6 +281,8 @@
 视觉验收用 `/visual-tests/markdown` 样张 + `scripts/visual/*.mjs`（Dev Server，不 `next build`）；样张需补 h4 独立级、引用内行内码、blockquote 嵌套、`math-block` 四处覆盖（对应 C1 / B1 / B4 / E1）。未实测的性能与观感结论一律写 `NOT TESTED`。
 
 调研采纳项并入对应批次：§4 首尾块贴边 + §7.1 `li > p`（CSS 批）、§6.1 链接 hover 生长动效与 §7.5 zebra（CSS 批）、§7.2 日记通栏引用（CSS 批，标注 `[试点]`；首字下沉试点已撤，见 §13.1）、折叠高亮行自动滚动（渲染器批，`code-block-enhancer`）。
+
+**链接卡片（§7.10）单独一批**（与上面三批解耦，可独立落地/回退）：`link-card.css` + `lib/content/link-card.ts` + `renderMarkdown` 的 `enrichments` 入参 + 样张五例（repo / issue / self / movie / paper）与「无数据」反例。验收口径：`tests/link-card.test.ts` 全绿、`markdown-css-contract` 不新增孤儿类、`/visual-tests/markdown` 亮暗各截一次图存档。
 
 ## 12. Token 变更登记
 

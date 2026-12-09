@@ -5,6 +5,7 @@ import { Container } from '@/components/ui/container'
 import { Prose } from '@/components/ui/prose'
 import { Toc } from '@/components/ui/toc'
 import { renderMarkdown } from '@/lib/content/markdown'
+import { VISUAL_TEST_ENRICHMENTS } from '@/visual-tests/fixtures/link-cards'
 
 /**
  * Phase 4D 视觉验收专用页面。
@@ -18,10 +19,16 @@ import { renderMarkdown } from '@/lib/content/markdown'
  *   - 页面标了 noindex，也没有入口链接；移除本目录即可完全撤销本页面。
  */
 
-const FIXTURE = readFileSync(
-  join(process.cwd(), 'src/visual-tests/fixtures/markdown-full.md'),
-  'utf8',
-)
+/**
+ * 样张在**请求时**读盘。
+ *
+ * 放到模块顶层会踩一个坑：它不在任何 import 图里，改 `markdown-full.md`
+ * 既不触发 HMR 也不会重建页面模块，Dev Server 会一直吐改之前的渲染结果
+ * （改样式时以为没生效，其实改的是数据）。这个页面只在验收时访问，读盘成本可忽略。
+ */
+function readFixture(): string {
+  return readFileSync(join(process.cwd(), 'src/visual-tests/fixtures/markdown-full.md'), 'utf8')
+}
 
 export const metadata: Metadata = {
   title: 'Markdown 视觉验收样张',
@@ -30,7 +37,11 @@ export const metadata: Metadata = {
 }
 
 export default async function MarkdownVisualTestsPage() {
-  const rendered = await renderMarkdown(FIXTURE)
+  // 链接卡片要有数据才长出来；样张用固定的假 enrichment，生产由 core 的
+  // `meta.enrichments` 提供（同一个入参形状）
+  const rendered = await renderMarkdown(readFixture(), undefined, {
+    enrichments: VISUAL_TEST_ENRICHMENTS,
+  })
 
   return (
     <Container>
