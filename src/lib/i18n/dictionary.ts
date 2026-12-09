@@ -353,6 +353,7 @@ const zhCN = {
   'category.emptyBackend': '后端分页接口返回了空数组。',
   'category.backAll': '← 全部分类',
   'category.allTags': '所有标签 →',
+  'category.allTagsPlain': '所有标签',
 
   // ── 搜索（全部收敛到面板，没有独立页面）────────────────────────
   'search.placeholder': '输入关键词…',
@@ -891,6 +892,7 @@ const en: Record<MessageKey, string> = {
   'category.emptyBackend': 'The paginated backend endpoint returned an empty array.',
   'category.backAll': '← All categories',
   'category.allTags': 'All tags →',
+  'category.allTagsPlain': 'All tags',
 
   'search.placeholder': 'Type a keyword…',
   'search.submit': 'Search',

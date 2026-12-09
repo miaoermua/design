@@ -132,10 +132,13 @@ describe('工具组：搜索入口已移除', () => {
 })
 
 describe('搜索能力本身未受影响', () => {
-  it('文章侧栏的全部标签链接复用探索页标签云', () => {
+  it('文章侧栏标签链接直达标签页，眉题移除、「所有标签」出口不带箭头', () => {
     render(<ArticleSidebar tags={[{ name: 'React', count: 3 }]} locale="zh-CN" searchEnabled={true} taxonomyEnabled={true} exploreEnabled={true} />)
-    expect(screen.getByRole('link', { name: messages['category.allTags'] }).getAttribute('href')).toBe('/explore?tab=tags')
     expect(screen.getByRole('link', { name: 'React (3)' }).getAttribute('href')).toBe('/tags/React')
+    // 视觉降噪后：不再有「标签」眉题；出口保留但文案不带 `→`
+    expect(screen.queryByText(messages['tags.sectionTags'])).toBeNull()
+    expect(screen.getByRole('link', { name: messages['category.allTagsPlain'] }).getAttribute('href')).toBe('/explore?tab=tags')
+    expect(screen.queryByRole('link', { name: messages['category.allTags'] })).toBeNull()
   })
 
   it('文章页入口打开同一个全局搜索弹窗，关闭后返回入口', async () => {
