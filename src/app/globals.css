@@ -1825,19 +1825,35 @@ details[open] > .toc-summary .toc-chevron {
   padding-top: 0;
 }
 
+/*
+ * 窄屏（<48rem）：**两两并排、整组居中**。
+ * 版权行 + 出处行（`.site-footer__line` / `.site-footer__meta`，靠
+ * `.site-footer__info` 的 display: contents 直接成为 grid item）各占一格，
+ * 语言与主题（`.site-footer__settings`）自成第三格，与第二行同行。
+ * 两列等宽（各 minmax(0, 1fr)）让左右两格里的内容都落在版心中心线两侧，
+ * 而不是各自贴边；列间距 1rem 已给足「两两」的视觉分离。
+ * 桌面端在下面的 `@media (width >= 48rem)` 里换成 1fr / auto 的左右两区。
+ */
 .site-footer__inner {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
   padding-block: 1.75rem 2rem;
 }
 
+/* 每格内容居中；出处行本身是 flex-wrap 流，同样让它居中排列 */
+.site-footer__line,
+.site-footer__meta,
+.site-footer__settings {
+  justify-content: center;
+}
+
+/*
+ * `display: contents` 让版权行与出处行直接成为 `.site-footer__inner` 的
+ * grid item——窄屏两列、桌面两区都要各自定位，包一层 flex 反而多一层约束。
+ */
 .site-footer__info {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  /* 信息区可能含长链接，允许收缩到列宽以内，不撑破 grid */
-  min-width: 0;
+  display: contents;
 }
 
 /*
@@ -1871,8 +1887,6 @@ details[open] > .toc-summary .toc-chevron {
 
 .site-footer__settings {
   display: flex;
-  /* 窄屏：跟信息区同一条左边线，控件组不会被推到右侧孤零零一块 */
-  justify-content: flex-start;
 }
 
 /* ── 页脚在线状态与访客预览 ───────────────────────────────────
@@ -2018,6 +2032,7 @@ details[open] > .toc-summary .toc-chevron {
   .site-footer__meta {
     grid-column: 1;
     grid-row: 2;
+    justify-content: flex-start;
   }
 
   .site-footer__settings {
