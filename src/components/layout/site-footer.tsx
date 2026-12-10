@@ -121,28 +121,30 @@ export async function SiteFooter({ identity }: { identity: SiteIdentity | null }
                 .
               </span>
 
-              {icp.enabled && icp.label ? (
-                <span className="site-footer__meta-unit">
-                  <span aria-hidden="true" className="footer-sep">
-                    ｜
-                  </span>
-                  <a
-                    href={icp.url ?? ICP_QUERY_URL}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="link-quiet"
-                  >
-                    {icp.label}
-                  </a>
-                </span>
-              ) : null}
-
               {/*
-               * 在线状态固定排在这一行末尾：它属于「站点的运行状态」，
-               * 与版权/出处/备案是同一类信息，不干扰上面的署名行。
-               * 未连接时组件自己返回 null，这里不会留下空单元或多余分隔符。
+               * 备案与在线状态绑进同一个单元：手机端出处行折行时，
+               * 这一对始终同排（「icp 和实时两两并排」），不会被拆成两行；
+               * 实在放不下（≤320px）才允许在单元内部折行。
+               * 在线状态未连接时自己返回 null，不会留下空单元或多余分隔符。
                */}
-              <FooterPresence />
+              <span className="site-footer__meta-unit site-footer__meta-unit--status">
+                {icp.enabled && icp.label ? (
+                  <span className="site-footer__meta-unit">
+                    <span aria-hidden="true" className="footer-sep">
+                      ｜
+                    </span>
+                    <a
+                      href={icp.url ?? ICP_QUERY_URL}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="link-quiet"
+                    >
+                      {icp.label}
+                    </a>
+                  </span>
+                ) : null}
+                <FooterPresence />
+              </span>
             </div>
           </div>
 

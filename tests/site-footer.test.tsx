@@ -217,13 +217,27 @@ describe('Footer 分区与样式契约', () => {
 
   it('窄屏三格内容居中：版权行、出处行、语言与主题设置区', () => {
     const css = globalsCss()
+    expect(ruleBody(css, '.site-footer__line')).toContain('text-align: center')
     expect(
       css.match(
-        /\.site-footer__line,\s*\.site-footer__meta,\s*\.site-footer__settings\s*\{[^}]*justify-content:\s*center/,
+        /\.site-footer__meta,\s*\.site-footer__settings\s*\{[^}]*justify-content:\s*center/,
       ),
     ).not.toBeNull()
     // 信息区不再自带 flex 层：两行直接作为 grid item 参与居中
     expect(ruleBody(css, '.site-footer__info')).toContain('display: contents')
+  })
+
+  it('备案与在线状态绑成复合单元，手机端同排不拆行', async () => {
+    await renderFooter({ icp: { enabled: true, label: '浙ICP备00000000号', url: null } })
+    const icp = screen.getByRole('link', { name: '浙ICP备00000000号' })
+    // ICP 挂在复合单元内的 nowrap 子单元里；实时状态是惰性的
+    // （未连上实时时渲染 null，jsdom 里不出现），结构上由 site-footer 固定排在同单元末尾
+    const status = icp.closest('.site-footer__meta-unit--status')!
+    expect(status).not.toBeNull()
+    expect(status.querySelector('.site-footer__meta-unit')).not.toBeNull()
+    const css = globalsCss()
+    expect(ruleBody(css, '.site-footer__meta-unit--status')).toContain('flex-wrap: wrap')
+    expect(ruleBody(css, '.site-footer__meta-unit')).toContain('white-space: nowrap')
   })
 
   it('导航链接有可见焦点与足够点击高度', () => {

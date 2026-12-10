@@ -1841,8 +1841,12 @@ details[open] > .toc-summary .toc-chevron {
   padding-block: 1.75rem 2rem;
 }
 
-/* 每格内容居中；出处行本身是 flex-wrap 流，同样让它居中排列 */
-.site-footer__line,
+/* 每格内容居中。`.site-footer__line` 是 <p>，flex 的 justify-content
+   对它无效，要用 text-align；出处行是 flex 流，用 justify-content。 */
+.site-footer__line {
+  text-align: center;
+}
+
 .site-footer__meta,
 .site-footer__settings {
   justify-content: center;
@@ -1883,6 +1887,19 @@ details[open] > .toc-summary .toc-chevron {
  */
 .site-footer__meta-unit {
   white-space: nowrap;
+}
+
+/*
+ * 「备案 + 实时」复合单元：外层允许折行，内层单元不拆——
+ * 手机窄列里 ICP 和在线人数始终同一排，放不下才整对下移。
+ */
+.site-footer__meta-unit--status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 0.55em;
+  white-space: normal;
 }
 
 .site-footer__settings {
