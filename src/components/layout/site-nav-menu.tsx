@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import {
   useCallback,
+  useEffect,
   useRef,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
@@ -13,7 +14,6 @@ import {
 import { hasLanding, HOME_NAV, isNavItemActive, type NavEntry } from '@/core/navigation'
 import type { MessageKey } from '@/lib/i18n/dictionary'
 import { BottomSheet } from '@/components/ui/bottom-sheet'
-import { CoverImage } from '@/components/ui/cover-image'
 import { MingCuteIcon } from '@/components/ui/mingcute-icon'
 
 interface SiteNavMenuProps {
@@ -29,8 +29,6 @@ interface SiteNavMenuProps {
    */
   nav: NavEntry[]
   messages: Record<MessageKey, string>
-  siteName: string
-  avatarUrl: string | null
   /** 点击任意导航项后收起菜单（不还原焦点：焦点已经跟着页面走了） */
   onNavigate: () => void
   /** 把手拖到底 / 直接点一下把手：收起抽屉，等价于收起菜单 */
@@ -76,8 +74,6 @@ export function SiteNavMenu({
   closing,
   nav,
   messages,
-  siteName,
-  avatarUrl,
   onNavigate,
   onDismiss,
   panelRef,
@@ -90,19 +86,13 @@ export function SiteNavMenu({
 
   // 同一棵树的两个投影：分区只是呈现，不是第二份配置
   const mainEntries = nav.filter((entry) => (entry.section ?? 'main') === 'main')
-  /**
-   * 抽屉的阅读顺序与桌面顶栏对齐：页面 → 文章 → 日记 → 探索 → 友链 → 更多。
-   *
-   * 「页面」是纯目录（`linkable: false`，自己没有列表页），在 `ALL_NAV` 里排在
-   * 友链之后；但桌面顶栏把它挂在头像上、读起来是最前面那一段。抽屉里把它
-   * 提到最前，两端顺序才一致，不会出现「桌面第一条是页面、手机排到最后」。
-   * 位置变了，形态没变：它仍然是一行可折叠的分组（子项是各个独立页面），
-   * 组里的「全部 X」与其它分组一样由 `NavEntryRow` 统一渲染。
-   */
-  const mainNav = [
-    ...mainEntries.filter((entry) => entry.linkable === false),
-    ...mainEntries.filter((entry) => entry.linkable !== false),
-  ]
+  const pagesEntry = mainEntries.find((entry) => entry.linkable === false && entry.branch)
+  const mainNav = mainEntries.filter((entry) => entry !== pagesEntry)
+  const homeEntry: NavEntry = {
+    ...HOME_NAV,
+    feature: pagesEntry?.feature ?? 'pages',
+    branch: pagesEntry?.branch,
+  }
   const moreNav = nav.filter((entry) => entry.section === 'more')
 
   /**
@@ -140,6 +130,20 @@ export function SiteNavMenu({
   const dragRef = useRef<{ startY: number; dy: number } | null>(null)
   const draggedRef = useRef(false)
   const dismissedRef = useRef(false)
+  const exitAnimRef = useRef<Animation | null>(null)
+
+  // 全局复用托盘重新打开时，清理上一次拖拽关闭留下的状态与动画
+  useEffect(() => {
+    if (closing) return
+    dismissedRef.current = false
+    exitAnimRef.current?.cancel()
+    exitAnimRef.current = null
+    const panel = panelRef.current
+    if (panel) {
+      delete panel.dataset.dragDismissed
+      panel.style.removeProperty('transform')
+    }
+  }, [closing, panelRef])
 
   const dismiss = useCallback(() => {
     if (dismissedRef.current) return
@@ -151,6 +155,9 @@ export function SiteNavMenu({
     (event: ReactPointerEvent<HTMLButtonElement>) => {
       const panel = panelRef.current
       if (!panel) return
+      exitAnimRef.current?.cancel()
+      exitAnimRef.current = null
+      delete panel.dataset.dragDismissed
       draggedRef.current = false
       dragRef.current = { startY: event.clientY, dy: 0 }
       event.currentTarget.setPointerCapture(event.pointerId)
@@ -182,10 +189,12 @@ export function SiteNavMenu({
     if (dy <= 0) return
 
     if (dy > 96) {
+      panel.dataset.dragDismissed = 'true'
       const exit = panel.animate(
         [{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: 'translate3d(0, 100%, 0)' }],
         { duration: 180, easing: 'ease-out', fill: 'forwards' },
       )
+      exitAnimRef.current = exit
       void exit.finished.then(dismiss, dismiss)
       return
     }
@@ -235,23 +244,6 @@ export function SiteNavMenu({
 
       <div className="nav-panel__scroll">
         {/*
-          A. 站点身份：头像 + 站名，整块是回首页的链接。
-          不再写「首页」那一行小字：每个站都是这一句，读完也不多知道什么。
-          屏幕阅读器仍会读到它（sr-only），链接的可读名称不缺一块。
-        */}
-        <Link href={HOME_NAV.href} onClick={onNavigate} className="nav-identity">
-          <span className="nav-identity__avatar">
-            {avatarUrl ? (
-              <CoverImage src={avatarUrl} alt="" width={40} height={40} className="size-full" />
-            ) : (
-              <span aria-hidden="true">{siteName.trim().charAt(0) || '·'}</span>
-            )}
-          </span>
-          <span className="nav-identity__name">{siteName}</span>
-          <span className="sr-only">{messages[HOME_NAV.label]}</span>
-        </Link>
-
-        {/*
           文章内目录：长目录不能把抽屉撑满，所以折叠头由这里统一给
           （`<details>` 默认展开，点一下收起来）。它与下面的站点导航
           之间靠虚线分隔，不用小标题——用户不需要读「目录」以外的分类名。
@@ -275,6 +267,14 @@ export function SiteNavMenu({
           {/* 不再写「主导航」小标题：分区靠上方的虚线分隔就够了，
               没有人需要先读一个分类名才敢往下点。 */}
           <ul className="nav-list">
+            <NavEntryRow
+              entry={homeEntry}
+              pathname={pathname}
+              currentUrl={currentUrl}
+              messages={messages}
+              onNavigate={onNavigate}
+              onGroupToggle={onGroupToggle}
+            />
             {mainNav.map((entry) => (
               <NavEntryRow
                 key={entry.href}
@@ -358,7 +358,7 @@ function NavEntryRow({
   const hasActiveChild = branch.items.some(
     (item) => item.href === currentUrl || item.href === pathname,
   )
-  const onListPage = pathname === listHref
+  const landing = hasLanding(entry)
 
   return (
     <li>
@@ -368,33 +368,25 @@ function NavEntryRow({
         onToggle={onGroupToggle}
       >
         <summary className="nav-group__summary" data-active={active ? 'true' : undefined}>
-          <span>{messages[entry.label]}</span>
+          {landing ? (
+            <Link
+              href={listHref}
+              onClick={(event) => {
+                event.stopPropagation()
+                onNavigate()
+              }}
+              aria-current={pathname === listHref ? 'page' : undefined}
+              className="nav-group__link"
+            >
+              {messages[entry.label]}
+            </Link>
+          ) : (
+            <span>{messages[entry.label]}</span>
+          )}
           <ChevronIcon />
         </summary>
 
         <ul className="nav-group__list">
-          {/*
-           * 第一行「全部文章」在抽屉里**必须留着**：触屏没有悬停，
-           * 点开折叠是第一次点击，进来之后要再有一次明确的点击才能去列表页——
-           * 这正是防止手指误触的设计。桌面下拉里则省掉这一行（入口本身就是它）。
-           *
-           * 但这一行不是无条件的：`linkable: false` 的纯目录（「页面」）
-           * 自己没有索引页，画一行「全部页面」只会指向不存在的地址。
-           * 那种情况下折叠区里直接就是真实子项。
-           */}
-          {branch.entryLabel && hasLanding(entry) ? (
-            <li>
-              <Link
-                href={listHref}
-                onClick={onNavigate}
-                aria-current={onListPage ? 'page' : undefined}
-                data-active={onListPage ? 'true' : undefined}
-                className="nav-row nav-row--child"
-              >
-                {messages[branch.entryLabel]}
-              </Link>
-            </li>
-          ) : null}
 
           {branch.status === 'ok' ? (
             branch.items.map((item) => {

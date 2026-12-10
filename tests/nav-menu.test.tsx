@@ -270,7 +270,7 @@ describe('桌面悬停下拉：也是同一棵树的另一种展示', () => {
     for (const href of flyoutHrefs) expect(menuHrefs).toContain(href)
     // 「更多」搬回顶栏后也有了自己的下拉，于是抽屉里唯一多出来的
     // 就是目录入口自己列表页的二次确认行（触屏没有悬停，需要再点一次）
-    expect(menuHrefs.filter((href) => !flyoutHrefs.includes(href))).toEqual(['/posts'])
+    expect(menuHrefs.filter((href) => !flyoutHrefs.includes(href))).toEqual(['/', '/posts'])
   })
 
   it('顶栏入口不带箭头 / more 图标：折叠箭头只在菜单抽屉里出现', () => {
@@ -456,7 +456,7 @@ describe('桌面顶栏的排布契约', () => {
   })
 
   it('移动导航和两处头像使用同一圆角', () => {
-    for (const selector of ['nav-card', 'nav-avatar', 'nav-identity__avatar']) {
+    for (const selector of ['nav-card', 'nav-avatar']) {
       const rule = css.match(new RegExp(`\\.${selector} \\{([\\s\\S]*?)\\}`))?.[1] ?? ''
       expect(rule).toContain('border-radius: var(--nav-dock-radius)')
     }
@@ -480,7 +480,7 @@ describe('菜单：完整导航与分区', () => {
     )
 
     expect(rows).toEqual([
-      messages['nav.pages'],
+      messages['nav.home'],
       messages['nav.articles'],
       messages['nav.diaries'],
       messages['nav.explore'],
@@ -502,10 +502,10 @@ describe('菜单：完整导航与分区', () => {
     expect(details.querySelector('summary')?.textContent).toContain(messages['nav.articles'])
     expect(node.textContent).not.toContain(messages['nav.categories'])
 
-    // 第一项是回到该入口自身列表页的链接，href 来自 entry，不在数据里重复存
+    // 折叠头里的主链接直接指向该入口列表页，子项只保留真实子分类
     const links = [...details.querySelectorAll('a')].map((link) => link.getAttribute('href'))
     expect(links).toEqual(['/posts', '/categories/tech'])
-    expect(details.textContent).toContain(messages['nav.allArticles'])
+    expect(details.textContent).toContain(messages['nav.articles'])
     expect(details.textContent).toContain('技术')
   })
 
@@ -531,12 +531,13 @@ describe('菜单：完整导航与分区', () => {
     const node = openMenu()
 
     const details = [...node.querySelectorAll('details')].find((el) =>
-      el.querySelector('summary')?.textContent?.includes(messages['nav.pages']),
+      el.querySelector('summary')?.textContent?.includes(messages['nav.home']),
     ) as HTMLElement
     expect(details).toBeTruthy()
 
     // 折叠区里直接就是子项，第一行不是回列表页的「全部页面」
     expect([...details.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual([
+      '/',
       '/pages/site',
     ])
     expect(details.textContent).not.toContain('全部页面')

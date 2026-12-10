@@ -61,6 +61,11 @@
   pointer-events: none;
 }
 
+.bottom-sheet[data-motion='leave'][data-drag-dismissed='true'] {
+  animation: none;
+  transform: translate3d(0, 100%, 0);
+}
+
 @keyframes bottom-sheet-up-in {
   from {
     transform: translate3d(0, 100%, 0);
