@@ -1,9 +1,9 @@
 'use client'
 
+import { cn } from '@/lib/utils/cn'
 import { useRef, useState } from 'react'
 import Link from 'next/link'
 import type { ThemeHomepageMoreItem, ThemeSocialIcon } from '@/core/config/theme'
-import { MingCuteIcon } from '@/components/ui/mingcute-icon'
 import { SocialIcon } from '@/components/ui/social-icon'
 import { SubscribeModal } from '@/components/ui/subscribe-modal'
 import type { SubscribeOptions } from '@/features/interactions'
@@ -216,17 +216,14 @@ function MoreIcon({
 
 function HeartIcon({ filled }: { filled: boolean }) {
   return (
-    <MingCuteIcon
-      name={filled ? 'mingcute:heart-fill' : 'mingcute:heart-line'}
-      className="size-[0.95rem]"
-    />
+    <i className={cn('size-[0.95rem]', filled ? 'i-mingcute-heart-fill' : 'i-mingcute-heart-line')} />
   )
 }
 
 function RssIcon() {
-  return <MingCuteIcon name="mingcute:rss-line" className="size-[0.95rem]" />
+  return <i className={cn('size-[0.95rem]', 'i-mingcute-rss-line')} />
 }
 
 function LinkIcon() {
-  return <MingCuteIcon name="mingcute:link-line" className="size-[0.95rem]" />
+  return <i className={cn('size-[0.95rem]', 'i-mingcute-link-line')} />
 }

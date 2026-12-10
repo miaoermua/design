@@ -1,6 +1,5 @@
 'use client'
 
-import { MingCuteIcon } from '@/components/ui/mingcute-icon'
 import { useReadingProgress } from '@/components/ui/reading-progress'
 import { useLocale } from '@/lib/i18n/client'
 import { t } from '@/lib/i18n/dictionary'
@@ -93,7 +92,7 @@ export function BackToTop({ label, className, targetId }: BackToTopProps) {
       ) : null}
       {/* 回顶入口始终可见——进度 100% 后它正是最有用的时刻，不能藏起来 */}
       <span aria-hidden="true" className="inline-flex items-center gap-2">
-        <MingCuteIcon name="mingcute:arrow-up-line" className="size-[0.875rem]" />
+        <i className={cn('size-[0.875rem]', 'i-mingcute-arrow-up-line')} />
         <span>{label ?? t(locale, 'action.backToTop')}</span>
       </span>
     </button>

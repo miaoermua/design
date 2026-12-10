@@ -1,11 +1,11 @@
 'use client'
 
+import { cn } from '@/lib/utils/cn'
 import { useCallback, useId, useRef, useState } from 'react'
 import { languageLabel } from '@/lib/i18n/config'
 import { useLocale } from '@/lib/i18n/client'
 import { t, tf } from '@/lib/i18n/dictionary'
 import type { ArticleSummary as ArticleSummaryModel } from '@/lib/api'
-import { MingCuteIcon } from '@/components/ui/mingcute-icon'
 import { InsightsDialog } from '@/features/ai-insights'
 import type { AiInsightsView } from '@/features/ai-insights'
 
@@ -112,14 +112,14 @@ export function AISummaryCard({ summary, insights }: AISummaryCardProps) {
 }
 
 function AiMark() {
-  return <MingCuteIcon name="mingcute:sparkles-2-line" className="ai-summary__icon" />
+  return <i className={cn('ai-summary__icon', 'i-mingcute-sparkles-2-line')} />
 }
 
 function Chevron() {
   // 方向由 `.ai-summary[data-open]` 控制，避免状态既在 JSX 又在 CSS 里各写一份
-  return <MingCuteIcon name="mingcute:up-line" className="ai-summary__chevron" />
+  return <i className={cn('ai-summary__chevron', 'i-mingcute-up-line')} />
 }
 
 function ArrowUpRight() {
-  return <MingCuteIcon name="mingcute:arrow-right-up-line" />
+  return <i className={cn('i-mingcute-arrow-right-up-line')} />
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import { cn } from '@/lib/utils/cn'
 import {
   useCallback,
   useEffect,
@@ -9,7 +10,6 @@ import {
   type RefObject,
 } from 'react'
 import { createPortal } from 'react-dom'
-import { MingCuteIcon } from '@/components/ui/mingcute-icon'
 
 /**
  * 通用模态窗口原语
@@ -175,7 +175,7 @@ export function Dialog({
 export function DialogClose({ label, onClose }: { label: string; onClose: () => void }) {
   return (
     <button type="button" className="folio-dialog__close" aria-label={label} onClick={onClose}>
-      <MingCuteIcon name="mingcute:close-line" />
+      <i className={cn('i-mingcute-close-line')} />
     </button>
   )
 }

@@ -430,14 +430,11 @@ describe('图标与无障碍名称', () => {
   it('三项都渲染图标，且三种形状互不相同', () => {
     render(<FooterSettings />)
     const glyph = (option: HTMLInputElement) =>
-      option.closest('label')?.querySelector('svg')?.innerHTML ?? ''
+      option.closest('label')?.querySelector('svg, i')?.className ?? ''
 
-    // MingCute Line 统一用单条 fill path 画出线条外观；三态的差异体现在
-    // path 数据本身。旧的 rect / circle 断言描述的是上一版自绘图标的实现细节。
+    // 图标走 MingCute 的 mask class（构建时按需摇树），三态差异体现在 class 本身。
     for (const option of [systemOption(), lightOption(), darkOption()]) {
-      expect(glyph(option)).toContain('<path')
-      expect(glyph(option)).not.toContain('<circle')
-      expect(glyph(option)).not.toContain('<rect')
+      expect(glyph(option)).toContain('i-mingcute-')
     }
 
     expect(new Set([glyph(systemOption()), glyph(lightOption()), glyph(darkOption())]).size).toBe(3)

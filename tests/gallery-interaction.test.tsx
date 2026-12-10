@@ -56,8 +56,8 @@ describe('相册与轮播的共有行为', () => {
       const previous = view.getByLabelText('上一张')
       const next = view.getByLabelText('下一张')
 
-      expect(previous.querySelector('svg')).toBeTruthy()
-      expect(next.querySelector('svg')).toBeTruthy()
+      expect(previous.querySelector('svg, i')).toBeTruthy()
+      expect(next.querySelector('svg, i')).toBeTruthy()
       view.unmount()
     }
   })
@@ -197,7 +197,7 @@ describe('图片预览', () => {
     render(<ImageViewer />)
     act(() => openPreview(images, 0))
     const closeButton = screen.getByLabelText('关闭预览')
-    expect(closeButton.querySelector('svg')).toBeTruthy()
+    expect(closeButton.querySelector('svg, i')).toBeTruthy()
     fireEvent.click(closeButton)
     expect(getPreviewState()).toBeNull()
 
@@ -210,8 +210,8 @@ describe('图片预览', () => {
     render(<ImageViewer />)
     act(() => openPreview(images, 0))
 
-    expect(screen.getByLabelText('上一张').querySelector('svg')).toBeTruthy()
-    expect(screen.getByLabelText('下一张').querySelector('svg')).toBeTruthy()
+    expect(screen.getByLabelText('上一张').querySelector('svg, i')).toBeTruthy()
+    expect(screen.getByLabelText('下一张').querySelector('svg, i')).toBeTruthy()
     fireEvent.keyDown(window, { key: 'ArrowRight' })
     expect(screen.getByRole('dialog').querySelector('img')?.getAttribute('src')).toBe('/b.webp')
 

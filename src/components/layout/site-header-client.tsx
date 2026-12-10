@@ -1,5 +1,6 @@
 'use client'
 
+import { cn } from '@/lib/utils/cn'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
@@ -14,7 +15,6 @@ import type { MessageKey } from '@/lib/i18n/dictionary'
 import { useTocItems } from '@/lib/reading/use-toc'
 import { OPEN_SEARCH_EVENT } from '@/lib/search-events'
 import { CoverImage } from '@/components/ui/cover-image'
-import { MingCuteIcon } from '@/components/ui/mingcute-icon'
 import { TocList } from '@/components/ui/toc-list'
 import { SearchPanel } from './search-panel'
 import { SiteNavMenu } from './site-nav-menu'
@@ -655,5 +655,5 @@ function prefersReducedMotion(): boolean {
 }
 
 function ArrowUpIcon() {
-  return <MingCuteIcon name="mingcute:arrow-up-line" className="size-[1.05rem]" />
+  return <i className={cn('size-[1.05rem]', 'i-mingcute-arrow-up-line')} />
 }

@@ -1,11 +1,11 @@
 'use client'
 
+import { cn } from '@/lib/utils/cn'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { LOCALES, localeName, type Locale } from '@/lib/i18n/config'
 import { t } from '@/lib/i18n/dictionary'
 import type { MessageKey } from '@/lib/i18n/dictionary'
 import { useLocale } from '@/lib/i18n/client'
-import { MingCuteIcon } from '@/components/ui/mingcute-icon'
 import { ThemeGlyph, useThemePreference, type ThemePreference } from './theme-toggle'
 import { useLocaleSwitcher } from './use-locale-switcher'
 
@@ -240,19 +240,15 @@ const THEME_LABEL: Record<ThemePreference, MessageKey> = {
 }
 
 function LanguagesIcon() {
-  return <MingCuteIcon name="mingcute:translate-line" className="footer-lang__icon" />
+  return <i className={cn('footer-lang__icon', 'i-mingcute-translate-line')} />
 }
 
 function ChevronDownIcon({ open }: { open: boolean }) {
   return (
-    <MingCuteIcon
-      name="mingcute:down-line"
-      className="footer-lang__chevron"
-      data-open={open ? 'true' : undefined}
-    />
+    <i className={cn('footer-lang__chevron', 'i-mingcute-down-line')} data-open={open ? 'true' : undefined} />
   )
 }
 
 function CheckIcon() {
-  return <MingCuteIcon name="mingcute:check-line" className="footer-lang__check" />
+  return <i className={cn('footer-lang__check', 'i-mingcute-check-line')} />
 }

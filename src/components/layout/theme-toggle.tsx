@@ -1,7 +1,7 @@
 'use client'
 
+import { cn } from '@/lib/utils/cn'
 import { useCallback, useSyncExternalStore } from 'react'
-import { MingCuteIcon } from '@/components/ui/mingcute-icon'
 
 /**
  * 三态主题
@@ -164,10 +164,10 @@ export function useThemePreference() {
 /** 主题三态的图标：页脚三段单选与文档示例共用，避免各画一套 */
 export function ThemeGlyph({ value }: { value: ThemePreference }) {
   if (value === 'light') {
-    return <MingCuteIcon name="mingcute:sun-line" className="size-[1.05rem]" />
+    return <i className={cn('size-[1.05rem]', 'i-mingcute-sun-line')} />
   }
   if (value === 'dark') {
-    return <MingCuteIcon name="mingcute:moon-line" className="size-[1.05rem]" />
+    return <i className={cn('size-[1.05rem]', 'i-mingcute-moon-line')} />
   }
-  return <MingCuteIcon name="mingcute:monitor-line" className="size-[1.05rem]" />
+  return <i className={cn('size-[1.05rem]', 'i-mingcute-monitor-line')} />
 }

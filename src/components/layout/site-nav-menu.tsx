@@ -1,5 +1,6 @@
 'use client'
 
+import { cn } from '@/lib/utils/cn'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import {
@@ -14,7 +15,6 @@ import {
 import { hasLanding, HOME_NAV, isNavItemActive, type NavEntry } from '@/core/navigation'
 import type { MessageKey } from '@/lib/i18n/dictionary'
 import { BottomSheet } from '@/components/ui/bottom-sheet'
-import { MingCuteIcon } from '@/components/ui/mingcute-icon'
 
 interface SiteNavMenuProps {
   /** 由触发器通过 aria-controls 指向；也是测试定位面板的锚点 */
@@ -484,5 +484,5 @@ function NavMoreGroup({
 }
 
 function ChevronIcon() {
-  return <MingCuteIcon name="mingcute:right-line" className="nav-group__chevron" />
+  return <i className={cn('nav-group__chevron', 'i-mingcute-right-line')} />
 }

@@ -6,7 +6,6 @@ import { useLocale } from '@/lib/i18n/client'
 import { t } from '@/lib/i18n/dictionary'
 import { notify } from '@/lib/notifications/store'
 import { cn } from '@/lib/utils/cn'
-import { MingCuteIcon } from '@/components/ui/mingcute-icon'
 import { SubscribePanel } from './subscribe-panel'
 
 export interface ActionRailProps {
@@ -186,13 +185,10 @@ export function ActionRail({
 
 function HeartIcon({ filled }: { filled: boolean }) {
   return (
-    <MingCuteIcon
-      name={filled ? 'mingcute:heart-fill' : 'mingcute:heart-line'}
-      className="size-[1.05rem]"
-    />
+    <i className={cn('size-[1.05rem]', filled ? 'i-mingcute-heart-fill' : 'i-mingcute-heart-line')} />
   )
 }
 
 function ShareIcon() {
-  return <MingCuteIcon name="mingcute:share-2-line" className="size-[1.05rem]" />
+  return <i className={cn('size-[1.05rem]', 'i-mingcute-share-2-line')} />
 }

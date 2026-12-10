@@ -13,11 +13,11 @@
  * `ImageViewer` 由 root layout 挂载一次，多个正文实例也不会叠出多个浮层。
  */
 
+import { cn } from '@/lib/utils/cn'
 import { useEffect, useRef, useSyncExternalStore, type ReactElement } from 'react'
 import { createPortal } from 'react-dom'
 import type { GalleryImage } from '@/lib/content/gallery'
 import { useLocale } from '@/lib/i18n/client'
-import { MingCuteIcon } from '@/components/ui/mingcute-icon'
 import { t, tf } from '@/lib/i18n/dictionary'
 
 export interface PreviewState {
@@ -172,7 +172,7 @@ export function ImagePreview({ images, index, onClose, onStep }: ImagePreviewPro
           aria-label={t(locale, 'image.close')}
           onClick={onClose}
         >
-          <MingCuteIcon name="mingcute:close-line" className="size-5" />
+          <i className={cn('size-5', 'i-mingcute-close-line')} />
         </button>
 
         {total > 1 ? (
@@ -183,7 +183,7 @@ export function ImagePreview({ images, index, onClose, onStep }: ImagePreviewPro
               aria-label={t(locale, 'gallery.previous')}
               onClick={() => onStep(-1)}
             >
-              <MingCuteIcon name="mingcute:right-line" className="size-5 rotate-180" />
+              <i className={cn('size-5', 'rotate-180', 'i-mingcute-right-line')} />
             </button>
             <button
               type="button"
@@ -191,7 +191,7 @@ export function ImagePreview({ images, index, onClose, onStep }: ImagePreviewPro
               aria-label={t(locale, 'gallery.next')}
               onClick={() => onStep(1)}
             >
-              <MingCuteIcon name="mingcute:right-line" className="size-5" />
+              <i className={cn('size-5', 'i-mingcute-right-line')} />
             </button>
           </>
         ) : null}
