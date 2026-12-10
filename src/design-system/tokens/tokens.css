@@ -208,6 +208,7 @@
   /* ══ 6. 圆角 / 边框 / 阴影 ═════════════════════════════════════ */
   --radius-sm: 4px; /* 输入、缩略图、代码块 */
   --radius-md: 8px; /* 卡片、弹窗、Dock */
+  --radius-lg: 12px; /* 链接卡片（对齐 Shiro 的 0.75rem 卡面） */
   --radius-sheet: 1.5rem; /* 手机底部托盘：只圆上缘 */
   --radius-full: 999px; /* 胶囊、头像 */
   /* 兼容别名：旧消费者继续可用，值已归到三档 */
@@ -293,6 +294,9 @@
 
   --notice-banner-border: color-mix(in oklab, var(--state-success) 55%, transparent);
   --notice-banner-bg: color-mix(in oklab, var(--state-success) 12%, transparent);
+
+  /* 链接卡片 hover 描边：强调色淡入边框，不改卡面底色 */
+  --link-card-hover-edge: color-mix(in oklab, var(--accent) 30%, var(--edge));
 
   /* 日记变体通栏引用的试点底纹（accent 8%）：与 callout 的 tone 底纹同思路，
      在 tokens 统一派生，prose.css 不就地调色。试点观感经视觉验收后才升为正式规范。 */

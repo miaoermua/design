@@ -1,25 +1,20 @@
 /*
  * 链接卡片（mx 扩展 Markdown）
  *
- * 版式取 Kami / Shiro 的 `link-card`：**一块居中浅灰软板**，左边标题与摘要，
- * 右边一张小方图（poster 类换成左侧竖图）。没有 kicker 行、没有星标/属性行、
- * 没有阴影——它们都没有，卡片上每多一行，正文就多一份和文章抢注意力的东西。
+ * 版式照 Shiro 的 `link-card`：**一块居中浅灰软板**，左边标题 + 摘要 + 属性行，
+ * 右边一张小方图。尺寸直接取上游：32rem / 6.5rem 高 / 12px 圆角 / 18px 标题 /
+ * 15px 摘要两行 / 56px 方图；只把色板换成我们的 Token（明暗自动跟随，无写死色值）。
+ * 底色用 `--surface-sunk`，hover 抬回纸面并让边框吃一点强调色 —— 与上游
+ * 「浅灰板 + hover 变色」同构，但不引入 backdrop-filter（纸面上不需要玻璃感）。
  *
- * 尺寸对照（上游 → 这里）：
- *   Kami   390px / 84px 高 / 8px 圆角 / 15px 标题 / 13px 摘要单行
- *   Shiro  32rem / 6.5rem 高 / 12px 圆角 / 18px 标题 / 15px 摘要两行 / 56px 方图
- * 这里取中间：`32rem` 上限 + 居中（正文列里的「一块」）、`--radius-md`（8px，与全站
- * 卡片同档）、`--text-body` 标题、`--text-caption` 摘要、`3.5rem` 方图。全部走 Token，
- * 明暗两套自动跟随，没有一处写死色值。
+ * 四档排版（判定见 `lib/content/link-card.ts`，对齐 Shiro 插件的 typeClass）：
+ *   默认（无修饰类）  标题 + 摘要 + 属性行 + 右方图
+ *   --github         GitHub 的 repo / issue / pr，属性行显示 Stars / State 等
+ *   --media          电影 / 剧集，摘要不截断，海报竖图
+ *   --academic       论文，属性行显示 Author 等
+ *   --missing        占位：虚线框 + 静态灰条 + 失败提示（不是加载动画）
  *
- * 底色用 `--surface-sunk`（比纸面低一档的灰），hover 抬回纸面色 —— 与上游
- * 「浅灰板 + hover 变色」的反馈同构，但不引入 backdrop-filter（纸面上不需要玻璃感）。
- *
- * 变体只有两档（判定见 `lib/content/link-card.ts`）：
- *   默认（无修饰类）  文字在左、方图在右
- *   --poster          竖图在左（2:3）、文字在右
- *   --missing         占位：虚线框 + 静态灰条 + 失败提示（不是加载动画）
- *
+ * 属性行只渲染数据里真实存在的 attributes，没有就自动消失，不留空壳。
  * 打印与高对比度不在这里：见 `print.css` / `forced-colors.css`。
  */
 
@@ -28,22 +23,27 @@
 .md-link-card {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  /* 照 Shiro LinkCard.css：gap 1.25rem / min-height 6.5rem / 12px 圆角 / padding 1rem 1.5rem。
+     颜色仍走全站 token，只借形状与尺寸。 */
+  gap: 1.25rem;
   /* 居中而不是通栏：它是正文里的一块，不是一个 section */
-  width: 100%;
-  max-width: 32rem;
-  min-height: 5.25rem;
-  margin: var(--prose-gap) auto;
-  padding: 1rem 1.25rem;
-  border-radius: var(--radius-md);
+  width: 32rem;
+  max-width: 100%;
+  min-height: 6.5rem;
+  margin: 1.25rem auto;
+  padding: 1rem 1.5rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-lg);
   background: var(--surface-sunk);
   color: inherit;
   text-decoration: none;
-  transition: background-color var(--duration-base) var(--ease-out-soft);
+  transition: background-color var(--duration-base) var(--ease-out-soft),
+    border-color var(--duration-base) var(--ease-out-soft);
 }
 
 .md-link-card:hover {
   background: var(--surface-raised);
+  border-color: var(--link-card-hover-edge);
 }
 
 .md-link-card:focus-visible {
@@ -62,8 +62,9 @@
 }
 
 .md-link-card__title {
-  font-size: var(--text-body);
-  line-height: 1.5;
+  /* Shiro 标题 18px = 我们的 --text-lead；行高 1.5rem；500；2 行截断 */
+  font-size: var(--text-lead);
+  line-height: 1.5rem;
   font-weight: 500;
   color: var(--text-primary);
   /* 最多两行：卡片高度要可预期，否则一屏排不齐 */
@@ -79,13 +80,60 @@
 }
 
 .md-link-card__desc {
-  font-size: var(--text-caption);
+  /* Shiro: 15px / 1.5 / 2 行截断 */
+  font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--text-secondary);
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
+}
+
+/* ── Provider 元信息行（Shiro 插件的排版复用） ──────────────────
+ * 服务端从 enrichment.attributes 渲染；每个 provider 只是换一批 label/value，
+ * 这里一套通用排版覆盖，不对 key 写死颜色（provider 自带色不进正文）。
+ */
+
+.md-link-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.25rem;
+  font-family: var(--font-code);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.md-link-card__meta-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+
+.md-link-card__meta-label {
+  /* 不用 --text-tertiary：守卫规定它只能做装饰，不能承载可读文字 */
+  color: var(--text-secondary);
+}
+
+.md-link-card__meta-value {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+/* media / academic：Shiro 的 media 卡摘要不截断（多行可读），宽卡给足空间 */
+.md-link-card--media,
+.md-link-card--academic {
+  width: 100%;
+  max-width: 40rem;
+}
+
+.md-link-card--media .md-link-card__desc,
+.md-link-card--academic .md-link-card__desc {
+  -webkit-line-clamp: 4;
 }
 
 /* ── 图 ───────────────────────────────────────────────────────── */
@@ -102,16 +150,16 @@
   object-fit: cover;
 }
 
-/* ── 变体：poster（电影 / 书 / 音乐） ─────────────────────────── */
+/* ── 变体：media（电影 / 剧集，海报竖图在右） ─────────────────── */
 
 .md-link-card .md-link-card__thumb {
   align-self: center;
 }
 
-.md-link-card--poster .md-link-card__thumb {
+.md-link-card--media .md-link-card__thumb {
   width: 4.5rem;
   height: auto;
-  /* 2:3 竖版：书封、海报、专辑封面的共同比例 */
+  /* 2:3 竖版：Shiro media 插件的海报比例 */
   aspect-ratio: 2 / 3;
   align-self: flex-start;
 }
@@ -185,7 +233,7 @@
     height: 2.75rem;
   }
 
-  .md-link-card--poster .md-link-card__thumb {
+  .md-link-card--media .md-link-card__thumb {
     width: 3.75rem;
     height: auto;
   }

@@ -11,13 +11,14 @@
  *   `previewImage` / `attributes` / `category` / `subtype`）。
  *   取不到数据 -> 返回 null，段落退回普通链接，**不产出空壳卡片**。
  *
- * 三种变体（不是十四个组件）——命名对齐上游：默认形态就是 `LinkCard`，
- * 只有 poster 是变体（对应 Yohaku 的 `PosterCard` / `isPosterEnrichment`）：
- *   default  github / arxiv / leetcode / 站内 / 任意网页：kicker + 标题 + 摘要 + 元信息 + 缩略图
- *   poster   电影 / 书 / 音乐：左侧 2:3 竖图 + 标题 + 摘要 + 元信息
+ * 四档排版（不是十四个组件）——修饰类对齐 Shiro 插件的 `typeClass`：
+ *   default  self / code / 任意网页：标题 + 摘要 + 属性行 + 右缩略图
+ *   github   github/repo、github/issue、github/pr：同一骨架，Stars / State 等属性来自数据
+ *   media    media/movie、media/tv：摘要不截断，Rating / Votes 属性行
+ *   academic academic/paper：Author 等属性行
  *
  * 站内链接（`category: 'self'`）**也走默认档**：相关阅读是一组卡片，不是一组下划线。
- * 缺图时右侧不占位（`thumbnailImage` 为空就不出 aside），因此站内卡片是纯文字的同一张卡。
+ * 缺图时右侧不占位（`thumbnailImage` 为空就不出图），因此站内卡片是纯文字的同一张卡。
  *
  * 颜色：起步版是**单色**的。卡片是正文插图，不参与强调色分配；
  *   只有 hover 时标题取 `--accent-strong`。provider 自带的 `color`
@@ -31,40 +32,42 @@ import { escapeAttribute, escapeText } from './escape'
 
 export type { EnrichmentImage, EnrichmentResult } from '@/lib/api/domain/enrichment'
 
-export type LinkCardVariant = 'default' | 'poster'
+export type LinkCardVariant = 'default' | 'github' | 'media' | 'academic'
 
 /**
  * 档位 -> 修饰类。
  *
  * 写成字面量表而不是模板拼接：仓库里有两类静态扫描（样式契约、高对比度
  * 「每个类名都要有生产者」）按字符串匹配源码，`md-link-card--${tier}` 它们看不见。
+ * default 对应 Shiro 的 `wide`，是唯一不加修饰类的一档。
  */
 const VARIANT_CLASS = {
-  poster: 'md-link-card--poster',
+  github: 'md-link-card--github',
+  media: 'md-link-card--media',
+  academic: 'md-link-card--academic',
 } as const
 
-/* ---------- 档位与种类 ---------- */
+/** 属性行最多放四项：再多就变成数据 dumping，卡片就该退回正文 */
+const MAX_ATTRIBUTES = 4
 
-const POSTER_SUBTYPES = new Set(['movie', 'tv', 'book', 'music', 'album', 'song'])
+/* ---------- 档位与种类 ---------- */
 
 /** category / subtype -> 变体。加 provider 只改这张表，不动样式（对应上游的 dispatch） */
 export function linkCardVariant(data: EnrichmentResult): LinkCardVariant {
   const category = data.category ?? ''
   const subtype = data.subtype ?? ''
 
-  if (POSTER_SUBTYPES.has(subtype)) return 'poster'
-  if (category === 'media' || category === 'book' || category === 'music') return 'poster'
+  if (category === 'github') return 'github'
+  if (category === 'media' && (subtype === 'movie' || subtype === 'tv')) return 'media'
+  if (category === 'academic' && subtype === 'paper') return 'academic'
   return 'default'
 }
 
-/** 卡片左上角那行小字（English lowercase-ish，跟正文标签同一气质） */
 /* ---------- 渲染 ---------- */
 
 /**
- * 卡片 DOM：**两块**，文字列 + 右侧方图。
- *
- * 版式对齐 Kami / Shiro 的 `link-card`：不设 kicker、不设星标、不设属性行——
- * 它们都只有「标题 + 摘要 + 图」。卡片上每多一行，正文就多一份和文章抢注意力的东西。
+ * 卡片 DOM：所有 provider 共用「标题 + 摘要 + 属性行 + 图」，
+ * 差异只靠根节点的修饰类交给 CSS（对齐 Shiro 的 typeClass 分档）。
  */
 export function renderLinkCard(data: EnrichmentResult, href: string): string | null {
   const title = data.title?.trim()
@@ -88,17 +91,44 @@ export function renderLinkCard(data: EnrichmentResult, href: string): string | n
     data.description
       ? `<span class="md-link-card__desc">${escapeText(data.description)}</span>`
       : '',
+    renderAttributes(data.attributes),
     '</span>',
   ].join('')
 
-  // poster 把竖图放在左（书封、海报的阅读顺序），其余放右
   const image =
-    variant === 'poster' ? (data.previewImage ?? data.thumbnailImage) : data.thumbnailImage
+    variant === 'media' ? (data.previewImage ?? data.thumbnailImage) : data.thumbnailImage
   const thumb = image?.url ? renderThumb(image) : ''
 
-  return variant === 'poster'
-    ? `<a ${linkAttrs}>${thumb}${body}</a>`
-    : `<a ${linkAttrs}>${body}${thumb}</a>`
+  return `<a ${linkAttrs}>${body}${thumb}</a>`
+}
+
+/**
+ * 属性行只由数据驱动：label 缺失时退回 key，值按 format 补单位。
+ * key / label / value 都来自上游，进 HTML 前一律走 escapeText；
+ * 这里不产出 data-*，正文清洗器的白名单不会放行它们。
+ */
+function renderAttributes(attributes: EnrichmentResult['attributes']): string {
+  const items = (attributes ?? []).slice(0, MAX_ATTRIBUTES)
+  if (items.length === 0) return ''
+
+  return [
+    '<span class="md-link-card__meta">',
+    items
+      .map((attribute) => {
+        const raw = typeof attribute.value === 'string' ? attribute.value : String(attribute.value)
+        const value = attribute.format === 'percent' ? `${raw}%` : raw
+        const label = attribute.label || attribute.key
+
+        return [
+          '<span class="md-link-card__meta-item">',
+          `<span class="md-link-card__meta-label">${escapeText(label)}</span>`,
+          `<span class="md-link-card__meta-value">${escapeText(value)}</span>`,
+          '</span>',
+        ].join('')
+      })
+      .join(''),
+    '</span>',
+  ].join('')
 }
 
 function renderThumb(image: EnrichmentImage): string {
