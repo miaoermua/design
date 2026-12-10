@@ -252,8 +252,6 @@ export function SiteHeaderClient({
             closing={closing}
             nav={nav}
             messages={messages}
-            siteName={siteName}
-            avatarUrl={avatarUrl}
             onNavigate={() => closeMenu(false)}
             onDismiss={() => closeMenu(false)}
             panelRef={panelRef}

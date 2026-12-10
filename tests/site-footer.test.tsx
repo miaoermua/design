@@ -75,17 +75,19 @@ describe('Footer 信息与设置', () => {
     expect(document.body.textContent).not.toContain('undefined')
   })
 
-  it('Mix-Space 与 Design 是外链，ICP 开启时仍在出处行', async () => {
+  it('Mix Space 与 Design 是外链，ICP 开启时仍在出处行', async () => {
     await renderFooter({ icp: { enabled: true, label: '浙ICP备00000000号', url: null } })
-    const core = screen.getByRole('link', { name: 'Mix-Space' })
+    const core = screen.getByRole('link', { name: 'Mix Space' })
     const design = screen.getByRole('link', { name: 'Design' })
     const icp = screen.getByRole('link', { name: '浙ICP备00000000号' })
     expect(core.getAttribute('href')).toBe('https://github.com/mx-space/core')
     expect(design.getAttribute('href')).toBe('https://github.com/miaoermua/design')
     expect(core.getAttribute('target')).toBe('_blank')
     expect(icp.getAttribute('href')).toBe('https://beian.miit.gov.cn/')
-    // 出处行是 `.site-footer__meta`（div：要容纳在线状态的浮层，不能再是 <p>）
-    expect(icp.closest('.site-footer__meta')?.textContent).toContain('Powered by')
+    // 出处行的完整文案：Powered by Mix Space & Design.
+    expect(icp.closest('.site-footer__meta')?.textContent).toContain(
+      'Powered by Mix Space & Design.',
+    )
   })
 
   it('不渲染头像、社交图标或隐式 RSS', async () => {
@@ -141,7 +143,7 @@ describe('Footer Shiro 分类导航', () => {
     const nav = document.querySelector('footer nav')!
     expect(nav.textContent).not.toContain('Powered by')
     expect(nav.textContent).not.toContain('©')
-    expect(screen.getByRole('link', { name: 'Mix-Space' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Mix Space' })).toBeTruthy()
     expect(screen.getByRole('link', { name: '浙ICP备00000000号' })).toBeTruthy()
   })
 })
@@ -201,14 +203,34 @@ describe('Footer 分区与样式契约', () => {
     expect(section).toContain('@media (width >= 48rem)')
   })
 
-  it('有导航时信息区不重复叠加顶部内边距', () => {
+  it('窄屏信息区单列左对齐，有导航时不重复叠加顶部内边距', () => {
     const css = globalsCss()
     expect(ruleBody(css, '.site-footer--has-nav .site-footer__inner')).toContain('padding-top: 0')
-    expect(ruleBody(css, '.site-footer__inner')).toContain('grid-template-columns: minmax(0, 1fr)')
+    expect(ruleBody(css, '.site-footer__inner')).toContain(
+      'grid-template-columns: minmax(0, 1fr)',
+    )
     expect(footerLayoutCss()).toContain('grid-template-columns: minmax(0, 1fr) auto')
     expect(footerLayoutCss()).toMatch(/\.site-footer__meta\s*\{[^}]*grid-row:\s*2/)
     expect(footerLayoutCss()).toMatch(/\.site-footer__settings\s*\{[^}]*grid-row:\s*2/)
     expect(footerLayoutCss()).toContain('justify-content: flex-end')
+  })
+
+  it('窄屏信息区使用 display: contents 让版权行与出处行直接成为 grid item', () => {
+    const css = globalsCss()
+    expect(ruleBody(css, '.site-footer__info')).toContain('display: contents')
+  })
+
+  it('备案与在线状态绑成复合单元，手机端同排不拆行', async () => {
+    await renderFooter({ icp: { enabled: true, label: '浙ICP备00000000号', url: null } })
+    const icp = screen.getByRole('link', { name: '浙ICP备00000000号' })
+    // ICP 挂在复合单元内的 nowrap 子单元里；实时状态是惰性的
+    // （未连上实时时渲染 null，jsdom 里不出现），结构上由 site-footer 固定排在同单元末尾
+    const status = icp.closest('.site-footer__meta-unit--status')!
+    expect(status).not.toBeNull()
+    expect(status.querySelector('.site-footer__meta-unit')).not.toBeNull()
+    const css = globalsCss()
+    expect(ruleBody(css, '.site-footer__meta-unit--status')).toContain('flex-wrap: wrap')
+    expect(ruleBody(css, '.site-footer__meta-unit')).toContain('white-space: nowrap')
   })
 
   it('导航链接有可见焦点与足够点击高度', () => {
