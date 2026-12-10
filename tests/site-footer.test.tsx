@@ -75,17 +75,19 @@ describe('Footer 信息与设置', () => {
     expect(document.body.textContent).not.toContain('undefined')
   })
 
-  it('Mix-Space 与 Design 是外链，ICP 开启时仍在出处行', async () => {
+  it('Mix Space 与 Design 是外链，ICP 开启时仍在出处行', async () => {
     await renderFooter({ icp: { enabled: true, label: '浙ICP备00000000号', url: null } })
-    const core = screen.getByRole('link', { name: 'Mix-Space' })
+    const core = screen.getByRole('link', { name: 'Mix Space' })
     const design = screen.getByRole('link', { name: 'Design' })
     const icp = screen.getByRole('link', { name: '浙ICP备00000000号' })
     expect(core.getAttribute('href')).toBe('https://github.com/mx-space/core')
     expect(design.getAttribute('href')).toBe('https://github.com/miaoermua/design')
     expect(core.getAttribute('target')).toBe('_blank')
     expect(icp.getAttribute('href')).toBe('https://beian.miit.gov.cn/')
-    // 出处行是 `.site-footer__meta`（div：要容纳在线状态的浮层，不能再是 <p>）
-    expect(icp.closest('.site-footer__meta')?.textContent).toContain('Powered by')
+    // 出处行的完整文案：Powered by Mix Space & Design.
+    expect(icp.closest('.site-footer__meta')?.textContent).toContain(
+      'Powered by Mix Space & Design.',
+    )
   })
 
   it('不渲染头像、社交图标或隐式 RSS', async () => {
@@ -141,7 +143,7 @@ describe('Footer Shiro 分类导航', () => {
     const nav = document.querySelector('footer nav')!
     expect(nav.textContent).not.toContain('Powered by')
     expect(nav.textContent).not.toContain('©')
-    expect(screen.getByRole('link', { name: 'Mix-Space' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Mix Space' })).toBeTruthy()
     expect(screen.getByRole('link', { name: '浙ICP备00000000号' })).toBeTruthy()
   })
 })
@@ -201,14 +203,27 @@ describe('Footer 分区与样式契约', () => {
     expect(section).toContain('@media (width >= 48rem)')
   })
 
-  it('有导航时信息区不重复叠加顶部内边距', () => {
+  it('窄屏信息区两列居中，有导航时不重复叠加顶部内边距', () => {
     const css = globalsCss()
     expect(ruleBody(css, '.site-footer--has-nav .site-footer__inner')).toContain('padding-top: 0')
-    expect(ruleBody(css, '.site-footer__inner')).toContain('grid-template-columns: minmax(0, 1fr)')
+    expect(ruleBody(css, '.site-footer__inner')).toContain(
+      'grid-template-columns: repeat(2, minmax(0, 1fr))',
+    )
     expect(footerLayoutCss()).toContain('grid-template-columns: minmax(0, 1fr) auto')
     expect(footerLayoutCss()).toMatch(/\.site-footer__meta\s*\{[^}]*grid-row:\s*2/)
     expect(footerLayoutCss()).toMatch(/\.site-footer__settings\s*\{[^}]*grid-row:\s*2/)
     expect(footerLayoutCss()).toContain('justify-content: flex-end')
+  })
+
+  it('窄屏三格内容居中：版权行、出处行、语言与主题设置区', () => {
+    const css = globalsCss()
+    expect(
+      css.match(
+        /\.site-footer__line,\s*\.site-footer__meta,\s*\.site-footer__settings\s*\{[^}]*justify-content:\s*center/,
+      ),
+    ).not.toBeNull()
+    // 信息区不再自带 flex 层：两行直接作为 grid item 参与居中
+    expect(ruleBody(css, '.site-footer__info')).toContain('display: contents')
   })
 
   it('导航链接有可见焦点与足够点击高度', () => {

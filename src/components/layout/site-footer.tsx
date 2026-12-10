@@ -107,9 +107,9 @@ export async function SiteFooter({ identity }: { identity: SiteIdentity | null }
                   rel="noreferrer noopener"
                   className="link-quiet"
                 >
-                  Mix-Space
-                </a>
-                .{' '}
+                  Mix Space
+                </a>{' '}
+                &amp;{' '}
                 <a
                   href={PROJECT_LINKS.theme}
                   target="_blank"
