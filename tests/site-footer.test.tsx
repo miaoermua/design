@@ -203,11 +203,11 @@ describe('Footer 分区与样式契约', () => {
     expect(section).toContain('@media (width >= 48rem)')
   })
 
-  it('窄屏信息区两列居中，有导航时不重复叠加顶部内边距', () => {
+  it('窄屏信息区单列左对齐，有导航时不重复叠加顶部内边距', () => {
     const css = globalsCss()
     expect(ruleBody(css, '.site-footer--has-nav .site-footer__inner')).toContain('padding-top: 0')
     expect(ruleBody(css, '.site-footer__inner')).toContain(
-      'grid-template-columns: repeat(2, minmax(0, 1fr))',
+      'grid-template-columns: minmax(0, 1fr)',
     )
     expect(footerLayoutCss()).toContain('grid-template-columns: minmax(0, 1fr) auto')
     expect(footerLayoutCss()).toMatch(/\.site-footer__meta\s*\{[^}]*grid-row:\s*2/)
@@ -215,15 +215,8 @@ describe('Footer 分区与样式契约', () => {
     expect(footerLayoutCss()).toContain('justify-content: flex-end')
   })
 
-  it('窄屏三格内容居中：版权行、出处行、语言与主题设置区', () => {
+  it('窄屏信息区使用 display: contents 让版权行与出处行直接成为 grid item', () => {
     const css = globalsCss()
-    expect(ruleBody(css, '.site-footer__line')).toContain('text-align: center')
-    expect(
-      css.match(
-        /\.site-footer__meta,\s*\.site-footer__settings\s*\{[^}]*justify-content:\s*center/,
-      ),
-    ).not.toBeNull()
-    // 信息区不再自带 flex 层：两行直接作为 grid item 参与居中
     expect(ruleBody(css, '.site-footer__info')).toContain('display: contents')
   })
 
