@@ -16,7 +16,6 @@
  */
 
 import { useEffect, useRef, type ReactElement } from 'react'
-import { mingcuteSvgMarkup } from '@/components/ui/mingcute-icon'
 import { useLocale } from '@/lib/i18n/client'
 import { t } from '@/lib/i18n/dictionary'
 import { locateProseScope } from './content-scope'
@@ -26,9 +25,10 @@ const BLOCK_SELECTOR = '.code-block'
 const MERMAID_SELECTOR = '.mermaid-block'
 const SCOPE_FLAG = 'codeEnhanced'
 
-const COPY_ICON = mingcuteSvgMarkup('mingcute:copy-line')
-const CHECK_ICON = mingcuteSvgMarkup('mingcute:check-line')
-const WARN_ICON = mingcuteSvgMarkup('mingcute:alert-line')
+/** 图标直接用 MingCute 的 mask class（构建时按需摇树），不再手贴 SVG path */
+const COPY_ICON = '<i class="i-mingcute-copy-line"></i>'
+const CHECK_ICON = '<i class="i-mingcute-check-line"></i>'
+const WARN_ICON = '<i class="i-mingcute-alert-line"></i>'
 
 /** 折叠阈值：视口一半，与 Shiro 的 `max-h-[50vh]` 同口径 */
 const COLLAPSE_RATIO = 0.5

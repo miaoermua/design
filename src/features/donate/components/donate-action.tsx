@@ -4,7 +4,6 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { BottomSheet } from '@/components/ui/bottom-sheet'
-import { MingCuteIcon } from '@/components/ui/mingcute-icon'
 import { useLocale } from '@/lib/i18n/client'
 import { t, tf } from '@/lib/i18n/dictionary'
 import { cn } from '@/lib/utils/cn'
@@ -237,10 +236,7 @@ export function DonateAction({
 
   const triggerContent = (
     <>
-      <MingCuteIcon
-        name="mingcute:gift-line"
-        className={variant === 'rail' ? 'size-[1.05rem]' : 'size-[0.95rem]'}
-      />
+      <i className={cn('i-mingcute-gift-line', variant === 'rail' ? 'size-[1.05rem]' : 'size-[0.95rem]')} />
       <span>{label}</span>
     </>
   )
@@ -378,7 +374,7 @@ export function DonateAction({
                       aria-label={t(locale, 'donate.close')}
                       onClick={close}
                     >
-                      <MingCuteIcon name="mingcute:close-line" />
+                      <i className={cn('i-mingcute-close-line')} />
                     </button>
                   </header>
                   {qrcodeList}
@@ -415,7 +411,7 @@ export function DonateAction({
                         aria-label={t(locale, 'donate.close')}
                         onClick={close}
                       >
-                        <MingCuteIcon name="mingcute:close-line" />
+                        <i className={cn('i-mingcute-close-line')} />
                       </button>
                     </header>
                     {qrcodeList}

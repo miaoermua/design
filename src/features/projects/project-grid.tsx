@@ -1,5 +1,5 @@
-import { MingCuteIcon } from '@/components/ui/mingcute-icon'
 import type { Project } from '@/lib/api/domain/project'
+import { cn } from '@/lib/utils/cn'
 import type { Locale } from '@/lib/i18n/config'
 import { t } from '@/lib/i18n/dictionary'
 
@@ -113,9 +113,9 @@ function GitHubIcon() {
 }
 
 function ExternalLinkIcon() {
-  return <MingCuteIcon name="mingcute:external-link-line" className="size-3.5" />
+  return <i className={cn('size-3.5', 'i-mingcute-external-link-line')} />
 }
 
 function BookIcon() {
-  return <MingCuteIcon name="mingcute:book-line" className="size-3.5" />
+  return <i className={cn('size-3.5', 'i-mingcute-book-line')} />
 }

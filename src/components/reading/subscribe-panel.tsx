@@ -3,7 +3,6 @@
 import { useRef, useState } from 'react'
 import type { SubscribeType } from '@/lib/api/contracts/v2/interaction'
 import type { SubscribeChannel } from '@/features/interactions'
-import { MingCuteIcon } from '@/components/ui/mingcute-icon'
 import { SubscribeModal } from '@/components/ui/subscribe-modal'
 import { useLocale } from '@/lib/i18n/client'
 import { t } from '@/lib/i18n/dictionary'
@@ -38,7 +37,7 @@ export function SubscribePanel({ types, channels, className, buttonClassName }: 
         onClick={() => setOpen(true)}
         className={cn('action-rail-button', buttonClassName)}
       >
-        <MingCuteIcon name="mingcute:mail-line" className="size-[1.05rem]" />
+        <i className={cn('size-[1.05rem]', 'i-mingcute-mail-line')} />
         <span>{t(locale, 'subscribe.button')}</span>
       </button>
 

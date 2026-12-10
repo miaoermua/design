@@ -1,4 +1,7 @@
 @import 'tailwindcss';
+/* MingCute 图标集全量依赖 + 构建时按需摇树：源码里写 `i-mingcute-xxx-line`，
+   未用到的图标不会进产物。加新图标直接写 class，不用再手贴 path。 */
+@plugin '@egoist/tailwindcss-icons';
 @import '../design-system/tokens/tokens.css';
 @import '../design-system/styles/material.css';
 @import '../design-system/styles/motion.css';

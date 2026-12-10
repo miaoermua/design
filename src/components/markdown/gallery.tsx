@@ -11,6 +11,7 @@
  * `MediaEnhancer` 挂载时把它替换成这个组件，以换取索引同步、按钮、键盘与预览。
  */
 
+import { cn } from '@/lib/utils/cn'
 import {
   useCallback,
   useEffect,
@@ -20,7 +21,6 @@ import {
   type ReactElement,
 } from 'react'
 import { useLocale } from '@/lib/i18n/client'
-import { MingCuteIcon } from '@/components/ui/mingcute-icon'
 import { t, tf } from '@/lib/i18n/dictionary'
 import type { GalleryImage, GalleryVariant } from '@/lib/content/gallery'
 import { openPreview } from './image-preview'
@@ -251,7 +251,7 @@ export function Gallery({
                 step(-1)
               }}
             >
-              <MingCuteIcon name="mingcute:right-line" className="size-5 rotate-180" />
+              <i className={cn('size-5', 'rotate-180', 'i-mingcute-right-line')} />
             </button>
             <button
               type="button"
@@ -262,7 +262,7 @@ export function Gallery({
                 step(1)
               }}
             >
-              <MingCuteIcon name="mingcute:right-line" className="size-5" />
+              <i className={cn('size-5', 'i-mingcute-right-line')} />
             </button>
           </>
         ) : null}

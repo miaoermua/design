@@ -1,6 +1,5 @@
 'use client'
 
-import { MingCuteIcon } from '@/components/ui/mingcute-icon'
 import { cn } from '@/lib/utils/cn'
 import { OPEN_SEARCH_EVENT } from '@/lib/search-events'
 
@@ -29,7 +28,7 @@ export function SearchTrigger({
       )}
       onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH_EVENT))}
     >
-      <MingCuteIcon name="mingcute:search-line" className="size-5 shrink-0" />
+      <i className={cn('size-5', 'shrink-0', 'i-mingcute-search-line')} />
       <span className={iconOnly ? 'sr-only' : undefined}>{label}</span>
     </button>
   )
