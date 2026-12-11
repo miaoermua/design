@@ -8,6 +8,7 @@
  *   ```ts title="app/page.tsx"           Shiki 生态的等价写法
  *   ```ts {3,8-12}                       行号高亮 → 这些行加 .highlighted
  *   ```ts expand                         强制展开，不参与折叠
+ *   ```ts showLineNumbers                显式开启行号槽（默认不渲染）
  *   ```diff                              diff 语言：按行首 +/- 判定增删
  *   ```ts // [!code ++]                  记号式增删行 → .diff.add / .diff.remove
  *   ```ts // [!code highlight]           记号式整行高亮
@@ -26,12 +27,15 @@ export interface CodeFenceMeta {
   highlightLines: readonly number[]
   /** 作者写了 `expand`：无论多长都不折叠 */
   expand: boolean
+  /** 作者写了 `showLineNumbers`：渲染行号槽。默认不渲染，行号是装饰性刻度 */
+  showLineNumbers: boolean
 }
 
 const FILENAME_DOUBLE = /(?:file|file)?name\s*=\s*"([^"]*)"|title\s*=\s*"([^"]*)"/i
 const FILENAME_SINGLE = /(?:file|file)?name\s*=\s*'([^']*)'|title\s*=\s*'([^']*)'/i
 const LINE_SET = /\{([\d,\s-]+)\}/
 const EXPAND = /(?:^|\s)expand(?:\s|$)/
+const SHOW_LINE_NUMBERS = /(?:^|\s)showLineNumbers(?:\s|$)/
 
 /**
  * 拆出语言标识。
@@ -88,7 +92,7 @@ function readFilename(rest: string): string | undefined {
 /** 解析围栏信息串（含语言） */
 export function parseFenceInfo(info?: string): CodeFenceMeta {
   const source = info?.trim() ?? ''
-  if (!source) return { highlightLines: [], expand: false }
+  if (!source) return { highlightLines: [], expand: false, showLineNumbers: false }
 
   const { lang, rest } = splitLang(source)
   const filename = readFilename(rest)
@@ -99,5 +103,6 @@ export function parseFenceInfo(info?: string): CodeFenceMeta {
     ...(filename ? { filename } : {}),
     highlightLines: lines?.[1] ? parseLineSet(lines[1]) : [],
     expand: EXPAND.test(rest),
+    showLineNumbers: SHOW_LINE_NUMBERS.test(rest),
   }
 }

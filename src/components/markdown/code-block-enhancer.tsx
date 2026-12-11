@@ -206,9 +206,10 @@ export function CodeBlockEnhancer(): ReactElement {
       const header = block.querySelector<HTMLElement>('.code-block__header')
       if (header) header.appendChild(createCopyButton(copyLabel))
 
-      // 行号只是给眼睛的刻度：读屏念出「1 2 3 …」是纯噪声。
-      // 属性在这里补而不是服务端写死 —— 安全边界不放行 `aria-*`，
-      // 作者手写的 aria-hidden 会被清洗掉（见 `lib/content/sanitize.ts`）。
+      // 行号只是给眼睛的刻度（默认不渲染，作者写 showLineNumbers 才有）：
+      // 读屏念出「1 2 3 …」是纯噪声。属性在这里补而不是服务端写死 ——
+      // 安全边界不放行 `aria-*`，作者手写的 aria-hidden 会被清洗掉
+      // （见 `lib/content/sanitize.ts`）。
       block.querySelector('.code-block__gutter')?.setAttribute('aria-hidden', 'true')
 
       // 「展开」按钮放在卡片尾部，样式用渐变把代码压暗过渡到它

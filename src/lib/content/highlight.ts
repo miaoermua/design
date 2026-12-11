@@ -72,6 +72,10 @@ export function escapeHtml(value: string): string {
 /**
  * 行号槽：每行一个 `<span>`。它是 `<pre>` 的兄弟节点，复制时天然取不到。
  *
+ * **默认不渲染** —— 行号是给眼睛的刻度，不承载信息，却要占掉固定宽度
+ * （两位数常态 2.75rem）、让代码区少一截、让服务端多产出一堆 `<span>`。
+ * 只有作者显式写了 `showLineNumbers` 才生成。
+ *
  * 不在这里写 `aria-hidden` —— 清洗边界不放行 `aria-*`（见 `./sanitize`），
  * 写了也会被剥掉，只会让人误以为静态产出已经对读屏隐藏。实际由客户端增强补上。
  */
@@ -89,10 +93,12 @@ interface CardOptions {
   /** 作者写的语言；与归一值不同时优先显示它（`ts` 比 `typescript` 短） */
   requestedLang?: string
   filename?: string
-  /** 源码行数，决定行号槽的高度 */
+  /** 源码行数，决定行号槽的高度（仅在渲染行号槽时用到） */
   lineCount: number
   /** 作者写了 expand：不参与折叠 */
   expand: boolean
+  /** 作者写了 showLineNumbers：渲染行号槽 */
+  showLineNumbers: boolean
 }
 
 /**
@@ -101,8 +107,8 @@ interface CardOptions {
  * 结构固定四层，样式职责见 `code-block.css`：
  *   .code-block           卡片：边框、圆角、底色
  *   ├── __header          标题栏：文件名 / 语言标识 + 右侧复制按钮（客户端插入）
- *   └── __body            两列：行号槽 + 滚动区
- *       ├── __gutter      行号（逐行产出，不参与文本选择）
+ *   └── __body            两列：行号槽（可选）+ 滚动区
+ *       ├── __gutter      行号（仅 showLineNumbers 时产出，不参与文本选择）
  *       └── __content     横向滚动容器，里面就是原样的 `<pre>`
  */
 function renderCard(options: CardOptions): string {
@@ -111,6 +117,10 @@ function renderCard(options: CardOptions): string {
   // 作者明确要求展开：客户端据此跳过折叠，不必再多读一个 data 属性
   if (options.expand) classes.push('code-block--expand')
   if (!options.filename && !label) classes.push('code-block--bare')
+  // 渲染了行号槽才加这个 class：CSS 据此把 __body 从单列切成两列。
+  // 用 class 而不是 `:has(> .code-block__gutter)` —— 后者把布局关键交给
+  // 选择器支持度，class 则由产出端显式声明，两边都能一眼看清。
+  if (options.showLineNumbers) classes.push('code-block--numbered')
 
   const headerParts: string[] = []
   if (options.filename) {
@@ -124,7 +134,7 @@ function renderCard(options: CardOptions): string {
     `<div class="${classes.join(' ')}">`,
     `<div class="code-block__header">${headerParts.join('')}</div>`,
     '<div class="code-block__body">',
-    renderGutter(Math.max(1, options.lineCount)),
+    options.showLineNumbers ? renderGutter(Math.max(1, options.lineCount)) : '',
     `<div class="code-block__content">${options.pre}</div>`,
     '</div>',
     '</div>',
@@ -134,7 +144,7 @@ function renderCard(options: CardOptions): string {
 /** 纯文本代码块（未知语言 / 高亮失败）：没有着色，但标题栏、行号与折叠照样成立 */
 export function plainCodeBlock(
   code: string,
-  meta: CodeFenceMeta = { highlightLines: [], expand: false },
+  meta: CodeFenceMeta = { highlightLines: [], expand: false, showLineNumbers: false },
 ): string {
   const attr = meta.lang ? ` data-lang="${escapeHtml(meta.lang)}"` : ''
   // 逐行包成 `.line`，与 Shiki 的输出同构：这样「一行一格」的布局规则、
@@ -150,6 +160,7 @@ export function plainCodeBlock(
     ...(meta.filename ? { filename: meta.filename } : {}),
     lineCount: code.split('\n').length,
     expand: meta.expand,
+    showLineNumbers: meta.showLineNumbers,
   })
 }
 
@@ -159,7 +170,7 @@ export function plainCodeBlock(
  */
 export async function highlightCode(
   code: string,
-  meta: CodeFenceMeta = { highlightLines: [], expand: false },
+  meta: CodeFenceMeta = { highlightLines: [], expand: false, showLineNumbers: false },
 ): Promise<string> {
   const requested = meta.lang
   const normalized = requested ? (ALIASES[requested] ?? requested) : undefined
@@ -175,6 +186,7 @@ export async function highlightCode(
       ...(meta.filename ? { filename: meta.filename } : {}),
       lineCount: code.split('\n').length,
       expand: meta.expand,
+      showLineNumbers: meta.showLineNumbers,
     })
 
   try {
