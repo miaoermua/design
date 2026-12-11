@@ -66,7 +66,9 @@ export function HeroSection({ name, avatar, introduce, socials, stats, hero }: H
  */
 function ClassicHero({ name, avatar, introduce, socials, stats }: Omit<HeroSectionProps, 'hero'>) {
   return (
-    <section className="motion-fade-in pt-[var(--spacing-section)]">
+    // 标准首页（无 Hero 配置）的顶部留白与区块间距同一套节奏：
+    // ≥lg 80px（--spacing-section），<lg 收进 48px（--spacing-section-sm）。
+    <section className="motion-fade-in pt-[var(--spacing-section-sm)] lg:pt-[var(--spacing-section)]">
       <div className="flex items-start gap-5 sm:gap-7 lg:grid lg:grid-cols-[var(--rail-home)_minmax(0,1fr)] lg:gap-x-[var(--gap-rail)]">
         {avatar ? (
           <CoverImage
@@ -253,7 +255,10 @@ function TemplatedHero({
   const avatarDelay = `${titleDurationMs + 100}ms`
 
   return (
-    <section className="pt-[calc(var(--spacing-section)*1.5)] lg:pl-[calc(var(--rail-home)+var(--gap-rail))]">
+    // 模板化 Hero 的顶部留白与标准首页同一套节奏：
+    // ≥lg 80px（--spacing-section），<lg 48px（--spacing-section-sm）。
+    // 此前是 1.5×section（120px），收紧后与经典布局、区块间距对齐。
+    <section className="pt-[var(--spacing-section-sm)] lg:pt-[var(--spacing-section)] lg:pl-[calc(var(--rail-home)+var(--gap-rail))]">
       {/* 头像在文档流里排第一：移动端它视觉在最上，不能让它最后才渲染
           （此前用 flex-col-reverse 反转视觉顺序，头像在 DOM 尾部导致加载跳动）。
           桌面端用 order 把头像放回右侧。 */}

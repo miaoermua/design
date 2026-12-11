@@ -1722,6 +1722,15 @@ details[open] > .nav-group__summary .nav-group__chevron {
    钩子——直接改 border-top-color 不会影响那条线。 */
 .site-footer {
   --rounded-rule-color: var(--rule-strong);
+  /* 顶距与首页区块间距同一套节奏：≥lg 80px、<lg 收进 48px，
+     窄屏「最后一个区块 → 页脚」不再比区块之间多出一段断层。 */
+  margin-top: var(--spacing-section-sm);
+}
+
+@media (width >= 64rem) {
+  .site-footer {
+    margin-top: var(--spacing-section);
+  }
 }
 
 .site-footer__nav {
