@@ -121,6 +121,27 @@ describe('链接卡片：版式分层', () => {
     expect(html).not.toContain('md-link-card__thumb')
   })
 
+  // 上游给 self 的通用 attributes 会被填成 `Type: Post`，Shiro 的 self 插件
+  // 只有 title / desc / image / color 四项，所以站内不渲染属性行。
+  it('self 档不渲染属性行（对齐 Shiro 的 self 插件：只有 title / desc / image / color）', async () => {
+    const post: EnrichmentResult = {
+      title: '链接卡片：让独占一段的裸链接长出骨架',
+      url: 'https://example.com/posts/2026/link-card',
+      category: 'self',
+      subtype: 'post',
+      description: '站内相关阅读也是一张卡',
+      attributes: [{ key: 'Type', value: 'Post', label: 'Type' }],
+    }
+
+    const { html } = await renderMarkdown('https://example.com/posts/2026/link-card', undefined, {
+      enrichments: enrichmentsOf(post),
+    })
+
+    expect(html).toContain('class="md-link-card"')
+    expect(html).not.toContain('md-link-card__meta')
+    expect(html).not.toContain('Type')
+  })
+
   it('poster 变体：竖图 + 摘要', async () => {
     const movie: EnrichmentResult = {
       title: '沙丘 2',
