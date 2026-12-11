@@ -39,7 +39,13 @@ interface Card {
 function isPopupCandidate(link: Element): boolean {
   if (link.closest('.heading-anchor')) return false
   if (link.closest('.footnote-ref, .footnotes, .md-mention')) return false
-  if (link.closest('picture, a > img, img')) return false
+  // 图片链接不弹 URL 浮窗：`closest` 从 target 往上找，`a > img` 只匹配 img 自己，
+  // 当 target 是 `<a>`（图片边缘 / padding 区域）时排除失效——相册的
+  // `<a class="md-gallery__link"><img></a>` 就会漏进来。改成判断「链接内是否包着图」：
+  // `<a>` 包含 `<img>` / `<picture>` 时，图片预览（MediaEnhancer）负责展示，
+  // URL 浮窗是重复信息。
+  if (link.closest('picture') || link.closest('img')) return false
+  if (link instanceof HTMLAnchorElement && link.querySelector('img, picture')) return false
   // 链接卡片自己就是 URL 的视觉表达，再弹一个 URL 浮窗是同一句话说两遍
   if (link.closest('.md-link-card')) return false
   const href = link.getAttribute('href') ?? ''
