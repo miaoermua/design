@@ -191,7 +191,7 @@ export function classifyFontSize(raw: string): SizeSource {
 export const ANCESTOR_FONT_SOURCES: Record<string, { selector: string; reason: string }> = {
   '.prose': {
     selector: '.prose',
-    reason: '正文容器 --text-body = 17px',
+    reason: '正文容器 --text-body = 16px（0.8 定案：17px 收到 16px）',
   },
   '.prose blockquote': {
     selector: '.prose blockquote',
@@ -318,7 +318,8 @@ export const SUB_12PX_ALLOWANCES: readonly Sub12Allowance[] = [
    * 0.7em × 17px = 11.9px。它挂在 `::before` 上，而生成内容加不了 ARIA，
    * 所以「装饰类可证」三个条件（svg / opacity:0 / aria-hidden）一个都不成立 ——
    * 它不是装饰，是承载信息的小字。正确处理是把字号提到 12px 以上
-   * （现为 0.71em = 12.07px），而不是塞进豁免清单。
+   * （0.7 定案提到 0.71em；0.8 正文降到 16px 后再提到 0.75em = 12px），
+   * 而不是塞进豁免清单。
    */
   /*
    * 另外这里**只登记本项目源码里的规则**。

@@ -68,8 +68,8 @@ describe('前置：单位解析', () => {
   it('Token 取真实值；clamp 取下限（窄屏最保守）', () => {
     expect(tokenFontSizePx('--text-caption')).toBe(13)
     expect(tokenFontSizePx('--text-meta')).toBe(13)
-    expect(tokenFontSizePx('--text-body')).toBe(17)
-    // display 是 clamp(2.25rem, …, 3.5rem) → 取 2.25rem = 36
+    expect(tokenFontSizePx('--text-body')).toBe(16)
+    // display 是 clamp(2.25rem, …, 3rem) → 取 2.25rem = 36
     expect(tokenFontSizePx('--text-display')).toBe(36)
   })
 
@@ -145,9 +145,9 @@ describe('em 计算后小于 12px', () => {
     // 登记的祖先是脚注区 13px → 0.9em × 13 = 11.7px（小字号）
     expect(resolved.px).toBeCloseTo(11.7, 3)
 
-    // 若换成正文 17px 作基准，同一条规则是 15.3px（达标）——
+    // 若换成正文 16px 作基准，同一条规则是 14.4px（达标）——
     // 说明「CSS 里写着 0.9em」本身回答不了「它是否小于 12px」
-    expect(Number((0.9 * 17).toFixed(3))).toBeCloseTo(15.3, 3)
+    expect(Number((0.9 * 16).toFixed(3))).toBeCloseTo(14.4, 3)
   })
 
   it('嵌套场景：0.9em × 13px = 11.7px', () => {

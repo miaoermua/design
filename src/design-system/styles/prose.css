@@ -85,8 +85,9 @@
   margin-top: var(--prose-gap-wide);
 }
 
-/* h4 与正文以「字号 + 字重」双维区分：16px / 600 / heading 色，
-   对正文 17px / 400 / ink 色。渲染器把 h5/h6 钳到 h4（createRenderer 的
+/* h4 与正文以「字重 + 颜色」双维区分：16px / 600 / heading 色，
+   对正文 16px / 400 / ink 色（0.8 定案正文收到 16px 后与 h4 同字号）。
+   渲染器把 h5/h6 钳到 h4（createRenderer 的
    Math.min(4, …)），这里对 h5/h6 兜底同 h4，防作者手写 raw HTML 落 globals 基线。 */
 .prose :is(h4, h5, h6) {
   font-size: 1rem;
@@ -304,7 +305,7 @@
   border-left: 2px solid var(--accent-soft);
   color: var(--text-secondary);
   font-family: var(--font-serif);
-  line-height: 1.75;
+  line-height: 1.7;
   font-style: normal;
   /* 引用与正文同字号（0.7 定案 B4）：不再 1.04em 放大，层级靠衬线、
      颜色与左线表达；blockquote p 的二次 1.02em 已删（禁 em 复利）。 */
@@ -538,7 +539,7 @@
 }
 
 /* 窄屏收紧：只收标题间距，不动正文字号。
-   这里曾经把正文压到 1rem/1.8，结果移动端正文比全局 body（17px）还小 ——
+   这里曾经把正文压到 1rem/1.8，结果移动端正文比全局 body 还小 ——
    正文是全站最该读舒服的一段字，却成了唯一比 UI 小的层级（倒挂）。
    现在正文在所有断点都吃 --text-body 与它的伴生行高，语义与视觉都不再分裂；
    窄屏真正需要收紧的只是标题上方的留白。 */
@@ -558,7 +559,7 @@
 
 /* ── 日记变体：中文书卷式首行缩进 ──────────────────────────────
    与 Shiro / Kami 的日记正文一致：每个顶层段落首行缩进
-   两个汉字（2em 相对正文 17px = 34px ≈ 2 个全角字），首段不例外——
+   两个汉字（2em 相对正文 16px = 32px ≈ 2 个全角字），首段不例外——
    中文日记没有「开篇不缩进」的西式惯例，首段悬空反而像样式丢了。
    用 `>` 只作用于
    `.prose` 的直接子段落，引用 / 列表 / callout 内的段落不缩进——它们的
@@ -588,7 +589,7 @@
 /* ── 紧凑变体：AI 精读摘要使用同一套排版，但降低层级 ─────────── */
 .prose--compact {
   font-size: var(--text-small);
-  line-height: 1.75;
+  line-height: 1.7;
 }
 
 .prose--compact > * + * {
@@ -609,7 +610,9 @@
    否则读者会在点不动的标记上反复尝试。 */
 .prose .insight-ref {
   margin-left: 0.1em;
-  font-size: 0.72em;
+  /* 0.75em × 16px 正文 = 12px：上标角标是可点击信息，不吃 12px 豁免
+     （正文 17px 时代的 0.72em = 12.24px，0.8 定案正文降到 16px 后同步提到 0.75） */
+  font-size: 0.75em;
   line-height: 1;
   vertical-align: super;
   font-family: var(--font-sans);

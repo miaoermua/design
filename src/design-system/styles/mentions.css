@@ -21,15 +21,15 @@
 
 /* 平台前缀：等宽小字，作为「这是哪个平台的账号」的视觉标记。
  *
- * 字号是 0.71em 而不是 0.7em：正文 17px 下 0.7em = 11.9px，跌破了项目
- * 自己定的 12px 下限（§14.7）。0.71em = 12.07px，视觉差 0.17px 不可辨，
- * 但让「全站信息文字不少于 12px」这条规则成立。
- * 不用 aria-hidden 兜底：`::before` 是生成内容，挂不上 ARIA 属性。 */
+ * 字号是 0.75em 而不是 0.7em：0.7em 在 12px 护栏下过不了——正文 17px 时
+ * 0.7em = 11.9px、正文 16px（0.8 定案，对齐 Shiro 紧凑感）时 0.7em = 11.2px。
+ * 0.75em 在 16px 正文下 = 12px，恰好达标；不用 aria-hidden 兜底：
+ * `::before` 是生成内容，挂不上 ARIA 属性。 */
 .prose .md-mention::before {
   content: 'GH';
   margin-right: 0.34em;
   font-family: var(--font-sans);
-  font-size: 0.71em;
+  font-size: 0.75em;
   font-weight: 600;
   letter-spacing: var(--tracking-wide);
   color: var(--text-secondary);

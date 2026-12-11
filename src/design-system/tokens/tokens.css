@@ -10,7 +10,7 @@
  *
  * 尺度规则（tests/design-scale.test.ts 守护）：
  *   - 间距：4px 基数 12 档，任意值必须落在 4px 网格上
- *   - 行高：tight 1.1 / snug 1.3 / normal 1.5 / relaxed 1.75
+ *   - 行高：tight 1.1 / snug 1.3 / normal 1.5 / relaxed 1.7
  *   - 字距：tight −0.02em / normal 0 / wide 0.06em
  *   - 字重：400 正文 · 500 界面标签 · 600 标题与 strong
  *   - 圆角：sm 4 / md 8 / full
@@ -97,9 +97,11 @@
     monospace;
 
   /* ══ 3. 字号 ════════════════════════════════════════════════════ */
-  /* 一条比例尺：12 · 13 · 14 · 17 · 18 · 20 · 24 · 28 · 30 · 32 · 36 · 40 · 56
+  /* 一条比例尺：12 · 13 · 14 · 16 · 18 · 20 · 24 · 28 · 30 · 32 · 36 · 40 · 48
      行高只取四档，字距只取三档。标题字重 600，靠字号与颜色分层，不靠加粗。 */
-  --text-display: clamp(2.25rem, 1.75rem + 2.5vw, 3.5rem); /* 36–56 */
+  /* display 中段保持原断点结构（min < 320px、max > 1120px 生效），
+     斜率随上限 56→48 重算：1.95rem + 1.5vw，36px 起点、48px 封顶。 */
+  --text-display: clamp(2.25rem, 1.95rem + 1.5vw, 3rem); /* 36–48 */
   --text-display--line-height: 1.1;
   --text-display--letter-spacing: -0.02em;
 
@@ -134,10 +136,10 @@
   --text-h3: 1.125rem; /* 18 */
   --text-h3--line-height: 1.5;
 
-  --text-body: 1.0625rem; /* 17 */
-  --text-body--line-height: 1.75;
+  --text-body: 1rem; /* 16 */
+  --text-body--line-height: 1.7;
   --text-lead: 1.125rem; /* 18 */
-  --text-lead--line-height: 1.75;
+  --text-lead--line-height: 1.7;
 
   --text-small: 0.875rem; /* 14 */
   --text-small--line-height: 1.5;

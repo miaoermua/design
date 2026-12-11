@@ -199,12 +199,13 @@ it('圆角：CSS 不写像素 / 百分比圆角', () => {
 
 /* ── 8. 行高 / 字距 / 字重：只取系统档位 ───────────────────────── */
 
-const LINE_HEIGHT_STEPS = new Set(['1.1', '1.3', '1.5', '1.75'])
+const LINE_HEIGHT_STEPS = new Set(['1.1', '1.3', '1.5', '1.7'])
 /**
- * 1.7：AI 摘要正文专用（站点主人指定——比正文 1.75 略收，16px 下收住高度）。
- * 只此一处，不复制到别处；要收敛整站行高档位时从这把刀改起。
+ * relaxed 档 0.8 定案从 1.75 收紧到 1.7（正文 16px/1.7 对齐 Shiro 紧凑感）；
+ * 1.75 若再出现即视为绕过系统另写一个数。测试里 CSS 行高档位若真有独立
+ * 语义（如 1.75rem 间距值）不在此判定范围——本测试只扫 line-height 声明。
  */
-const LINE_HEIGHT_ALLOWED = new Set([...LINE_HEIGHT_STEPS, '1.7'])
+const LINE_HEIGHT_ALLOWED = LINE_HEIGHT_STEPS
 /** 图标盒子用 line-height: 1 / 0 让方块居中，不是文本行高 */
 const ICON_LINE_HEIGHT = new Set(['0', '1'])
 
