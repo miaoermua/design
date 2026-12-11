@@ -2,7 +2,7 @@
 
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { StrictMode } from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Gallery } from '@/components/markdown/gallery'
 import { MediaEnhancer } from '@/components/markdown/media-enhancer'
 import {
@@ -201,6 +201,26 @@ describe('轮播交互', () => {
 })
 
 describe('图片预览', () => {
+  // jsdom 不跑 CSS 动画，animationend 永远不触发——reduced-motion 下
+  // 组件跳过收尾动画直接关闭，这正是测试环境该有的行为（也覆盖了
+  // 「用户偏好减少动效」分支）。
+  const originalMatchMedia = window.matchMedia
+  beforeEach(() => {
+    window.matchMedia = ((query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    })) as unknown as typeof window.matchMedia
+  })
+  afterEach(() => {
+    window.matchMedia = originalMatchMedia
+  })
+
   it('Escape 关闭', () => {
     render(<ImageViewer />)
     act(() => openPreview(images, 0))

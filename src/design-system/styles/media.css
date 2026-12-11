@@ -330,7 +330,24 @@
      遮罩取 --color-ink、前景文字与描边取 --color-paper，亮暗两套主题下两者互为反色；
      blur 半径与主题无关，也不属于 material.css 的玻璃材质参数。 */
   backdrop-filter: blur(8px);
-  animation: md-preview-in var(--duration-fast) var(--ease-out-soft);
+  animation: md-preview-in var(--duration-base) var(--ease-out-soft);
+}
+
+/* 预览内容：图片从轻微缩小淡入（GPT/Gemini 共识的轻量方案——
+   不学 medium-zoom 的原位置飞跃，那套在多图切换/滚动偏移/焦点陷阱下
+   容易错位。scale 0.97 → 1 + opacity，180ms 级别，编辑式博客的克制感）。
+   退出动画由 `.md-preview--closing` 承担：更短促（140ms），避免关闭时
+   直接消失。reduced-motion 下两者都退化为直接显隐。 */
+.md-preview__dialog {
+  animation: md-preview-zoom-in var(--duration-base) var(--ease-out-soft);
+}
+
+.md-preview.md-preview--closing {
+  animation: md-preview-out var(--duration-fast) var(--ease-out-soft) forwards;
+}
+
+.md-preview--closing .md-preview__dialog {
+  animation: md-preview-zoom-out var(--duration-fast) var(--ease-out-soft) forwards;
 }
 
 .md-preview__dialog {
@@ -437,12 +454,44 @@
   }
 }
 
+@keyframes md-preview-zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes md-preview-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes md-preview-zoom-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .md-gallery__track {
     scroll-behavior: auto;
   }
 
-  .md-preview {
+  .md-preview,
+  .md-preview__dialog {
     animation: none;
   }
 

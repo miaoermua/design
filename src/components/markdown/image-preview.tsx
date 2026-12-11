@@ -14,7 +14,14 @@
  */
 
 import { cn } from '@/lib/utils/cn'
-import { useEffect, useRef, useSyncExternalStore, type ReactElement } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactElement,
+} from 'react'
 import { createPortal } from 'react-dom'
 import type { GalleryImage } from '@/lib/content/gallery'
 import { useLocale } from '@/lib/i18n/client'
@@ -91,6 +98,40 @@ export function ImagePreview({ images, index, onClose, onStep }: ImagePreviewPro
   const closeRef = useRef<HTMLButtonElement>(null)
   const total = images.length
   const image = images[index]
+  // 退出动画：onClose 不直接卸载，先播 140ms 的缩小淡出再真正关闭——
+  // 直接消失会让预览显得「啪」地没了，收尾动画让状态变化可感知。
+  // reduced-motion 下 CSS 已把动画归零，animationend 立即触发，等效直接关闭。
+  const [closing, setClosing] = useState(false)
+  const closingRef = useRef(false)
+
+  const handleClose = useCallback(() => {
+    if (closingRef.current) return
+    closingRef.current = true
+
+    // reduced-motion（或动画被禁用的环境）：没有收尾动画可播，直接关——
+    // 不能依赖 animationend，它在动画不跑时永远不触发。
+    const reduceMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduceMotion) {
+      onClose()
+      return
+    }
+
+    setClosing(true)
+  }, [onClose])
+
+  const handleAnimationEnd = useCallback(
+    (event: React.AnimationEvent<HTMLDivElement>) => {
+      // 只在退出动画时响应：进入动画（md-preview-zoom-in）结束时也会触发
+      // animationend，如果不挡掉，预览刚打开就被自己的进入动画关掉。
+      // 同时只认 dialog 自己的动画（遮罩的 out 动画在父层，别抢）。
+      if (!closingRef.current) return
+      if (event.target !== event.currentTarget) return
+      onClose()
+    },
+    [onClose],
+  )
 
   useEffect(() => {
     const previousFocus =
@@ -108,7 +149,7 @@ export function ImagePreview({ images, index, onClose, onStep }: ImagePreviewPro
     const handleKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
         event.preventDefault()
-        onClose()
+        handleClose()
       } else if (event.key === 'ArrowLeft') {
         event.preventDefault()
         onStep(-1)
@@ -126,7 +167,7 @@ export function ImagePreview({ images, index, onClose, onStep }: ImagePreviewPro
       body.style.paddingRight = previousPaddingRight
       previousFocus?.focus()
     }
-  }, [onClose, onStep])
+  }, [handleClose, onStep])
 
   // 焦点留在浮层内：只有几个按钮，Tab / Shift+Tab 在首尾之间循环
   const handleTab = (event: React.KeyboardEvent<HTMLDivElement>): void => {
@@ -147,10 +188,10 @@ export function ImagePreview({ images, index, onClose, onStep }: ImagePreviewPro
 
   return (
     <div
-      className="md-preview"
+      className={cn('md-preview', closing && 'md-preview--closing')}
       role="presentation"
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose()
+        if (event.target === event.currentTarget) handleClose()
       }}
     >
       <div
@@ -164,13 +205,14 @@ export function ImagePreview({ images, index, onClose, onStep }: ImagePreviewPro
             : t(locale, 'image.preview')
         }
         onKeyDown={handleTab}
+        onAnimationEnd={handleAnimationEnd}
       >
         <button
           ref={closeRef}
           type="button"
           className="md-preview__close"
           aria-label={t(locale, 'image.close')}
-          onClick={onClose}
+          onClick={handleClose}
         >
           <i className={cn('size-5', 'i-mingcute-close-line')} />
         </button>
