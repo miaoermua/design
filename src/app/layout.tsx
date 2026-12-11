@@ -83,7 +83,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const realtime = resolveRealtimeConfig(locale)
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    // `data-scroll-behavior="smooth"`：告诉 Next「全站的平滑滚动是我有意加的」
+    // （globals.css 里 `html { scroll-behavior: smooth }`）。加上它，Next 在路由
+    // 过渡时会临时把平滑关掉，新页面一次性落到目标位置；不加则过渡滚动是动画的，
+    // 途中一帧帧派发 scroll，导航形态跟着翻（hidden → floating → top），看起来
+    // 就是「跳转后导航还悬浮着」。缺了它 Next 会在控制台警告。
+    <html lang={locale} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
         {/*
           防闪：首帧之前决定 data-theme，避免先画浅色再翻黑。

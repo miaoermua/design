@@ -494,6 +494,23 @@
   .site-nav-spacer {
     height: var(--nav-topbar-height);
   }
+
+  /*
+   * 路由切换后要能落回真正的顶部（scrollY = 0）。
+   *
+   * 正文在文档里就从上面那块占位下面开始，而 Next 的路由过渡是靠
+   * `scrollIntoView` 把新页面的内容根节点对齐到视口顶边的——不加这条，对齐
+   * 结果就是 scrollY = 占位高度（68）而不是 0：页面看着「在顶部」，状态机却
+   * 因为 `ENTER_TOP` 要求 scrollY < 1 而永远回不到 `top` 态，导航就卡在
+   * floating 玻璃 dock 上压着文章标题。
+   *
+   * 偏移挂在**被滚动的元素**上（`.page-enter` 的第一个子节点 = 页面根），
+   * 沿用 `.prose` 标题那套约定；不用 `html { scroll-padding-top }`——那会和
+   * 标题已有的 `scroll-margin-top` 叠加，锚点跳转凭空多出一整条顶栏的空隙。
+   */
+  .page-enter > :first-child {
+    scroll-margin-top: var(--nav-topbar-height);
+  }
 }
 
 /* 移动端底部悬浮栏：给页面留出与栏高等量的下边距，

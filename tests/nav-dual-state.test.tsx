@@ -299,6 +299,164 @@ describe('菜单与滚动：交互期间不换形态', () => {
   })
 })
 
+/**
+ * 路由切换后悬停 / 打开状态必须归零。
+ *
+ * 导航栏跨路由存活：`<Link>` 跳转不会卸载 header，也不会产生 popstate。
+ * 抽屉的开关已经由 `openAt === pathname` 兜住，但桌面悬停下拉完全是 CSS
+ * （`.nav-flyout:hover` / `:focus-within`）驱动的，不在状态机里——点下拉里的
+ * 链接跳走之后，面板会原封不动挂在新页面上、盖住头图。同一个残留还会让
+ * `flyoutHold` 冻结标志一直为真，新页面上滚动再也换不了形态。
+ */
+describe('路由切换：悬停 / 打开状态归零', () => {
+  /** SPA 导航：header 不卸载，只换 pathname */
+  function navigate(view: ReturnType<typeof renderHeader>, pathname: string) {
+    state.pathname = pathname
+    view.rerender(
+      <SiteHeaderClient
+        nav={nav}
+        siteName="Folio"
+        avatarUrl={null}
+        messages={messages}
+        searchEnabled={false}
+      />,
+    )
+  }
+
+  const panels = (container: HTMLElement) => container.querySelectorAll('.nav-flyout__panel')
+  const entry = (container: HTMLElement) =>
+    container.querySelector<HTMLElement>('.nav-flyout .nav-link[href="/posts"]')
+  const card = (container: HTMLElement) => container.querySelector<HTMLElement>('.nav-card')
+
+  it('指针停在下拉上时跳转：面板不再渲染，悬停冻结同时解除', async () => {
+    const view = renderHeader()
+    const trigger = entry(view.container)
+    if (!trigger) throw new Error('没有找到文章下拉入口')
+
+    fireEvent.pointerOver(trigger, { pointerType: 'mouse' })
+    expect(panels(view.container).length).toBeGreaterThan(0)
+
+    navigate(view, '/posts/openwrt-usb')
+
+    // 面板必须跟着路由一起收掉，不能挂在新页面的头图上
+    expect(panels(view.container)).toHaveLength(0)
+
+    // 冻结标志也必须归零：否则新页面上滚动再也换不了形态
+    setScrollY(1200)
+    await waitFor(() => expect(mode()).toBe('hidden'))
+  })
+
+  it('焦点落在下拉里时跳转：焦点与面板一起归零', () => {
+    const view = renderHeader()
+    const child = view.container.querySelector<HTMLElement>('.nav-flyout__panel a')
+    if (!child) throw new Error('没有找到下拉子项')
+
+    child.focus()
+    expect(document.activeElement).toBe(child)
+
+    navigate(view, '/categories/tech')
+
+    // `:focus-within` 会让面板一直开着，焦点必须一起清掉
+    expect(view.container.contains(document.activeElement)).toBe(false)
+    expect(panels(view.container)).toHaveLength(0)
+  })
+
+  it('抽屉打开时跳转：开关与面板一起归零', () => {
+    const view = renderHeader()
+    const trigger = screen.getByRole('button', { name: messages['action.menu'] })
+
+    fireEvent.click(trigger)
+    expect(trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(document.getElementById('site-nav-menu')).not.toBeNull()
+
+    navigate(view, '/posts/openwrt-usb')
+
+    expect(
+      screen.getByRole('button', { name: messages['action.menu'] }).getAttribute('aria-expanded'),
+    ).toBe('false')
+    expect(document.getElementById('site-nav-menu')).toBeNull()
+    // 抽屉与下拉是两套状态，一起归零
+    expect(panels(view.container)).toHaveLength(0)
+  })
+
+  it('回到原路由不会把面板重新弹开', () => {
+    const view = renderHeader()
+    fireEvent.pointerOver(entry(view.container)!, { pointerType: 'mouse' })
+
+    navigate(view, '/posts/openwrt-usb')
+    navigate(view, '/posts')
+
+    expect(panels(view.container)).toHaveLength(0)
+  })
+
+  it('指针重新落到入口（或卡片其它位置）后，悬停下拉恢复', () => {
+    const view = renderHeader()
+    fireEvent.pointerOver(entry(view.container)!, { pointerType: 'mouse' })
+    navigate(view, '/posts/openwrt-usb')
+    expect(panels(view.container)).toHaveLength(0)
+
+    // 指针落回入口本身（不是被按住的面板）：恢复
+    fireEvent.pointerOver(entry(view.container)!, { pointerType: 'mouse' })
+    expect(panels(view.container).length).toBeGreaterThan(0)
+
+    // 再跳一次：指针挪到卡片上别的位置（头像）同样恢复
+    navigate(view, '/notes')
+    expect(panels(view.container)).toHaveLength(0)
+    fireEvent.pointerOver(view.container.querySelector('.nav-avatar')!, { pointerType: 'mouse' })
+    expect(panels(view.container).length).toBeGreaterThan(0)
+  })
+
+  it('指针离开卡片不会把面板重新挂回指针底下', () => {
+    const view = renderHeader()
+    fireEvent.pointerOver(entry(view.container)!, { pointerType: 'mouse' })
+    navigate(view, '/posts/openwrt-usb')
+
+    // 面板撤掉之后指针落在卡片外：此时解除「按住」会把面板立刻挂回原处，
+    // 浏览器重新判定 :hover 又把它打开——正是要避免的那次闪烁
+    fireEvent.pointerLeave(card(view.container)!)
+
+    expect(panels(view.container)).toHaveLength(0)
+  })
+
+  /*
+   * 滚动形态的收尾（回归：跳转后导航卡在 floating dock）。
+   *
+   * 真实浏览器里 Next 的路由过渡会把滚动落到新页面的内容根节点上；落点是不是
+   * 0 由 `.page-enter > :first-child { scroll-margin-top }` 保证（见下面 CSS
+   * 契约那组）。这条测试锁的是状态机那一半：路由提交时滚动已经归零，形态就必须
+   * 落回 `top`，不能把上一页滚出来的 `floating` 带过来。
+   */
+  it('路由切换时滚动已归零：形态落回 top，不带上一页的 floating', async () => {
+    const view = renderHeader()
+
+    setScrollY(900)
+    await waitFor(() => expect(mode()).toBe('hidden'))
+
+    setScrollY(700)
+    await waitFor(() => expect(mode()).toBe('floating'))
+
+    // 路由提交，浏览器同时把位置放回 0（这就是 scroll-margin-top 存在的理由）
+    scrollY = 0
+    navigate(view, '/posts/openwrt-usb')
+    setScrollY(0)
+
+    await waitFor(() => expect(mode()).toBe('top'))
+  })
+
+  it('键盘重新聚焦到入口后，下拉照常展开', () => {
+    const view = renderHeader()
+    const child = view.container.querySelector<HTMLElement>('.nav-flyout__panel a')!
+    child.focus()
+    navigate(view, '/categories/tech')
+    expect(panels(view.container)).toHaveLength(0)
+
+    // 焦点先离开导航（Tab 到别处），再 Tab 回入口——真实的键盘路径
+    ;(document.activeElement as HTMLElement | null)?.blur()
+    fireEvent.focusIn(entry(view.container)!)
+    expect(panels(view.container).length).toBeGreaterThan(0)
+  })
+})
+
 describe('CSS 契约：两态的视觉与断点边界', () => {
   const css = readFileSync(join(import.meta.dirname, '../src/app/globals.css'), 'utf8')
   const tokens = readFileSync(
@@ -356,5 +514,31 @@ describe('CSS 契约：两态的视觉与断点边界', () => {
   it('两种桌面状态共用同一个占位高度，切换时正文不跳', () => {
     expect(css).toMatch(/\.site-nav-spacer \{[\s\S]*?height: var\(--nav-topbar-height\)/)
     expect(tokens).toContain('--nav-topbar-height: 4.25rem')
+  })
+
+  /*
+   * 路由切换的落点契约（回归：跳转后导航卡在 floating）。
+   *
+   * Next 的路由过渡用 `scrollIntoView` 对齐新页面的内容根节点；内容根节点在
+   * 文档里位于顶栏占位块之后，对齐到视口顶边就会得到 scrollY = 占位高度而不是
+   * 0，`ENTER_TOP = 1` 永远不满足，导航回不到 `top` 态。两处缺一不可：
+   * 偏移挂在被滚动的元素上（落点回 0），并且告诉 Next 平滑滚动是有意的
+   * （过渡期间关掉动画，否则途中一帧帧派发 scroll，形态会一路翻）。
+   */
+  it('路由过渡的滚动落点让开顶栏占位：内容根节点带 scroll-margin-top', () => {
+    // 这条规则所在的那个桌面断点块（文件里有多个 ≥48rem 块）
+    const ruleIndex = css.indexOf('.page-enter > :first-child')
+    const mediaIndex = css.lastIndexOf('@media (width >= 48rem)', ruleIndex)
+    expect(mediaIndex).toBeGreaterThan(-1)
+    expect(blockAt(mediaIndex)).toMatch(
+      /\.page-enter > :first-child \{[\s\S]*?scroll-margin-top: var\(--nav-topbar-height\)/,
+    )
+    // 不能用 html 的 scroll-padding-top：会与 .prose 标题已有的 scroll-margin 叠加
+    expect(css).not.toMatch(/scroll-padding-top\s*:/)
+  })
+
+  it('<html> 声明 data-scroll-behavior：路由过渡期间关掉平滑滚动', () => {
+    const layout = readFileSync(join(import.meta.dirname, '../src/app/layout.tsx'), 'utf8')
+    expect(layout).toMatch(/<html[^>]*data-scroll-behavior="smooth"/)
   })
 })

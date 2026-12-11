@@ -3,7 +3,14 @@
 import { cn } from '@/lib/utils/cn'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react'
 import {
   getQuickNav,
   hasLanding,
@@ -25,6 +32,9 @@ import { useHeaderScroll } from './use-header-scroll'
 const EXIT_MS = 200
 
 const MENU_ID = 'site-nav-menu'
+
+/** 服务端没有 layout 阶段；用 useEffect 占位，客户端才真的在绘制前同步 */
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 interface SiteHeaderClientProps {
   /**
@@ -85,6 +95,15 @@ export function SiteHeaderClient({
   const [searchOpen, setSearchOpen] = useState(false)
   const [openAt, setOpenAt] = useState<string | null>(null)
   const [closing, setClosing] = useState(false)
+  /**
+   * 路由切换后把桌面悬停下拉「按住」：面板先不渲染，直到指针重新落到入口上
+   * 或焦点回到导航里。
+   *
+   * 下拉的展开条件写在 CSS 里（`.nav-flyout:hover` / `:focus-within`），状态机
+   * 管不到它：header 跨路由存活，点下拉里的链接跳走之后，面板会原封不动挂在
+   * 新页面上、盖住头图。`:hover` 无法从 JS 侧撤销，只能先不渲染面板。
+   */
+  const [flyoutDismissed, setFlyoutDismissed] = useState(false)
 
   /**
    * 路由一变，立刻作废「在哪个路由上打开的」。
@@ -117,10 +136,42 @@ export function SiteHeaderClient({
   const flyoutHold = useRef(false)
   const holdFrom = useRef<number | null>(null)
 
+  const rootRef = useRef<HTMLDivElement>(null)
+  const mountedRef = useRef(false)
+
+  /**
+   * 路由切换：把悬停 / 焦点态一起归零（抽屉开关由上面的 `openAt` 负责）。
+   *
+   * 三件事：
+   *   1. `flyoutDismissed`：面板的显隐写在 CSS 里（`:hover` / `:focus-within`），
+   *      JS 撤销不掉，只能让面板节点暂时不存在。指针重新落到入口上时再渲染。
+   *      必须在 effect 里复位而不是渲染期——渲染期的 setState 会被 React 丢弃
+   *      （同一次渲染里再渲染回来，状态就丢了）。
+   *   2. 焦点还落在导航里就 blur 掉——`:focus-within` 是面板常开的主因：
+   *      点击下拉里的链接后 SPA 跳转，header 不卸载，那个链接就一直持有焦点。
+   *   3. 清掉 `flyoutHold`：冻结标志会让 `useHeaderScroll` 的路由落定写不进去
+   *      （`commit` 在冻结期间直接丢弃），新页面上滚动就再也换不了形态。
+   *
+   * 必须声明在 `useHeaderScroll()` **之前**：layout effect 按 hook 顺序执行，
+   * 冻结标志要先解开，路由落定才生效。
+   */
+  useIsomorphicLayoutEffect(() => {
+    // 首次挂载不是路由切换：面板必须正常渲染，等用户自己悬停
+    if (!mountedRef.current) {
+      mountedRef.current = true
+      return
+    }
+    flyoutHold.current = false
+    holdFrom.current = null
+    // 悬停下拉是纯 CSS 展开的，路由一变就把它按住（面板先不渲染）
+    setFlyoutDismissed(true)
+    const active = document.activeElement
+    if (active instanceof HTMLElement && rootRef.current?.contains(active)) active.blur()
+  }, [pathname])
+
   // 搜索面板或菜单打开时锁定导航；下拉悬停同样冻结（两者都不允许滑走）
   const { mode, resync } = useHeaderScroll(searchOpen || open, flyoutHold)
 
-  const rootRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
   const dockRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -289,7 +340,17 @@ export function SiteHeaderClient({
              * 触屏没有 hover，这里拿到的永远是 false，不影响手机行为。
              */
             onPointerOver={(event) => {
-              const inside = Boolean((event.target as Element | null)?.closest?.('.nav-flyout'))
+              const target = event.target as Element | null
+              const inside = Boolean(target?.closest?.('.nav-flyout'))
+              /*
+               * 路由切换后被按住的面板：指针落到「面板以外」的卡片内容上才算
+               * 用户真的回来了（按住期间面板不渲染，所以不可能是它自己）。
+               * 刻意**不**在 pointerleave 里解除——指针原本停在面板上，面板一撤
+               * 它就落在卡片外，解除会立刻把面板重新挂回指针底下。
+               */
+              if (flyoutDismissed && !target?.closest?.('.nav-flyout__panel')) {
+                setFlyoutDismissed(false)
+              }
               if (inside) {
                 if (!flyoutHold.current) holdFrom.current = window.scrollY
                 flyoutHold.current = true
@@ -298,6 +359,8 @@ export function SiteHeaderClient({
               }
             }}
             onPointerLeave={releaseFlyoutHold}
+            // 键盘用户 Tab 回导航：按住的悬停态不能挡住 `:focus-within`
+            onFocus={() => setFlyoutDismissed(false)}
           >
             {/*
              * 玻璃单独一层：不能直接给 .nav-card 加 backdrop-filter ——
@@ -414,54 +477,60 @@ export function SiteHeaderClient({
                         </button>
                       )}
 
-                      <div className="nav-flyout__panel">
-                        <div className="nav-flyout__card">
-                          <ul className="nav-flyout__list">
-                            {flyoutList && branch.entryLabel ? (
-                              <li>
-                                <Link
-                                  href={flyoutList}
-                                  aria-current={flyoutList === pathname ? 'page' : undefined}
-                                  className="nav-row nav-row--child"
-                                >
-                                  {messages[branch.entryLabel]}
-                                </Link>
-                              </li>
-                            ) : null}
-                            {branch.status === 'ok' ? (
-                              branch.items.map((child) => {
-                                // 「更多」的子项存的是字典键（见 NavBranchItem.labelKey）；
-                                // 分类 / 专栏 / 页面取到的是成品名字，原样渲染。
-                                const childLabel = child.labelKey
-                                  ? messages[child.labelKey]
-                                  : child.label
-                                return (
-                                  <li key={child.href}>
-                                    <Link
-                                      href={child.href}
-                                      aria-current={child.href === pathname ? 'page' : undefined}
-                                      title={childLabel}
-                                      className="nav-row nav-row--child"
-                                    >
-                                      {childLabel}
-                                    </Link>
-                                  </li>
-                                )
-                              })
-                            ) : (
-                              <li className="nav-flyout__empty">
-                                {
-                                  messages[
-                                    branch.status === 'error'
-                                      ? branch.errorLabel
-                                      : branch.emptyLabel
-                                  ]
-                                }
-                              </li>
-                            )}
-                          </ul>
+                      {/*
+                        路由切换后先不渲染面板：`:hover` / `:focus-within` 写在 CSS 里，
+                        JS 撤销不掉，只能让面板暂时不存在，指针重新落到入口上再恢复。
+                      */}
+                      {flyoutDismissed ? null : (
+                        <div className="nav-flyout__panel">
+                          <div className="nav-flyout__card">
+                            <ul className="nav-flyout__list">
+                              {flyoutList && branch.entryLabel ? (
+                                <li>
+                                  <Link
+                                    href={flyoutList}
+                                    aria-current={flyoutList === pathname ? 'page' : undefined}
+                                    className="nav-row nav-row--child"
+                                  >
+                                    {messages[branch.entryLabel]}
+                                  </Link>
+                                </li>
+                              ) : null}
+                              {branch.status === 'ok' ? (
+                                branch.items.map((child) => {
+                                  // 「更多」的子项存的是字典键（见 NavBranchItem.labelKey）；
+                                  // 分类 / 专栏 / 页面取到的是成品名字，原样渲染。
+                                  const childLabel = child.labelKey
+                                    ? messages[child.labelKey]
+                                    : child.label
+                                  return (
+                                    <li key={child.href}>
+                                      <Link
+                                        href={child.href}
+                                        aria-current={child.href === pathname ? 'page' : undefined}
+                                        title={childLabel}
+                                        className="nav-row nav-row--child"
+                                      >
+                                        {childLabel}
+                                      </Link>
+                                    </li>
+                                  )
+                                })
+                              ) : (
+                                <li className="nav-flyout__empty">
+                                  {
+                                    messages[
+                                      branch.status === 'error'
+                                        ? branch.errorLabel
+                                        : branch.emptyLabel
+                                    ]
+                                  }
+                                </li>
+                              )}
+                            </ul>
+                          </div>
                         </div>
-                      </div>
+                      )}
                     </li>
                   )
                 })}
@@ -655,5 +724,6 @@ function prefersReducedMotion(): boolean {
 }
 
 function ArrowUpIcon() {
-  return <i className={cn('size-[1.05rem]', 'i-mingcute-arrow-up-line')} />
+  // 与阅读辅助区的回顶入口同一图标（mingcute arrow-up-circle），全站一个样
+  return <i className={cn('size-[1.05rem]', 'i-mingcute-arrow-up-circle-line')} />
 }
