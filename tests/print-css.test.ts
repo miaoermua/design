@@ -66,7 +66,6 @@ describe('打印样式：关键隐藏项', () => {
     '.site-nav-spacer',
     '.toolbar-dock',
     '.reading-aside',
-    '.reading-inline',
     '.search-panel',
     '.nav-panel',
     '.nav-flyout',

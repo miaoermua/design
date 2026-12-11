@@ -9,7 +9,7 @@ import { Prose } from '@/components/ui/prose'
 import { AiDisclosure } from '@/components/reading/ai-disclosure'
 import { ArticleInfo } from '@/components/reading/article-info'
 import { LICENSE_URL } from '@/components/reading/article-copyright'
-import { ReadingAside, ReadingInline } from '@/components/reading/reading-tools'
+import { ReadingAside } from '@/components/reading/reading-tools'
 import { StaleBanner } from '@/components/reading/stale-banner'
 import { ArticleRoomJoin } from '@/components/realtime/article-room-join'
 import { requireFeature } from '@/core/registry/guard'
@@ -31,6 +31,7 @@ import {
 import { absoluteUrl, loadSiteContext } from '@/lib/site'
 import { imageSizeIndex, inlineMediaSources } from '@/lib/content/inline-media'
 import { renderMarkdown } from '@/lib/content/markdown'
+import { TocSync } from '@/lib/reading/use-toc'
 import { toContentLang } from '@/lib/i18n/config'
 import { t, tf } from '@/lib/i18n/dictionary'
 import { getLocale } from '@/lib/i18n/server'
@@ -274,7 +275,12 @@ export default async function DiaryPage({ params, searchParams }: DiaryPageProps
 
           {summary ? <AISummaryCard key={diary.id} summary={summary} insights={insights} /> : null}
 
-          <ReadingInline items={rendered?.toc ?? []} targetId="diary-content" />
+          {/*
+            目录本身不渲染在这里：手机端只留底部导航托盘一个入口。
+            但托盘目录的数据来自 toc-store，这个同步组件必须挂在阅读页上
+            （它不输出任何 DOM，离开页面时只清掉自己那一份）。
+          */}
+          <TocSync items={rendered?.toc ?? []} />
 
           <div className="mt-8">
             {rendered ? (

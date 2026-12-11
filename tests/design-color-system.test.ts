@@ -426,11 +426,6 @@ describe('文字颜色使用纪律（静态可识别范围）', () => {
       reason: '面包屑箭头，aria-hidden',
     },
     {
-      file: 'src/components/reading/reading-tools.tsx',
-      match: 'toc-chevron',
-      reason: '目录折叠箭头，aria-hidden',
-    },
-    {
       file: 'src/components/ui/pagination.tsx',
       match: 'disabledClass',
       // 这是白名单里**唯一承载可读文字**的一处（其余都是分隔符与图标）。

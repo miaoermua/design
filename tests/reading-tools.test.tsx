@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { ReadingAside, ReadingInline } from '@/components/reading/reading-tools'
+import { ReadingAside } from '@/components/reading/reading-tools'
 import type { SubscribeOptions } from '@/features/interactions'
 import type { TocItem } from '@/lib/content/markdown'
 
@@ -117,26 +117,5 @@ describe('ReadingAside 悬浮操作组（portal + fixed）', () => {
     })
     // 侧栏内只剩移动端文末那一份操作组；竖排/横排两份都在 body 的 portal 层
     expect(aside.querySelectorAll('[role="group"]').length).toBe(1)
-  })
-})
-
-describe('ReadingInline 移动端折叠目录', () => {
-  it('折叠标题行同样带进度环，且标题在环之前', () => {
-    render(<ReadingInline items={ITEMS} targetId="reading-root" />)
-    const summary = document.querySelector('summary') as HTMLElement
-    const ring = summary.querySelector('[data-reading-progress]') as HTMLElement
-
-    expect(summary.textContent).toContain('目录')
-    expect(ring).toBeTruthy()
-    expect(
-      screen.getByText('目录').compareDocumentPosition(ring) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
-  })
-
-  it('没有目录时不渲染折叠块，但进度环仍在', () => {
-    render(<ReadingInline items={[ITEMS[0]]} targetId="reading-root" />)
-
-    expect(document.querySelector('summary')).toBeNull()
-    expect(document.querySelector('[data-reading-progress]')).toBeTruthy()
   })
 })

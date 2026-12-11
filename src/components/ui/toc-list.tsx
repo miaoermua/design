@@ -6,7 +6,6 @@ import { cn } from '@/lib/utils/cn'
 
 interface TocListProps {
   items: TocItem[]
-  variant: 'rail' | 'inline'
   /** 点击目录项后的回调（例如移动端菜单里点选章节后自动收起菜单） */
   onSelect?: () => void
 }
@@ -19,7 +18,7 @@ interface TocListProps {
  *   2. 触底时把最后一节标为当前（短小节在视口底部常常到不了顶部）；
  *   3. 没有 JS 时列表仍然可点、可读，只是没有高亮。
  */
-export function TocList({ items, variant, onSelect }: TocListProps) {
+export function TocList({ items, onSelect }: TocListProps) {
   const [activeId, setActiveId] = useState<string | null>(null)
   const frame = useRef(0)
 
@@ -62,15 +61,8 @@ export function TocList({ items, variant, onSelect }: TocListProps) {
     }
   }, [items])
 
-  const isRail = variant === 'rail'
-
   return (
-    <ul
-      className={cn(
-        'space-y-1',
-        isRail ? 'rounded-rule-left border-l border-[var(--edge)]' : 'mt-3',
-      )}
-    >
+    <ul className="space-y-1 rounded-rule-left border-l border-[var(--edge)]">
       {items.map((item) => {
         const active = item.id === activeId
         return (
@@ -84,11 +76,9 @@ export function TocList({ items, variant, onSelect }: TocListProps) {
               title={item.text}
               className={cn(
                 // 行距与日记侧栏同一密度（14px/21px 行高 + 4px 项间距 = 25px，
-                // 对齐 innei.in 目录 24.5px 的实测值）：
-                //   rail   无上下内边距——常驻导航，紧凑优先；
-                //   inline 保留 py-1——手机菜单里的触控目标不宜低于 28px。
+                // 对齐 innei.in 目录 24.5px 的实测值）。无上下内边距——常驻导航，
+                // 紧凑优先。
                 'text-small relative block truncate pr-2 leading-[1.5] transition-colors duration-[var(--duration-fast)]',
-                !isRail && 'py-1',
                 item.depth === 3 ? 'pl-6' : 'pl-4',
                 active
                   ? 'text-[var(--text-heading)]'

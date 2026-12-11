@@ -28,13 +28,13 @@ function linkFor(text: string) {
 
 describe('TocList 截断与锚点', () => {
   it('每一项都是指向标题 id 的锚点', () => {
-    render(<TocList items={ITEMS} variant="rail" />)
+    render(<TocList items={ITEMS} />)
     expect(linkFor('开始').getAttribute('href')).toBe('#intro')
     expect(linkFor(LONG).getAttribute('href')).toBe('#long')
   })
 
   it('长标题单行截断，且不通过缩小字号容纳', () => {
-    render(<TocList items={ITEMS} variant="rail" />)
+    render(<TocList items={ITEMS} />)
     const link = linkFor(LONG)
 
     expect(link.className).toContain('truncate')
@@ -45,20 +45,20 @@ describe('TocList 截断与锚点', () => {
   })
 
   it('完整标题同时存在于文本与 title，辅助技术仍可读到', () => {
-    render(<TocList items={ITEMS} variant="rail" />)
+    render(<TocList items={ITEMS} />)
     const link = linkFor(LONG)
     expect(link.textContent).toBe(LONG)
     expect(link.getAttribute('title')).toBe(LONG)
   })
 
   it('二级与三级标题用缩进区分层级', () => {
-    render(<TocList items={ITEMS} variant="rail" />)
+    render(<TocList items={ITEMS} />)
     expect(linkFor('开始').className).toContain('pl-4')
     expect(linkFor('更细的一节').className).toContain('pl-6')
   })
 
   it('空目录渲染空列表，不抛错', () => {
-    const { container } = render(<TocList items={[]} variant="inline" />)
+    const { container } = render(<TocList items={[]} />)
     expect(container.querySelectorAll('li')).toHaveLength(0)
   })
 })

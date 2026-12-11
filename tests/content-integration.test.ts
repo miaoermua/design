@@ -52,7 +52,8 @@ describe('Blog / Note：摘要 + 精读 + 评论', () => {
   it('摘要卡在正文之前、不进目录；精读由卡片的窗口承载', () => {
     const code = source(ARTICLE_PAGE)
     const summary = code.indexOf('<AISummaryCard')
-    const toc = code.indexOf('<ReadingInline')
+    // 正文里不再有折叠目录；<TocSync> 只把目录同步给底部导航托盘，不渲染任何 DOM
+    const toc = code.indexOf('<TocSync')
 
     expect(summary).toBeGreaterThan(-1)
     expect(summary).toBeLessThan(toc)

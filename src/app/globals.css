@@ -1584,23 +1584,6 @@ details[open] > .nav-group__summary .nav-group__chevron {
   }
 }
 
-/* 折叠目录：去掉原生三角，用右侧细箭头表示开合 */
-.toc-summary {
-  list-style: none;
-}
-
-.toc-summary::-webkit-details-marker {
-  display: none;
-}
-
-.toc-summary .toc-chevron {
-  transition: transform var(--duration-fast) var(--ease-out-soft);
-}
-
-details[open] > .toc-summary .toc-chevron {
-  transform: rotate(90deg);
-}
-
 /*
  * 区块标签：首页「最近写的 / 日记 / 更多」、友链「已过期的友链」。
  * 标签只负责分区，不与内容标题争同一档字号——14px、500、次级色、字距放宽。

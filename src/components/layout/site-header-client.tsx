@@ -258,7 +258,7 @@ export function SiteHeaderClient({
             tocSlot={
               tocItems.length >= 2 ? (
                 <div className="nav-toc__list">
-                  <TocList items={tocItems} variant="rail" onSelect={() => closeMenu(false)} />
+                  <TocList items={tocItems} onSelect={() => closeMenu(false)} />
                 </div>
               ) : undefined
             }

@@ -5,10 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { TocItem } from '@/lib/content/markdown'
 import { BackToTop } from '@/components/ui/back-to-top'
-import { iconClass } from '@/components/ui/icons'
-import { ReadingProgressRing } from '@/components/ui/reading-progress'
 import { Toc } from '@/components/ui/toc'
-import { TocSync } from '@/lib/reading/use-toc'
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config'
 import { t } from '@/lib/i18n/dictionary'
 import { cn } from '@/lib/utils/cn'
@@ -237,7 +234,7 @@ export function ReadingAside({
                   {t(locale, 'toc.title')}
                 </p>
                 <div className="mt-3">
-                  <Toc items={items} variant="rail" label={t(locale, 'toc.label')} />
+                  <Toc items={items} label={t(locale, 'toc.label')} />
                 </div>
               </>
             ) : null}
@@ -249,7 +246,7 @@ export function ReadingAside({
             </div>
           </div>
 
-          {/* 移动端（<xl）：目录折叠在正文里，这里只剩文末的操作、赞赏入口与回顶。
+          {/* 移动端（<xl）：目录只在底部导航托盘里，这里只剩文末的操作、赞赏入口与回顶。
               操作按钮 + 赞赏做成一行 4 个入口、间距均匀：ActionRail 用
               `display:contents` 摊平自身盒子，让内部按钮与赞赏成为同一 flex 的
               平级子项，`justify-between` 才能均分全部 4 项（否则 ActionRail 内部
@@ -280,37 +277,6 @@ export function ReadingAside({
       </aside>
       {floating}
     </>
-  )
-}
-
-export function ReadingInline({ items, targetId, locale = DEFAULT_LOCALE }: ReadingToolsProps) {
-  const hasToc = items.length >= 2
-
-  return (
-    <div className="reading-inline mt-10 xl:hidden">
-      <TocSync items={items} />
-      {hasToc ? (
-        <details className="rounded-rule-top border-t border-dashed border-[var(--edge)] pt-4">
-          <summary className="toc-summary meta flex cursor-pointer items-center justify-between gap-3 select-none">
-            <span>{t(locale, 'toc.title')}</span>
-            <span className="flex items-center gap-2">
-              <ReadingProgressRing targetId={targetId} />
-              <i
-                aria-hidden="true"
-                className={iconClass('chevron', 'toc-chevron size-3 text-[var(--text-tertiary)]')}
-              />
-            </span>
-          </summary>
-          <div className="mt-1">
-            <Toc items={items} variant="inline" label={t(locale, 'toc.label')} />
-          </div>
-        </details>
-      ) : (
-        <div className="rounded-rule-top flex justify-end border-t border-dashed border-[var(--edge)] pt-4">
-          <ReadingProgressRing targetId={targetId} />
-        </div>
-      )}
-    </div>
   )
 }
 

@@ -8,7 +8,7 @@ import { Prose } from '@/components/ui/prose'
 import { AiDisclosure } from '@/components/reading/ai-disclosure'
 import { ArticleCopyright } from '@/components/reading/article-copyright'
 import { ArticleInfo } from '@/components/reading/article-info'
-import { ReadingAside, ReadingInline } from '@/components/reading/reading-tools'
+import { ReadingAside } from '@/components/reading/reading-tools'
 import { StaleBanner } from '@/components/reading/stale-banner'
 import { requireFeature } from '@/core/registry/guard'
 import { getThemeConfig } from '@/core/config/theme'
@@ -21,6 +21,7 @@ import { isInteractionEnabled, readSubscribeOptions } from '@/features/interacti
 import { getArticle, getSiteTimezone, isNotFound, type ArticleDetail } from '@/lib/api'
 import { imageSizeIndex } from '@/lib/content/inline-media'
 import { renderMarkdown } from '@/lib/content/markdown'
+import { TocSync } from '@/lib/reading/use-toc'
 import { isRealtimeEnabled } from '@/lib/realtime/config'
 import { toContentLang } from '@/lib/i18n/config'
 import { t, tf } from '@/lib/i18n/dictionary'
@@ -291,7 +292,12 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               <ArticleSummaryFallback summary={article.summary} />
             ) : null}
 
-            <ReadingInline items={rendered?.toc ?? []} targetId="article-content" />
+            {/*
+              目录本身不渲染在这里：手机端只留底部导航托盘一个入口。
+              但托盘目录的数据来自 toc-store，这个同步组件必须挂在阅读页上
+              （它不输出任何 DOM，离开页面时只清掉自己那一份）。
+            */}
+            <TocSync items={rendered?.toc ?? []} />
 
             <div className="mt-10 sm:mt-12">
               {rendered ? (
