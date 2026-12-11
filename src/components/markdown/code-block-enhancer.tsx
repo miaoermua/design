@@ -16,6 +16,7 @@
  */
 
 import { useEffect, useRef, type ReactElement } from 'react'
+import { ICON } from '@/components/ui/icons'
 import { useLocale } from '@/lib/i18n/client'
 import { t } from '@/lib/i18n/dictionary'
 import { locateProseScope } from './content-scope'
@@ -25,10 +26,10 @@ const BLOCK_SELECTOR = '.code-block'
 const MERMAID_SELECTOR = '.mermaid-block'
 const SCOPE_FLAG = 'codeEnhanced'
 
-/** 图标直接用 MingCute 的 mask class（构建时按需摇树），不再手贴 SVG path */
-const COPY_ICON = '<i class="i-mingcute-copy-line"></i>'
-const CHECK_ICON = '<i class="i-mingcute-check-line"></i>'
-const WARN_ICON = '<i class="i-mingcute-alert-line"></i>'
+/** 图标名收敛到 `ui/icons.ts` 的语义表；这里是 innerHTML 场景，只能拼字符串 */
+const COPY_ICON = `<i class="${ICON.copy}"></i>`
+const CHECK_ICON = `<i class="${ICON.copied}"></i>`
+const WARN_ICON = `<i class="${ICON.error}"></i>`
 
 /** 折叠阈值：视口一半，与 Shiro 的 `max-h-[50vh]` 同口径 */
 const COLLAPSE_RATIO = 0.5
@@ -205,9 +206,10 @@ export function CodeBlockEnhancer(): ReactElement {
       const header = block.querySelector<HTMLElement>('.code-block__header')
       if (header) header.appendChild(createCopyButton(copyLabel))
 
-      // 行号只是给眼睛的刻度：读屏念出「1 2 3 …」是纯噪声。
-      // 属性在这里补而不是服务端写死 —— 安全边界不放行 `aria-*`，
-      // 作者手写的 aria-hidden 会被清洗掉（见 `lib/content/sanitize.ts`）。
+      // 行号只是给眼睛的刻度（默认不渲染，作者写 showLineNumbers 才有）：
+      // 读屏念出「1 2 3 …」是纯噪声。属性在这里补而不是服务端写死 ——
+      // 安全边界不放行 `aria-*`，作者手写的 aria-hidden 会被清洗掉
+      // （见 `lib/content/sanitize.ts`）。
       block.querySelector('.code-block__gutter')?.setAttribute('aria-hidden', 'true')
 
       // 「展开」按钮放在卡片尾部，样式用渐变把代码压暗过渡到它

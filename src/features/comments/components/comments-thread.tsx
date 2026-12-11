@@ -3,6 +3,7 @@
 import { useCallback, useState } from 'react'
 import { mergeThreadReplies } from '@/lib/api/domain/comment'
 import type { CommentItem, CommentPage } from '@/lib/api/domain/comment'
+import { iconClass } from '@/components/ui/icons'
 import { useLocale } from '@/lib/i18n/client'
 import { t, type MessageKey } from '@/lib/i18n/dictionary'
 import { CommentCard } from './comment-card'
@@ -163,7 +164,12 @@ export function CommentsThread({ refId, timeZone, allowGuest, initial }: Comment
           className="comments__title backdrop-title backdrop-title--sm"
         >
           {t(locale, 'comments.title')}
-          {page.total > 0 ? <span className="comments__count">{page.total}</span> : null}
+          {page.total > 0 ? (
+            <span className="comments__count inline-flex items-center gap-1">
+              <i className={iconClass('comment', 'size-[0.85em]')} aria-hidden="true" />
+              {page.total}
+            </span>
+          ) : null}
         </h2>
 
         {page.total > 0 ? (
@@ -219,8 +225,12 @@ export function CommentsThread({ refId, timeZone, allowGuest, initial }: Comment
             type="button"
             onClick={loadMore}
             disabled={busy === 'more'}
-            className="comments__more"
+            className="comments__more inline-flex items-center gap-1"
           >
+            <i
+              aria-hidden="true"
+              className={iconClass('loadMore', 'size-[0.9em]')}
+            />
             {busy === 'more' ? t(locale, 'comments.loadingMore') : t(locale, 'comments.loadMore')}
           </button>
         ) : null}

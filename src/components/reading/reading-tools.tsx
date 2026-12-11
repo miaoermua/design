@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { TocItem } from '@/lib/content/markdown'
 import { BackToTop } from '@/components/ui/back-to-top'
+import { iconClass } from '@/components/ui/icons'
 import { ReadingProgressRing } from '@/components/ui/reading-progress'
 import { Toc } from '@/components/ui/toc'
 import { TocSync } from '@/lib/reading/use-toc'
@@ -294,9 +295,10 @@ export function ReadingInline({ items, targetId, locale = DEFAULT_LOCALE }: Read
             <span>{t(locale, 'toc.title')}</span>
             <span className="flex items-center gap-2">
               <ReadingProgressRing targetId={targetId} />
-              <span aria-hidden="true" className="toc-chevron text-[var(--text-tertiary)]">
-                ›
-              </span>
+              <i
+                aria-hidden="true"
+                className={iconClass('chevron', 'toc-chevron size-3 text-[var(--text-tertiary)]')}
+              />
             </span>
           </summary>
           <div className="mt-1">

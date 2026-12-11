@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { Article } from '@/lib/api'
+import { iconClass } from '@/components/ui/icons'
 import { buildArticleExcerpt } from '@/lib/content/excerpt'
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config'
 import { t, tf } from '@/lib/i18n/dictionary'
@@ -149,7 +150,8 @@ export function ArticleRow({
               ))
             : null}
           {article.readCount !== null ? (
-            <span className="meta-sep text-[var(--text-secondary)]">
+            <span className="meta-sep inline-flex items-center gap-1 text-[var(--text-secondary)]">
+              <i className={iconClass('read', 'size-[0.9em]')} aria-hidden="true" />
               {tf(locale, 'meta.readCount', {
                 count: article.readCount.toLocaleString(locale),
               })}

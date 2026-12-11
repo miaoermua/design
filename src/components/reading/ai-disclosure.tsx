@@ -1,5 +1,6 @@
 import type { AiDisclosure as AiDisclosureData } from '@/lib/api/domain/disclosure'
 import { isEmptyDisclosure } from '@/lib/api/domain/disclosure'
+import { iconClass } from '@/components/ui/icons'
 import type { Locale } from '@/lib/i18n/config'
 import { t, type MessageKey } from '@/lib/i18n/dictionary'
 
@@ -72,6 +73,10 @@ export function AiDisclosure({ disclosure, locale }: AiDisclosureProps) {
           AI
         </span>
         <span className="ai-gen__label">{t(locale, 'article.aiGen.label')}</span>
+        <i
+          aria-hidden="true"
+          className={iconClass('ai', 'ai-gen__icon size-[1em] text-[var(--text-tertiary)]')}
+        />
       </p>
       <ul className="ai-gen__list">
         {labels.map((label) => (

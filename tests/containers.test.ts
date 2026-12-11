@@ -184,8 +184,10 @@ describe('折叠块（Details / Summary）', () => {
 })
 
 describe('GitHub Alerts', () => {
+  // Shiro 风格：alert 是独立的 md-alert blockquote（左侧色条 + 图标标题），
+  // 与 ::: callout 的 md-callout 结构分开。NOTE 归到 info 语气（Shiro 的蓝色信息条）。
   const samples = [
-    ['NOTE', 'note'],
+    ['NOTE', 'info'],
     ['TIP', 'tip'],
     ['IMPORTANT', 'important'],
     ['WARNING', 'warning'],
@@ -198,9 +200,9 @@ describe('GitHub Alerts', () => {
     for (const [marker, type] of samples) {
       const { html } = await renderMarkdown(wrap(`> [!${marker}]`, '> 正文'))
 
-      expect(html).toContain(`md-callout--${type}`)
+      expect(html).toContain(`md-alert--${type}`)
       expect(html).toContain('<p>正文</p>')
-      const label = /class="md-callout__title">(.+?)<\/p>/.exec(html)?.[1] ?? ''
+      const label = /class="md-alert__title">.*?<\/i>(.+?)<\/span>/.exec(html)?.[1] ?? ''
       expect(label).not.toBe('')
       labels.add(label)
     }
@@ -211,7 +213,7 @@ describe('GitHub Alerts', () => {
   it('大小写不敏感', async () => {
     const { html } = await renderMarkdown(wrap('> [!warning]', '> 正文'))
 
-    expect(html).toContain('md-callout--warning')
+    expect(html).toContain('md-alert--warning')
   })
 
   it('内部保留嵌套列表、代码块与引用', async () => {
@@ -229,34 +231,34 @@ describe('GitHub Alerts', () => {
       ),
     )
 
-    expect(html).toContain('md-callout--tip')
+    expect(html).toContain('md-alert--tip')
     expect(html).toContain('<ul>')
     expect(html).toContain('嵌套')
     expect(html).toContain('<pre data-lang="text">')
-    expect(html).toContain('<blockquote>')
+    expect(html).toContain('<blockquote class="md-alert')
   })
 
   it('普通 blockquote 不受影响', async () => {
     const { html } = await renderMarkdown(wrap('> 普通引用', '> 第二行'))
 
     expect(html).toContain('<blockquote>')
-    expect(html).not.toContain('md-callout')
+    expect(html).not.toContain('md-alert')
   })
 
   it('marker 不在首行 / 类型未知时按普通引用处理', async () => {
     const inline = await renderMarkdown(wrap('> 前缀', '> [!NOTE]'))
-    expect(inline.html).not.toContain('md-callout')
+    expect(inline.html).not.toContain('md-alert')
 
     const unknown = await renderMarkdown(wrap('> [!UNKNOWN]', '> 正文'))
-    expect(unknown.html).not.toContain('md-callout')
+    expect(unknown.html).not.toContain('md-alert')
     expect(unknown.html).toContain('<blockquote>')
   })
 
   it('标记行之后立刻结束（空内容）不报错', async () => {
     const { html } = await renderMarkdown('> [!NOTE]')
 
-    expect(html).toContain('md-callout--note')
-    expect(html).toContain('class="md-callout__body"></div>')
+    expect(html).toContain('md-alert--info')
+    expect(html).toContain('class="md-alert__body"></div>')
   })
 })
 

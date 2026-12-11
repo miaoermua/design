@@ -5,6 +5,8 @@
 
 > **2026-12-01 Foundations 重建（v0.6）**：把「有 Token、没系统」这件事一次性收敛。① 配色从中性暖纸 + 薰衣草蓝改为**中性白 / 锌灰墨 + 靛蓝强调**，暗色独立取值；移除纸张颗粒与环境光，装饰只保留玻璃与友链明信片。② 字号重排为 display 36–56 / pageheading 32–40 / headline 28–34 / title 24–28 / rowtitle 20 / h2 24 / h3 18 / body 17 / lead 18 / small 14 / caption·meta 13 / code 14；**全站标题改无衬线 600**，衬线只留给首屏身份名、`.prose blockquote` 与明信片。③ 新增封闭尺度：间距 `--space-1…12`（4px 基数）、圆角 sm/md/full、阴影 flat/raised/overlay、层级 `--z-*`、动效 fast/base/slow、行高四档、字距三档、字重 400/500/600。④ 组件派生色（mark / inline-code / code-block / media / notice-banner）全部收进 tokens.css，组件 CSS 的 `color-mix()` 从 65 处降到 27 处，剩余为 notice tone、便利贴、文章封面、明信片与强制色五类参数化例外。⑤ 断点统一为 range 语法（`width >= / <`），CSS 里的 `640px`、`47.9375rem`、`39.999rem` 全部归到 40/48/80rem。⑥ 测试从逐值锁死改为「规则 + 基线」：新增 `design-scale.test.ts` 守间距网格、z-index、动效、断点与颜色派生。同步 §3–§6。
 
+> **2026-12-11 排版收敛（0.8）**：正文 17px/1.75 → **16px/1.7**（lead 伴生 1.75→1.7，relaxed 档随之收为 1.7），display 上限 56 → **48px**（clamp 重算为 `1.95rem + 1.5vw`，起点 36px 与中段生效区间 320–1120px 不变，斜率放缓）；对齐 Shiro 的紧凑阅读感。随动：上标角标（`.footnote-ref` / `.insight-ref`）0.72em → **0.75em**（16px 正文下 = 12px，守住 §14.7 护栏）、`.md-mention::before` 0.71em → **0.75em**、引用与 compact 及各说明文字的写死 1.75 行高同批收到 1.7。
+
 ---
 
 ## 1. 设计语言
@@ -233,21 +235,21 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 ## 5. 排版
 
 标题一律无衬线 600；衬线只保留给首屏身份名、`.prose blockquote` 与友链明信片。
-行高只有四档：tight 1.1 / snug 1.3 / normal 1.5 / relaxed 1.75。
+行高只取四档：tight 1.1 / snug 1.3 / normal 1.5 / relaxed 1.7。
 字距只有三档：`--tracking-tight` −0.02em / `--tracking-normal` 0 / `--tracking-wide` 0.06em。
 区块标签（`.section-label`）用 `--text-small` + 500 + `--tracking-wide` + 次级色，不与内容标题争字号。
 
 | 角色        | Token                | 值                                                                     | 用途                                   |
 | ----------- | -------------------- | ---------------------------------------------------------------------- | -------------------------------------- |
-| Display     | `--text-display`     | `clamp(2.25rem, 1.75rem + 2.5vw, 3.5rem)`，lh **1.1**，ls **−0.02em**  | 首屏身份名（36–56px）                  |
+| Display     | `--text-display`     | `clamp(2.25rem, 1.95rem + 1.5vw, 3rem)`，lh **1.1**，ls **−0.02em**    | 首屏身份名（36–48px）                  |
 | PageHeading | `--text-pageheading` | `clamp(2rem, 1.75rem + 1.25vw, 2.5rem)`，lh **1.3**，ls **−0.02em**    | 内页页头（32–40px）                    |
 | Headline    | `--text-headline`    | `clamp(1.75rem, 1.5rem + 1.25vw, 2.125rem)`，lh **1.3**，ls **−0.02em** | 文章详情 h1（28–34px）                 |
 | Title       | `--text-title`       | `clamp(1.5rem, 1.375rem + 0.6vw, 1.75rem)`，lh **1.3**，ls **−0.02em**  | 日记详情 h1、卡片标题（24–28px）       |
 | RowTitle    | `--text-rowtitle`    | 1.25rem（固定 20px）/ lh **1.3** / 无字距                              | 文章行、日记条目标题                   |
 | H2          | `--text-h2`          | 1.5rem / lh **1.3** / ls **−0.02em**                                   | 节标题、索引左轨标签                   |
 | H3          | `--text-h3`          | 1.125rem / lh **1.5** / 无字距                                         | 卡片标题、正文三级标题                 |
-| Body        | `--text-body`        | 1.0625rem / lh **1.75** / 无字距                                       | `.prose` 阅读正文（17px）              |
-| Lead        | `--text-lead`        | 1.125rem / lh **1.75** / 无字距                                        | 导语、摘要（18px）                     |
+| Body        | `--text-body`        | 1rem / lh **1.7** / 无字距                                             | `.prose` 阅读正文（16px）              |
+| Lead        | `--text-lead`        | 1.125rem / lh **1.7** / 无字距                                         | 导语、摘要（18px）                     |
 | Small       | `--text-small`       | 0.875rem / lh **1.5** / 无字距                                         | 说明文、按钮、筛选（14px）             |
 | Caption     | `--text-caption`     | 0.8125rem / lh **1.5** / 无字距                                        | 图注、注释、表头（13px）               |
 | Meta        | `--text-meta`        | 0.8125rem / lh **1.5** / 无字距                                        | 日期、阅读数、kicker（13px）           |
@@ -356,6 +358,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | ----------- | ------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------- |
 | 小圆角      | `--radius-sm`       | 4px                                                                                                  | 输入、缩略图、代码块   |
 | 中圆角      | `--radius-md`       | 8px                                                                                                  | 卡片、弹窗、Dock       |
+| 大圆角      | `--radius-lg`       | 12px                                                                                                 | 链接卡片（对齐 Shiro 卡面） |
 | 托盘圆角    | `--radius-sheet`    | 1.5rem                                                                                               | 手机底部菜单托盘：只圆上缘，下缘贴视口底边为 0 |
 | 全圆角      | `--radius-full`     | 999px                                                                                                | 胶囊、头像             |
 | 兼容别名    | `--radius-xs`       | `var(--radius-sm)`                                                                                   | 旧消费者               |
@@ -435,7 +438,7 @@ Frost 的去向：`--color-frost` 不再以 RGB 三元组形式服务玻璃 tint
 
 - 实测（CDP `CSS.getPlatformFontsForNode`，看的是**实际渲染**而非声明栈）：平假名、片假名、日文汉字、日文标点、半角片假名全部命中 `Noto Sans SC`，`isCustom: true`，**零回退**。
 - `unicode-range` 覆盖已逐码位验证：`U+3042`(あ) `U+30A2`(ア) `U+65E5`(日) `U+300C`(「) `U+3002`(。) `U+3001`(、) `U+FF01`(！) `U+FF71`(ｱ) 在 Sans / Serif 两侧均为 `covered: true`（202 条 `@font-face` 规则逐条比对）。
-- 前进宽度：所有 CJK 字符（含假名与全角标点）在 17px 下均为 **1em = 17.00px**，等宽成立。标点位置实测无坏行首（行首未出现 `。」』？！）`）。
+- 前进宽度：所有 CJK 字符（含假名与全角标点）在 17px（0.8 前的正文基准）下均为 **1em = 17.00px**，等宽成立；16px 正文下同理 1em = 16.00px，等宽结论不随基准变化。标点位置实测无坏行首（行首未出现 `。」』？！）`）。
 - 可变字重轴确实生效：40px 下同一字符串 `Noto Sans SC` 100→900 宽度 551.4→601.92 单调递增，**证明 600 是真字重、不是合成粗体**。
 - **已知差异（设计选择，不是缺陷）**：日文汉字用的是 **SC 字形的日文覆盖**，不是 Noto Sans JP。`直` / `骨` / `次` / `関` 等字在 SC 与 JP 标准下笔形不同。全站统一 SC 是有意决定（一套字体服务中/日，避免再引入 ~5MB 的 JP 字体）；若将来要 JP 笔形，须作为独立设计决策，不能顺手替换。
 
@@ -579,11 +582,11 @@ Frost 的去向：`--color-frost` 不再以 RGB 三元组形式服务玻璃 tint
 
 > 本节与 `prose.css` / `containers.css` 现行实现同步（2026-12-08，随 0.7 Markdown 样式规范落地）；Markdown 域的完整规范与定案记录见 `docs/MARKDOWN-STYLE.md`，Token 值以 `tokens.css` 为准。
 
-- 正文 `.prose`：`--font-sans` + `--text-body`（17px）/ lh 1.75（`--text-body--line-height`）+ `letter-spacing: var(--tracking-normal)`（= 0）；全断点统一，窄屏不压字号。
-- 标题：`.prose :is(h1–h6)` 一律 `--font-sans` + 600 + `--text-heading` + `text-wrap: balance`，衬线只出现在 `.prose blockquote`。`h1` = `--text-title`、`h2` = `--text-h2`（上方 `--prose-gap-section`；上方装饰虚线已删，分节交给留白与字号）、`h3` = `--text-h3` + 自身伴生行高 `--text-h3--line-height`（1.5）、`h4` = `1rem` / 600（与正文 17px/400 以字号 + 字重双维区分）；渲染器把 h5/h6 钳到 h4，CSS 对 h5/h6 兜底同 h4。标题锚点定位 `scroll-margin-top` 由导航 Token 派生：`calc(var(--nav-topbar-height) + var(--space-6))`。
+- 正文 `.prose`：`--font-sans` + `--text-body`（16px）/ lh 1.7（`--text-body--line-height`）+ `letter-spacing: var(--tracking-normal)`（= 0）；全断点统一，窄屏不压字号。（0.8 定案：17px/1.75 收到 16px/1.7，对齐 Shiro 紧凑感。）
+- 标题：`.prose :is(h1–h6)` 一律 `--font-sans` + 600 + `--text-heading` + `text-wrap: balance`，衬线只出现在 `.prose blockquote`。`h1` = `--text-title`、`h2` = `--text-h2`（上方 `--prose-gap-section`；上方装饰虚线已删，分节交给留白与字号）、`h3` = `--text-h3` + 自身伴生行高 `--text-h3--line-height`（1.5）、`h4` = `1rem` / 600（0.8 起与正文 16px/400 同字号，靠 600 字重区分）；渲染器把 h5/h6 钳到 h4，CSS 对 h5/h6 兜底同 h4。标题锚点定位 `scroll-margin-top` 由导航 Token 派生：`calc(var(--nav-topbar-height) + var(--space-6))`。
 - 块级间距走 `.prose` 作用域的四档阶 `--prose-gap-tight`（0.5em）/ `--prose-gap`（1.35em）/ `--prose-gap-wide`（1.9em）/ `--prose-gap-section`（2.6em），首尾块贴边。已登记例外：`hr` 3em、h2 后首个内容块 1.12em、窄屏（`<40rem`）h2 上方 2.1em、`.footnotes` 上方 3.5em。
 - 链接：**颜色继承正文**，靠下划线识别 —— 静置 `text-decoration-color: --accent`、1px、offset 0.22em；hover 升 `--accent-strong`，加粗改为**背景线从左向右生长**（`background-size 0→100%`，纯 CSS），替代 thickness 跳变；`prefers-reduced-motion` 下降级为直接变粗。对比度论证与实测值见 §14.3。
-- 引用：左竖线 2px `--accent-soft` 归 `prose.css` 直接以 `border-left` 实现（已退出 `globals.css` 的 `rounded-rule-left` 体系，端点不做圆角）+ `--text-secondary` + `--font-serif` + `font-style: normal`（中文斜体难读）+ lh 1.75；正文字号不放大（1em），层级靠衬线、颜色与左线表达。
+- 引用：左竖线 2px `--accent-soft` 归 `prose.css` 直接以 `border-left` 实现（已退出 `globals.css` 的 `rounded-rule-left` 体系，端点不做圆角）+ `--text-secondary` + `--font-serif` + `font-style: normal`（中文斜体难读）+ lh 1.7；正文字号不放大（1em），层级靠衬线、颜色与左线表达。
 - 列表：`ul` 用 4px 圆点 `::before`，色为 `--accent-soft`；`ol > li::marker` 用 `--text-secondary` + `--font-mono`（装饰族）+ 0.85em；`li` 的唯一子元素是单个段落时该 `p` 行内化（`display: inline`），不产生额外块距。
 - 行内代码与 kbd：统一 `--font-code`（自托管 JetBrains Mono，与围栏代码块同字形）+ `--text-code`（14px 固定值，不用 em 相对缩放）+ `--code-surface` 底 + `overflow-wrap: anywhere`；kbd 额外保留控件拟态描边（下边 2px）——kbd 是「按键」的拟物、code 是「内容」。
 - 围栏代码块：**是一个独立组件，不再由 `prose.css` 画外壳**。服务端一次产出 `.code-block`（标题栏 + 行号槽 + 滚动区 + 原样 Shiki `<pre>`），外观全在 `code-block.css`；`prose.css` 只保留「作者手写裸 `<pre>`」的兜底，且显式排除卡片内部与 `.mermaid-block`，避免同一属性两处定义。行高、字号、内边距、`white-space` 的取舍与三条硬约束写在 `code-block.css` 顶部注释里。**代码正文 / 行号槽 / 文件名 / 语言标识 / 行内 code / kbd 统一用 `--font-code`**（自托管 JetBrains Mono），覆盖范围见 §14.13。
@@ -842,7 +845,7 @@ hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知
 | 选择器                           | 求值                                | 分类           | 依据                                                                  |
 | -------------------------------- | ----------------------------------- | -------------- | --------------------------------------------------------------------- |
 | `.friend-postmark text`          | 10px 字面量                         | decorative     | SVG 用户单位，随邮戳等比缩放，属图案（且 `svg` 本身带 `aria-hidden`） |
-| `.prose .heading-anchor`         | 0.7em × 17px(h4) = **11.9px**       | decorative     | `opacity: 0`，仅 hover/聚焦出现                                       |
+| `.prose .heading-anchor`         | 0.7em × 16px(h4) = **11.2px**       | decorative     | `opacity: 0`，仅 hover/聚焦出现（0.8 正文降到 16px 后由 11.9px 变 11.2px，豁免依据不变） |
 | `.home-more__count`              | 0.95em × 12px = **11.4px**          | decorative     | JSX 标了 `aria-hidden="true"`，读屏不读它                             |
 | `.prose .footnote-backref__hint` | 0.9em × 13px(脚注) = **11.7px**     | footnote-inner | 脚注区已是 13px 次级说明，内部再小一档                                |
 | `.prose code`                    | 0.875em × 13px(脚注) = **11.375px** | footnote-inner | 仅当行内代码落进脚注区                                                |
@@ -851,10 +854,10 @@ hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知
 
 | 选择器                       | 原值                   | 处理                             | 原因                                                                       |
 | ---------------------------- | ---------------------- | -------------------------------- | -------------------------------------------------------------------------- |
-| `.prose .md-mention::before` | 0.7em × 17px = 11.9px  | **改为 0.71em = 12.07px**        | 见下条说明                                                                 |
+| `.prose .md-mention::before` | 0.7em × 17px = 11.9px  | **改为 0.71em = 12.07px**（0.8 正文 16px 后再提到 0.75em = 12px） | 见下条说明                                                                 |
 | `.home-more__notify-state`   | 0.95em × 12px = 11.4px | **删除规则与豁免**（2026-11-17） | TSX 里零消费者（订阅面板迁成模态弹窗后遗留的死 CSS），给它发豁免是虚假覆盖 |
 
-- **平台徽标为什么不是豁免而是改字号**：`.prose .md-mention::before`（GH/TW/TG）曾经是 11.9px。它挂在 `::before` 上，而**生成内容加不了 ARIA 属性**——「装饰类可证」的三个条件（`svg` / `opacity:0` / `aria-hidden`）一个都不成立。既然它承载「这是哪个平台」的信息，正确处理是把字号提到 12px 以上（0.71em = 12.07px，视觉差 0.17px 不可辨），而不是塞进白名单。
+- **平台徽标为什么不是豁免而是改字号**：`.prose .md-mention::before`（GH/TW/TG）曾经是 11.9px。它挂在 `::before` 上，而**生成内容加不了 ARIA 属性**——「装饰类可证」的三个条件（`svg` / `opacity:0` / `aria-hidden`）一个都不成立。既然它承载「这是哪个平台」的信息，正确处理是把字号提到 12px 以上（0.7 定案提到 0.71em = 12.07px；0.8 正文降到 16px 后同步提到 **0.75em = 12px**），而不是塞进白名单。
 - **`.home-more__count` 为什么归 decorative 而不是 footnote-inner**：它的真实父级是 `.home-more__entry`（12px），不是 `.footnotes`。原来的 `footnote-inner` 归类套错了理由——真正成立的是 JSX 上的 `aria-hidden="true"`。`aria-hidden` 是 DOM 属性，CSS 里看不到，因此证明必须跨文件到 TSX 取（`tsxAriaHiddenClasses()`）。
 - **KaTeX 的 `.vlist-s` 不在名单里**：它来自 `node_modules` 的第三方样式表（零宽占位，1px），不归本项目维护，列进来等于把别人的问题伪装成本项目已审核的例外。
 

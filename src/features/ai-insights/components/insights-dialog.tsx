@@ -2,6 +2,7 @@
 
 import type { MouseEvent, RefObject } from 'react'
 import { Dialog, DialogHeader } from '@/components/ui/dialog'
+import { iconClass } from '@/components/ui/icons'
 import { Prose } from '@/components/ui/prose'
 import { languageLabel } from '@/lib/i18n/config'
 import { useLocale } from '@/lib/i18n/client'
@@ -95,7 +96,15 @@ export function InsightsDialog({
     >
       <DialogHeader
         titleId={titleId}
-        title={t(locale, 'insights.title')}
+        title={
+          <span className="inline-flex items-center gap-2">
+            <i
+              aria-hidden="true"
+              className={iconClass('ai', 'size-[1.1em] text-[var(--text-tertiary)]')}
+            />
+            {t(locale, 'insights.title')}
+          </span>
+        }
         intro={facts.length > 0 ? facts.join(' · ') : null}
         closeLabel={t(locale, 'insights.close')}
         onClose={onClose}

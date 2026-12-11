@@ -1,4 +1,5 @@
 import { describeError } from '@/lib/api'
+import { iconClass } from '@/components/ui/icons'
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config'
 import { t } from '@/lib/i18n/dictionary'
 
@@ -27,7 +28,11 @@ export function ErrorState({
       role="alert"
       className="border-line bg-paper-sunk/60 flex flex-col gap-2 border-l-2 border-l-[var(--state-danger)] px-5 py-4"
     >
-      <p className="text-small font-medium text-[var(--text-heading)]">
+      <p className="text-small inline-flex items-center gap-1 font-medium text-[var(--text-heading)]">
+        <i
+          aria-hidden="true"
+          className={iconClass('error', 'size-4 text-[var(--state-danger)]')}
+        />
         {title ?? t(locale, 'state.errorTitle')}
       </p>
       <p className="font-mono text-meta break-all text-[var(--text-secondary)]">

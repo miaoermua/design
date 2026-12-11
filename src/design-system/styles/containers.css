@@ -22,21 +22,27 @@
 
 .md-callout--info,
 .md-callout--important,
-.md-banner--info {
+.md-banner--info,
+.md-alert--info,
+.md-alert--important {
   --notice-tone: var(--state-info);
   --notice-ink: var(--state-info);
 }
 
 .md-callout--success,
 .md-callout--tip,
-.md-banner--success {
+.md-banner--success,
+.md-alert--success,
+.md-alert--tip {
   --notice-tone: var(--state-success);
   --notice-ink: var(--state-success);
 }
 
 .md-callout--warning,
 .md-callout--caution,
-.md-banner--warning {
+.md-banner--warning,
+.md-alert--warning,
+.md-alert--caution {
   --notice-tone: var(--state-warning);
   --notice-ink: var(--state-warning);
 }
@@ -44,12 +50,14 @@
 .md-callout--error,
 .md-callout--danger,
 .md-banner--error,
-.md-banner--danger {
+.md-banner--danger,
+.md-alert--error,
+.md-alert--danger {
   --notice-tone: var(--state-danger);
   --notice-ink: var(--state-danger);
 }
 
-/* ── 2. Callout / GitHub Alerts ─────────────────────────────── */
+/* ── 2. Callout（`::: info`）───────────────────────────────── */
 
 .md-callout {
   display: grid;
@@ -85,39 +93,89 @@
   margin-bottom: 0;
 }
 
-/* ── 3. Banner：通栏提示，没有标题，靠左侧圆点与整条底纹区分 ── */
+/* ── 3. GitHub Alerts（`> [!NOTE]`）：照 Shiro 的左侧色条 blockquote ──
+ * Shiro renderers/alert.tsx：relative + px-8 py-4 + before 竖条(h-full w-1 rounded)
+ * + 彩色图标标题。这里保留其「色条 + 图标 + 标题 + 正文」的形状，颜色全走 token。
+ */
+
+.md-alert {
+  position: relative;
+  margin-block: var(--prose-gap, 1.9em);
+  padding: 1rem 2rem;
+  border-left: 4px solid var(--notice-tone);
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--notice-tone) 6%, var(--surface-raised));
+  font-style: normal;
+}
+
+.md-alert:last-child {
+  margin-bottom: 0;
+}
+
+.md-alert__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+  color: var(--notice-ink);
+  font-weight: 600;
+  line-height: var(--text-body--line-height);
+}
+
+.md-alert__icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.md-alert__body {
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+}
+
+.md-alert__body > :first-child {
+  margin-top: 0;
+}
+
+.md-alert__body > :last-child {
+  margin-bottom: 0;
+}
+
+/* ── 4. Banner（`::: banner{info}`）：照 Shiro 的 p-6 软板 + 大图标 ──
+ * Shiro Banner.tsx：flex/md:flex-row、items-center、gap-4、rounded-md、border、p-6、
+ * 24–30px 彩色图标在左、正文在右。搬形状与尺寸，色板用我们的 token。
+ */
 
 .md-banner {
   display: flex;
-  gap: 0.75rem;
-  align-items: baseline;
-  /* 2.1em 并入 --prose-gap-wide（0.7 定案 §4 / D6） */
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
   margin-block: var(--prose-gap, 1.9em);
-  padding: 0.75rem 1rem;
+  padding: 1.5rem;
   border: 1px solid color-mix(in oklab, var(--notice-tone) 30%, var(--edge));
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: color-mix(in oklab, var(--notice-tone) 6%, var(--surface-raised));
+  text-align: center;
 }
 
-/* 圆点用伪元素，服务端不需要额外节点，也不会被 Sanitizer 判成装饰性内容 */
-.md-banner::before {
-  content: '';
+.md-banner__icon {
   flex: none;
-  width: 0.4rem;
-  height: 0.4rem;
-  margin-top: 0.55em;
-  border-radius: var(--radius-pill);
-  background: var(--notice-tone);
+  width: 2rem;
+  height: 2rem;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--notice-ink);
 }
 
 .md-banner__body {
   flex: 1 1 auto;
   min-width: 0;
-  /* 正文字号统一 --text-body（0.7 定案 D3）：Callout 与 Banner 的差异只在形态
-     （标题栏块 vs 圆点通栏），不在字号——同一提示家族两种正文字号是缺陷。
-     Banner 通栏形态靠圆点 + 底纹 + 无标题区分。 */
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
+  text-align: left;
 }
 
 .md-banner__body > :first-child {
@@ -126,6 +184,15 @@
 
 .md-banner__body > :last-child {
   margin-bottom: 0;
+}
+
+@media (width >= 48rem) {
+  .md-banner {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    text-align: left;
+  }
 }
 
 /* ── 4. Details / Summary ───────────────────────────────────── */

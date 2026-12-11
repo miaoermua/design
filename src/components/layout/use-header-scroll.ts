@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { usePathname } from 'next/navigation'
 
 /**
  * 导航状态：三种，不是两种。
@@ -104,6 +105,11 @@ export function useHeaderScroll(
   const lockedRef = useRef(locked)
   /** effect 里定义的两个落定函数，交给 `resync()` 与解锁逻辑调用 */
   const restoreRef = useRef<() => void>(() => {})
+  /** 路由切换专用落定（不带方向、非顶部一律 `hidden`），见下方路由同步 effect */
+  const settleRouteRef = useRef<() => void>(() => {})
+  const pathname = usePathname()
+  /** 上一帧的合帧句柄：路由切换后的二次校验与 scroll 共用，不另起循环 */
+  const frameRef = useRef(0)
 
   /**
    * 主 effect **只挂载一次**。
@@ -117,8 +123,6 @@ export function useHeaderScroll(
     accumulated.current = 0
     // 首次（含恢复滚动位置）没有方向历史：只有接近 0 才算「在顶部」
     atTop.current = window.scrollY < ENTER_TOP
-    /** 待执行的合帧回调：卸载时取消，避免在已卸载的组件上 setState */
-    let frame = 0
 
     /**
      * 写状态。冻结期间直接丢弃：锁定不是「显示」，而是「不要动」。
@@ -151,6 +155,7 @@ export function useHeaderScroll(
     const settle = () => settleAt('hidden')
     const restore = () => settleAt('floating')
     restoreRef.current = restore
+    settleRouteRef.current = settle
 
     const update = () => {
       ticking.current = false
@@ -207,7 +212,7 @@ export function useHeaderScroll(
     const onScroll = () => {
       if (ticking.current) return
       ticking.current = true
-      frame = requestAnimationFrame(update)
+      frameRef.current = requestAnimationFrame(update)
     }
 
     /**
@@ -223,7 +228,8 @@ export function useHeaderScroll(
     settle()
 
     return () => {
-      if (frame) cancelAnimationFrame(frame)
+      if (frameRef.current) cancelAnimationFrame(frameRef.current)
+      frameRef.current = 0
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('pageshow', onRestore)
       window.removeEventListener('popstate', onRestore)
@@ -243,6 +249,35 @@ export function useHeaderScroll(
     lockedRef.current = locked
     if (wasLocked && !locked) restoreRef.current()
   }, [locked])
+
+  /**
+   * 路由切换同步（SPA 导航的生命周期入口）。
+   *
+   * 导航栏跨路由存活，`mode` 不会随路由变化自动重置：旧页面滚出来的
+   * `floating` 会被原封不动带进新页面——新页面明明在顶部，导航却悬浮着，
+   * 这就是「阅读进度没保持上」那个 bug 的窗口期。`pageshow` / `popstate`
+   * 覆盖不了这条路径：`<Link>` 导航不产生 popstate，路由提交也不派发 scroll。
+   *
+   * 两阶段，都是「丢掉方向历史、只按当前位置落定」：
+   *   1. 本次 layout effect：路由提交后、绘制前立刻落定，旧形态不会闪现。
+   *   2. 下一帧再落定一次：Next.js 的滚动复位 / 恢复可能晚于路由提交，
+   *      第 1 阶段读到的 `scrollY` 可能还是旧页面的值。
+   * 落定语义是 `settle`（非顶部一律 `hidden`）而不是 `restore`：刚完成一次
+   * 导航，没有「用户正往回滚找导航」的方向历史，不该落回 `floating`。
+   * 二次校验复用主 effect 的 rAF 句柄（`frameRef`），不另起滚动循环。
+   */
+  useIsomorphicLayoutEffect(() => {
+    settleRouteRef.current()
+    if (frameRef.current) cancelAnimationFrame(frameRef.current)
+    frameRef.current = requestAnimationFrame(() => {
+      frameRef.current = 0
+      settleRouteRef.current()
+    })
+    return () => {
+      if (frameRef.current) cancelAnimationFrame(frameRef.current)
+      frameRef.current = 0
+    }
+  }, [pathname])
 
   const resync = useCallback(() => restoreRef.current(), [])
 

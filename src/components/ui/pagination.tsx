@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { Pagination as PaginationModel } from '@/lib/api'
+import { iconClass } from '@/components/ui/icons'
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config'
 import { t, tf } from '@/lib/i18n/dictionary'
 import { cn } from '@/lib/utils/cn'
@@ -43,12 +44,14 @@ export function Pagination({
       )}
     >
       {pagination.hasPrev ? (
-        <Link href={buildHref(pagination.page - 1)} rel="prev" className={linkClass}>
-          ← {previous}
+        <Link href={buildHref(pagination.page - 1)} rel="prev" className={cn(linkClass, 'inline-flex items-center gap-1')}>
+          <i className={iconClass('previous', 'size-[0.95em]')} aria-hidden="true" />
+          {previous}
         </Link>
       ) : (
-        <span className={disabledClass} aria-disabled="true">
-          ← {previous}
+        <span className={cn(disabledClass, 'inline-flex items-center gap-1')} aria-disabled="true">
+          <i className={iconClass('previous', 'size-[0.95em]')} aria-hidden="true" />
+          {previous}
         </span>
       )}
 
@@ -61,12 +64,14 @@ export function Pagination({
       </p>
 
       {pagination.hasNext ? (
-        <Link href={buildHref(pagination.page + 1)} rel="next" className={linkClass}>
-          {following} →
+        <Link href={buildHref(pagination.page + 1)} rel="next" className={cn(linkClass, 'inline-flex items-center gap-1')}>
+          {following}
+          <i className={iconClass('next', 'size-[0.95em]')} aria-hidden="true" />
         </Link>
       ) : (
-        <span className={disabledClass} aria-disabled="true">
-          {following} →
+        <span className={cn(disabledClass, 'inline-flex items-center gap-1')} aria-disabled="true">
+          {following}
+          <i className={iconClass('next', 'size-[0.95em]')} aria-hidden="true" />
         </span>
       )}
     </nav>

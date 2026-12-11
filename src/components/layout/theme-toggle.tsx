@@ -164,10 +164,10 @@ export function useThemePreference() {
 /** 主题三态的图标：页脚三段单选与文档示例共用，避免各画一套 */
 export function ThemeGlyph({ value }: { value: ThemePreference }) {
   if (value === 'light') {
-    return <i className={cn('size-[1.05rem]', 'i-mingcute-sun-line')} />
+    return <i className={cn('size-[1.05rem]', 'i-mingcute-sun-line')} aria-hidden="true" />
   }
   if (value === 'dark') {
-    return <i className={cn('size-[1.05rem]', 'i-mingcute-moon-line')} />
+    return <i className={cn('size-[1.05rem]', 'i-mingcute-moon-line')} aria-hidden="true" />
   }
-  return <i className={cn('size-[1.05rem]', 'i-mingcute-monitor-line')} />
+  return <i className={cn('size-[1.05rem]', 'i-mingcute-monitor-line')} aria-hidden="true" />
 }

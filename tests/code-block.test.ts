@@ -83,7 +83,11 @@ describe('围栏信息解析', () => {
   })
 
   it('空信息串不抛错', () => {
-    expect(parseFenceInfo(undefined)).toEqual({ highlightLines: [], expand: false })
+    expect(parseFenceInfo(undefined)).toEqual({
+      highlightLines: [],
+      expand: false,
+      showLineNumbers: false,
+    })
     expect(parseFenceInfo('   ').highlightLines).toEqual([])
   })
 })
@@ -108,15 +112,15 @@ describe('服务端产出：卡片骨架', () => {
   })
 
   it('行号槽逐行产出，行数与代码行数一致', async () => {
-    expect(gutterRows(await render('```ts\na\nb\nc\n```'))).toEqual([1, 2, 3])
+    expect(gutterRows(await render('```ts showLineNumbers\na\nb\nc\n```'))).toEqual([1, 2, 3])
   })
 
   it('空代码块仍有一行行号，不会出现空槽', async () => {
-    expect(gutterRows(await render('```ts\n```'))).toEqual([1])
+    expect(gutterRows(await render('```ts showLineNumbers\n```'))).toEqual([1])
   })
 
   it('未知语言降级为纯文本，但标题栏与行号照常成立', async () => {
-    const html = await render('```foobar filename="x.txt"\nhello\nworld\n```')
+    const html = await render('```foobar filename="x.txt" showLineNumbers\nhello\nworld\n```')
 
     expect(html).toContain('data-lang="foobar"')
     expect(html).toContain('<span class="code-block__filename">x.txt</span>')

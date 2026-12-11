@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { SearchHit } from '@/lib/api/domain/taxonomy'
+import { iconClass } from '@/components/ui/icons'
 import { articlePath, notePath } from '@/lib/routes'
 import { statusStore } from '@/lib/status/store'
 import { cn } from '@/lib/utils/cn'
@@ -254,8 +255,12 @@ export function SearchPanel({ open, onClose, labels }: SearchPanelProps) {
                     type="button"
                     onClick={loadMore}
                     disabled={loadingMore}
-                    className="meta text-[var(--accent-strong)] transition-opacity duration-[var(--duration-fast)] disabled:opacity-40"
+                    className="meta inline-flex items-center gap-1 text-[var(--accent-strong)] transition-opacity duration-[var(--duration-fast)] disabled:opacity-40"
                   >
+                    <i
+                      aria-hidden="true"
+                      className={iconClass('loadMore', 'size-[0.9em]')}
+                    />
                     {loadingMore ? labels.loading : labels.loadMore}
                   </button>
                 </div>

@@ -71,17 +71,52 @@ export function renderNoticeHtml(
   body: string,
   locale: Locale = DEFAULT_LOCALE,
 ): string {
+  const label = title.trim() || noticeLabel(type, locale)
+
   if (kind === 'banner') {
-    return `<aside class="md-banner md-banner--${type}"><div class="md-banner__body">${body}</div></aside>`
+    return [
+      `<aside class="md-banner md-banner--${type}">`,
+      `<i class="md-banner__icon i-mingcute-${ALERT_ICON[type]}" aria-hidden="true"></i>`,
+      `<div class="md-banner__body">${body}</div>`,
+      '</aside>',
+    ].join('')
   }
 
-  const label = title.trim() || noticeLabel(type, locale)
+  if (kind === 'alert') {
+    // GitHub Alerts 走 Shiro 的 blockquote 形态：左侧色条 + 图标标题 + 正文。
+    // 与 callout 分开 DOM，避免「改 alert 外观误伤 ::: 提示块」。
+    // note 归到 info 语气：Shiro 的 NOTE 就是蓝色信息条。
+    const alertType = type === 'note' ? 'info' : type
+    return [
+      `<blockquote class="md-alert md-alert--${alertType}">`,
+      `<span class="md-alert__title"><i class="md-alert__icon i-mingcute-${ALERT_ICON[type]}" aria-hidden="true"></i>${escapeText(label)}</span>`,
+      `<div class="md-alert__body">${body}</div>`,
+      '</blockquote>',
+    ].join('')
+  }
+
   return [
     `<div class="md-callout md-callout--${type}">`,
     `<p class="md-callout__title">${escapeText(label)}</p>`,
     `<div class="md-callout__body">${body}</div>`,
     '</div>',
   ].join('')
+}
+
+/**
+ * 类型 → MingCute 图标。图标集构建时摇树，这里只出现下列 9 个名字。
+ * 与 Shiro 的 typedIconMap 语义对齐：info/tip 用信息图标，important/warning/caution/error 用警示图标。
+ */
+const ALERT_ICON: Record<NoticeType, string> = {
+  note: 'information-line',
+  info: 'information-line',
+  tip: 'bulb-line',
+  success: 'check-circle-line',
+  important: 'alert-diamond-line',
+  warning: 'warning-line',
+  caution: 'alert-octagon-line',
+  error: 'close-circle-line',
+  danger: 'close-circle-line',
 }
 
 /** 原生折叠块（`::: details 概要`）：结构与 `<details>` 完全一致，只是由 Markdown 产出 */
