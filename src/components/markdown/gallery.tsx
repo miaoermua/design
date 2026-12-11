@@ -106,7 +106,9 @@ export function Gallery({
   const step = useCallback(
     (delta: number) => {
       if (total < 2) return
-      const next = (((indexRef.current + delta) % total) + total) % total
+      // 不循环：到头就停（与箭头的首尾隐藏一致——视觉边界诚实，
+      // 键盘 ←/→ 与箭头同一行为；自动播放的反向逻辑单独处理）
+      const next = Math.min(Math.max(indexRef.current + delta, 0), total - 1)
       activate(next)
       scrollToIndex(next)
     },
@@ -157,6 +159,13 @@ export function Gallery({
 
     const timer = window.setInterval(() => {
       if (!autoplayRef.current) return
+      // 到头停住（step 不循环）：自动播放走到最后一张就停，不绕回——
+      // 与箭头/键盘的边界行为一致。autoplay 默认关闭，这里只是兜底。
+      if (indexRef.current >= total - 1) {
+        autoplayRef.current = false
+        window.clearInterval(timer)
+        return
+      }
       step(1)
     }, autoplayDelay)
 
@@ -201,7 +210,17 @@ export function Gallery({
             <li className="md-gallery__item" key={`${image.src}#${position}`}>
               {failed.has(position) ? (
                 <span className="md-gallery__broken">
-                  {image.alt || t(locale, 'gallery.broken')}
+                  <span>{image.alt || t(locale, 'gallery.broken')}</span>
+                  {/* 失败兜底：保留原图链接（Shiro 的错误条同款思路）——
+                      图床挂了也至少能拿到原图，布局不塌陷 */}
+                  <a
+                    className="md-gallery__broken-link"
+                    href={image.src}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {t(locale, 'gallery.viewOriginal')}
+                  </a>
                 </span>
               ) : (
                 <a
@@ -226,6 +245,11 @@ export function Gallery({
                     loading="lazy"
                     decoding="async"
                     draggable={false}
+                    /* 相册图全部是 loading="lazy"：视口外永远不触发 load，
+                       打 --pending 会让它永远透明（实测翻车）。未就绪时由
+                       .md-gallery__link 的 surface 底色兜底占位，图加载完
+                       自然显现，不做 opacity 淡入——避免任何闪烁。 */
+                    className="md-gallery__img"
                     onError={() =>
                       setFailed((previous) => {
                         const next = new Set(previous)
@@ -242,28 +266,35 @@ export function Gallery({
 
         {total > 1 ? (
           <>
-            <button
-              type="button"
-              className="md-gallery__nav md-gallery__nav--prev"
-              aria-label={t(locale, 'gallery.previous')}
-              onClick={() => {
-                stopAutoplay()
-                step(-1)
-              }}
-            >
-              <i className={cn('size-5', 'rotate-180', 'i-mingcute-right-line')} />
-            </button>
-            <button
-              type="button"
-              className="md-gallery__nav md-gallery__nav--next"
-              aria-label={t(locale, 'gallery.next')}
-              onClick={() => {
-                stopAutoplay()
-                step(1)
-              }}
-            >
-              <i className={cn('size-5', 'i-mingcute-right-line')} />
-            </button>
+            {/* 首尾张隐藏对应方向的箭头（Shiro 同款）：没有上一张时不画左箭头，
+                避免「点了没反应」的 dead control；step 是循环的，但视觉边界
+                应该诚实——到头了就告诉用户到头了。 */}
+            {index > 0 ? (
+              <button
+                type="button"
+                className="md-gallery__nav md-gallery__nav--prev"
+                aria-label={t(locale, 'gallery.previous')}
+                onClick={() => {
+                  stopAutoplay()
+                  step(-1)
+                }}
+              >
+                <i className={cn('size-5', 'rotate-180', 'i-mingcute-right-line')} />
+              </button>
+            ) : null}
+            {index < total - 1 ? (
+              <button
+                type="button"
+                className="md-gallery__nav md-gallery__nav--next"
+                aria-label={t(locale, 'gallery.next')}
+                onClick={() => {
+                  stopAutoplay()
+                  step(1)
+                }}
+              >
+                <i className={cn('size-5', 'i-mingcute-right-line')} />
+              </button>
+            ) : null}
           </>
         ) : null}
       </div>

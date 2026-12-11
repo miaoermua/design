@@ -50,13 +50,12 @@ describe('相册与轮播的共有行为', () => {
     expect(container.querySelectorAll('.md-gallery__dot')).toHaveLength(3)
   })
 
-  it('相册与轮播都提供 MingCute 上一张 / 下一张按钮', () => {
+  it('相册与轮播都提供 MingCute 导航按钮（首尾张按方向显隐）', () => {
     for (const variant of ['gallery', 'carousel'] as const) {
       const view = render(<Gallery images={images} variant={variant} />)
-      const previous = view.getByLabelText('上一张')
+      // 第一张：只有「下一张」
+      expect(view.queryByLabelText('上一张')).toBeNull()
       const next = view.getByLabelText('下一张')
-
-      expect(previous.querySelector('svg, i')).toBeTruthy()
       expect(next.querySelector('svg, i')).toBeTruthy()
       view.unmount()
     }
@@ -113,16 +112,34 @@ describe('相册与轮播的共有行为', () => {
 })
 
 describe('轮播交互', () => {
-  it('上一张 / 下一张循环切换', () => {
+  it('上一张 / 下一张切换：首尾张隐藏对应箭头，到头不循环', () => {
     const { container } = render(<Gallery images={images} variant="carousel" />)
     stubGeometry(getTrack(container))
 
+    // 第一张：只有「下一张」，没有「上一张」（视觉边界诚实）
+    expect(screen.getByLabelText('下一张')).toBeTruthy()
+    expect(screen.queryByLabelText('上一张')).toBeNull()
+
     fireEvent.click(screen.getByLabelText('下一张'))
     expect(container.querySelector('.md-gallery__counter')?.textContent).toBe('2 / 3')
+    // 中间张：两个箭头都有
+    expect(screen.getByLabelText('上一张')).toBeTruthy()
+    expect(screen.getByLabelText('下一张')).toBeTruthy()
 
-    fireEvent.click(screen.getByLabelText('上一张'))
-    fireEvent.click(screen.getByLabelText('上一张'))
+    // 最后一张：只有「上一张」
+    fireEvent.click(screen.getByLabelText('下一张'))
     expect(container.querySelector('.md-gallery__counter')?.textContent).toBe('3 / 3')
+    expect(screen.getByLabelText('上一张')).toBeTruthy()
+    expect(screen.queryByLabelText('下一张')).toBeNull()
+
+    // 回到第一张，验证到头不循环：第一张 ArrowLeft 停在第一张
+    fireEvent.click(screen.getByLabelText('上一张'))
+    fireEvent.click(screen.getByLabelText('上一张'))
+    expect(container.querySelector('.md-gallery__counter')?.textContent).toBe('1 / 3')
+    fireEvent.keyDown(container.querySelector('.md-gallery__root') as HTMLElement, {
+      key: 'ArrowLeft',
+    })
+    expect(container.querySelector('.md-gallery__counter')?.textContent).toBe('1 / 3')
   })
 
   it('键盘 ← → Home End 可用', () => {
@@ -139,8 +156,9 @@ describe('轮播交互', () => {
     fireEvent.keyDown(root, { key: 'Home' })
     expect(container.querySelector('.md-gallery__counter')?.textContent).toBe('1 / 3')
 
+    // 到头不循环：第一张 ArrowLeft 停在第一张
     fireEvent.keyDown(root, { key: 'ArrowLeft' })
-    expect(container.querySelector('.md-gallery__counter')?.textContent).toBe('3 / 3')
+    expect(container.querySelector('.md-gallery__counter')?.textContent).toBe('1 / 3')
   })
 
   it('关闭自动播放时不会自行切换', () => {
