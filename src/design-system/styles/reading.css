@@ -855,14 +855,13 @@
 }
 
 .comment-composer__field--wide {
-  margin-top: 0.75rem;
+  margin-top: 0;
 }
 
-.comment-composer__input,
-.comment-composer__textarea {
+.comment-composer__input {
   width: 100%;
-  padding: 0.75rem 0.75rem;
-  border: 1px solid transparent;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--edge);
   border-radius: var(--radius-sm);
   background: var(--surface-sunk);
   font-family: var(--font-sans);
@@ -871,34 +870,186 @@
   transition: border-color var(--duration-fast) var(--ease-out-soft);
 }
 
+.comment-composer__editor {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.75rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunk);
+  transition: border-color var(--duration-fast) var(--ease-out-soft);
+}
+
+.comment-composer__editor:focus-within {
+  border-color: var(--accent);
+}
+
+.comment-composer__textarea {
+  width: 100%;
+  min-height: 6rem;
+  padding: 0.75rem 0.75rem 0.25rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  line-height: 1.7;
+  color: var(--text-heading);
+  resize: vertical;
+  outline: none;
+}
+
 .comment-composer__input::placeholder,
 .comment-composer__textarea::placeholder {
   color: var(--text-secondary);
 }
 
-.comment-composer__input:focus,
-.comment-composer__textarea:focus {
+.comment-composer__input:focus {
   border-color: var(--accent);
 }
 
-.comment-composer__textarea {
-  min-height: 6rem;
-  line-height: 1.7;
-  resize: vertical;
-}
+/* ── 工具条（常驻，嵌在内容框底部，不封线） ── */
 
-.comment-composer__foot {
+.comment-composer__toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1rem;
-  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
 }
 
-.comment-composer__actions {
+.comment-composer__toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.comment-composer__toolbar-right {
   display: flex;
   align-items: center;
   gap: 1rem;
+}
+
+.comment-composer__markdown-hint {
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.comment-composer__markdown-hint b {
+  font-weight: 500;
+  text-decoration: underline;
+}
+
+.comment-composer__pickers {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.comment-composer__picker-toggle {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-small);
+  color: var(--text-secondary);
+  transition:
+    color var(--duration-fast) var(--ease-out-soft),
+    background-color var(--duration-fast) var(--ease-out-soft);
+}
+
+.comment-composer__picker-toggle--kaomoji {
+  width: auto;
+  padding: 0 0.5rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  white-space: nowrap;
+}
+
+.comment-composer__picker-toggle:hover,
+.comment-composer__picker-toggle[aria-expanded='true'] {
+  background: var(--accent-wash);
+  color: var(--accent-strong);
+}
+
+.comment-composer__picker-toggle:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* 表情浮层：emoji 面板 + 颜文字面板共用一张壳 */
+.comment-composer__picker-panel {
+  position: absolute;
+  z-index: var(--z-overlay);
+  bottom: calc(100% + 0.5rem);
+  left: 0;
+  width: min(20rem, calc(100vw - 2.5rem));
+  max-height: 15rem;
+  overflow-y: auto;
+  padding: 0.75rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-overlay);
+}
+
+/* emoji 面板：外壳（定位/边框/背景/阴影）不变，内部交给 ferrucc picker 排布；
+   壳不再出内边距也不滚动，滚动条留给 picker 自己的列表区，避免双滚动条 */
+.comment-composer__picker-panel--emoji {
+  width: min(25rem, calc(100vw - 2.5rem));
+  padding: 0;
+  overflow: hidden;
+}
+
+/* ferrucc picker 默认自带一套 Tailwind 底色/边框/阴影，这里用 token 抹平：
+   只限定在 emoji 面板容器内，不动全局。深浅色都跟随我们自己的 surface token。 */
+.comment-composer__picker-panel--emoji [class*='bg-background'],
+.comment-composer__picker-panel--emoji [class*='dark\\:bg-zinc-900'] {
+  background: transparent;
+}
+
+.comment-composer__picker-panel--emoji [class*='border-border'],
+.comment-composer__picker-panel--emoji [class*='dark\\:border-zinc-800'],
+.comment-composer__picker-panel--emoji [class*='border\\/50'] {
+  border-color: transparent;
+}
+
+.comment-composer__picker-panel--emoji [class*='shadow-lg'] {
+  box-shadow: none;
+}
+
+.comment-composer__picker-panel--emoji [class*='focus\\:ring-indigo-500']:focus {
+  box-shadow: none;
+}
+
+.comment-composer__picker-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+/* 颜文字比 emoji 宽，两列一行看得清 */
+.comment-composer__picker-grid--kaomoji {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.comment-composer__picker-item {
+  display: grid;
+  min-height: 2rem;
+  padding: 0.25rem;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-small);
+  transition: background-color var(--duration-fast) var(--ease-out-soft);
+}
+
+.comment-composer__picker-item:hover {
+  background: var(--accent-wash);
 }
 
 .comment-composer__count {
@@ -927,9 +1078,9 @@
 /* ── 悄悄话选项与提示 ── */
 
 .comment-composer__whisper {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.25rem;
 }
 
 .comment-composer__whisper-toggle {
@@ -942,37 +1093,36 @@
 .comment-composer__whisper-check {
   width: 1rem;
   height: 1rem;
-  accent-color: var(--accent);
+  appearance: none;
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
   cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-out-soft),
+    background-color var(--duration-fast) var(--ease-out-soft);
+}
+
+.comment-composer__whisper-check:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: inset 0 0 0 2.5px var(--surface-sunk);
+}
+
+.comment-composer__whisper-check:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.comment-composer__submit {
+  padding: 0.25rem 0.5rem;
+  color: var(--text-heading);
 }
 
 .comment-composer__whisper-label {
   font-family: var(--font-sans);
   font-size: var(--text-meta);
   color: var(--text-secondary);
-}
-
-.comment-composer__whisper-help {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
-.comment-composer__whisper-info {
-  display: grid;
-  width: 1.1rem;
-  height: 1.1rem;
-  place-items: center;
-  border: 1px solid var(--edge-strong);
-  border-radius: var(--radius-pill);
-  font-family: var(--font-sans);
-  font-size: var(--text-meta);
-  color: var(--text-secondary);
-}
-
-.comment-composer__whisper-info:hover {
-  border-color: var(--accent);
-  color: var(--accent-strong);
 }
 
 .comment-composer__whisper-tooltip {
@@ -989,10 +1139,11 @@
   font-size: var(--text-meta);
   color: var(--text-secondary);
   visibility: hidden;
+  pointer-events: none;
 }
 
-.comment-composer__whisper-help:hover .comment-composer__whisper-tooltip,
-.comment-composer__whisper-help:focus-within .comment-composer__whisper-tooltip {
+.comment-composer__whisper:hover .comment-composer__whisper-tooltip,
+.comment-composer__whisper:focus-within .comment-composer__whisper-tooltip {
   visibility: visible;
 }
 
@@ -1005,7 +1156,7 @@
     padding-left: 0.75rem;
   }
 
-  .comment-composer__actions {
+  .comment-composer__toolbar-right {
     gap: 0.5rem;
   }
 }

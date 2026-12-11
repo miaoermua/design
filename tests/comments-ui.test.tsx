@@ -135,14 +135,18 @@ describe('CommentsSection（服务端块）', () => {
     expect(screen.getByText('喵二')).toBeTruthy()
   })
 
-  it('空评论区不显示排序控件，只留一句邀请；输入区保留且未输入时隐藏提交选项', async () => {
+  it('空评论区不显示排序控件，只留一句邀请；输入区与常驻工具条保留', async () => {
     await renderSection()
 
     expect(screen.getByText('还没有评论，留下第一条。')).toBeTruthy()
     expect(screen.queryByRole('group', { name: '评论排序' })).toBeNull()
     expect(screen.getByLabelText('评论', { selector: 'textarea' })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: '发送' })).toBeNull()
-    expect(screen.queryByLabelText('悄悄话')).toBeNull()
+    // 工具条常驻：Markdown 提示、表情入口、计数、悄悄话与发送一开始就在
+    expect(screen.getByText('支持 Markdown 与 GFM')).toBeTruthy()
+    expect(screen.getByLabelText('插入 Emoji')).toBeTruthy()
+    expect(screen.getByLabelText('悄悄话')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /发送/ })).toBeTruthy()
+    expect(screen.getByText('0/500')).toBeTruthy()
   })
 
   it('站点不接受匿名时不给表单，只给一句说明', async () => {
@@ -301,23 +305,63 @@ describe('评论表单', () => {
     expect(calls).toHaveLength(0)
   })
 
-  it('输入评论后才显示发送和悄悄话选项，并用问号提供说明', () => {
+  it('工具条常驻：计数随输入变化，悄悄话说明直接挂在悄悄话控件上', () => {
     mount()
 
-    expect(screen.queryByRole('button', { name: '发送' })).toBeNull()
-    expect(screen.queryByLabelText('悄悄话')).toBeNull()
-
+    expect(screen.getByText('0/500')).toBeTruthy()
     fireEvent.change(screen.getByLabelText('评论', { selector: 'textarea' }), {
       target: { value: '有内容了' },
     })
+    expect(screen.getByText('4/500')).toBeTruthy()
 
-    expect(screen.getByRole('button', { name: '发送' })).toBeTruthy()
-    expect(screen.getByLabelText('悄悄话')).toBeTruthy()
     const tooltip = screen.getByRole('tooltip', { hidden: true })
-    expect(
-      screen.getByRole('button', { name: '悄悄话说明' }).getAttribute('aria-describedby'),
-    ).toBe(tooltip.id)
-    expect(tooltip.textContent).toBe('仅站长可见；回复仅通过邮件送达，不会显示在评论区。')
+    expect(screen.getByRole('checkbox', { name: '悄悄话' }).getAttribute('aria-describedby')).toBe(
+      tooltip.id,
+    )
+    expect(tooltip.textContent).toBe(
+      '悄悄话用于直接评论给站长听，并不出现在公开评论区，如果你想收到后续回复请查看邮件，评论后无法显示你的公开评论痕迹，除了站长别人无法回复你。',
+    )
+  })
+
+  it('emoji 浮层：按钮开合与 aria 状态正确（picker 本体 dynamic 懒加载，jsdom 不渲染内容）', async () => {
+    mount()
+
+    const toggle = screen.getByLabelText('插入 Emoji')
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+
+    fireEvent.click(toggle)
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    const dialog = screen.getByRole('dialog', { name: '插入 Emoji' })
+    expect(dialog).toBeTruthy()
+
+    // ferrucc picker 是 next/dynamic + ssr:false，jsdom 里不渲染条目——
+    // 允许放宽为断言浮层壳存在；Esc 关闭仍走 composer 自己的收口逻辑。
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: '插入 Emoji' })).toBeNull()
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+
+    // 再次打开：浮层壳仍在，说明开关不依赖 picker 加载结果
+    fireEvent.click(toggle)
+    await waitFor(() =>
+      expect(screen.getByRole('dialog', { name: '插入 Emoji' })).toBeTruthy(),
+    )
+  })
+
+  it('颜文字浮层：Shiro 原版 341 条列表可用，点条目插入文本后关闭', () => {
+    mount()
+    const textarea = screen.getByLabelText('评论', {
+      selector: 'textarea',
+    }) as HTMLTextAreaElement
+
+    fireEvent.click(screen.getByLabelText('插入颜文字'))
+    const dialog = screen.getByRole('dialog', { name: '插入颜文字' })
+    // 原版数据 344 个条目、341 个去重值（照 Shiro 原样保留重复项）
+    expect(within(dialog).getAllByRole('button')).toHaveLength(344)
+
+    // '(o^▽^o)' 是 Shiro 原版列表的第一条
+    fireEvent.click(screen.getByRole('button', { name: '(o^▽^o)' }))
+    expect(textarea.value).toBe('(o^▽^o)')
+    expect(screen.queryByRole('dialog', { name: '插入颜文字' })).toBeNull()
   })
 
   it('提交成功统一提示「评论已提交」，不顺带推断审核状态', async () => {

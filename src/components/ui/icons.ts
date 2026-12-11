@@ -78,6 +78,10 @@ export const ICON = {
   link: 'i-mingcute-link-2-line',
   /** 目录 */
   toc: 'i-mingcute-list-check-line',
+  /** 发送（评论区提交等表单动作） */
+  send: 'i-mingcute-send-plane-line',
+  /** 颜文字面板入口（贴纸表情） */
+  sticker: 'i-mingcute-sticker-line',
 } as const
 
 export type IconSemantic = keyof typeof ICON

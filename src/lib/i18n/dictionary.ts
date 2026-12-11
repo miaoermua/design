@@ -231,7 +231,13 @@ const zhCN = {
   'comments.invalidBodyLength': '评论内容不得超过 {count} 个字符',
   'comments.whisper': '悄悄话',
   'comments.whisperInfo': '悄悄话说明',
-  'comments.whisperHint': '仅站长可见；回复仅通过邮件送达，不会显示在评论区。',
+  'comments.whisperHint':
+    '悄悄话用于直接评论给站长听，并不出现在公开评论区，如果你想收到后续回复请查看邮件，评论后无法显示你的公开评论痕迹，除了站长别人无法回复你。',
+  'comments.markdownHint': '支持 Markdown 与 GFM',
+  'comments.emojiPicker': '插入 Emoji',
+  'comments.kaomojiPicker': '插入颜文字',
+  'comments.fieldRequiredHint': '请填写该字段',
+  'comments.urlHint': '选填，你有社交链接或者网站都可以填写哦～',
 
   // ── 日记 ───────────────────────────────────────────────────────
   'diaries.title': '日记',
@@ -780,7 +786,12 @@ const en: Record<MessageKey, string> = {
   'comments.whisper': 'Whisper',
   'comments.whisperInfo': 'Whisper details',
   'comments.whisperHint':
-    "Only the site owner can see it. Replies arrive by email and won't appear in comments.",
+    'Whispers go straight to the site owner and never appear in the public comments. Watch your inbox for replies, since your public trace stays hidden and no one but the owner can reply to you.',
+  'comments.markdownHint': 'Markdown and GFM supported',
+  'comments.emojiPicker': 'Insert emoji',
+  'comments.kaomojiPicker': 'Insert kaomoji',
+  'comments.fieldRequiredHint': 'This field is required',
+  'comments.urlHint': 'Optional — feel free to add a social profile or website',
 
   'diaries.title': 'Notes',
   'diaries.kicker': 'Notes',
