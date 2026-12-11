@@ -83,9 +83,23 @@ function resolvePlainImage(target: EventTarget | null): { src: string; alt: stri
   return { src, alt: img.getAttribute('alt') ?? '' }
 }
 
-function markBroken(img: HTMLImageElement): void {
+function markBroken(img: HTMLImageElement, locale: string): void {
   if (!img.classList.contains('md-image')) return
+  if (img.classList.contains('md-image--broken')) return
   img.classList.add('md-image--broken')
+
+  // 失败兜底：图片旁补一个「查看原图」链接（Shiro 错误条同款思路）——
+  // 图床挂了也至少能拿到原图，且不破坏布局（占位框已由 CSS 撑好）
+  const src = img.getAttribute('src')
+  if (!src || img.nextElementSibling?.classList.contains('md-image__fallback')) return
+
+  const link = document.createElement('a')
+  link.className = 'md-image__fallback'
+  link.href = src
+  link.target = '_blank'
+  link.rel = 'noopener noreferrer'
+  link.textContent = locale === 'zh' ? '查看原图' : 'View original'
+  img.insertAdjacentElement('afterend', link)
 }
 
 export function MediaEnhancer(): ReactElement {
@@ -138,7 +152,23 @@ export function MediaEnhancer(): ReactElement {
         img.alt ? tf(locale, 'media.previewAlt', { alt: img.alt }) : t(locale, 'media.preview'),
       )
 
-      if (img.complete && img.naturalWidth === 0) markBroken(img)
+      if (img.complete && img.naturalWidth === 0) {
+        markBroken(img, locale)
+      } else if (!img.complete && img.naturalWidth === 0 && img.loading !== 'lazy') {
+        // 加载淡入：只对「非懒加载且尚未就绪」的图打 pending——
+        // 懒加载图在视口外永远不触发 load，打 pending 会让它永远透明
+        // （实测翻车现场）；已就绪的图（complete 或 naturalWidth > 0）
+        // 不打类直接显示，避免「已显示 → 突然透明 → 再淡入」的反向闪烁。
+        img.classList.add('md-image--pending')
+        img.addEventListener(
+          'load',
+          () => {
+            img.classList.remove('md-image--pending')
+            img.classList.add('md-image--loaded')
+          },
+          { once: true },
+        )
+      }
     }
 
     const handleClick = (event: MouseEvent): void => {
@@ -163,7 +193,7 @@ export function MediaEnhancer(): ReactElement {
     }
 
     const handleError = (event: Event): void => {
-      if (event.target instanceof HTMLImageElement) markBroken(event.target)
+      if (event.target instanceof HTMLImageElement) markBroken(event.target, locale)
     }
 
     document.addEventListener('click', handleClick)

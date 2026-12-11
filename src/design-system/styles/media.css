@@ -12,6 +12,24 @@
   cursor: zoom-in;
 }
 
+/* 加载淡入：enhancer 挂载时给**尚未加载完**的图片打 `--pending`（透明），
+   load 后换成 `--loaded`（200ms 淡入）。已加载完的图不打任何类、直接显示——
+   无 JS / enhancer 未跑时图片永远正常可见，淡入只是增强，不是门槛。 */
+.prose img.md-image--pending {
+  opacity: 0;
+}
+
+.prose img.md-image--loaded {
+  opacity: 1;
+  transition: opacity var(--duration-base) var(--ease-out-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prose img.md-image--loaded {
+    transition: none;
+  }
+}
+
 .prose img.md-image:focus-visible {
   outline: var(--focus-ring);
   outline-offset: 3px;
@@ -24,6 +42,22 @@
   border: 1px dashed var(--edge-strong);
   background: var(--surface-sunk);
   cursor: default;
+}
+
+/* 失败兜底的原图链接（enhancer 在 broken 图片后插入） */
+.md-image__fallback {
+  display: inline-block;
+  margin-top: 0.25rem;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color var(--duration-fast) var(--ease-out-soft);
+}
+
+.md-image__fallback:hover {
+  color: var(--text-heading);
 }
 
 /* ── 相册 / 轮播容器 ────────────────────────────────────────── */
