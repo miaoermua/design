@@ -72,6 +72,8 @@ export const ICON = {
   topic: 'i-mingcute-folder-line',
   /** 作者 */
   author: 'i-mingcute-user-3-line',
+  /** 语言切换 */
+  language: 'i-mingcute-translate-2-line',
   /** 链接 */
   link: 'i-mingcute-link-2-line',
   /** 目录 */

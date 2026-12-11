@@ -241,7 +241,7 @@ const THEME_LABEL: Record<ThemePreference, MessageKey> = {
 }
 
 function LanguagesIcon() {
-  return <i className={iconClass('author', 'footer-lang__icon')} />
+  return <i className={iconClass('language', 'footer-lang__icon')} />
 }
 
 function ChevronDownIcon({ open }: { open: boolean }) {
