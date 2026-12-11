@@ -53,10 +53,7 @@ export function PasswordGate({ locale, wrong }: { locale: Locale; wrong: boolean
             autoComplete="current-password"
             className="text-small min-w-0 flex-1 border border-[var(--edge)] bg-[var(--surface-raised)] px-3 py-2 text-[var(--text-heading)] outline-none focus:border-[var(--accent)]"
           />
-          <button
-            type="submit"
-            className="text-small border border-[var(--text-primary)] bg-[var(--text-primary)] px-4 py-2 text-[var(--surface)]"
-          >
+          <button type="submit" className="folio-btn folio-btn--primary">
             {t(locale, 'diary.read')}
           </button>
         </form>

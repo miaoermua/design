@@ -29,7 +29,7 @@ export default function ErrorBoundary({
 
   return (
     <Container>
-      <div className="py-24">
+      <div className="flex flex-col items-center py-24 text-center">
         <p className="meta">{t(locale, 'error.kicker')}</p>
         <h1 className="text-title mt-3 font-sans text-[var(--text-heading)]">
           {t(locale, 'error.title')}
@@ -39,11 +39,11 @@ export default function ErrorBoundary({
         </p>
         {error.digest ? <p className="meta mt-2">digest: {error.digest}</p> : null}
 
-        <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3">
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-3">
           <button
             type="button"
             onClick={reset}
-            className="text-small border border-[var(--text-primary)] bg-[var(--text-primary)] px-4 py-2 text-[var(--surface)]"
+            className="folio-btn folio-btn--primary"
           >
             {t(locale, 'action.retry')}
           </button>
