@@ -458,6 +458,21 @@ describe('文字颜色使用纪律（静态可识别范围）', () => {
       // 同一条规则里的文字取 --text-secondary（亮 5.14:1 / 暗 7.22:1）。
       reason: '已过期友链站名的下划线（非文本装饰线）；站名文字本身用 --text-secondary',
     },
+    {
+      file: 'src/components/reading/ai-disclosure.tsx',
+      match: 'ai-gen__icon',
+      reason: 'AI 参与声明标题旁的 sparkles 图标，aria-hidden，纯装饰',
+    },
+    {
+      file: 'src/components/ui/empty-state.tsx',
+      match: 'size-6',
+      reason: '空状态的 inbox 图标，aria-hidden，纯装饰',
+    },
+    {
+      file: 'src/features/ai-insights/components/insights-dialog.tsx',
+      match: 'size-[1.1em]',
+      reason: 'AI 精读窗口标题旁的 sparkles 图标，aria-hidden，纯装饰',
+    },
   ]
 
   it('--text-tertiary 的每一处使用都在装饰白名单里，且白名单无失效项', () => {

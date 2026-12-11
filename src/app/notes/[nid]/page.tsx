@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { Container } from '@/components/ui/container'
 import { CcIcon } from '@/components/ui/cc-icon'
 import { CoverImage } from '@/components/ui/cover-image'
+import { iconClass } from '@/components/ui/icons'
 import { Prose } from '@/components/ui/prose'
 import { AiDisclosure } from '@/components/reading/ai-disclosure'
 import { ArticleInfo } from '@/components/reading/article-info'
@@ -339,14 +340,16 @@ export default async function DiaryPage({ params, searchParams }: DiaryPageProps
 
             <p className="meta mt-6 flex flex-wrap items-center gap-x-1">
               {diary.readCount !== null ? (
-                <span>
+                <span className="inline-flex items-center gap-1">
+                  <i className={iconClass('read', 'size-[0.9em]')} aria-hidden="true" />
                   {tf(locale, 'meta.readCount', {
                     count: diary.readCount.toLocaleString('zh-CN'),
                   })}
                 </span>
               ) : null}
               {diary.likeCount !== null ? (
-                <span className="meta-sep">
+                <span className="meta-sep inline-flex items-center gap-1">
+                  <i className={iconClass('like', 'size-[0.9em]')} aria-hidden="true" />
                   {tf(locale, 'meta.likeCount', {
                     count: diary.likeCount.toLocaleString('zh-CN'),
                   })}

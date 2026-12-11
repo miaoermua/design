@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } from 'react'
 import { Dialog, DialogHeader } from '@/components/ui/dialog'
+import { iconClass } from '@/components/ui/icons'
 import type { FriendLinkApplicationInput, SiteIdentity } from '@/lib/api'
 import { useLocale } from '@/lib/i18n/client'
 import type { MessageKey } from '@/lib/i18n/dictionary'
@@ -247,9 +248,10 @@ export function FriendApplication({ siteIdentity }: { siteIdentity: SiteIdentity
                   <span className="friend-application__avatar-actions">
                     <button
                       type="button"
-                      className="friend-application__avatar-action"
+                      className="friend-application__avatar-action inline-flex items-center gap-1"
                       onClick={() => copyAvatarUrl(siteAvatar)}
                     >
+                      <i aria-hidden="true" className={iconClass('copy', 'size-[0.9em]')} />
                       {t(locale, 'friends.siteIconAction')}
                     </button>
                     <a
@@ -295,6 +297,7 @@ export function FriendApplication({ siteIdentity }: { siteIdentity: SiteIdentity
               disabled={!siteLinkData}
               onClick={copySiteInfo}
             >
+              <i aria-hidden="true" className={iconClass('copy', 'size-[0.9em]')} />
               {t(locale, 'friends.siteInfoCopy')}
             </button>
             {!siteLinkData ? (

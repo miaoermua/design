@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Container } from '@/components/ui/container'
 import { CoverImage } from '@/components/ui/cover-image'
+import { iconClass } from '@/components/ui/icons'
 import { Prose } from '@/components/ui/prose'
 import { AiDisclosure } from '@/components/reading/ai-disclosure'
 import { ArticleCopyright } from '@/components/reading/article-copyright'
@@ -231,19 +232,22 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               <div className="meta rounded-rule-top mt-7 flex flex-wrap items-center gap-x-1 border-t border-dashed border-[var(--edge)] pt-4">
                 <time dateTime={article.createdAt}>{formatDate(article.createdAt, timeZone)}</time>
                 {estimate ? (
-                  <span className="meta-sep">
+                  <span className="meta-sep inline-flex items-center gap-1">
+                    <i className={iconClass('duration', 'size-[0.9em]')} aria-hidden="true" />
                     {tf(locale, 'article.readingMinutes', { count: estimate })}
                   </span>
                 ) : null}
                 {article.readCount !== null ? (
-                  <span className="meta-sep">
+                  <span className="meta-sep inline-flex items-center gap-1">
+                    <i className={iconClass('read', 'size-[0.9em]')} aria-hidden="true" />
                     {tf(locale, 'meta.readCount', {
                       count: article.readCount.toLocaleString('zh-CN'),
                     })}
                   </span>
                 ) : null}
                 {article.likeCount !== null ? (
-                  <span className="meta-sep">
+                  <span className="meta-sep inline-flex items-center gap-1">
+                    <i className={iconClass('like', 'size-[0.9em]')} aria-hidden="true" />
                     {tf(locale, 'meta.likeCount', {
                       count: article.likeCount.toLocaleString('zh-CN'),
                     })}

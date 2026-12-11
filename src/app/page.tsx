@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Container } from '@/components/ui/container'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
+import { iconClass } from '@/components/ui/icons'
 import { INDEX_RULE, IndexSection } from '@/components/ui/index-grid'
 import { SectionHeading } from '@/components/ui/page-header'
 import { HeroSection } from '@/components/home/hero'
@@ -187,8 +188,9 @@ export default async function HomePage() {
                 en="Writing"
                 className={RAIL_HEADING}
                 action={
-                  <Link href="/posts" className="link-quiet meta">
-                    {t(locale, 'home.allArticles')} →
+                  <Link href="/posts" className="link-quiet meta inline-flex items-center gap-1">
+                    {t(locale, 'home.allArticles')}
+                    <i className={iconClass('next', 'size-[0.95em]')} aria-hidden="true" />
                   </Link>
                 }
               />
@@ -236,8 +238,9 @@ export default async function HomePage() {
                 en="Notes"
                 className={RAIL_HEADING_END}
                 action={
-                  <Link href={NOTE_LIST_PATH} className="link-quiet meta">
-                    {t(locale, 'home.allDiaries')} →
+                  <Link href={NOTE_LIST_PATH} className="link-quiet meta inline-flex items-center gap-1">
+                    {t(locale, 'home.allDiaries')}
+                    <i className={iconClass('next', 'size-[0.95em]')} aria-hidden="true" />
                   </Link>
                 }
               />

@@ -76,7 +76,7 @@ export function renderNoticeHtml(
   if (kind === 'banner') {
     return [
       `<aside class="md-banner md-banner--${type}">`,
-      `<i class="md-banner__icon i-mingcute-${ALERT_ICON[type]}-line" aria-hidden="true"></i>`,
+      `<i class="md-banner__icon i-mingcute-${ALERT_ICON[type]}" aria-hidden="true"></i>`,
       `<div class="md-banner__body">${body}</div>`,
       '</aside>',
     ].join('')
@@ -89,7 +89,7 @@ export function renderNoticeHtml(
     const alertType = type === 'note' ? 'info' : type
     return [
       `<blockquote class="md-alert md-alert--${alertType}">`,
-      `<span class="md-alert__title"><i class="md-alert__icon i-mingcute-${ALERT_ICON[type]}-line" aria-hidden="true"></i>${escapeText(label)}</span>`,
+      `<span class="md-alert__title"><i class="md-alert__icon i-mingcute-${ALERT_ICON[type]}" aria-hidden="true"></i>${escapeText(label)}</span>`,
       `<div class="md-alert__body">${body}</div>`,
       '</blockquote>',
     ].join('')
@@ -108,15 +108,15 @@ export function renderNoticeHtml(
  * 与 Shiro 的 typedIconMap 语义对齐：info/tip 用信息图标，important/warning/caution/error 用警示图标。
  */
 const ALERT_ICON: Record<NoticeType, string> = {
-  note: 'information',
-  info: 'information',
-  tip: 'bulb',
-  success: 'check-circle',
-  important: 'alert-diamond',
-  warning: 'warning',
-  caution: 'alert-octagon',
-  error: 'close-circle',
-  danger: 'close-circle',
+  note: 'information-line',
+  info: 'information-line',
+  tip: 'bulb-line',
+  success: 'check-circle-line',
+  important: 'alert-diamond-line',
+  warning: 'warning-line',
+  caution: 'alert-octagon-line',
+  error: 'close-circle-line',
+  danger: 'close-circle-line',
 }
 
 /** 原生折叠块（`::: details 概要`）：结构与 `<details>` 完全一致，只是由 Markdown 产出 */

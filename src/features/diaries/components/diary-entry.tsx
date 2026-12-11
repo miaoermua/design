@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { Diary } from '@/lib/api'
+import { iconClass } from '@/components/ui/icons'
 import { CoverImage } from '@/components/ui/cover-image'
 import { firstImageSource } from '@/lib/content/inline-media'
 import { t, tf } from '@/lib/i18n/dictionary'
@@ -95,9 +96,15 @@ export async function DiaryEntry({ diary, timeZone }: DiaryEntryProps) {
             {formatTime(diary.publishedAt, timeZone)}
           </time>
           {chips.length > 0 ? <span className="meta-sep">{chips.join(' · ')}</span> : null}
-          {diary.bookmark ? <span className="meta-sep">{t(locale, 'diary.bookmark')}</span> : null}
+          {diary.bookmark ? (
+            <span className="meta-sep inline-flex items-center gap-1">
+              <i className={iconClass('bookmark', 'size-[0.9em]')} aria-hidden="true" />
+              {t(locale, 'diary.bookmark')}
+            </span>
+          ) : null}
           {diary.readCount !== null ? (
-            <span className="meta-sep">
+            <span className="meta-sep inline-flex items-center gap-1">
+              <i className={iconClass('read', 'size-[0.9em]')} aria-hidden="true" />
               {tf(locale, 'meta.readCount', { count: diary.readCount.toLocaleString(locale) })}
             </span>
           ) : null}

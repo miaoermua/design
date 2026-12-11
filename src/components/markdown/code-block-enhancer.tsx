@@ -16,6 +16,7 @@
  */
 
 import { useEffect, useRef, type ReactElement } from 'react'
+import { ICON } from '@/components/ui/icons'
 import { useLocale } from '@/lib/i18n/client'
 import { t } from '@/lib/i18n/dictionary'
 import { locateProseScope } from './content-scope'
@@ -25,10 +26,10 @@ const BLOCK_SELECTOR = '.code-block'
 const MERMAID_SELECTOR = '.mermaid-block'
 const SCOPE_FLAG = 'codeEnhanced'
 
-/** 图标直接用 MingCute 的 mask class（构建时按需摇树），不再手贴 SVG path */
-const COPY_ICON = '<i class="i-mingcute-copy-line"></i>'
-const CHECK_ICON = '<i class="i-mingcute-check-line"></i>'
-const WARN_ICON = '<i class="i-mingcute-alert-line"></i>'
+/** 图标名收敛到 `ui/icons.ts` 的语义表；这里是 innerHTML 场景，只能拼字符串 */
+const COPY_ICON = `<i class="${ICON.copy}"></i>`
+const CHECK_ICON = `<i class="${ICON.copied}"></i>`
+const WARN_ICON = `<i class="${ICON.error}"></i>`
 
 /** 折叠阈值：视口一半，与 Shiro 的 `max-h-[50vh]` 同口径 */
 const COLLAPSE_RATIO = 0.5

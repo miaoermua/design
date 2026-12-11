@@ -2,6 +2,7 @@
 
 import { cn } from '@/lib/utils/cn'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { ICON, iconClass } from '@/components/ui/icons'
 import { LOCALES, localeName, type Locale } from '@/lib/i18n/config'
 import { t } from '@/lib/i18n/dictionary'
 import type { MessageKey } from '@/lib/i18n/dictionary'
@@ -240,15 +241,18 @@ const THEME_LABEL: Record<ThemePreference, MessageKey> = {
 }
 
 function LanguagesIcon() {
-  return <i className={cn('footer-lang__icon', 'i-mingcute-translate-line')} />
+  return <i className={iconClass('author', 'footer-lang__icon')} />
 }
 
 function ChevronDownIcon({ open }: { open: boolean }) {
   return (
-    <i className={cn('footer-lang__chevron', 'i-mingcute-down-line')} data-open={open ? 'true' : undefined} />
+    <i
+      className={cn(ICON.chevron, 'footer-lang__chevron')}
+      data-open={open ? 'true' : undefined}
+    />
   )
 }
 
 function CheckIcon() {
-  return <i className={cn('footer-lang__check', 'i-mingcute-check-line')} />
+  return <i className={iconClass('copied', 'footer-lang__check')} />
 }

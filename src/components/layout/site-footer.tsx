@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Container } from '@/components/ui/container'
+import { iconClass } from '@/components/ui/icons'
 import { footerSinceYear, getThemeConfig } from '@/core/config/theme'
 import type { ThemeFooterLink } from '@/core/config/theme'
 import type { SiteIdentity } from '@/lib/api'
@@ -180,15 +181,6 @@ function FooterLink({ link }: { link: ThemeFooterLink }) {
 }
 
 function ChevronRight() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="site-footer__nav-chevron">
-      <path
-        d="m7.5 4.5 5 5-5 5"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
+  // 与 toc / gallery / 菜单同一枚「展开」图标：收敛后不再手绘第二套箭头
+  return <i aria-hidden="true" className={iconClass('chevron', 'site-footer__nav-chevron')} />
 }
