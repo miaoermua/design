@@ -9,7 +9,8 @@ import type { TocItem } from '@/lib/content/markdown'
  * 阅读辅助区的结构约束
  *
  * 这些断言都是「位置关系 / 跟随前提」，不是像素：
- * - 回到顶部顶替原竖向进度条的位置（目录下方），自带进度环；
+ * - 阅读进度环独立成只读展示（目录标题行右侧），与回顶按钮**解耦**——
+ *   进度不可点击，回顶不嵌进度（Shiro 同款：两个元素各干各的）；
  * - 侧栏 sticky 容器**不设 min-height**——否则无目录短文里容器高于 aside 父级，
  *   sticky 彻底失效（「目录/回顶不跟随」的回归点）；
  * - 悬浮操作组 portal 到 body，不留在侧栏 sticky 列里（脱锚回归点）。
@@ -37,34 +38,60 @@ const ACTION_RAIL = {
 }
 const DONATE = { label: '赞赏', qrcodes: [{ name: '微信', url: 'https://a.example/qr.png' }] }
 
-/** 桌面侧栏的目录块（`hidden xl:block`）：目录标题与回顶都住在里面 */
+/** 桌面侧栏的目录块（标题行 flex 容器的父级）：目录标题、目录、回顶都住在里面 */
 function desktopColumn(): HTMLElement {
-  return screen.getByText('目录').parentElement as HTMLElement
+  return screen.getByText('目录').parentElement?.parentElement as HTMLElement
 }
 
+/**
+ * 侧栏的回顶按钮按阅读进度显隐：jsdom 里进度初始为 0（页面在顶部），
+ * 按钮处于 `aria-hidden` 隐藏态——`getAllByRole` 默认排除隐藏元素，
+ * 所以查侧栏那份要用 `hidden: true` 或直接从 column 里取。
+ */
 describe('ReadingAside 侧栏（sticky 跟随）', () => {
   it('目录标题在上、回到顶部在下，同处侧栏目录块', () => {
     render(<ReadingAside items={ITEMS} targetId="reading-root" actionRail={ACTION_RAIL} />)
     const column = desktopColumn()
-    const backToTop = screen.getAllByRole('button', { name: '回到顶部' })[0]!
+    // 侧栏回顶在顶部时是隐藏态（aria-hidden），从 column 里直接取
+    const backToTop = column.querySelector<HTMLButtonElement>('button')!
 
-    expect(column.contains(backToTop)).toBe(true)
-    expect(column.firstElementChild).toBe(screen.getByText('目录'))
+    expect(backToTop).not.toBeNull()
+    // 目录标题与进度环同行（标题行的 flex 容器是第一个子节点）
+    expect(column.firstElementChild?.contains(screen.getByText('目录'))).toBe(true)
     // 回顶包在 `mt-4` 容器里，是目录块的最后一个子节点
     const last = column.lastElementChild as HTMLElement
     expect(last.contains(backToTop)).toBe(true)
     expect(last.children).toHaveLength(1)
   })
 
-  it('回顶顶替原竖向进度条：自带进度环，进度信息不丢', () => {
+  it('回顶按钮按进度显隐：顶部隐藏（aria-hidden），滚开后才可聚焦', () => {
     render(<ReadingAside items={ITEMS} targetId="reading-root" actionRail={ACTION_RAIL} />)
-    const backToTop = screen.getAllByRole('button', { name: '回到顶部' })[0]!
+    const column = desktopColumn()
+    const backToTop = column.querySelector<HTMLButtonElement>('button')!
 
-    expect(backToTop.getAttribute('data-reading-progress')).not.toBeNull()
-    // 侧栏不再出现独立的竖向进度条：唯一的进度读数就在回顶按钮上
-    expect(document.querySelectorAll('[data-reading-progress]').length).toBe(
-      screen.getAllByRole('button', { name: '回到顶部' }).length,
-    )
+    // jsdom 进度初始 0：按钮隐藏且摘出可聚焦树
+    expect(backToTop.getAttribute('aria-hidden')).toBe('true')
+    expect(backToTop.getAttribute('tabindex')).toBe('-1')
+  })
+
+  it('进度环独立于回顶按钮：只读展示，不在按钮里', () => {
+    render(<ReadingAside items={ITEMS} targetId="reading-root" actionRail={ACTION_RAIL} />)
+    const column = desktopColumn()
+    const backToTop = column.querySelector<HTMLButtonElement>('button')!
+    const ring = document.querySelector('[data-reading-progress]') as HTMLElement
+
+    // 进度读数存在，但挂在独立的展示元素上，不是回顶按钮的属性
+    expect(ring).not.toBeNull()
+    expect(ring.contains(backToTop)).toBe(false)
+    expect(backToTop.getAttribute('data-reading-progress')).toBeNull()
+    // 进度环自己不是按钮、没有点击行为
+    expect(ring.closest('button')).toBeNull()
+  })
+
+  it('进度环与回顶入口各自唯一：进度只有这一份读数', () => {
+    render(<ReadingAside items={ITEMS} targetId="reading-root" actionRail={ACTION_RAIL} />)
+
+    expect(document.querySelectorAll('[data-reading-progress]').length).toBe(1)
   })
 
   it('侧栏 sticky 容器不设 min-height（无目录短文仍可跟随）', () => {
@@ -77,12 +104,13 @@ describe('ReadingAside 侧栏（sticky 跟随）', () => {
     expect(sticky.className).not.toMatch(/min-h/)
   })
 
-  it('短正文没有目录时：侧栏仍留回顶并带进度环（跟随不丢）', () => {
+  it('短正文没有目录时：侧栏仍留回顶与进度环（跟随不丢）', () => {
     render(<ReadingAside items={[ITEMS[0]]} targetId="reading-root" actionRail={ACTION_RAIL} />)
 
     expect(screen.queryByRole('navigation', { name: '本文目录' })).toBeNull()
-    const backToTop = screen.getAllByRole('button', { name: '回到顶部' })[0]!
-    expect(backToTop.getAttribute('data-reading-progress')).not.toBeNull()
+    const column = desktopColumn()
+    expect(column.querySelector('button')).not.toBeNull()
+    expect(document.querySelector('[data-reading-progress]')).not.toBeNull()
   })
 
   it('赞赏入口由阅读辅助栏独立承载，不混入文章操作组', () => {
@@ -98,7 +126,9 @@ describe('ReadingAside 侧栏（sticky 跟随）', () => {
   it('回到顶部是操作组之外的次级操作', () => {
     render(<ReadingAside items={ITEMS} targetId="reading-root" actionRail={ACTION_RAIL} />)
     const group = screen.getAllByRole('group', { name: '文章操作' })[0]!
-    const backToTop = screen.getAllByRole('button', { name: '回到顶部' })[0]!
+    // 侧栏回顶在顶部时是隐藏态，从 column 里取；移动端那份常驻
+    const column = desktopColumn()
+    const backToTop = column.querySelector<HTMLButtonElement>('button')!
 
     expect(group.contains(backToTop)).toBe(false)
   })

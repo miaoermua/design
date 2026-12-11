@@ -41,7 +41,7 @@ export const ICON = {
   /** 下一项 / 前往下一页 */
   next: 'i-mingcute-arrow-right-line',
   /** 返回顶部 */
-  backToTop: 'i-mingcute-arrow-up-line',
+  backToTop: 'i-mingcute-arrow-up-circle-line',
   /** 折叠 / 展开（竖排内容的开合） */
   chevron: 'i-mingcute-right-line',
   /** AI 参与 / AI 生成 */

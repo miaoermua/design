@@ -61,16 +61,18 @@ interface ReadingProgressRingProps {
 /**
  * 环形阅读进度
  *
- * 尺寸刻意压到 26px：它是目录标题行右侧的辅助信息，不该和目录抢视觉主体。
+ * 尺寸对齐 Shiro 的 ReadIndicator：环 14px、描边 2px——它只是目录标题行
+ * 右侧的一点辅助信息，之前 26px 在侧栏里显得笨重、和「目录」两字不成比例。
  * 百分比放在圆圈**右侧**（`items-center` 横向居中对齐），不再压在环心：
- * 26px 内径里塞三个字符会让描边与数字互相挤压，移到环外后字号回到 12px
+ * 小环内径里塞三个字符会让描边与数字互相挤压，移到环外后字号回到 12px
  * （与同行「目录」同级），`tabular-nums` 让数字换位时不抖动。
  *
  * 只读取真实滚动位置，不做插值动画：数字与环永远描述同一时刻。
  * 环本身 `aria-hidden`，百分比以普通文本呈现——它不播报，
- * 否则每滚一行都会打断读屏用户。
+ * 否则每滚一行都会打断读屏用户。它**不可点击**：进度是展示，
+ * 回顶是动作，两者在 Shiro 里就是分开的两个元素。
  */
-const SIZE = 26
+const SIZE = 14
 const STROKE = 2
 const RADIUS = (SIZE - STROKE) / 2
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS

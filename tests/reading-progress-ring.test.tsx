@@ -47,15 +47,15 @@ function percentText() {
 }
 
 describe('ReadingProgressRing 尺寸与可读性', () => {
-  it('环缩到 26px，百分比在环右侧而不是圈内', () => {
+  it('环缩到 14px（对齐 Shiro ReadIndicator），百分比在环右侧而不是圈内', () => {
     render(<ReadingProgressRing targetId="missing" />)
     const ring = document.querySelector('[data-reading-progress]') as HTMLElement
     const label = screen.getByText(/%$/)
     const svg = ring.querySelector('svg') as SVGElement
 
     // jsdom 没有布局：尺寸看 svg 属性
-    expect(svg.getAttribute('width')).toBe('26')
-    expect(svg.getAttribute('height')).toBe('26')
+    expect(svg.getAttribute('width')).toBe('14')
+    expect(svg.getAttribute('height')).toBe('14')
     // 环只画弧：文字既不在 svg 里，也不是叠在环心上的绝对定位元素
     expect(svg.contains(label)).toBe(false)
     expect(ring.contains(label)).toBe(true)

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { TocItem } from '@/lib/content/markdown'
 import { BackToTop } from '@/components/ui/back-to-top'
+import { ReadingProgressRing } from '@/components/ui/reading-progress'
 import { Toc } from '@/components/ui/toc'
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config'
 import { t } from '@/lib/i18n/dictionary'
@@ -227,21 +228,30 @@ export function ReadingAside({
         {/* 侧栏 sticky 容器：只放目录与回顶，高度由内容决定（无 min-height）——
             这样 sticky 始终能贴顶跟随，正文读完随 aside 自然退场。 */}
         <div className="mt-8 pt-4 xl:sticky xl:top-28 xl:mt-0 xl:pt-0">
-          <div className="hidden xl:block">
+          {/* 桌面端有一份高度预算：目录区终点必须 ≤ 浮动操作栏的起点（60vh），
+              否则长目录会压过 like / 分享 / 订阅（Shiro 的同款思路：先划地皮、
+              再摆放）。预算 = 60dvh 起点 − 7rem（top-28）− 1rem（与浮动栏的
+              最小间距）。目录 `flex-1 min-h-0` 吃掉剩余空间、内部滚动；
+              回顶 `shrink-0` 永远完整。`overflow-hidden` 兜底：即使极端矮视口
+              下预算被压得极小，也不会越过 60dvh 安全线。 */}
+          <div className="hidden flex-col xl:flex xl:max-h-[calc(60dvh-8rem)] xl:overflow-hidden">
+            {/* 阅读进度环：目录标题行的辅助信息，只读、不可点击（Shiro 同款——
+                进度展示与回顶入口是两个元素，不该绑在一个按钮里）。
+                目录标题与进度同行，右侧对齐。 */}
+            <div className="flex shrink-0 items-center justify-between gap-2">
+              <p className="text-meta font-medium tracking-[0.06em] text-[var(--text-secondary)] uppercase">
+                {t(locale, 'toc.title')}
+              </p>
+              <ReadingProgressRing targetId={targetId} />
+            </div>
             {hasToc ? (
-              <>
-                <p className="text-meta font-medium tracking-[0.06em] text-[var(--text-secondary)] uppercase">
-                  {t(locale, 'toc.title')}
-                </p>
-                <div className="mt-3">
-                  <Toc items={items} label={t(locale, 'toc.label')} />
-                </div>
-              </>
+              <Toc items={items} label={t(locale, 'toc.label')} className="mt-3 min-h-0 flex-1" />
             ) : null}
 
-            {/* 回到顶部顶替原竖向进度条的位置：自带进度环，进度信息不丢。
+            {/* 回到顶部：纯回顶入口，与进度环解耦；按阅读进度显隐——
+                页面在顶部时隐藏，滚开后才淡入（Shiro 同款规则）。
                 无目录时它也留在 sticky 容器里，照样跟随视口。 */}
-            <div className="mt-4">
+            <div className="mt-4 shrink-0">
               <BackToTop label={backToTopLabel} targetId={targetId} />
             </div>
           </div>
@@ -270,7 +280,7 @@ export function ReadingAside({
               ) : null}
             </div>
             <div className="mt-3 flex">
-              <BackToTop label={backToTopLabel} targetId={targetId} />
+              <BackToTop label={backToTopLabel} />
             </div>
           </div>
         </div>
