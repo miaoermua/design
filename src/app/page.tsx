@@ -4,7 +4,7 @@ import { Container } from '@/components/ui/container'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { iconClass } from '@/components/ui/icons'
-import { INDEX_RULE, IndexSection } from '@/components/ui/index-grid'
+import { IndexSection } from '@/components/ui/index-grid'
 import { SectionHeading } from '@/components/ui/page-header'
 import { HeroSection } from '@/components/home/hero'
 import { HomeMore } from '@/components/home/home-more'
@@ -29,8 +29,13 @@ import { loadSiteContext, siteDescription, siteTitle } from '@/lib/site'
 import { toSocialItems } from '@/lib/social'
 import { cn } from '@/lib/utils/cn'
 
-/** 区块分隔与栅格来自共享的编辑索引栅格（文章列表、日记列表同一套） */
-const SECTION_RULE = INDEX_RULE
+/**
+ * 首页区块分隔：发丝线 + stack 内边距沿用共享的编辑索引栅格版式，
+ * 但顶部留白单独降档——窄屏（<48rem）从 section（80px）收进 48px。
+ * 不直接改 `INDEX_RULE`：那是文章 / 日记列表共用的常量，年份分隔不该跟着首页降。
+ */
+const SECTION_RULE =
+  'rounded-rule-top max-lg:mt-[var(--spacing-section-sm)] lg:mt-[var(--spacing-section)] border-t border-[var(--edge)] pt-[var(--spacing-stack)]'
 const SECTION_FIRST = 'pt-[var(--spacing-stack)]'
 /** 左轨里的区块标题：竖排、贴顶（justify-between 在拉伸高度下会把 action 推到底） */
 const RAIL_HEADING = 'lg:flex-col lg:items-start lg:justify-start lg:gap-2'
@@ -266,7 +271,7 @@ export default async function HomePage() {
       {showMore ? (
         <section
           className={cn(
-            'motion-fade-in pb-4',
+            'motion-fade-in',
             // 延迟：根据前面有几个区块递增
             showProfile && articles && diaries
               ? 'motion-delay-3'

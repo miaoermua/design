@@ -341,6 +341,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | 页边距    | `--spacing-gutter`        | `clamp(1.25rem, 0.189rem + 4.528vw, 2rem)` | 页面左右           |
 | 区块间距  | `--spacing-section`       | `var(--space-11)`                 | 区块之间                 |
 | 区块内部  | `--spacing-stack`         | `var(--space-6)`                  | 标题与内容之间           |
+| 窄屏区块间距 | `--spacing-section-sm` | `var(--space-9)`（48px）          | <48rem 时的区块之间（首页消费；列表页年份分隔不降档） |
 | 正文      | `--measure-post`          | `clamp(44rem, 31.2rem + 18.8vw, 57rem)` | 文章正文，流式 704–912px（≈33–43 汉字/行）。学 Shiro 不设 800px 早封顶，上限对齐 Kami 宽屏 65em≈910px |
 | 日记      | `--measure-note`          | 40rem                             | 日记正文（≈37 汉字/行），稳定不随宽屏扩展 |
 | 导语      | `--measure-copy`          | 48rem                             | 导语 / 摘要 / 说明       |
