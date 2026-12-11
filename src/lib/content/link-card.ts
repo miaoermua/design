@@ -19,6 +19,8 @@
  *
  * 站内链接（`category: 'self'`）**也走默认档**：相关阅读是一组卡片，不是一组下划线。
  * 缺图时右侧不占位（`thumbnailImage` 为空就不出图），因此站内卡片是纯文字的同一张卡。
+ * self 档**不出属性行**：上游的 `attributes` 是通用形状，站内会被填成 `Type: Post`，
+ * 而 Shiro 的 self 插件只有 title / desc / image / color 四项。其余 default 档照旧。
  *
  * 颜色：起步版是**单色**的。卡片是正文插图，不参与强调色分配；
  *   只有 hover 时标题取 `--accent-strong`。provider 自带的 `color`
@@ -91,12 +93,24 @@ export function renderLinkCard(data: EnrichmentResult, href: string): string | n
     data.description
       ? `<span class="md-link-card__desc">${escapeText(data.description)}</span>`
       : '',
-    renderAttributes(data.attributes),
+    // 站内 self 卡片不渲染属性行：Shiro 的 self 插件只返回
+    // title / desc / image / color 四项，压根没有 attributes 概念。
+    // 我们上游给 self 塞的 `Type: Post` 是数据层的通用形状，渲染出来
+    // 既不是 Shiro 的形态，也是一行对读者没信息的噪声——只挡 self，
+    // 其余 default 档（普通网页）的属性行照旧：那里的属性是真在描述这条网页。
+    data.category === 'self'
+      ? ''
+      : renderAttributes(data.attributes),
     '</span>',
   ].join('')
 
+  // 封面兜底链对齐 Shiro self 插件：`cover || meta.cover || images[0]`。
+  // 我们的数据形状里 cover 落在 thumbnailImage，文章首图走 previewImage，
+  // media 档优先大图；站内 self 也应能取到封面，所以兜底按同序补齐。
   const image =
-    variant === 'media' ? (data.previewImage ?? data.thumbnailImage) : data.thumbnailImage
+    variant === 'media'
+      ? (data.previewImage ?? data.thumbnailImage)
+      : (data.thumbnailImage ?? data.previewImage)
   const thumb = image?.url ? renderThumb(image) : ''
 
   return `<a ${linkAttrs}>${body}${thumb}</a>`

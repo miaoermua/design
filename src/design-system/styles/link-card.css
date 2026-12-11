@@ -20,7 +20,9 @@
 
 /* ── 板 ───────────────────────────────────────────────────────── */
 
-.md-link-card {
+/* 根选择器带元素：`.prose a` 是 (0,1,1)，单类 (0,1,0) 压不过它的
+   background-image 链接细线；提级同特异度并靠后加载取胜。 */
+.prose a.md-link-card {
   display: flex;
   align-items: center;
   /* 照 Shiro LinkCard.css：gap 1.25rem / min-height 6.5rem / 12px 圆角 / padding 1rem 1.5rem。
@@ -35,13 +37,18 @@
   border: 1px solid var(--edge);
   border-radius: var(--radius-lg);
   background: var(--surface-sunk);
+  /* 卡片自己就是 <a>：必须把 `.prose a` 那条 1px 常显细线（background-image）
+     显式清掉。`.prose a` 的特异度是 (0,1,1)，比单类名高，所以这里用
+     `.prose a.md-link-card` 提到 (0,2,1)，不再赌加载顺序。`background` 简写只覆盖
+     color，动不了 image —— 不清掉，链接细线会落在卡面中部。 */
+  background-image: none;
   color: inherit;
   text-decoration: none;
   transition: background-color var(--duration-base) var(--ease-out-soft),
     border-color var(--duration-base) var(--ease-out-soft);
 }
 
-.md-link-card:hover {
+.prose a.md-link-card:hover {
   background: var(--surface-raised);
   border-color: var(--link-card-hover-edge);
 }
