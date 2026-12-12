@@ -646,6 +646,17 @@
   text-align: center;
 }
 
+/* 空 / 错误 / 禁评三态的状态图标（空态、失败、关闭评论共用同一个类）。
+   纯装饰：JSX 上标了 aria-hidden，颜色可以走 tertiary 而不吃对比度要求；
+   字号不设 em —— 图标本身 1em 见方，跟着所在行的字号走即可，
+   写死 em 反而要在小字号总账里再登记一条豁免。 */
+.comments__state-icon {
+  display: inline-block;
+  margin-right: 0.4em;
+  color: var(--text-tertiary);
+  vertical-align: -0.1em;
+}
+
 .comments__list {
   margin-top: 1.5rem;
 }
@@ -1046,6 +1057,11 @@
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 0.25rem;
+}
+
+/* 颜文字面板：两列宽条目比 20rem 挤，壳放到和 emoji 面板同一宽度 */
+.comment-composer__picker-panel--kaomoji {
+  width: min(25rem, calc(100vw - 2.5rem));
 }
 
 /* 颜文字比 emoji 宽，两列一行看得清 */

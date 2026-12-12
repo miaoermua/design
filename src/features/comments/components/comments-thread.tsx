@@ -188,12 +188,16 @@ export function CommentsThread({ refId, timeZone, allowGuest, initial }: Comment
       {allowGuest ? (
         <CommentComposer refId={refId} onSuccess={reload} />
       ) : (
-        <p className="comments__notice">{t(locale, 'comments.anonymousDisabled')}</p>
+        <p className="comments__notice">
+          <i aria-hidden="true" className={iconClass('commentLocked', 'comments__state-icon')} />
+          {t(locale, 'comments.anonymousDisabled')}
+        </p>
       )}
 
       <div aria-busy={sorting || undefined}>
         {page.items.length === 0 ? (
           <p className="comments__empty">
+            <i aria-hidden="true" className={iconClass('commentEmpty', 'comments__state-icon')} />
             {page.total > 0 ? t(locale, 'comments.emptyPage') : t(locale, 'comments.empty')}
           </p>
         ) : (
@@ -226,6 +230,7 @@ export function CommentsThread({ refId, timeZone, allowGuest, initial }: Comment
 
         {error ? (
           <p role="status" className="comments__error">
+            <i aria-hidden="true" className={iconClass('commentError', 'comments__state-icon')} />
             {error}
           </p>
         ) : null}

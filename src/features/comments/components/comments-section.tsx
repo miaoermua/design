@@ -1,3 +1,4 @@
+import { iconClass } from '@/components/ui/icons'
 import { isFeatureEnabled } from '@/core/registry/features'
 import { getCommentOptions, getSiteTimezone, listComments } from '@/lib/api'
 import { getLocale } from '@/lib/i18n/server'
@@ -39,7 +40,10 @@ export async function CommentsSection({ refId, timeZone }: CommentsSectionProps)
             {t(locale, 'comments.title')}
           </h2>
         </header>
-        <p className="comments__notice">{t(locale, 'comments.disabled')}</p>
+        <p className="comments__notice">
+          <i aria-hidden="true" className={iconClass('commentLocked', 'comments__state-icon')} />
+          {t(locale, 'comments.disabled')}
+        </p>
       </section>
     )
   }
@@ -57,7 +61,10 @@ export async function CommentsSection({ refId, timeZone }: CommentsSectionProps)
             {t(locale, 'comments.title')}
           </h2>
         </header>
-        <p className="comments__notice">{t(locale, 'comments.sectionFailed')}</p>
+        <p className="comments__notice">
+          <i aria-hidden="true" className={iconClass('commentError', 'comments__state-icon')} />
+          {t(locale, 'comments.sectionFailed')}
+        </p>
       </section>
     )
   }

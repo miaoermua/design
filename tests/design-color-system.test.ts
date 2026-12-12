@@ -468,6 +468,11 @@ describe('文字颜色使用纪律（静态可识别范围）', () => {
       match: 'size-[1.1em]',
       reason: 'AI 精读窗口标题旁的 sparkles 图标，aria-hidden，纯装饰',
     },
+    {
+      file: 'src/design-system/styles/reading.css',
+      match: 'comments__state-icon',
+      reason: '评论区空状态 / 错误 / 禁评的状态图标，aria-hidden，纯装饰',
+    },
   ]
 
   it('--text-tertiary 的每一处使用都在装饰白名单里，且白名单无失效项', () => {
