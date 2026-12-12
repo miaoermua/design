@@ -158,11 +158,7 @@ export function CommentsThread({ refId, timeZone, allowGuest, initial }: Comment
   return (
     <section aria-labelledby="comments-heading" className="comments">
       <header className="comments__head">
-        <h2
-          id="comments-heading"
-          data-en="Comments"
-          className="comments__title backdrop-title backdrop-title--sm"
-        >
+        <h2 id="comments-heading" className="comments__title">
           {t(locale, 'comments.title')}
           {page.total > 0 ? (
             <span className="comments__count inline-flex items-center gap-1">
@@ -173,11 +169,7 @@ export function CommentsThread({ refId, timeZone, allowGuest, initial }: Comment
         </h2>
 
         {page.total > 0 ? (
-          <div
-            className="comments__sort"
-            role="group"
-            aria-label={t(locale, 'comments.sortLabel')}
-          >
+          <div className="comments__sort" role="group" aria-label={t(locale, 'comments.sortLabel')}>
             {SORTS.map((item) => (
               <button
                 key={item.value}
@@ -227,10 +219,7 @@ export function CommentsThread({ refId, timeZone, allowGuest, initial }: Comment
             disabled={busy === 'more'}
             className="comments__more inline-flex items-center gap-1"
           >
-            <i
-              aria-hidden="true"
-              className={iconClass('loadMore', 'size-[0.9em]')}
-            />
+            <i aria-hidden="true" className={iconClass('loadMore', 'size-[0.9em]')} />
             {busy === 'more' ? t(locale, 'comments.loadingMore') : t(locale, 'comments.loadMore')}
           </button>
         ) : null}

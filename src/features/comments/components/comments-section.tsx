@@ -35,11 +35,7 @@ export async function CommentsSection({ refId, timeZone }: CommentsSectionProps)
     return (
       <section aria-labelledby="comments-heading" className="comments">
         <header className="comments__head">
-          <h2
-            id="comments-heading"
-            data-en="Comments"
-            className="comments__title backdrop-title backdrop-title--sm"
-          >
+          <h2 id="comments-heading" className="comments__title">
             {t(locale, 'comments.title')}
           </h2>
         </header>
@@ -57,11 +53,7 @@ export async function CommentsSection({ refId, timeZone }: CommentsSectionProps)
     return (
       <section aria-labelledby="comments-heading" className="comments">
         <header className="comments__head">
-          <h2
-            id="comments-heading"
-            data-en="Comments"
-            className="comments__title backdrop-title backdrop-title--sm"
-          >
+          <h2 id="comments-heading" className="comments__title">
             {t(locale, 'comments.title')}
           </h2>
         </header>
