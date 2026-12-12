@@ -319,20 +319,32 @@ describe('Markdown 真实 DOM 与 CSS 选择器契约', () => {
     expect(tokens).not.toContain('--inline-code-ink')
   })
 
-  it('日记无首行缩进：正文走普通段距，但日记页仍挂 prose--diary 变体', () => {
+  it('日记首行缩进：作用于全部顶层段落，且日记页真实消费该变体', () => {
     const prose = cssText.get('prose.css') as string
     const indent = declarationsFor(prose, '.prose--diary > p')
 
-    // 现代阅读风统一段距分段：要么没有这条规则，要么它的声明块里没有 text-indent
-    expect(indent === null || !indent.includes('text-indent')).toBe(true)
-    expect(prose).not.toContain('text-indent: 2em')
+    expect(indent, '找不到日记首行缩进声明块').not.toBeNull()
+    expect(indent, '首行缩进应为 2em（两个全角字）').toContain('text-indent: 2em')
 
-    // 日记页仍显式接入变体（通栏引用靠它），只是不再用它做缩进
+    // 只挂直接子段落 `>`：引用 / 列表 / callout 内的段落有自己的结构线，
+    // 不能被日记变体带着缩进。断言选择器里确实是 `>` 且没有后代形式。
+    expect(selectorsIn(prose).some((s) => s.includes('.prose--diary > p'))).toBe(true)
+    expect(
+      selectorsIn(prose).some((s) => /\.prose--diary\s+p(?!:)/.test(s) && !s.includes('>')),
+    ).toBe(false)
+
+    // 引用内部回到不缩进：通栏引用自带结构，缩进会双重错位
+    expect(declarationsFor(prose, '.prose--diary blockquote > p')).toContain('text-indent: 0')
+
+    // 文章正文不得吃缩进：Prose 变体只在日记页显式传入
     const diaryPage = readFileSync(join(SRC, 'app/notes/[nid]/page.tsx'), 'utf8')
     expect(diaryPage, '日记页必须给 Prose 传 prose--diary').toContain('prose--diary')
+
+    const postPage = readFileSync(join(SRC, 'app/posts/[category]/[slug]/page.tsx'), 'utf8')
+    expect(postPage, '文章页不得挂日记变体').not.toContain('prose--diary')
   })
 
-  it('日记首字下沉已撤：首段回归普通段距，通栏引用保留', () => {
+  it('日记首字下沉已撤：首段回归普通 2em 首行缩进，通栏引用保留', () => {
     const prose = cssText.get('prose.css') as string
 
     // 首字下沉的 ::first-letter 规则不得复活——用户不要首字大字的效果。
