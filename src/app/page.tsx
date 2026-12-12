@@ -189,7 +189,6 @@ export default async function HomePage() {
             rail={
               <SectionHeading
                 title={t(locale, 'home.latestBlogs')}
-                en="Writing"
                 className={RAIL_HEADING}
                 action={
                   <Link href="/posts" className="link-quiet meta inline-flex items-center gap-1">
@@ -284,9 +283,7 @@ export default async function HomePage() {
         >
           <IndexSection
             as="div"
-            rail={
-              <SectionHeading title={t(locale, 'home.more')} en="More" className={RAIL_HEADING} />
-            }
+            rail={<SectionHeading title={t(locale, 'home.more')} className={RAIL_HEADING} />}
           >
             <HomeMore
               items={theme.homepage.more.items}
