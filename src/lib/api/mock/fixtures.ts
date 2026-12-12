@@ -636,22 +636,7 @@ export const mockThemeSnippet: Record<string, unknown> = {
     profile: { enabled: true },
     articles: { enabled: true, limit: 6 },
     notes: { enabled: true, limit: 3 },
-    more: {
-      enabled: true,
-      // 三种入口各来一个：内置点赞 / 内置订阅 / 站内链接 + CSS 图标
-      items: [
-        { title: '点赞', type: 'like' },
-        { title: '订阅', type: 'subscribe' },
-        { title: '全部文章', type: 'link', url: '/posts' },
-        { title: '归档', type: 'link', url: '/archives', icon: { type: 'builtin', name: 'rss' } },
-        {
-          title: 'GitHub',
-          type: 'link',
-          url: 'https://github.com/miaoermua',
-          icon: { type: 'css', name: 'fa-brands fa-github' },
-        },
-      ],
-    },
+    // 首页底部「点赞 + 订阅」是组件内置的固定入口，没有对应配置段
   },
   donate: {
     enabled: true,

@@ -83,11 +83,6 @@ export const FOOTER_LINK_TITLE_MAX = 32
 /** 页脚链接地址长度上限 */
 export const FOOTER_LINK_URL_MAX_LENGTH = 2048
 
-/** 首页「更多」区块条目上限 */
-export const HOME_MORE_ITEM_MAX = 12
-/** 首页更多入口标题长度上限 */
-export const HOME_MORE_TITLE_MAX = 32
-
 /** Hero 标题模板元素条数上限：24 个元素足够「多行标题 + 换行 + 副标题」的常见组合 */
 export const HERO_TEMPLATE_MAX = 24
 /** Hero 标题模板单个元素的文字长度上限 */
@@ -116,15 +111,6 @@ export const DEFAULT_THEME_CONFIG: ThemeConfig = {
     profile: { enabled: true, limit: 0 },
     articles: { enabled: true, limit: HOME_RECENT_ARTICLES },
     notes: { enabled: true, limit: HOME_RECENT_DIARIES },
-    more: {
-      enabled: true,
-      // 未配置时的最小可用组合：喜欢本站 + 订阅。两者都不依赖作者额外填 URL，
-      // 所以「什么都不配」也能得到一排能点、有反馈的入口。
-      items: [
-        { title: '点赞', type: 'like', url: null, icon: null, color: null },
-        { title: '订阅', type: 'subscribe', url: null, icon: null, color: null },
-      ],
-    },
     // Hero 默认 null：不配置时保持经典横排 Personal Brand 区块，
     // 只有显式配置了 hero 才切换到整屏居中布局。
     hero: null,

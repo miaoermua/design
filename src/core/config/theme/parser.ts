@@ -1,11 +1,5 @@
 import { normalizeCustomCssList } from './css-url'
-import {
-  parseIconStylesheets,
-  parseSocialIcon,
-  parseSocialItems,
-  safeSocialColor,
-  safeSocialUrl,
-} from './social'
+import { parseIconStylesheets, parseSocialItems, safeSocialUrl } from './social'
 import {
   DONATE_LABEL_MAX,
   DONATE_NAME_MAX,
@@ -22,8 +16,6 @@ import {
   HERO_TEMPLATE_TEXT_MAX,
   HOME_LIMIT_MAX,
   HOME_LIMIT_MIN,
-  HOME_MORE_ITEM_MAX,
-  HOME_MORE_TITLE_MAX,
   SINCE_MIN,
   cloneDefaultThemeConfig,
 } from './defaults'
@@ -38,8 +30,6 @@ import type {
   ThemeHero,
   ThemeHeroTitleElement,
   ThemeHomepage,
-  ThemeHomepageMore,
-  ThemeHomepageMoreItem,
   ThemeHomepageSection,
   ThemeIcp,
   ThemeSocial,
@@ -365,55 +355,14 @@ export function parseHomepage(value: unknown, fallback: ThemeHomepage): ThemeHom
     profile: parseHomepageSection(source.profile, fallback.profile),
     articles: parseHomepageSection(source.articles, fallback.articles),
     notes: parseHomepageSection(source.notes, fallback.notes),
-    more: parseHomepageMore(source.more, fallback.more),
     hero: parseHero(source.hero),
   }
 }
 
-/* ── homepage.more ─────────────────────────────────────────── */
-
-const VALID_MORE_TYPES = new Set(['like', 'subscribe', 'link'])
-
-function parseHomepageMoreItem(value: unknown): ThemeHomepageMoreItem | null {
-  if (!isRecord(value)) return null
-
-  const title = readString(value.title, HOME_MORE_TITLE_MAX)
-  if (!title) return null
-
-  const rawType = typeof value.type === 'string' ? value.type : 'link'
-  const type = VALID_MORE_TYPES.has(rawType) ? (rawType as ThemeHomepageMoreItem['type']) : 'link'
-
-  // link 类型需要有效地址（站内路径或 http(s)）；like/subscribe 是内置入口
-  let url: string | null = null
-  if (type === 'link') {
-    url = safeNavHref(value.url)
-    if (!url) return null
-  }
-
-  const rawIcon = record(value.icon)
-  const icon = rawIcon.type && rawIcon.name ? parseSocialIcon(rawIcon) : null
-  const color = safeSocialColor(value.color)
-
-  return { title, type, url, icon, color }
-}
-
-function parseHomepageMore(value: unknown, fallback: ThemeHomepageMore): ThemeHomepageMore {
-  const source = record(value)
-  const enabled = readBool(source.enabled, fallback.enabled)
-
-  if (!Array.isArray(source.items)) {
-    return { enabled, items: fallback.items }
-  }
-
-  const items: ThemeHomepageMoreItem[] = []
-  for (const raw of source.items) {
-    if (items.length >= HOME_MORE_ITEM_MAX) break
-    const item = parseHomepageMoreItem(raw)
-    if (item) items.push(item)
-  }
-
-  return { enabled, items: items.length > 0 ? items : fallback.items }
-}
+/*
+ * 首页底部的「喜欢本站 + 订阅」不在这里解析：那两个入口是组件内置的固定按钮，
+ * 没有配置读取路径，所以旧配置里的 `homepage.more` 段会被整体忽略
+ * （解析器只读自己认识的键）。
 
 /* ── donate ─────────────────────────────────────────────────── */
 
