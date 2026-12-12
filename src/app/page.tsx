@@ -12,7 +12,7 @@ import { getThemeConfig } from '@/core/config/theme'
 import { isFeatureEnabled } from '@/core/registry/features'
 import { ArticleRow } from '@/features/articles'
 import { DiaryCard } from '@/features/diaries'
-import { readSubscribeOptions } from '@/features/interactions'
+import { isInteractionEnabled, readSubscribeOptions } from '@/features/interactions'
 import {
   ConfigurationError,
   getSiteLikeCount,
@@ -128,21 +128,13 @@ export default async function HomePage() {
   const socials = theme.social.enabled ? toSocialItems(theme.social) : []
   const name = owner?.name ?? siteTitle(identity)
 
-  // 「更多」区块里只要出现 `like` 入口，才去读站点总赞数：
-  // 入口被配置删掉时这次请求就是白花的，而首页每条请求都在首屏关键路径上。
-  const showMore = theme.homepage.more.enabled && theme.homepage.more.items.length > 0
-  const needsLikeCount =
-    showMore &&
-    isFeatureEnabled('interactions') &&
-    theme.homepage.more.items.some((item) => item.type === 'like')
-  const siteLikeCount = needsLikeCount ? await getSiteLikeCount() : null
+  // 「更多」区块固定是「喜欢本站 + 订阅」两个内置入口，不读主题配置。
+  // 两者都属于交互能力，模块关闭时整行不渲染，也不发多余的探测请求。
+  const showMore = isInteractionEnabled()
+  const siteLikeCount = showMore ? await getSiteLikeCount() : null
 
-  // 订阅弹窗需要完整的订阅选项（邮件类型 + 频道），与 More 区块的 subscribe 入口共享
-  const needsSubscribe =
-    showMore &&
-    isFeatureEnabled('interactions') &&
-    theme.homepage.more.items.some((item) => item.type === 'subscribe')
-  const subscribeOptions = needsSubscribe ? await readSubscribeOptions(theme.social) : null
+  // 订阅弹窗需要完整的订阅选项（邮件类型 + 频道），与 More 区块的订阅入口共享
+  const subscribeOptions = showMore ? await readSubscribeOptions(theme.social) : null
 
   return (
     <Container>
@@ -285,11 +277,7 @@ export default async function HomePage() {
             as="div"
             rail={<SectionHeading title={t(locale, 'home.more')} className={RAIL_HEADING} />}
           >
-            <HomeMore
-              items={theme.homepage.more.items}
-              siteLikeCount={siteLikeCount}
-              subscribeOptions={subscribeOptions}
-            />
+            <HomeMore siteLikeCount={siteLikeCount} subscribeOptions={subscribeOptions} />
           </IndexSection>
         </section>
       ) : null}
