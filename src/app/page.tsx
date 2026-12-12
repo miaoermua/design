@@ -30,17 +30,16 @@ import { toSocialItems } from '@/lib/social'
 import { cn } from '@/lib/utils/cn'
 
 /**
- * 首页区块分隔：发丝线 + stack 内边距沿用共享的编辑索引栅格版式，
- * 但顶部留白单独降档——窄屏（<48rem）从 section（80px）收进 48px。
+ * 首页区块分隔：只用上边距做留白分组，不发丝线。
+ * 顶部留白单独降档——窄屏（<48rem）从 section（80px）收进 48px（sm）。
  * 不直接改 `INDEX_RULE`：那是文章 / 日记列表共用的常量，年份分隔不该跟着首页降。
  */
-const SECTION_RULE =
-  'rounded-rule-top max-lg:mt-[var(--spacing-section-sm)] lg:mt-[var(--spacing-section)] border-t border-[var(--edge)] pt-[var(--spacing-stack)]'
+const SECTION_RULE = 'max-lg:mt-[var(--spacing-section-sm)] lg:mt-[var(--spacing-section)]'
 const SECTION_FIRST = 'pt-[var(--spacing-stack)]'
 /** 左轨里的区块标题：竖排、贴顶（justify-between 在拉伸高度下会把 action 推到底） */
 const RAIL_HEADING = 'lg:flex-col lg:items-start lg:justify-start lg:gap-2'
-/** 右侧标签轨（日记区）：竖排贴顶、右对齐，与内容列的右缘相望；叠字水印随之贴右缘 */
-const RAIL_HEADING_END = 'lg:flex-col lg:items-end lg:justify-start lg:gap-2 lg:text-right backdrop-title--end'
+/** 右侧标签轨（日记区）：竖排贴顶、右对齐，与内容列的右缘相望 */
+const RAIL_HEADING_END = 'lg:flex-col lg:items-end lg:justify-start lg:gap-2 lg:text-right'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { identity } = await loadSiteContext()
@@ -240,10 +239,12 @@ export default async function HomePage() {
             rail={
               <SectionHeading
                 title={t(locale, 'home.latestNotes')}
-                en="Notes"
                 className={RAIL_HEADING_END}
                 action={
-                  <Link href={NOTE_LIST_PATH} className="link-quiet meta inline-flex items-center gap-1">
+                  <Link
+                    href={NOTE_LIST_PATH}
+                    className="link-quiet meta inline-flex items-center gap-1"
+                  >
                     {t(locale, 'home.allDiaries')}
                     <i className={iconClass('next', 'size-[0.95em]')} aria-hidden="true" />
                   </Link>

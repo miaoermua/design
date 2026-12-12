@@ -22,9 +22,8 @@ export const INDEX_GRID = `${INDEX_GRID_BASE} lg:grid-cols-[var(--rail-home)_min
  */
 export const INDEX_GRID_END = `${INDEX_GRID_BASE} lg:grid-cols-[minmax(0,1fr)_var(--rail-home)]`
 
-/** 区块分隔：section 留白 + 实线发丝 + stack 内边距（首页区块、日记分组共用） */
-export const INDEX_RULE =
-  'rounded-rule-top mt-[var(--spacing-section)] border-t border-[var(--edge)] pt-[var(--spacing-stack)]'
+/** 区块分隔：只用 section 上边距做留白分组，不再画发丝线（首页区块、日记分组共用） */
+export const INDEX_RULE = 'mt-[var(--spacing-section)]'
 
 /** 与内容列左缘对齐（≥lg 让出左轨 + 轨距）：分页、整段说明等不进左轨的块使用 */
 export const INDEX_CONTENT_OFFSET = 'lg:ml-[calc(var(--rail-home)+var(--gap-rail))]'
