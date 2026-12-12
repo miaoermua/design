@@ -375,7 +375,7 @@ export function CommentComposer({
               <div
                 role="dialog"
                 aria-label={t(locale, 'comments.kaomojiPicker')}
-                className="comment-composer__picker-panel"
+                className="comment-composer__picker-panel comment-composer__picker-panel--kaomoji"
               >
                 <div className="comment-composer__picker-grid comment-composer__picker-grid--kaomoji">
                   {KAOMOJI.map((kaomoji, index) => (
