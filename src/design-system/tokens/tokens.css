@@ -315,6 +315,11 @@
   --edge: var(--color-line);
   --edge-strong: var(--color-line-strong);
   --edge-frost: color-mix(in srgb, var(--color-frost) 72%, var(--color-ink) 8%);
+  /* 弱辅助线（L3）：辅助区卡片与标签这类「存在但不该抢眼」的边界。
+     落在纸上约等于 rgba(0,0,0,0.03)，比 --edge（≈0.09）淡三档——先在 45% 试过，
+     实机仍像一条实线（我们的纸面比 innei.in 平整，同一 alpha 更显），收到 30%。
+     --edge 是 L2 内容分组线，别拿它画卡片壳。 */
+  --edge-hairline: color-mix(in srgb, var(--color-line) 30%, transparent);
 
   /* 线条层级：同一条 1px 线在页面里承担三种语义，颜色必须分档，否则每道分隔
      都在争夺同一种注意力（页脚因此和普通 section 分不开）。取值与 --edge 系
