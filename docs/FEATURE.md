@@ -468,7 +468,7 @@
 
 - **系统通知在 jsdom / node 下测的是状态机，不是弹窗**：`system.ts` 的浏览器能力全部经 `createBrowserEnv()` 注入，测试里用的是假 env，所以「真的弹出一条系统通知」**NOT TESTED**——需要 HTTPS、真实用户手势与浏览器通知中心，本机 `next dev` 起不来（同 §15.1.1 的宿主限制）。
 - **`requestPermission()` 的调用时机有测试钉住**：`tests/home-more.test.tsx` 断言「打开页面 / 打开订阅弹窗都不调用 `enable()`，只有点『浏览器通知』那一行才调用一次」。
-- **订阅入口是统一的模态弹窗**（`SubscribeModal`）：邮件表单、RSS、浏览器通知、外部频道四类合并在一处，阅读侧栏与首页 More 行都只是触发器，由入口各自管 `open` 状态。弹窗本身的显隐、`aria-modal`、Escape、遮罩、焦点陷阱与两种状态机由 `tests/subscribe-modal.test.tsx` 直接覆盖，入口层只测接线。
+- **订阅入口是统一的居中浮层**（`SubscribeModal`，对齐 Shiro）：邮件表单、RSS、浏览器通知、外部频道四类合并在一处，阅读侧栏与首页 More 行都只是触发器，由入口各自管 `open` 状态。2026-12-12 起整体照搬 Shiro `SubscribeModal` 的排布——无暗色遮罩、不锁 body 滚动、非 `aria-modal`，面板居中并带毛玻璃；标题降一档（18px，`text-lg`），表单统一 `gap-5` 单列流、正文 `text-sm`、复选框 `gap-10`、欢迎语与 RSS 整句文案回归，提交按钮在末尾右下角、文案「订阅」。相对 Shiro 多一个浏览器通知渠道（独占一行）。其余窗口（AI 精读、好友申请）仍走 `Dialog` 的默认 modal 形态。浮层显隐、Escape、点击外部关闭、焦点陷阱与两种状态机由 `tests/subscribe-modal.test.tsx` 直接覆盖，入口层只测接线。
 - **错误提示没有全部改成 toast**：评论提交、邮件订阅失败仍在表单内就地提示（`failed` 状态），只有点赞、分享、实时更新这类「没有承载表单的事件」走 toast。这是刻意的——表单错误飘在右下角、而输入框边上什么都不说，反而更难定位。
 
 ### 15.2 未执行（一律 `NOT TESTED`）

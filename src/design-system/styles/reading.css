@@ -348,9 +348,11 @@
 }
 
 /* ── 通用模态窗口 ──────────────────────────────────────────────
- * 视觉与 ImagePreview 的灯箱同源（ink 遮罩 + 8px 虚化），
- * 但 blur 仍写在这里而不是升格成 material.css 的材质参数：
- * 遮罩虚化属于「打开一个窗口」这个动作，不是站点材质。
+ * 用户拍板（2026-12-12）：全局毛玻璃。遮罩沿用 ink + 12px 虚化，
+ * 面板也在半透明纸面上叠 backdrop-filter——底下压的是遮罩虚化后的页面，
+ * 不是直接压正文，所以不会像菜单那样两层文字打架；92/90% 的
+ * 不透明度保证文字对比度不掉。material.css 的「浮层不做玻璃」仅约束
+ * 直接压正文的菜单面板。
  */
 
 .folio-dialog {
@@ -366,7 +368,7 @@
   place-items: center;
   padding: clamp(1rem, 5vh, 2.5rem);
   background: var(--scrim-ink);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(12px);
   animation: fade-in var(--duration-fast) var(--ease-out-soft);
 }
 
@@ -379,13 +381,27 @@
   overflow: hidden;
   border: 1px solid var(--edge-strong);
   border-radius: var(--radius-md);
-  background: var(--surface-raised);
+  background: var(--dialog-backdrop);
+  -webkit-backdrop-filter: saturate(var(--dialog-saturate)) blur(var(--dialog-blur));
+  backdrop-filter: saturate(var(--dialog-saturate)) blur(var(--dialog-blur));
   box-shadow: var(--shadow-pop);
   animation: rise-in var(--duration-base) var(--ease-out-soft);
 }
 
 .folio-dialog__panel:focus {
   outline: none;
+}
+
+/* 浮层形态（订阅弹窗，对齐 Shiro）：无暗色遮罩、不锁滚动，面板仍居中。
+   backdrop 仍是点击外部关闭的命中层，只是透明且不吸收指针以外的视觉。 */
+.folio-dialog--floating .folio-dialog__backdrop {
+  padding: clamp(1rem, 3vw, 2rem);
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.folio-dialog--floating .folio-dialog__panel {
+  animation-name: rise-in;
 }
 
 .folio-dialog__close {
@@ -412,60 +428,79 @@
 }
 
 /* ── 订阅弹窗 ──────────────────────────────────────────────────
- * 公有模态：邮件表单 + RSS + 浏览器通知 + 外部频道。
- * 窗口最大宽度 26rem，窄屏变全屏（继承 folio-dialog 的窄屏规则）。
+ * 排布照 Shiro 的 SubscribeModal：统一 gap 的单列表单流，
+ * 标题降一档（1.125rem / Shiro text-lg），正文 text-sm，按钮末尾右下角。
  */
 
-/* 邮件表单 */
+/* 标题：Shiro 用 text-lg font-medium，比通用 rowtitle(20px) 小一档。
+   复用 --text-h3（1.125rem / 18px），同一层级的语义，不新增平行字号角色 */
+.subscribe-modal .folio-dialog__title {
+  font-size: var(--text-h3);
+  line-height: var(--text-h3--line-height);
+  font-weight: 500;
+}
 
-.subscribe-modal__types {
+/* 表单主体：flex-col gap-5（20px），与 Shiro 的 gap-5 一致 */
+.subscribe-modal__form {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  margin-top: 0.5rem;
+  flex-direction: column;
+  gap: 1.25rem;
 }
 
-.subscribe-modal__type-label {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: var(--text-meta);
-  color: var(--text-secondary);
+.subscribe-modal__welcome,
+.subscribe-modal__hint {
+  font-family: var(--font-sans);
+  font-size: var(--text-small); /* 14px，Shiro text-sm */
+  line-height: var(--text-small--line-height);
+  color: var(--text-body);
 }
 
-.subscribe-modal__checkbox {
-  width: 0.875rem;
-  height: 0.875rem;
-  accent-color: var(--accent);
-}
-
-.subscribe-modal__message {
-  margin-top: 0.5rem;
-  font-size: var(--text-meta);
-  line-height: 1.5;
-  color: var(--text-secondary);
-}
-
-.subscribe-modal__message--error {
-  color: var(--state-danger);
-}
-
-/* RSS 链接 */
 .subscribe-modal__rss-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  margin-top: 0.25rem;
   font-size: var(--text-small);
-  color: var(--text-heading);
+  color: var(--accent-strong);
   text-decoration: underline;
-  text-decoration-color: var(--edge-strong);
-  text-underline-offset: 4px;
+  text-underline-offset: 3px;
   transition: color var(--duration-fast) var(--ease-out-soft);
 }
 
 .subscribe-modal__rss-link:hover {
   color: var(--accent-strong);
+  text-decoration-color: var(--accent-strong);
+}
+
+/* 订阅内容复选框：Shiro flex gap-10（40px），标签 text-sm */
+.subscribe-modal__types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2.5rem;
+}
+
+.subscribe-modal__type-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: var(--text-small);
+  color: var(--text-body);
+}
+
+.subscribe-modal__checkbox {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--accent);
+}
+
+/* 浏览器通知：独占一行，跟在 RSS 之后 */
+.subscribe-modal__method {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.subscribe-modal__method .folio-dialog__label {
+  font-size: var(--text-small);
+  /* folio-dialog__label 默认 500；这里回落到正文常规字重（Shiro text-sm） */
+  font-weight: inherit;
 }
 
 /* 频道列表 */
@@ -473,6 +508,10 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
 }
 
 .subscribe-modal__channel {
@@ -489,57 +528,20 @@
   color: var(--accent-strong);
 }
 
-/* ── 桌面端精致化：方式条 ──────────────────────────────────────
- * RSS / 浏览器通知 / 频道收进邮件表单下方的单行方式条：
- * 短标签 + 紧凑控件，砍掉逐段说明文字，减少两套 section 分隔线的堆叠感。
- * 窄屏（< 40rem）退回纵向堆叠，保持手机上的可点面积。
- */
-
-.subscribe-modal__methods {
+/* 提交按钮：Shiro flex justify-end */
+.subscribe-modal__submit {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px dashed var(--edge);
+  justify-content: flex-end;
 }
 
-.subscribe-modal__methods-label {
-  font-family: var(--font-sans);
-  font-size: var(--text-caption);
-  font-weight: 500;
+.subscribe-modal__message {
+  font-size: var(--text-small);
+  line-height: 1.5;
   color: var(--text-secondary);
 }
 
-.subscribe-modal__method {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.subscribe-modal__method .subscribe-modal__rss-link {
-  margin-top: 0;
-}
-
-.subscribe-modal__channels-method .subscribe-modal__channels {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 0.75rem;
-}
-
-@media (width < 40rem) {
-  .subscribe-modal__methods {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75rem;
-  }
-
-  .subscribe-modal__channels-method {
-    flex-direction: column;
-    align-items: flex-start;
-  }
+.subscribe-modal__message--error {
+  color: var(--state-danger);
 }
 
 /* ── AI 精读窗口 ──────────────────────────────────────────────── */
@@ -570,6 +572,19 @@
     height: 100dvh;
     border: 0;
     border-radius: 0;
+  }
+
+  /* 浮层订阅无遮罩，窄屏不做全屏白页：保留圆角，居中卡片 + 安全区内边距 */
+  .folio-dialog--floating .folio-dialog__backdrop {
+    padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .folio-dialog--floating .folio-dialog__panel {
+    width: 100%;
+    max-height: min(80dvh, 42rem);
+    height: auto;
+    border: 1px solid var(--edge-strong);
+    border-radius: var(--radius-md);
   }
 }
 

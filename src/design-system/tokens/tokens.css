@@ -360,6 +360,12 @@
   --nav-blur: 14px;
   --nav-saturate: 1.12;
 
+  /* 模态面板毛玻璃：透出的是遮罩虚化后的页面，不是直接压正文，
+     92% 不透明度保证文字对比度不掉；模糊与饱和沿用导航的语义参数。 */
+  --dialog-backdrop: color-mix(in srgb, var(--color-paper-raised) 92%, transparent);
+  --dialog-blur: var(--nav-blur);
+  --dialog-saturate: var(--nav-saturate);
+
   /* 移动端底部 Dock 的轻毛玻璃参数（globals.css 的 <48rem 断点覆盖
      --nav-backdrop / --nav-edge / --nav-shadow 时引用）。
      背景跟随主题页面底（--color-paper，暗色自动变深色纸）、
@@ -435,6 +441,7 @@
 
   --nav-backdrop: color-mix(in srgb, var(--color-paper-raised) 88%, transparent);
   --nav-edge: color-mix(in srgb, var(--color-line-strong) 72%, transparent);
+  --dialog-backdrop: color-mix(in srgb, var(--color-paper-raised) 90%, transparent);
   --nav-ink: var(--color-ink-muted);
   --nav-ink-strong: var(--color-ink-soft);
   --nav-item-hover: color-mix(in srgb, var(--color-accent) 14%, transparent);

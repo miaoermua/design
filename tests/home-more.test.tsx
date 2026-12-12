@@ -118,10 +118,10 @@ describe('首页更多：订阅入口', () => {
 
     fireEvent.click(button)
 
-    // 弹窗打开后应该有模态 dialog
+    // 订阅弹窗是居中浮层（非模态），对齐 Shiro：无遮罩、不锁滚动
     const dialog = screen.getByRole('dialog')
     expect(dialog).toBeTruthy()
-    expect(dialog.getAttribute('aria-modal')).toBe('true')
+    expect(dialog.getAttribute('aria-modal')).toBeNull()
   })
 
   it('Escape 关闭首页入口打开的弹窗', () => {
@@ -170,7 +170,7 @@ describe('首页更多：订阅入口', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: '订阅' }))
 
-    expect(screen.getByRole('link', { name: 'RSS 订阅' }).getAttribute('href')).toBe('/feed')
+    expect(screen.getByRole('link', { name: '/feed' }).getAttribute('href')).toBe('/feed')
   })
 
   it('弹窗内有浏览器通知开关', () => {
@@ -232,6 +232,6 @@ describe('首页更多：订阅入口', () => {
     const dialog = screen.getByRole('dialog')
     expect(dialog).toBeTruthy()
     // 无邮件类型时不应渲染邮件输入框
-    expect(screen.queryByPlaceholderText('name@example.com')).toBeNull()
+    expect(screen.queryByPlaceholderText('留下你的邮箱哦 *')).toBeNull()
   })
 })
