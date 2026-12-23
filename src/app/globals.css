@@ -1643,17 +1643,30 @@ details[open] > .nav-group__summary .nav-group__chevron {
   color: var(--text-secondary);
 }
 
-/* 链接悬停：下划线从细到实，不做位移动画 */
+/*
+ * 链接悬停：下划线从左往右生长（对齐 Shiro 的 shiro-link--underline）
+ *
+ * 静置不画线（text-decoration 仍保留为 transparent，forced-colors 下由系统
+ * 还原成实线）；hover / focus-visible 时一条 1.5px 的强调色线用
+ * background-size 0% → 100% 从左向右扫过，位置贴着原下划线基线，不做位移。
+ * 需要「卡片自己就是反馈」的行（`.article-row--hover-card`）在 article-row.css
+ * 里把这条线关掉。
+ */
 .link-quiet {
   text-decoration: underline;
   text-decoration-color: transparent;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.25em;
-  transition: text-decoration-color var(--duration-fast) var(--ease-out-soft);
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-position: 0 calc(100% + 0.05em);
+  background-size: 0% 1.5px;
+  transition: background-size var(--duration-base) var(--ease-out-soft);
 }
 
-.link-quiet:hover {
-  text-decoration-color: var(--accent);
+.link-quiet:hover,
+.link-quiet:focus-visible {
+  background-size: 100% 1.5px;
 }
 
 /* 页脚分隔符对齐 Shiro：半角 ` | `（两侧空格）+ 继承正文色再叠 opacity，
