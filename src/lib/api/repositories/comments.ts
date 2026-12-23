@@ -9,7 +9,7 @@ import type {
 } from '../contracts/v2/comment'
 import type { V2Aggregate } from '../contracts/v2'
 
-/** core 的排序值：pinned = 置顶优先（默认），newest / oldest 按时间 */
+/** core 的排序值：pinned = 置顶的那几条排在最前（界面上的「默认」），newest / oldest 按时间 */
 export type CommentSort = 'pinned' | 'newest' | 'oldest'
 
 /** 匿名评论的提交体（对外只暴露这一个类型，路由层不必去碰契约目录） */

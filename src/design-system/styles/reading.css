@@ -766,10 +766,21 @@
   text-align: center;
 }
 
-/* ── 单条评论 ── */
+/* ── 单条评论：聊天气泡（对齐 Shiro 的 Comment）──
+ *
+ * 名字 / 时间留在气泡之上，正文住进气泡；头像在流内、靠 `align-items: flex-end`
+ * 压到气泡底缘，于是「挨着头像的那一角」是左下——它收小圆角，其余三角大圆角。
+ * 小圆角这半句是整块造型的关键：四角同圆是卡片，一角收窄才像有人在说话。
+ *
+ * 气泡底色从墨色派生（浅色 ≈ 黑 5%，暗色自动变成柔白 8%），不写死灰度：
+ * Shiro 用的是 neutral-600/5 与 dark:neutral-500/20，同一个意图在暗色下
+ * 必须是「比纸面亮一点」而不是「凹下去一块」——`--surface-sunk` 在暗色是
+ * 近黑，拿它做气泡会在纸面上凿出一个洞。
+ */
 
 .comment__row {
   display: flex;
+  align-items: flex-end;
   gap: 0.75rem;
 }
 
@@ -779,7 +790,6 @@
   place-items: center;
   width: 2rem;
   height: 2rem;
-  margin-top: 0.1rem;
   overflow: hidden;
   border: 1px solid var(--edge);
   border-radius: var(--radius-pill);
@@ -797,8 +807,11 @@
 }
 
 .comment__main {
+  display: flex;
   min-width: 0;
   flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .comment__meta {
@@ -806,6 +819,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.15rem 0.5rem;
+  margin-bottom: 0.5rem;
   font-family: var(--font-sans);
   font-size: var(--text-meta);
   line-height: 1.5;
@@ -835,14 +849,65 @@
   overflow-wrap: anywhere;
 }
 
+/* 气泡本体：短评按内容收缩（inline-block），长文封顶一行宽度，正文自己折行 */
+.comment__bubble {
+  position: relative;
+  display: inline-block;
+  /* 留出右下角那颗回复键的外溢量：气泡顶满整列时它才不会被挤到列外 */
+  max-width: calc(100% - 0.75rem);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-lg);
+  /* 逻辑属性：横向书写时即左下角——正是贴着头像的那一角 */
+  border-end-start-radius: var(--radius-sm);
+  /* 底色在 tokens.css 派生一次（--comment-bubble-bg）：组件层不自己调色 */
+  background: var(--comment-bubble-bg);
+}
+
 .comment__text {
-  margin-top: 0.5rem;
   font-family: var(--font-sans);
   font-size: var(--text-small);
   line-height: 1.7;
   color: var(--text-primary);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* 回复入口：气泡右下角一颗独立小圆键，压在气泡边上（同 Shiro 的
+   CommentActionButtonGroup 的 translate-x-2/3 translate-y-1/4）。
+   静息态只露 45% 暗示这里能回，悬停/聚焦才完全显形；触屏没有 hover，
+   所以在 hover:none 下直接给足可见度——否则手机上根本找不到回复。 */
+.comment__reply {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-pill);
+  background: var(--surface-lift);
+  color: var(--text-secondary);
+  opacity: 0.45;
+  translate: 45% 30%;
+  transition:
+    color var(--duration-fast) var(--ease-out-soft),
+    border-color var(--duration-fast) var(--ease-out-soft),
+    opacity var(--duration-fast) var(--ease-out-soft);
+}
+
+.comment__bubble:hover .comment__reply,
+.comment__reply:focus-visible,
+.comment__reply[aria-expanded='true'] {
+  border-color: var(--edge-strong);
+  color: var(--accent-strong);
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .comment__reply {
+    opacity: 0.8;
+  }
 }
 
 .comment__actions {
@@ -869,20 +934,21 @@
   color: var(--accent-strong);
 }
 
-/* 缩进只做一层：第三层起与第二层左对齐，中文不会被挤成一行三四个字。
-   竖线是「谁回谁」的关系提示，不是分隔线，所以用 L3 弱线而不是 --edge。 */
+/* 缩进只做一层：一个头像位（2rem 头像 + 0.75rem 间距），子回复的头像正好
+   落在父气泡的左缘；第三层起不再叠加，中文不会被挤成一行三四个字。
+   0.7 起撤掉这里的左侧竖线：气泡本身就是边界，再画一条会把评论区读成表格。 */
 .comment__replies {
   display: flex;
   flex-direction: column;
   gap: 1rem;
   margin-top: 1rem;
-  padding-left: 1rem;
-  border-left: 1px solid var(--edge-hairline);
+  margin-left: 2.75rem;
+  padding-left: 0;
+  border-left: 0;
 }
 
 .comment__replies .comment__replies {
-  padding-left: 0;
-  border-left: 0;
+  margin-left: 0;
 }
 
 /* ── 评论表单 ── */
@@ -893,9 +959,20 @@
 }
 
 /* 内联回复表单是评论内部的交互态，不该和「结构边界」同等权重：
-   去掉上边线，只靠 1rem 间距与上方正文分开。 */
+   去掉上边线，只靠 1rem 间距与上方正文分开。
+   缩进与子回复同为一个头像位：表单铺在气泡下方、与气泡左缘对齐，
+   不再横跨整行——横跨会让「正在回这条」看起来像「正在写一条新的根评论」。 */
 .comment-composer--reply {
   margin-top: 1rem;
+  margin-left: 2.75rem;
+}
+
+@media (width < 40rem) {
+  /* 极窄屏放不下一个头像位的缩进：缩进减半，气泡仍要留得住每行十来个字 */
+  .comment__replies,
+  .comment-composer--reply {
+    margin-left: 1rem;
+  }
 }
 
 .comment-composer__head {

@@ -183,7 +183,9 @@ const zhCN = {
   // ── 评论 ───────────────────────────────────────────────────────
   'comments.title': '评论',
   'comments.sortLabel': '评论排序',
-  'comments.sortPinned': '置顶优先',
+  /* 这一项就是默认态：Core 的 sort=pinned 会把它置顶的那几条排在最前，
+     对读者而言就是「默认顺序」，不必把实现细节写进按钮 */
+  'comments.sortPinned': '默认',
   'comments.sortNewest': '最新',
   'comments.sortOldest': '最早',
   'comments.loadFailed': '加载失败，请稍后再试',
@@ -739,7 +741,7 @@ const en: Record<MessageKey, string> = {
 
   'comments.title': 'Comments',
   'comments.sortLabel': 'Sort comments',
-  'comments.sortPinned': 'Pinned first',
+  'comments.sortPinned': 'Default',
   'comments.sortNewest': 'Newest',
   'comments.sortOldest': 'Oldest',
   'comments.loadFailed': 'Could not load. Please try again later.',

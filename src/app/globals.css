@@ -195,7 +195,6 @@
 .ai-insights__rest,
 .comments__head,
 .comments__list > .comment:not(:first-child),
-.comment-composer--reply,
 .article-info,
 .article-copyright,
 .friend-application,
@@ -213,7 +212,6 @@
 .ai-summary__content,
 .ai-insights__rest,
 .comments__list > .comment:not(:first-child),
-.comment-composer--reply,
 .article-info,
 .article-copyright,
 .friend-application,
@@ -230,7 +228,6 @@
 .ai-summary__content::before,
 .ai-insights__rest::before,
 .comments__list > .comment:not(:first-child)::before,
-.comment-composer--reply::before,
 .article-info::before,
 .article-copyright::before,
 .friend-application::before,
@@ -302,15 +299,13 @@
    （颜色与粗细）归 prose.css 唯一所有，用 border-left 直接实现。此处若保留
    ::before 画线挂钩，prose.css 里改颜色永远不生效——那是「改了不生效」陷阱的根因。 */
 .rounded-rule-left,
-.ai-gen,
-.comment__replies {
+.ai-gen {
   position: relative;
   border-left-color: transparent;
 }
 
 .rounded-rule-left::before,
-.ai-gen::before,
-.comment__replies::before {
+.ai-gen::before {
   content: '';
   position: absolute;
   inset-block: 0;
@@ -325,10 +320,6 @@
 .ai-gen {
   --line-width: 2px;
   --line-color: var(--accent-line);
-}
-
-.comment__replies .comment__replies::before {
-  content: none;
 }
 
 /* ══ 导航：桌面双态（Editorial Bar / Floating Dock）═════════════════

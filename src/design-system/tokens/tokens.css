@@ -261,6 +261,9 @@
      仍允许就地派生的只有三类「参数化」场景：notice 的 tone、便利贴的
      --note-bg、文章封面的 --article-hero-bg（它们由运行时变量决定，无法预先枚举）。 */
   --mark-bg: color-mix(in srgb, var(--accent-soft) 42%, transparent);
+  /* 评论气泡底（对齐 Shiro 的 bg-neutral-600/5）：从墨色派生，浅色即黑 5%，
+     暗色墨色变柔白，同一句自动变成「比纸面亮一档」。 */
+  --comment-bubble-bg: color-mix(in oklab, var(--color-ink) 5%, transparent);
   /* 行内代码底 = --code-surface；曾有的 --inline-code-bg 仅被 AI 卡误用，已随
      卡片底座统一（AI 卡归位 surface-lift）一并删除 */
   /* 遮罩墨色：donate / 精读窗口等「墨底反色浮层」的遮罩。原名额
@@ -507,6 +510,9 @@
   --color-friend-paper: #241d16;
 
   --reading-surface: color-mix(in oklab, var(--color-paper-raised) 94%, var(--color-paper));
+
+  /* 评论气泡底：暗色提亮到 8%（对应 Shiro 的 5% → 20%），5% 在黑纸上几乎看不见 */
+  --comment-bubble-bg: color-mix(in oklab, var(--color-ink) 8%, transparent);
 
   /* 暗色玻璃（2026-12-12 分档）：暗色不照搬亮色——薄玻璃底色从 88% 抬到
      91% 防止和 #18181b 页面融成「黑色洞穴」，厚玻璃维持 96%；饱和度整体

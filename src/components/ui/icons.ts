@@ -88,10 +88,14 @@ export const ICON = {
   commentEmpty: 'i-mingcute-messages-square-line',
   /** 评论区错误状态：加载 / 刷新 / 排序失败 */
   commentError: 'i-mingcute-message-circle-x-line',
+  /** 回复某条评论（评论气泡右下角的独立小键） */
+  reply: 'i-mingcute-message-circle-reply-line',
   /** 评论区禁评：站点关闭评论或不接受匿名 */
   commentLocked: 'i-mingcute-message-square-lock-line',
   /** 手机托盘入口（收起态）：分类 / 各类内容的汇聚 */
   menu: 'i-mingcute-classify-2-line',
+  /** 关闭 / 收起一个展开中的内联态（如评论回复表单） */
+  close: 'i-mingcute-close-line',
   /** 手机托盘入口（展开态）：收起托盘 */
   menuOpen: 'i-mingcute-close-line',
 } as const
