@@ -44,14 +44,24 @@ function originOf(url: string | null): string | null {
 
 export function SubscribeIcon({ icon, url, fallbackIcon }: SubscribeIconProps) {
   const origin = icon ? null : originOf(url)
-  const [favicon, setFavicon] = useState<string | null>(null)
+  /**
+   * 结果连同「是哪个 origin 的」一起存。
+   *
+   * 不能只存一个 `string | null`：选择器切换渠道时，触发器的 `SubscribeIcon`
+   * 是同一个实例（位置没变），只存 src 的话上一次渠道探到的 favicon 会一直
+   * 挂在新渠道头上——选了 Folo 再切 RSS，RSS 的触发器会显示 Folo 的图标。
+   * 按 origin 对上才算数，切换瞬间自然回落到兜底图标，不需要在 effect 里
+   * 清 state（那还会多一轮渲染）。
+   */
+  const [probed, setProbed] = useState<{ origin: string; src: string } | null>(null)
+  const favicon = probed && probed.origin === origin ? probed.src : null
 
   useEffect(() => {
     if (!origin) return
     const controller = new AbortController()
     // probeFavicon 的 signal 只中止「本次等待」，共享的探测任务继续跑完进缓存
     void probeFavicon(origin, controller.signal).then((src) => {
-      if (src) setFavicon(src)
+      if (src) setProbed({ origin, src })
     })
     return () => controller.abort()
   }, [origin])

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { ThemeSocialIcon } from '@/core/config/theme'
 import { SubscribeIcon } from '@/components/ui/subscribe-icon'
 
 /**
@@ -87,6 +88,38 @@ describe('SubscribeIcon：尺寸统一', () => {
     const img = container.querySelector('img')
     // 外层仍是同一个方框：探测到的 favicon 和兜底图标占据同一块位置
     expect(container.querySelector('.subscribe-icon')?.contains(img)).toBe(true)
+    vi.stubGlobal('Image', OriginalImage)
+  })
+})
+
+describe('SubscribeIcon：切换渠道不串图标', () => {
+  it('先探到 A 的 favicon，再切到没有 URL 的 B：不再显示 A 的图标', async () => {
+    const OriginalImage = globalThis.Image
+    class FakeImage {
+      onload: (() => void) | null = null
+      onerror: (() => void) | null = null
+      set src(_value: string) {
+        queueMicrotask(() => this.onload?.())
+      }
+    }
+    vi.stubGlobal('Image', FakeImage as unknown as typeof Image)
+
+    const FALLBACK: ThemeSocialIcon = { type: 'css', name: 'i-mingcute-rss-line' }
+    const { container, rerender } = render(
+      <SubscribeIcon
+        icon={null}
+        url="https://switch-host.example/feed"
+        fallbackIcon={{ type: 'css', name: 'i-mingcute-link-2-line' }}
+      />,
+    )
+    await waitFor(() => expect(container.querySelector('img')).not.toBeNull())
+
+    // 同一实例换成站内地址：之前探到的 img 必须撤掉，回到兜底图标
+    rerender(<SubscribeIcon icon={null} url="/feed" fallbackIcon={FALLBACK} />)
+
+    expect(container.querySelector('img')).toBeNull()
+    expect(container.querySelector('.i-mingcute-rss-line')).not.toBeNull()
+
     vi.stubGlobal('Image', OriginalImage)
   })
 })
