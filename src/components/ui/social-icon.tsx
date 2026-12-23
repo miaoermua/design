@@ -1,4 +1,5 @@
 import type { SocialIconType, ThemeSocialIcon } from '@/core/config/theme'
+import { cn } from '@/lib/utils/cn'
 import { IMPLEMENTED_ICON_TYPES, safeCssIconClass } from '@/core/config/theme/social'
 
 /**
@@ -145,7 +146,12 @@ export function SocialIcon({ icon, className }: SocialIconProps) {
   if (icon.type === 'css') {
     const safe = cssIconClass(icon)
     // 样式表缺失时 class 无法解析，这里不输出一个「看不见的 <i>」
-    return safe ? <i aria-hidden="true" className={safe} /> : (
+    // className 必须跟着带上：调用方给的尺寸 / 间距修饰（如 `size-[1.05rem]`
+    // 或订阅选择器的 `subscribe-icon__glyph` 方框）要靠它生效——之前这一支
+    // 把 className 丢了，结果 css 图标只认 `1em`，和别的图标凑不成一样大
+    return safe ? (
+      <i aria-hidden="true" className={cn(safe, className)} />
+    ) : (
       <BuiltinSocialIcon name="unknown" className={className} />
     )
   }
