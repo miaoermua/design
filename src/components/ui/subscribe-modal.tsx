@@ -223,13 +223,10 @@ export function SubscribeModal({
                   <NotifySection locale={locale} />
                 </div>
               ) : active ? (
+                /* 链接类正文只放说明：地址本身由右下角「前往」承担，
+                   再挂一个带边框的 URL 块会被看成输入框 */
                 <div className="subscribe-modal__form">
                   <SubscribeBody html={active.bodyHtml} />
-                  {active.url ? (
-                    <p className="subscribe-modal__address">
-                      <code>{active.url}</code>
-                    </p>
-                  ) : null}
                 </div>
               ) : null}
             </div>

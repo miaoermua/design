@@ -354,20 +354,6 @@
   border-top: var(--border-hairline) solid var(--edge);
 }
 
-/* ── 地址行（自定义入口的 URL） ────────────────────────────────── */
-
-.subscribe-modal__address {
-  margin: 0;
-  padding: 0.25rem 0.5rem;
-  border: var(--border-hairline) solid var(--edge);
-  border-radius: var(--radius-sm);
-  background-color: var(--surface-sunk);
-  font-family: var(--font-code);
-  font-size: var(--text-code);
-  overflow-wrap: anywhere;
-  color: var(--text-secondary);
-}
-
 /* ── 右下角按钮行 ───────────────────────────────────────────────── */
 
 .subscribe-modal__actions {
