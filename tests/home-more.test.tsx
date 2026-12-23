@@ -71,8 +71,8 @@ describe('首页更多：内置入口', () => {
     expect(buttons[1].textContent).toContain('订阅')
   })
 
-  it('配了自定义链接时内置入口不被顶掉，排在链接前面', () => {
-    render(
+  it('自定义链接在上、内置入口独立一行在下', () => {
+    const { container } = render(
       <HomeMore
         items={[INTERNAL, EXTERNAL]}
         interactionsEnabled
@@ -81,9 +81,28 @@ describe('首页更多：内置入口', () => {
       />,
     )
 
-    expect(screen.getByRole('button', { name: /点赞/ })).toBeTruthy()
-    expect(screen.getByRole('button', { name: '订阅' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: '归档' })).toBeTruthy()
+    const links = container.querySelector('.home-more__links')
+    const actions = container.querySelector('.home-more__actions')
+    expect(links).not.toBeNull()
+    expect(actions).not.toBeNull()
+    expect(links?.querySelectorAll('.home-more__link')).toHaveLength(2)
+    expect(actions?.querySelectorAll('.home-more__action')).toHaveLength(2)
+
+    // 上排链接先出现，下排按钮在后
+    expect(
+      links && actions
+        ? links.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING
+        : 0,
+    ).toBeTruthy()
+
+    const like = screen.getByRole('button', { name: /点赞/ })
+    const subscribe = screen.getByRole('button', { name: '订阅' })
+    expect(like.className).toContain('home-more__action')
+    expect(like.className).toContain('home-more__action--like')
+    expect(subscribe.className).toContain('home-more__action')
+
+    const internalLink = screen.getByRole('link', { name: '归档' })
+    expect(internalLink.className).toBe('home-more__link')
     expect(screen.getByRole('link', { name: 'GitHub' })).toBeTruthy()
   })
 

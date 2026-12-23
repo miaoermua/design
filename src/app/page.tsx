@@ -275,17 +275,12 @@ export default async function HomePage() {
             showProfile || articles || diaries ? SECTION_RULE : SECTION_FIRST,
           )}
         >
-          <IndexSection
-            as="div"
-            rail={<SectionHeading title={t(locale, 'home.more')} className={RAIL_HEADING} />}
-          >
-            <HomeMore
-              items={moreLinks}
-              interactionsEnabled={interactionsOn}
-              siteLikeCount={siteLikeCount}
-              subscribeOptions={subscribeOptions}
-            />
-          </IndexSection>
+          <HomeMore
+            items={moreLinks}
+            interactionsEnabled={interactionsOn}
+            siteLikeCount={siteLikeCount}
+            subscribeOptions={subscribeOptions}
+          />
         </section>
       ) : null}
     </Container>

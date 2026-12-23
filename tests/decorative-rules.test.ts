@@ -33,8 +33,17 @@ describe('装饰分隔线与 More 按钮', () => {
     expect(grid).not.toContain('h-px w-7')
   })
 
-  it('More 按钮使用全局中圆角，不改变共用按钮尺寸', () => {
-    expect(css).toMatch(/\.home-more__entry\s*\{\s*border-radius:\s*var\(--radius-md\)/)
+  it('首页更多：下排色块按钮用中圆角且不加动画，上排链接无边框只上移', () => {
+    expect(css).toMatch(/\.home-more__action\s*\{[^}]*border-radius:\s*var\(--radius-md\)/)
+    expect(css).toMatch(/\.home-more__action\s*\{[^}]*background:\s*var\(--accent-strong\)/)
+    expect(css).toMatch(/\.home-more__action--like\s*\{[^}]*background:\s*var\(--state-danger\)/)
+    expect(css).not.toMatch(/\.home-more__action[^{,]*\{[^}]*transition:/)
+    expect(css).not.toMatch(/\.home-more__action:hover/)
+    expect(css).toMatch(/\.home-more__link\s*\{[^}]*border:\s*0/)
+    expect(css).toMatch(/\.home-more__link:hover\s*\{[^}]*translateY\(-0\.5rem\)/)
+    // 上下两排字号必须一致
+    expect(css).toMatch(/\.home-more__link\s*\{[^}]*font-size:\s*var\(--text-small\)/)
+    expect(css).toMatch(/\.home-more__action\s*\{[^}]*font-size:\s*var\(--text-small\)/)
     expect(read('src/design-system/styles/controls.css')).toContain('.folio-btn--secondary')
   })
 

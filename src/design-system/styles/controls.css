@@ -9,7 +9,7 @@
  * 按钮三种外观，一种尺寸修饰：
  *   .folio-btn--primary    墨色实底：表单提交、确认（每个窗口最多一个）
  *   .folio-btn--accent     主题色实底：错误页等「页面上只有这一个行动点」的场景
- *   .folio-btn--secondary  描边：并列的普通操作、首页「更多」入口
+ *   .folio-btn--secondary  描边：并列的普通操作
  *   .folio-btn--ghost      无边框：工具栏、排序切换等低权重操作
  *   .folio-btn--sm         紧凑尺寸（行内、筛选条）
  * 形状统一药丸（--radius-pill），与导航、工具胶囊同族。

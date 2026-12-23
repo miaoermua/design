@@ -23,15 +23,14 @@ interface HomeMoreProps {
 }
 
 /**
- * 首页最底部那排入口
+ * 首页最底部那组入口
  *
- * 「点赞」和「订阅」是**组件内置的固定两个入口**，对齐 Shiro 的 Windsock
- * （`apps/web/src/app/[locale]/(home)/components/Windsock.tsx` 里两个按钮
- * 直接写死在页面底部）：它们不吃 `homepage.more` 配置，写什么、写不写
- * `items` 都不会让它们消失或换位。
+ * 对齐 Shiro 的 Windsock（`apps/web/src/app/[locale]/(home)/components/Windsock.tsx`）：
+ * - 上排是 `homepage.more.items` 的自定义链接，无边框，hover 只向上抬一下
+ * - 下排是组件内置的固定两个入口（点赞 + 订阅），独立一行色块按钮、不加动画；
+ *   它们不吃配置，写什么、写不写 `items` 都不会让它们消失或换位
  *
- * `items` 只负责排在它们后面的自定义链接。按钮外壳沿用 `.folio-btn` 组件族，
- * 只负责排布，不改按钮本身的样式。
+ * 首页不再渲染「更多」标题，版面由这两排自己撑起来。
  */
 export function HomeMore({
   items,
@@ -41,15 +40,21 @@ export function HomeMore({
 }: HomeMoreProps) {
   return (
     <div className="home-more" role="group">
+      {items.length > 0 ? (
+        <ul className="home-more__links">
+          {items.map((item) => (
+            <li key={`${item.title}-${item.url}`}>
+              <LinkEntry item={item} />
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {interactionsEnabled ? (
-        <>
+        <div className="home-more__actions">
           <LikeEntry initialCount={siteLikeCount} />
           <SubscribeEntry subscribeOptions={subscribeOptions} />
-        </>
+        </div>
       ) : null}
-      {items.map((item) => (
-        <LinkEntry key={`${item.title}-${item.url}`} item={item} />
-      ))}
     </div>
   )
 }
@@ -61,11 +66,7 @@ function LinkEntry({ item }: { item: ThemeHomepageMoreItem }) {
 
   if (internal) {
     return (
-      <Link
-        href={item.url}
-        style={style}
-        className="folio-btn folio-btn--secondary home-more__entry"
-      >
+      <Link href={item.url} style={style} className="home-more__link">
         <MoreIcon item={item} />
         <span>{item.title}</span>
       </Link>
@@ -78,7 +79,7 @@ function LinkEntry({ item }: { item: ThemeHomepageMoreItem }) {
       target="_blank"
       rel="noreferrer noopener"
       style={style}
-      className="folio-btn folio-btn--secondary home-more__entry"
+      className="home-more__link"
     >
       <MoreIcon item={item} />
       <span>{item.title}</span>
@@ -103,9 +104,9 @@ function SubscribeEntry({ subscribeOptions }: { subscribeOptions: SubscribeOptio
         ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
-        className="folio-btn folio-btn--secondary home-more__entry"
+        className="home-more__action"
       >
-        <i className={cn('size-[0.95rem]', 'i-mingcute-rss-line')} />
+        <i className={cn('size-[1rem]', 'i-mingcute-rss-line')} />
         <span>{t(locale, 'home.moreSubscribe')}</span>
       </button>
 
@@ -170,11 +171,11 @@ function LikeEntry({ initialCount }: { initialCount: number | null }) {
       onClick={handleLike}
       disabled={state === 'pending'}
       aria-pressed={state === 'done'}
-      className="folio-btn folio-btn--secondary home-more__entry"
+      className="home-more__action home-more__action--like"
     >
       <i
         className={cn(
-          'size-[0.95rem]',
+          'size-[1rem]',
           state === 'done' ? 'i-mingcute-heart-fill' : 'i-mingcute-heart-line',
         )}
       />
@@ -189,6 +190,6 @@ function LikeEntry({ initialCount }: { initialCount: number | null }) {
 }
 
 function MoreIcon({ item }: { item: ThemeHomepageMoreItem }) {
-  if (!item.icon) return <i className={cn('size-[0.95rem]', 'i-mingcute-link-line')} />
-  return <SocialIcon icon={item.icon} className="size-[0.95rem]" />
+  if (!item.icon) return <i className={cn('size-[1.125rem]', 'i-mingcute-link-line')} />
+  return <SocialIcon icon={item.icon} className="size-[1.125rem]" />
 }

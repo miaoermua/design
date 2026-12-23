@@ -2354,30 +2354,97 @@ details[open] > .nav-group__summary .nav-group__chevron {
 
 /* 冰面玻璃由 material.css 提供（.glass-nav / .glass-panel） */
 
-/* ── 首页「更多」入口行 ──
-   图标 + 文字，圆角与站点卡片和悬浮导航统一。 */
+/* ── 首页「更多」入口组 ──
+   对齐 Shiro Windsock：上排自定义链接（无边框，hover 向上抬），
+   下排内置点赞 / 订阅独立一行色块按钮（不加 hover 动画）。 */
 .home-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-10);
+}
+
+.home-more__links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: var(--space-3) var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.home-more__entry {
-  border-radius: var(--radius-md);
+.home-more__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  line-height: 1.5;
+  text-decoration: none;
+  transition:
+    color var(--duration-base) var(--ease-out-soft),
+    transform var(--duration-base) var(--ease-out-soft);
 }
 
-/* 入口沿用 .folio-btn--secondary 的颜色与交互，单独统一 More 区域的圆角。 */
-.home-more__entry[aria-pressed='true'] .home-more__count {
+.home-more__link:hover {
   color: var(--accent-strong);
+  transform: translateY(-0.5rem);
 }
 
-/* 计数是附属信息：等宽数字 + meta 档（12px，按钮文字是 14px）+ 次级墨色 */
+.home-more__link:focus-visible,
+.home-more__action:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.home-more__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+/* 下排色块按钮沿用 Shiro StyledButton primary：中圆角、粗体、实色底，
+   刻意不写过渡与 hover 位移——这排不给动画。 */
+.home-more__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--accent-strong);
+  color: var(--surface);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.home-more__action--like {
+  background: var(--state-danger);
+}
+
+.home-more__action:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* 计数是附属信息：等宽数字 + meta 档（12px）+ 跟随按钮前景色 */
 .home-more__count {
   font-variant-numeric: tabular-nums;
   font-size: var(--text-meta);
-  color: var(--text-secondary);
+  color: inherit;
 }
 
 /* `.home-more__notify-state` 的两条规则已删除（2026-11-17）：
