@@ -113,7 +113,7 @@ export function ArticleRow({
              只占一行：summary 长度不可控，用 line-clamp-1 而不是 JS 截断。 */
           <p
             data-excerpt="summary"
-            className="text-small mt-3 line-clamp-1 max-w-[var(--measure-copy)] text-[var(--text-secondary)]"
+            className="font-reading text-small mt-3 line-clamp-1 max-w-[var(--measure-copy)] text-[var(--text-secondary)]"
           >
             {article.summary}
           </p>
@@ -125,7 +125,7 @@ export function ArticleRow({
              CSS line-clamp-1，中英文与标点都由浏览器排版后省略。 */
           <p
             data-excerpt="text"
-            className="text-small mt-3 line-clamp-1 max-w-[var(--measure-copy)] text-[var(--text-secondary)]"
+            className="font-reading text-small mt-3 line-clamp-1 max-w-[var(--measure-copy)] text-[var(--text-secondary)]"
           >
             {excerpt}
           </p>

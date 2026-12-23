@@ -301,23 +301,27 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | Token                  | 首选            | CJK 回退                                                                  | 拉丁回退                                                           | 关键字       |
 | ---------------------- | --------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------ |
 | `--font-serif`（身份名） | `Noto Serif SC` | `Source Han Serif SC` → `Songti SC`（macOS）→ `SimSun`（Windows）         | `Georgia` → `Times New Roman`                                      | `serif`      |
-| `--font-sans`（正文与标题）  | `Noto Sans SC`  | `PingFang SC`（macOS）→ `Hiragino Sans GB` → `Microsoft YaHei`（Windows） | `ui-sans-serif`、`-apple-system`、`Segoe UI`                       | `sans-serif` |
+| `--font-sans`（界面、标题、正文）  | `Noto Sans SC`  | `PingFang SC`（macOS）→ `Hiragino Sans GB` → `Microsoft YaHei`（Windows） | `ui-sans-serif`、`-apple-system`、`Segoe UI`                       | `sans-serif` |
+| `--font-reading`（文章正文与文章列表摘要、摘录） | `Zhuque Fangsong` | `Noto Serif SC` → `Source Han Serif SC` → `Songti SC` → `SimSun` | `Georgia` → `Times New Roman` | `serif` |
 | `--font-code`（代码内容族） | `JetBrains Mono` | `Noto Sans SC`（代码里的中文注释/字符串，与正文同一套自托管字体）        | `ui-monospace`、`SFMono-Regular`、`SF Mono`、`Menlo`、`Consolas`   | `monospace`  |
 | `--font-mono`（装饰等宽族）  | `ui-monospace`  | —                                                                         | `SFMono-Regular`、`SF Mono`、`Menlo`、`Consolas`                   | `monospace`  |
 
 **字体来源与策略**（自托管）：
 
-- 中文正文/UI/标题用 **Noto Sans SC**（可变 100–900），首屏身份名与引用用 **Noto Serif SC**（可变 200–900）。二者均为 **SIL Open Font License 1.1**。
-- 字体文件来自 Google Fonts 官方 CSS 接口分发的 WOFF2 切片，抓取后随仓库托管；**运行期不产生第三方字体请求**。
-- 使用官方 **101 片 `unicode-range` 子集**，`unicode-range` 原样保留、不手工改写。
+- UI/标题、日记与自定义页正文用 **Noto Sans SC**（可变 100–900），首屏身份名与非文章引用用 **Noto Serif SC**（可变 200–900）。二者均为 **SIL Open Font License 1.1**。
+- **文章正文与文章列表摘要、摘录**使用 `--font-reading`（朱雀仿宋 Regular），包含文章引用，字号与颜色沿用原有规则。
+- 朱雀采用官方 **v0.212 预览测试版**，仅静态 Regular；许可随 `src/assets/fonts/LICENSE-OFL-ZhuqueFangsong.txt` 分发。上游仍处于测试阶段，缺字与加载失败回退到 Noto Serif SC。`reading-fonts.css` 只声明字体，不替换全站 `--font-serif`。
+- 朱雀 WOFF2 由 `scripts/subset-zhuque-font.py` 离线生成：先校验官方 ZIP 的 SHA-256，以 Noto Sans 分片作为分组配方，与朱雀真实 cmap 取交集并补齐余下字符；互不重叠的 `unicode-range` 只声明实际收录码位。来源、文件字节数与哈希见 `zhuque-fangsong/manifest.json`。不预加载全部字体，无运行期或构建期第三方字体请求。
+- Noto 字体文件来自 Google Fonts 官方 CSS 接口分发的 WOFF2 切片，抓取后随仓库托管；**运行期不产生第三方字体请求**。
+- Noto 使用官方 **101 片 `unicode-range` 子集**，`unicode-range` 原样保留、不手工改写。
 - `--font-mono` 不参与中文本地化，等宽仍是系统栈。**`--font-mono` 里没有 `'JetBrains Mono'`**：该名字曾出现在栈里，但它是自托管注册的族名，导致「装饰场景的拉丁字符实际命中自托管字体、文档却声称系统栈」的静默漂移——已删名，两栈自此同名不同族、从栈名即可读出分工（0.7 定案，见 `docs/MARKDOWN-STYLE.md` §2）。
 - **一切承载代码 / 键位内容的等宽走 `--font-code`**：自托管 **JetBrains Mono**（可变 100–800，仅 latin + latin-ext 两个官方切片，约 55 KB），CJK 回退到 `Noto Sans SC`——等宽栈里没有中文字形，代码里的中文若只靠 `monospace` 会掉到系统字体，与周围等宽英文不是同一套字形。服务对象：围栏代码块四处（正文 / 行号 / 文件名 / 语言标识）与**行内 `code`、`kbd`、`.katex-error`**。`@font-face` 声明在**手工维护**的 `code-fonts.css`（不参与 `fonts.css` 的生成流程，原因见该文件头注释）。
 - `--font-code` 与 `--font-mono` 的分工与覆盖范围见 §14.13。
-- 职责分离：**`fonts.css` / `code-fonts.css` 只声明 `@font-face`**，**`tokens.css` 只定义语义字体栈**。
+- 职责分离：**`fonts.css` / `code-fonts.css` / `reading-fonts.css` 只声明 `@font-face`**，**`tokens.css` 只定义语义字体栈**。
 
 规则：
 
-- **标题无衬线、正文无衬线**；衬线只出现在首屏身份名、`.prose blockquote` 与友链明信片。
+- **标题与界面无衬线**；文章正文与文章列表摘要、摘录使用朱雀仿宋，日记与自定义页正文保持无衬线。首屏身份名与友链明信片继续使用原衬线栈。
 - 标题字重统一 **600**（`globals.css` 的 h1–h6 与 `.prose` 标题），层级靠字号与颜色，不靠加粗。
 - 中文标题不额外加字距；大标题的负字距全部来自 `--text-*--letter-spacing`。
 - **标题字号与行高必须成对消费**：`text-pageheading` / `text-headline` 同时给出 font-size、line-height、letter-spacing，禁止 `text-[calc(...)] leading-[...]` 自算组合。
