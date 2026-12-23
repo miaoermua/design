@@ -20,7 +20,23 @@ import type { SubscribeOptions } from '@/features/interactions'
  * 失败有没有白屏、以及有没有偷偷塞进评论这种后端不存在的能力。
  */
 
-const SUBSCRIBE: SubscribeOptions = { enabled: true, types: ['post_c'], channels: [] }
+const SUBSCRIBE: SubscribeOptions = {
+  enabled: true,
+  types: ['post_c'],
+  options: [
+    {
+      id: 'email',
+      kind: 'email',
+      title: '本站',
+      bodyHtml: '<p>通过邮件订阅</p>',
+      icon: null,
+      url: null,
+      external: false,
+      color: null,
+      legacy: false,
+    },
+  ],
+}
 
 function renderRail(overrides: Partial<ActionRailProps> = {}) {
   return render(
@@ -29,7 +45,7 @@ function renderRail(overrides: Partial<ActionRailProps> = {}) {
       type="Post"
       shareUrl="https://blog.example/posts/42"
       like
-      subscribe={{ enabled: false, types: [], channels: [] }}
+      subscribe={{ enabled: false, types: [], options: [] }}
       {...overrides}
     />,
   )
@@ -68,18 +84,22 @@ describe('ActionRail 组成', () => {
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
-  it('只有频道、邮件订阅未开启时入口仍然渲染', () => {
+  it('只有自定义入口、邮件能力不可用时入口仍然渲染', () => {
     renderRail({
       subscribe: {
-        enabled: false,
+        enabled: true,
         types: [],
-        channels: [
+        options: [
           {
-            id: 'channel:0',
+            id: 'custom:0',
+            kind: 'link',
             title: 'Telegram 频道',
-            url: 'https://t.me/folio_demo',
+            bodyHtml: '<p>在 Telegram 里跟进更新</p>',
             icon: { type: 'builtin', name: 'telegram' },
+            url: 'https://t.me/folio_demo',
+            external: true,
             color: null,
+            legacy: false,
           },
         ],
       },

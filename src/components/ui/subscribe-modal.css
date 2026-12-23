@@ -1,0 +1,383 @@
+/**
+ * Folio — 订阅弹窗（选择器 + 限高正文 + 右下角按钮）
+ *
+ * 只服务 `components/ui/subscribe-modal.tsx`。旧的 `.subscribe-modal__*`
+ * 基础规则（表单间距、复选框、消息）仍在 `design-system/styles/reading.css`，
+ * 这里只写新的三块结构：
+ *
+ *   .subscribe-picker          「订阅到 [icon 本站 ˅]」单选菜单，
+ *   ├── __trigger              触发器：图标 + 当前项 + 箭头（照 footer-lang）
+ *   ├── __menu                 下拉菜单：icon / 标题 / 勾选
+ *   └── __option               单个选项（role=menuitemradio）
+ *
+ *   .subscribe-panel           限高正文区：超出内部滚，不把弹窗撑高
+ *   ├── .subscribe-body        服务端预渲染的 markdown（p / a / code / ul / li …）
+ *   └── 原有 .subscribe-modal__form / __types / __checkbox（来自 reading.css）
+ *
+ *   .subscribe-modal__actions  右下角按钮行（提交 / 前往 / 通知开关）
+ *
+ * 颜色全部走 tokens.css 的语义别名，不出现色值字面量。
+ * 选择器菜单**向下**展开：弹窗在视口里，向下不会被裁；菜单在限高区
+ * 之外（限高区只管 .subscribe-panel），所以不会被「限高 + overflow」
+ * 剪掉——这是把选择器放在 .subscribe-panel 之外的原因。
+ */
+
+.subscribe-modal__body {
+  /* 新版是「选→看→按」，内容区只做一列纵向节奏，不再给表单走 gap */
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.folio-dialog .subscribe-modal__body {
+  gap: 0.75rem;
+}
+
+/* ── 渠道图标（触发器与菜单项共用）───────────────────────────────
+ *
+ * 固定 1rem 方框：三种来源的自然尺寸各不相同（tailwind 图标 1em 跟字号走、
+ * 内置 SVG 24×24 viewBox、favicon 16/32/48 不定），逐个调永远凑不齐。
+ * 外框钉死、内部一律 100%，是唯一能保证「选择器里每行图标一样大」的做法。
+ */
+.subscribe-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  color: var(--text-primary);
+}
+
+.subscribe-icon__glyph {
+  flex: none;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* tailwind 图标是 mask + background-color，字号 em 尺寸会盖过 100%：
+   这里直接钉到方框大小，与 svg / img 走同一套尺寸 */
+.subscribe-icon__glyph[class*='i-mingcute-'] {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* ── 选择器 ─────────────────────────────────────────────────────── */
+
+.subscribe-picker {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/*
+ * 句子行：「在 [icon 本站 ˅] 订阅 @站点名字」。
+ * 选择器是句子里的一个词，所以这一行是 inline flex + wrap：窄屏（手机
+ * 托盘）下 @站点名 折到下一行，而不是把选择器挤出边界。
+ * 站点名给一个 max-width + 省略号：长站名不该把弹窗撑宽。
+ */
+.subscribe-picker__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem;
+  min-width: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--text-secondary);
+}
+
+/* 动词 / 句尾（「在」「订阅」）与站点名是同一条句子里的普通文字：
+   字号、行高、颜色全部跟句子走，不各自另设一套，免得整行忽大忽小 */
+.subscribe-picker__lead {
+  flex: none;
+}
+
+.subscribe-picker__site {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subscribe-picker__wrapper {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/*
+ * 触发器：透明底、无完整胶囊边框，hover 铺一层浅沉面——与页脚语言
+ * 切换同一形态（`footer-lang__trigger`），只把图标与名字的间距放宽一点，
+ * 因为这里的图标是渠道图标（可能是 img），不是固定的 14px 字形。
+ */
+.subscribe-picker__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  min-height: 2rem;
+  padding: 0.125rem 0.5rem;
+  border: var(--border-hairline) solid transparent;
+  border-radius: var(--radius-sm);
+  /* 字号 / 行高 / 字体栈都跟 `.subscribe-picker__line` 走，
+     选择器只是句子里被框起来的一个词，不另起一档字号 */
+  font: inherit;
+  color: var(--text-secondary);
+  cursor: pointer;
+  background-color: transparent;
+  transition:
+    color var(--duration-fast) var(--ease-out-soft),
+    background-color var(--duration-fast) var(--ease-out-soft);
+}
+
+.subscribe-picker__trigger:hover {
+  color: var(--text-primary);
+  background-color: var(--surface-sunk);
+}
+
+.subscribe-picker__trigger[aria-expanded='true'] {
+  color: var(--text-heading);
+  background-color: var(--surface-sunk);
+}
+
+.subscribe-picker__trigger:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.subscribe-picker__name {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-heading);
+}
+
+.subscribe-picker__chevron {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  opacity: 0.85;
+  transition: transform var(--duration-fast) var(--ease-out-soft);
+}
+
+.subscribe-picker__chevron--open {
+  transform: rotate(180deg);
+}
+
+/*
+ * 菜单向下展开：与页脚语言菜单同样的浮层三件套（lift + 发丝边 + 纸感阴影）
+ * 和同样的弹入动画，只是方向反过来。
+ */
+.subscribe-picker__menu {
+  position: absolute;
+  z-index: var(--z-overlay);
+  top: calc(100% + 0.3rem);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.0625rem;
+  min-width: 9.5rem;
+  max-width: min(16rem, calc(100vw - 3rem));
+  max-height: 16rem;
+  overflow-y: auto;
+  padding: 0.2rem;
+  border: var(--border-hairline) solid var(--edge);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-lift);
+  box-shadow: var(--shadow-pop);
+  animation: subscribe-pop-in var(--duration-fast) var(--ease-out-soft) both;
+}
+
+@keyframes subscribe-pop-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.subscribe-picker__option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 1.75rem;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-small);
+  text-align: left;
+  color: var(--text-primary);
+  cursor: pointer;
+  background-color: transparent;
+  transition:
+    color var(--duration-fast) var(--ease-out-soft),
+    background-color var(--duration-fast) var(--ease-out-soft);
+}
+
+.subscribe-picker__option:hover {
+  background-color: var(--surface-sunk);
+}
+
+.subscribe-picker__option[data-active='true'] {
+  color: var(--text-heading);
+  background-color: var(--surface-sunk);
+}
+
+.subscribe-picker__option:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+
+.subscribe-picker__option-title {
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 勾选标记：与页脚语言菜单一致，品牌色只出现在这一处 */
+.subscribe-picker__check {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  color: var(--accent-strong);
+}
+
+/* ── 限高正文 ───────────────────────────────────────────────────── */
+
+.subscribe-panel {
+  /* 高度上限：15rem 约三到四行正文，42vh 保证小视口（手机托盘）也不会
+     把按钮顶到屏幕外。两者取小，正文多了就在这块里滚。 */
+  max-height: min(15rem, 42vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* 给滚动条留一条窄边：悬在正文上而不是贴在字符上 */
+  padding-right: 0.25rem;
+  /* 聚焦 / 描边在正文里：让 scroll-margin 在键盘滚到这里时不贴着边 */
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge-strong) transparent;
+}
+
+/* 正文是复用 .subscribe-modal__form（flex-col）来排「说明 + 表单」的，
+   在限高区里别让那 1rem / 20px 的 gap 把说明与输入拉得太开 */
+.subscribe-panel .subscribe-modal__form {
+  gap: 0.75rem;
+}
+
+/* ── 服务端预渲染的 markdown 正文 ───────────────────────────────── */
+
+.subscribe-body {
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--text-body);
+}
+
+.subscribe-body > :first-child {
+  margin-top: 0;
+}
+
+.subscribe-body > :last-child {
+  margin-bottom: 0;
+}
+
+.subscribe-body p {
+  margin: 0.5rem 0;
+}
+
+.subscribe-body a {
+  color: var(--accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color var(--duration-fast) var(--ease-out-soft);
+}
+
+.subscribe-body a:hover {
+  color: var(--accent-strong);
+  text-decoration-color: var(--accent-strong);
+}
+
+.subscribe-body code {
+  padding: 0 0.25rem;
+  border: var(--border-hairline) solid var(--edge);
+  border-radius: var(--radius-sm);
+  /* 与文章正文的行内代码同一套字形与字号（--font-code / --text-code），
+     不要退回 --font-mono：那是数字对齐用的装饰栈，字形不一样 */
+  font-family: var(--font-code);
+  font-size: var(--text-code);
+  background-color: var(--surface-sunk);
+  color: var(--text-primary);
+}
+
+.subscribe-body pre {
+  margin: 0.5rem 0;
+  padding: 0.5rem;
+  overflow-x: auto;
+  border: var(--border-hairline) solid var(--edge);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-sunk);
+}
+
+.subscribe-body pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.subscribe-body ul,
+.subscribe-body ol {
+  margin: 0.5rem 0;
+  padding-left: 1.25rem;
+}
+
+.subscribe-body blockquote {
+  margin: 0.5rem 0;
+  padding-left: 0.75rem;
+  border-left: var(--border-hairline) solid var(--edge);
+  color: var(--text-secondary);
+}
+
+.subscribe-body hr {
+  margin: 0.75rem 0;
+  border: 0;
+  border-top: var(--border-hairline) solid var(--edge);
+}
+
+/* ── 地址行（自定义入口的 URL） ────────────────────────────────── */
+
+.subscribe-modal__address {
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  border: var(--border-hairline) solid var(--edge);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-sunk);
+  font-family: var(--font-code);
+  font-size: var(--text-code);
+  overflow-wrap: anywhere;
+  color: var(--text-secondary);
+}
+
+/* ── 右下角按钮行 ───────────────────────────────────────────────── */
+
+.subscribe-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subscribe-picker__menu {
+    animation: none;
+  }
+}

@@ -167,15 +167,20 @@ export function ActionRail({
         </button>
       ) : null}
 
-      <button type="button" onClick={handleShare} className={cn('action-rail-button', buttonClassName)}>
+      <button
+        type="button"
+        onClick={handleShare}
+        className={cn('action-rail-button', buttonClassName)}
+      >
         <ShareIcon />
         <span>{t(locale, 'article.share')}</span>
       </button>
 
-      {subscribe.enabled || subscribe.channels.length > 0 ? (
+      {subscribe.options.length > 0 ? (
         <SubscribePanel
           types={subscribe.types}
-          channels={subscribe.channels}
+          options={subscribe.options}
+          siteName={subscribe.siteName}
           buttonClassName={buttonClassName}
         />
       ) : null}
@@ -185,7 +190,9 @@ export function ActionRail({
 
 function HeartIcon({ filled }: { filled: boolean }) {
   return (
-    <i className={cn('size-[1.05rem]', filled ? 'i-mingcute-heart-fill' : 'i-mingcute-heart-line')} />
+    <i
+      className={cn('size-[1.05rem]', filled ? 'i-mingcute-heart-fill' : 'i-mingcute-heart-line')}
+    />
   )
 }
 

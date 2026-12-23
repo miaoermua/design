@@ -132,7 +132,9 @@ export default async function HomePage() {
   // 模块关闭时不发这两条探测请求（自定义链接仍然展示）。
   const interactionsOn = isInteractionEnabled()
   const siteLikeCount = interactionsOn ? await getSiteLikeCount() : null
-  const subscribeOptions = interactionsOn ? await readSubscribeOptions(theme.social) : null
+  const subscribeOptions = interactionsOn
+    ? await readSubscribeOptions(theme, locale, siteTitle(identity))
+    : null
 
   // 有内置入口（交互开启）或有自定义链接时这一行才存在
   const moreLinks = theme.homepage.more.items

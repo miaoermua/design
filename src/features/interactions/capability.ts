@@ -1,7 +1,9 @@
-import type { ThemeSocial } from '@/core/config/theme'
+import type { ThemeConfig } from '@/core/config/theme'
 import { isFeatureEnabled } from '@/core/registry/features'
 import { getSubscribeCapability, type SubscribeCapability } from '@/lib/api'
-import { selectSubscribeChannels, type SubscribeChannel } from './channels'
+import type { Locale } from '@/lib/i18n/config'
+import { DEFAULT_LOCALE } from '@/lib/i18n/config'
+import { buildSubscribeOptions, type SubscribeOptions } from './subscribe-options'
 
 /**
  * 交互能力（Like / Subscribe）的总开关
@@ -20,20 +22,24 @@ async function readSubscribeCapability(): Promise<SubscribeCapability> {
 }
 
 /**
- * 订阅弹窗需要的东西：邮件订阅能力 + 频道列表。
+ * 订阅弹窗需要的东西：订阅能力 + 选择器里的全部选项。
  *
- * 两者来源不同（core 的 `/subscribe/status` 与主题 Snippet 的 `social.items`），
+ * 选项来自两处：core 的 `/subscribe/status`（邮件能力）与主题配置
+ * （`theme.subscribe` + 已弃用的 `social.channel`）。两者来源不同，
  * 但在页面上是同一个入口，所以在这里合并，而不是让每个页面各拼一次。
+ *
+ * `locale` 决定内置渠道的默认标题和描述：它们在服务端就被渲染成 HTML
+ * （见 `subscribe-body.ts`），所以必须和页面请求的语言一起传进来。
+ * `siteName` 是选择器里「订阅到 … @站点」要显示的站点名，空则只显示渠道。
  */
-export interface SubscribeOptions extends SubscribeCapability {
-  /** 已按配置过滤；为空时弹窗只保留邮件 / RSS */
-  channels: SubscribeChannel[]
-}
-
-export async function readSubscribeOptions(social: ThemeSocial): Promise<SubscribeOptions> {
+export async function readSubscribeOptions(
+  theme: ThemeConfig,
+  locale: Locale = DEFAULT_LOCALE,
+  siteName: string | null = null,
+): Promise<SubscribeOptions> {
   const capability = await readSubscribeCapability()
-  // 模块关闭时连配置都不读：入口不渲染，读出来的频道也没有去处
-  if (!isInteractionEnabled()) return { ...capability, channels: [] }
+  // 模块关闭时连配置都不读：入口不渲染，读出来的选项也没有去处
+  if (!isInteractionEnabled()) return { ...capability, siteName, options: [] }
 
-  return { ...capability, channels: selectSubscribeChannels(social) }
+  return buildSubscribeOptions(theme, capability, locale, siteName)
 }

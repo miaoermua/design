@@ -28,7 +28,7 @@ import { toContentLang } from '@/lib/i18n/config'
 import { t, tf } from '@/lib/i18n/dictionary'
 import { getLocale } from '@/lib/i18n/server'
 import { articlePath, categoryPath } from '@/lib/routes'
-import { absoluteUrl, loadSiteContext } from '@/lib/site'
+import { absoluteUrl, loadSiteContext, siteTitle } from '@/lib/site'
 import { jsonLd } from '@/lib/seo'
 import { formatDate } from '@/lib/utils/date'
 import { readingMinutes } from '@/lib/utils/text'
@@ -98,7 +98,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   // 赞赏入口的开关与二维码都来自 Theme Snippet；可见性在服务端判断
   const theme = await getThemeConfig()
   // 订阅入口是否出现取决于后端能力探测：失败一律视为「没有这个能力」
-  const subscribe = await readSubscribeOptions(theme.social)
+  const subscribe = await readSubscribeOptions(theme, locale, siteTitle(identity))
   const donateConfig = readDonateConfig(theme)
   const donate = isDonateVisible(donateConfig)
     ? {

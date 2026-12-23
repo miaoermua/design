@@ -112,7 +112,8 @@ function SubscribeEntry({ subscribeOptions }: { subscribeOptions: SubscribeOptio
 
       <SubscribeModal
         types={subscribeOptions?.types ?? []}
-        channels={subscribeOptions?.channels ?? []}
+        options={subscribeOptions?.options ?? []}
+        siteName={subscribeOptions?.siteName ?? null}
         open={open}
         onClose={() => setOpen(false)}
         returnFocusRef={triggerRef}

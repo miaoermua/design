@@ -1,2 +1,7 @@
-export { isInteractionEnabled, readSubscribeOptions, type SubscribeOptions } from './capability'
-export { selectSubscribeChannels, type SubscribeChannel } from './channels'
+export { isInteractionEnabled, readSubscribeOptions } from './capability'
+export {
+  buildSubscribeOptions,
+  type SubscribeOption,
+  type SubscribeOptions,
+  type SubscribeOptionKind,
+} from './subscribe-options'

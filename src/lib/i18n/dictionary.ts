@@ -511,6 +511,26 @@ const zhCN = {
   'subscribe.successToast': '订阅成功，确认邮件已发出',
   'subscribe.failedToast': '订阅请求失败，请稍后再试',
 
+  // ── 订阅选择器（弹窗里的「选一种方式」）─────────────────────────
+  // 内置渠道的标题与说明：配置里写了就覆盖，没写就用这里的默认值。
+  // 说明是 **markdown**，服务端渲染成清洗过的 HTML 再进弹窗
+  // （见 src/lib/content/subscribe-body.ts）——把 marked 打包进客户端不值得。
+  'subscribe.picker': '选择订阅方式',
+  'subscribe.pickerVerb': '在',
+  'subscribe.pickerTail': '订阅',
+  'subscribe.go': '前往',
+  'subscribe.notifyEnable': '开启',
+  'subscribe.title.email': '本站',
+  'subscribe.title.folo': 'Folo',
+  'subscribe.title.rss': 'RSS',
+  'subscribe.title.notifications': '浏览器通知',
+  'subscribe.desc.email': '我会把新文章与新日记发到你的邮箱，**确认之后**才算订阅成功。',
+  'subscribe.desc.folo': '在 [Folo](https://app.folo.is/) 里订阅本站，更新会直接进你的时间线。',
+  'subscribe.desc.rss': '把这个地址加进任意 RSS 阅读器：[/feed](/feed)',
+  'subscribe.desc.notifications':
+    '有新内容时在系统通知里提醒你。权限只在你点下面的按钮之后才会申请。',
+  'subscribe.desc.customFallback': '在浏览器里打开这个入口，按页面上的提示完成订阅。',
+
   // ── 实时更新 / AI / 打赏 ──────────────────────────────────────
   'live.updated': '文章已更新',
   'live.updatedHint': '正文与目录已同步为最新版本',
@@ -1062,6 +1082,25 @@ const en: Record<MessageKey, string> = {
   'subscribe.notifyDenied': 'Permission was denied — allow it in your browser site settings',
   'subscribe.successToast': 'Subscribed — confirmation email sent',
   'subscribe.failedToast': 'Subscription request failed. Please try again later.',
+
+  // ── 订阅选择器 ────────────────────────────────────────────────
+  'subscribe.picker': 'Choose how to subscribe',
+  'subscribe.pickerVerb': 'Subscribe via',
+  'subscribe.pickerTail': 'to',
+  'subscribe.go': 'Open',
+  'subscribe.notifyEnable': 'Enable',
+  'subscribe.title.email': 'This site',
+  'subscribe.title.folo': 'Folo',
+  'subscribe.title.rss': 'RSS',
+  'subscribe.title.notifications': 'Browser notifications',
+  'subscribe.desc.email':
+    'New posts and notes land in your inbox — the subscription starts **after you confirm**.',
+  'subscribe.desc.folo':
+    'Follow this site in [Folo](https://app.folo.is/) and updates go straight to your timeline.',
+  'subscribe.desc.rss': 'Add this address to any RSS reader: [/feed](/feed)',
+  'subscribe.desc.notifications':
+    'Get a system notification when something new is published. Permission is requested only after you press the button below.',
+  'subscribe.desc.customFallback': 'Open this entry in your browser and follow the steps there.',
 
   'live.updated': 'Article updated',
   'live.updatedHint': 'Body and table of contents are now up to date',

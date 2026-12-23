@@ -28,7 +28,7 @@ const ITEMS: TocItem[] = [
   { id: 'second', text: '第二节', depth: 2 },
 ]
 
-const SUBSCRIBE: SubscribeOptions = { enabled: false, types: [], channels: [] }
+const SUBSCRIBE: SubscribeOptions = { enabled: false, types: [], options: [] }
 const ACTION_RAIL = {
   id: '42',
   type: 'Post' as const,
@@ -115,7 +115,12 @@ describe('ReadingAside 侧栏（sticky 跟随）', () => {
 
   it('赞赏入口由阅读辅助栏独立承载，不混入文章操作组', () => {
     render(
-      <ReadingAside items={ITEMS} targetId="reading-root" actionRail={ACTION_RAIL} donate={DONATE} />,
+      <ReadingAside
+        items={ITEMS}
+        targetId="reading-root"
+        actionRail={ACTION_RAIL}
+        donate={DONATE}
+      />,
     )
     const group = screen.getAllByRole('group', { name: '文章操作' })[0]!
     const donate = screen.getAllByRole('button', { name: '赞赏' })[0]!

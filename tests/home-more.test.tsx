@@ -51,7 +51,41 @@ const EXTERNAL: ThemeHomepageMoreItem = {
 const SUBSCRIBE_OPTIONS: SubscribeOptions = {
   enabled: true,
   types: ['post_c', 'note_c'],
-  channels: [],
+  options: [
+    {
+      id: 'email',
+      kind: 'email',
+      title: '本站',
+      bodyHtml: '<p>通过邮件订阅</p>',
+      icon: null,
+      url: null,
+      external: false,
+      color: null,
+      legacy: false,
+    },
+    {
+      id: 'rss',
+      kind: 'link',
+      title: 'RSS',
+      bodyHtml: '<p>RSS 地址：<a href="/feed">/feed</a></p>',
+      icon: null,
+      url: '/feed',
+      external: false,
+      color: null,
+      legacy: false,
+    },
+    {
+      id: 'notifications',
+      kind: 'notifications',
+      title: '浏览器通知',
+      bodyHtml: '<p>有新内容时提醒你</p>',
+      icon: null,
+      url: null,
+      external: false,
+      color: null,
+      legacy: false,
+    },
+  ],
 }
 
 describe('首页更多：内置入口', () => {
@@ -214,7 +248,7 @@ describe('首页更多：订阅入口', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('subscribeOptions 的邮件类型与频道被完整传进弹窗', () => {
+  it('subscribeOptions 的邮件类型与自定义选项被完整传进弹窗', () => {
     render(
       <HomeMore
         items={[]}
@@ -223,13 +257,28 @@ describe('首页更多：订阅入口', () => {
         subscribeOptions={{
           enabled: true,
           types: ['post_c'],
-          channels: [
+          options: [
             {
-              id: 'channel:0',
-              title: 'Telegram 频道',
-              url: 'https://t.me/folio_demo',
-              icon: { type: 'builtin', name: 'telegram' },
+              id: 'email',
+              kind: 'email',
+              title: '本站',
+              bodyHtml: '<p>通过邮件订阅</p>',
+              icon: null,
+              url: null,
+              external: false,
               color: null,
+              legacy: false,
+            },
+            {
+              id: 'custom:0',
+              kind: 'link',
+              title: 'Telegram 频道',
+              bodyHtml: '<p>在 Telegram 里跟进更新</p>',
+              icon: { type: 'builtin', name: 'telegram' },
+              url: 'https://t.me/folio_demo',
+              external: true,
+              color: null,
+              legacy: false,
             },
           ],
         }}
@@ -240,7 +289,12 @@ describe('首页更多：订阅入口', () => {
     // 只有 post_c → 只出现「新文章」一个勾选项，没有「新日记」
     expect(screen.getByText('新文章')).toBeTruthy()
     expect(screen.queryByText('新日记')).toBeNull()
-    expect(screen.getByRole('link', { name: /Telegram 频道/ })).toBeTruthy()
+    // 选择器里能选到 Telegram；默认是本站，切过去正文里出现说明与前往按钮
+    fireEvent.click(screen.getByRole('button', { name: /选择订阅方式/ }))
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /Telegram 频道/ }))
+    expect(screen.getByRole('link', { name: '前往' }).getAttribute('href')).toBe(
+      'https://t.me/folio_demo',
+    )
   })
 
   it('弹窗内有 RSS 链接', () => {
@@ -253,8 +307,10 @@ describe('首页更多：订阅入口', () => {
       />,
     )
     fireEvent.click(screen.getByRole('button', { name: '订阅' }))
+    fireEvent.click(screen.getByRole('button', { name: /选择订阅方式/ }))
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /RSS/ }))
 
-    expect(screen.getByRole('link', { name: '/feed' }).getAttribute('href')).toBe('/feed')
+    expect(screen.getByRole('link', { name: '前往' }).getAttribute('href')).toBe('/feed')
   })
 
   it('弹窗内有浏览器通知开关', () => {
@@ -267,8 +323,10 @@ describe('首页更多：订阅入口', () => {
       />,
     )
     fireEvent.click(screen.getByRole('button', { name: '订阅' }))
+    fireEvent.click(screen.getByRole('button', { name: /选择订阅方式/ }))
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /浏览器通知/ }))
 
-    const notifyToggle = screen.getByRole('button', { name: /未开启/ })
+    const notifyToggle = screen.getByRole('button', { name: '开启' })
     expect(notifyToggle).toBeTruthy()
     expect(notifyToggle.getAttribute('aria-pressed')).toBe('false')
   })
@@ -284,6 +342,8 @@ describe('首页更多：订阅入口', () => {
       />,
     )
     fireEvent.click(screen.getByRole('button', { name: '订阅' }))
+    fireEvent.click(screen.getByRole('button', { name: /选择订阅方式/ }))
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /浏览器通知/ }))
 
     const notifyToggle = screen.getByRole('button', { name: /浏览器不支持/ })
     expect((notifyToggle as HTMLButtonElement).disabled).toBe(true)
@@ -302,7 +362,9 @@ describe('首页更多：订阅入口', () => {
       />,
     )
     fireEvent.click(screen.getByRole('button', { name: '订阅' }))
-    fireEvent.click(screen.getByRole('button', { name: /未开启/ }))
+    fireEvent.click(screen.getByRole('button', { name: /选择订阅方式/ }))
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /浏览器通知/ }))
+    fireEvent.click(screen.getByRole('button', { name: '开启' }))
 
     await waitFor(() => expect(system.enable).toHaveBeenCalledTimes(1))
     await waitFor(() => expect(screen.getByRole('button', { name: /浏览器已阻止/ })).toBeTruthy())
@@ -320,6 +382,8 @@ describe('首页更多：订阅入口', () => {
       />,
     )
     fireEvent.click(screen.getByRole('button', { name: '订阅' }))
+    fireEvent.click(screen.getByRole('button', { name: /选择订阅方式/ }))
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /浏览器通知/ }))
 
     const notifyToggle = screen.getByRole('button', { name: /已开启/ })
     await waitFor(() => expect(notifyToggle.getAttribute('aria-pressed')).toBe('true'))

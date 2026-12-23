@@ -2,17 +2,15 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SubscribePanel } from '@/components/reading/subscribe-panel'
-import type { SubscribeChannel } from '@/features/interactions'
+import type { SubscribeOption } from '@/features/interactions'
 
 /**
  * 订阅面板（阅读侧栏入口）
  *
- * 点击后打开公有的 SubscribeModal 弹窗。
- * core 的邮件订阅是「发确认邮件」而不是「立即生效」，所以断言里刻意区分：
- * 成功文案只能说已发送确认邮件，不能说订阅成功。
+ * 点击后打开公有的 SubscribeModal 弹窗。core 的邮件订阅是「发确认邮件」而
+ * 不是「立即生效」，所以断言里刻意区分：成功文案只能说已发送确认邮件。
  *
- * 三种方式的能力边界也在这里固定：邮件有表单、RSS 只有地址、频道只是外链，
- * 后两者都不该出现「已订阅」这种站内状态。
+ * 弹窗现在是选择器形态：默认本站（邮件表单），其余渠道点开选择器切换。
  */
 
 afterEach(() => {
@@ -20,54 +18,78 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-const CHANNELS: SubscribeChannel[] = [
-  {
-    id: 'channel:0',
-    title: 'Telegram 频道',
-    url: 'https://t.me/folio_demo',
-    icon: { type: 'builtin', name: 'telegram' },
-    color: '#0088CC',
-  },
-]
+const EMAIL: SubscribeOption = {
+  id: 'email',
+  kind: 'email',
+  title: '本站',
+  bodyHtml: '<p>通过邮件订阅本站的更新。</p>',
+  icon: null,
+  url: null,
+  external: false,
+  color: null,
+  legacy: false,
+}
+
+const TELEGRAM: SubscribeOption = {
+  id: 'custom:0',
+  kind: 'link',
+  title: 'Telegram 频道',
+  bodyHtml: '<p>在 Telegram 里跟进更新。</p>',
+  icon: { type: 'builtin', name: 'telegram' },
+  url: 'https://t.me/folio_demo',
+  external: true,
+  color: '#0088CC',
+  legacy: false,
+}
 
 function openModal(props: Partial<Parameters<typeof SubscribePanel>[0]> = {}) {
-  render(<SubscribePanel types={['post_c', 'note_c']} channels={[]} {...props} />)
+  render(<SubscribePanel types={['post_c', 'note_c']} options={[EMAIL]} {...props} />)
   fireEvent.click(screen.getByRole('button', { name: /订阅/ }))
   return screen.getByRole('dialog')
 }
 
-describe('SubscribePanel 三种订阅方式', () => {
-  it('邮件、RSS、频道同时存在时三块都在', () => {
-    openModal({ channels: CHANNELS })
+describe('SubscribePanel 选择器与入口', () => {
+  it('默认选中本站（邮件表单），选项在菜单里以单选呈现', () => {
+    openModal({ options: [EMAIL, TELEGRAM] })
 
     expect(screen.getByLabelText('留下你的邮箱哦 *')).toBeTruthy()
-    expect(screen.getByRole('link', { name: '/feed' }).getAttribute('href')).toBe('/feed')
-    expect(screen.getByRole('link', { name: /Telegram 频道/ }).getAttribute('href')).toBe(
-      'https://t.me/folio_demo',
-    )
+    fireEvent.click(screen.getByRole('button', { name: /选择订阅方式/ }))
+    const items = screen.getAllByRole('menuitemradio')
+    expect(items).toHaveLength(2)
+    expect(items[0].getAttribute('aria-checked')).toBe('true')
+    expect(items[1].getAttribute('aria-checked')).toBe('false')
   })
 
-  it('频道链接是新窗口打开的外部地址，并带上来源信息', () => {
-    openModal({ channels: CHANNELS })
-    const link = screen.getByRole('link', { name: /Telegram 频道/ })
-
-    expect(link.getAttribute('target')).toBe('_blank')
-    expect(link.getAttribute('rel')).toContain('noopener')
-    expect(link.getAttribute('rel')).toContain('noreferrer')
-  })
-
-  it('没有配置频道时不渲染频道区块，RSS 链接仍在', () => {
-    openModal()
-    expect(screen.queryByText('频道')).toBeNull()
-    expect(screen.getByRole('link', { name: '/feed' })).toBeTruthy()
-  })
-
-  it('邮件订阅不可用、只剩频道时，弹窗仍然打开且焦点在面板上', async () => {
-    const dialog = openModal({ types: [], channels: CHANNELS })
+  it('切到 Telegram 后正文换成其说明，右下角是「前往」外链', () => {
+    openModal({ options: [EMAIL, TELEGRAM] })
+    fireEvent.click(screen.getByRole('button', { name: /选择订阅方式/ }))
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /Telegram 频道/ }))
 
     expect(screen.queryByLabelText('留下你的邮箱哦 *')).toBeNull()
-    expect(screen.getByRole('link', { name: /Telegram 频道/ })).toBeTruthy()
-    // 精确断言焦点落点，不用「只要在 dialog 里」的宽松写法
+    expect(screen.getByText('在 Telegram 里跟进更新。')).toBeTruthy()
+
+    const go = screen.getByRole('link', { name: '前往' })
+    expect(go.getAttribute('href')).toBe('https://t.me/folio_demo')
+    expect(go.getAttribute('target')).toBe('_blank')
+    expect(go.getAttribute('rel')).toContain('noopener')
+    expect(go.getAttribute('rel')).toContain('noreferrer')
+  })
+
+  it('没有配置自定义入口时选择器里只有内置项', () => {
+    openModal()
+
+    fireEvent.click(screen.getByRole('button', { name: /选择订阅方式/ }))
+    expect(screen.getAllByRole('menuitemradio')).toHaveLength(1)
+    expect(screen.queryByRole('menuitemradio', { name: /Telegram 频道/ })).toBeNull()
+  })
+
+  it('邮件订阅不可用、只剩自定义入口时，弹窗仍然打开且焦点在面板上', async () => {
+    const dialog = openModal({ types: [], options: [TELEGRAM] })
+
+    expect(screen.queryByLabelText('留下你的邮箱哦 *')).toBeNull()
+    expect(screen.getByRole('button', { name: /选择订阅方式/ }).textContent).toContain(
+      'Telegram 频道',
+    )
     await waitFor(() => expect(document.activeElement).toBe(dialog))
   })
 })
@@ -75,8 +97,6 @@ describe('SubscribePanel 三种订阅方式', () => {
 describe('SubscribePanel 邮件订阅', () => {
   it('展开后焦点落在弹窗面板上', async () => {
     const dialog = openModal()
-    // 焦点策略见 subscribe-modal.test.tsx：多入口弹窗聚焦面板，
-    // 读屏先播报标题与导语，而不是直接跳到第一个输入框。
     await waitFor(() => expect(document.activeElement).toBe(dialog))
     expect((document.activeElement as HTMLElement).tabIndex).toBe(-1)
   })
@@ -101,7 +121,9 @@ describe('SubscribePanel 邮件订阅', () => {
     vi.stubGlobal('fetch', fetchSpy)
 
     openModal()
-    fireEvent.change(screen.getByLabelText('留下你的邮箱哦 *'), { target: { value: 'a@example.com' } })
+    fireEvent.change(screen.getByLabelText('留下你的邮箱哦 *'), {
+      target: { value: 'a@example.com' },
+    })
     fireEvent.click(screen.getByLabelText('新文章'))
     fireEvent.click(screen.getByLabelText('新日记'))
     fireEvent.submit(screen.getByRole('dialog').querySelector('form') as HTMLFormElement)
@@ -115,7 +137,9 @@ describe('SubscribePanel 邮件订阅', () => {
     vi.stubGlobal('fetch', fetchSpy)
 
     openModal()
-    fireEvent.change(screen.getByLabelText('留下你的邮箱哦 *'), { target: { value: 'a@example.com' } })
+    fireEvent.change(screen.getByLabelText('留下你的邮箱哦 *'), {
+      target: { value: 'a@example.com' },
+    })
     fireEvent.click(screen.getByLabelText('新日记'))
     fireEvent.submit(screen.getByRole('dialog').querySelector('form') as HTMLFormElement)
 
@@ -134,7 +158,9 @@ describe('SubscribePanel 邮件订阅', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 502 })))
 
     openModal()
-    fireEvent.change(screen.getByLabelText('留下你的邮箱哦 *'), { target: { value: 'a@example.com' } })
+    fireEvent.change(screen.getByLabelText('留下你的邮箱哦 *'), {
+      target: { value: 'a@example.com' },
+    })
     fireEvent.submit(screen.getByRole('dialog').querySelector('form') as HTMLFormElement)
 
     expect(await screen.findByRole('alert')).toHaveProperty(

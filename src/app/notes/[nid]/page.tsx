@@ -29,8 +29,12 @@ import {
   listDiariesByTopic,
   type Diary,
 } from '@/lib/api'
-import { absoluteUrl, loadSiteContext } from '@/lib/site'
-import { imageSizeIndex, imagePlaceholderIndex, inlineMediaSources } from '@/lib/content/inline-media'
+import { absoluteUrl, loadSiteContext, siteTitle } from '@/lib/site'
+import {
+  imageSizeIndex,
+  imagePlaceholderIndex,
+  inlineMediaSources,
+} from '@/lib/content/inline-media'
 import { renderMarkdown } from '@/lib/content/markdown'
 import { TocSync } from '@/lib/reading/use-toc'
 import { toContentLang } from '@/lib/i18n/config'
@@ -171,7 +175,7 @@ export default async function DiaryPage({ params, searchParams }: DiaryPageProps
 
   const { identity } = await loadSiteContext()
   const theme = await getThemeConfig()
-  const subscribe = await readSubscribeOptions(theme.social)
+  const subscribe = await readSubscribeOptions(theme, locale, siteTitle(identity))
   const donateConfig = readDonateConfig(theme)
   const donate = isDonateVisible(donateConfig)
     ? {

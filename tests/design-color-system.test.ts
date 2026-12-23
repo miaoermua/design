@@ -262,7 +262,12 @@ describe('颜色对比度矩阵（OKLab 混色，亮暗两套）', () => {
     expect(darkBlock).toContain(`--notice-text: ${NOTICE_TEXT.dark}`)
     // 提示横幅四色底 Token：亮色实底 / 暗色 300@10% 必须与 NOTICE_BG_LIGHT、NOTICE_TONE_300 一致
     // 状态名 danger 对到 Banner 的 error 类型（两种写法映射到同一组 --notice-error-*）
-    const noticeKey = { danger: 'error', warning: 'warning', success: 'success', info: 'info' } as const
+    const noticeKey = {
+      danger: 'error',
+      warning: 'warning',
+      success: 'success',
+      info: 'info',
+    } as const
     for (const name of STATE_NAMES) {
       expect(rootBlock).toContain(`--notice-${noticeKey[name]}-bg: ${NOTICE_BG_LIGHT[name]}`)
       const hex = NOTICE_TONE_300[name]
@@ -466,11 +471,6 @@ describe('文字颜色使用纪律（静态可识别范围）', () => {
       reason: 'Mermaid 图表连线，非文本图形',
     },
     {
-      file: 'src/components/ui/subscribe-modal.tsx',
-      match: 'text-[var(--text-tertiary)]',
-      reason: '箭头图标「↗」，aria-hidden',
-    },
-    {
       file: 'src/features/friends/friend-postcard.css',
       match: 'text-decoration-color: var(--text-tertiary)',
       // 这里染的是**下划线**而不是文字：已过期友链的站名不可点击，保留下划线并整体转灰。
@@ -578,9 +578,7 @@ describe('文字颜色使用纪律（静态可识别范围）', () => {
 describe('正文链接的可辨识度（静置靠颜色、hover 才画线）', () => {
   const linkCss = stripCssComments(readFileSync(`${SRC}/design-system/styles/prose.css`, 'utf8'))
   // 生长线本体已抽成站点级工具类 .link-grow（controls.css），正文 / tag / CC 共用
-  const growCss = stripCssComments(
-    readFileSync(`${SRC}/design-system/styles/controls.css`, 'utf8'),
-  )
+  const growCss = stripCssComments(readFileSync(`${SRC}/design-system/styles/controls.css`, 'utf8'))
 
   /** 取某个选择器的规则块内容 */
   const ruleBody = (selector: string): string => {
@@ -680,9 +678,7 @@ describe('正文链接的可辨识度（静置靠颜色、hover 才画线）', (
  * R 角胶囊形态、reduced-motion 降级、静置态不画线。
  */
 describe('链接 hover 生长动效（Shiro 式 R 角长条）', () => {
-  const growCss = stripCssComments(
-    readFileSync(`${SRC}/design-system/styles/controls.css`, 'utf8'),
-  )
+  const growCss = stripCssComments(readFileSync(`${SRC}/design-system/styles/controls.css`, 'utf8'))
 
   const ruleBody = (selector: string): string => {
     const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -730,9 +726,7 @@ describe('链接 hover 生长动效（Shiro 式 R 角长条）', () => {
 
   it('reduced-motion 下生长退化为瞬时出现（= 直接出现），无需单独规则', () => {
     // 全局降级规则仍存在且覆盖正文内所有过渡（prose.css）
-    const proseCss = stripCssComments(
-      readFileSync(`${SRC}/design-system/styles/prose.css`, 'utf8'),
-    )
+    const proseCss = stripCssComments(readFileSync(`${SRC}/design-system/styles/prose.css`, 'utf8'))
     const reduce = proseCss.slice(proseCss.indexOf('prefers-reduced-motion'))
     expect(reduce).toMatch(/\.prose \*\s*\{[^}]*transition-duration:\s*0ms/)
     // 降级后 hover / focus 仍保留生长条（反馈不丢）
