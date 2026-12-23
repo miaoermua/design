@@ -3,7 +3,7 @@
 记录每个版本用户可感知的变化：新功能、样式改版、修复与行为调整。
 现行设计规范在 `DESIGN-SYSTEM.md`，功能事实快照在 `FEATURE.md`，这里不做标准答案。
 
-## 未发布
+## 0.8.0（2026-12-23）
 
 这一版把订阅弹窗从「表单 + RSS + 频道 + 通知」平铺改成「选择器 + 限高正文 + 右下角按钮」，订阅渠道改由主题配置 `theme.subscribe` 统一声明。
 
@@ -12,11 +12,14 @@
 - 顶部是一枚单选选择器，嵌在一句「在 [icon 渠道] 订阅 @站点名」里，交互与外观照页脚语言切换（`role=menu` / `menuitemradio` / `aria-checked`，方向键 / Home / End / Esc / Tab，点外部关闭）。默认选中本站。
 - 选择器下方是当前渠道的正文，限高 `min(15rem, 42vh)`、超出内部滚动，不会把弹窗撑高。选择器在限高区之外，菜单展开不会被裁。
 - 右下角按钮随渠道变：本站（邮件）是「订阅」提交表单；Folo / RSS / 自定义入口是「前往」；浏览器通知是「开启 / 已开启」。
-- 顺序固定：本站 → Folo → RSS → 浏览器通知 → 自定义项。每一项都可以单独关闭。
+- 顺序固定：本站 → RSS → 浏览器通知 → Folo（配置后才出现）→ 自定义项（按配置顺序）。每一项都可以单独关闭。
 
 ### 主题配置
 
-- 新增 `theme.subscribe`（与 `social` 解耦）：`email` / `folo` / `rss` / `notifications` 各有 `enabled`（默认 true）与可选的 `title`、`description`（markdown）、`icon`；`items[]` 声明自定义入口（标题、http(s) 地址、图标、颜色、描述，最多 12 条）。Telegram 这类渠道写在 `items[]` 里，不再有硬编码。
+- 新增 `theme.subscribe`（与 `social` 解耦）：`email` / `folo` / `rss` / `notifications` 各有 `enabled` 与可选的 `title`、`description`（markdown）、`icon`；`items[]` 声明自定义入口（标题、http(s) 地址、图标、颜色、描述，最多 12 条）。Telegram 这类渠道写在 `items[]` 里，不再有硬编码。
+- 订阅没有总开关：`subscribe.enabled` 会被忽略，不写任何配置时弹窗里也有本站 / RSS / 浏览器通知。
+- 开发模式下主题 Snippet 不再走 10 分钟缓存：后台改完 `subscribe` 刷新页面就生效，不用等缓存过期或重启 `next dev`。
+- 默认开启的只有本站（邮件）、RSS、浏览器通知；**Folo 默认关闭，且必须同时写 `enabled: true` 和 `url` 才出现**，没填就不给默认链接。
 - 描述在服务端渲染：受限 marked + sanitize-html（12 个标签白名单、链接只放行 http(s) 与站内根路径、raw HTML 一律转义），客户端只收渲染好的 HTML。
 - 图标两级来源：配置的 `icon` 优先；没配时探测该地址的 favicon（与正文链接前置图标共用同一份探测清单与缓存）；再不行落到按渠道的语义图标。触发器与菜单项共用同一枚 1rem 方框，tailwind 图标 / 内置 SVG / favicon 看上去一样大。
 - `social.items[].channel: true` 标记为**已弃用**：老配置仍生效，作为自定义项出现在 `subscribe.items` 之后（无描述）；新配置请改用 `subscribe.items`。
