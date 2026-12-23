@@ -486,14 +486,16 @@ export function SiteHeaderClient({
                       ) : (
                         /*
                          * 「更多」是容器，没有 `/more` 这个路由，所以不是链接。
-                         * 手机点它开全局托盘（VaulSheet）展示同一份 branch；
-                         * 桌面仍是悬停下拉（`nav-flyout`，CSS 控制）。
+                         * 手机或无 hover 设备点它开全局托盘（VaulSheet）展示同一份 branch；
+                         * 桌面端（>= 48rem 且支持精确悬停）走 `nav-flyout` 悬停下拉，点击不弹托盘。
                          */
                         <button
                           type="button"
                           data-active={active ? 'true' : undefined}
                           className="nav-link"
-                          onClick={() => setMoreOpen(true)}
+                          onClick={() => {
+                            if (shouldOpenMoreSheet()) setMoreOpen(true)
+                          }}
                         >
                           {messages[item.label]}
                         </button>
@@ -757,6 +759,17 @@ function useSpotlight(ref: RefObject<HTMLElement | null>) {
 function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/**
+ * 仅在移动端窄屏（< 48rem，`.nav-flyout__panel` 隐藏）或无精确悬停能力的设备上
+ * 打开手机「更多」托盘；桌面端走悬停下拉，避免点击「更多」误弹托盘。
+ */
+function shouldOpenMoreSheet(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true
+  const hasFineHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+  const isDesktopWidth = window.matchMedia('(min-width: 48rem)').matches
+  return !(hasFineHover && isDesktopWidth)
 }
 
 function ArrowUpIcon() {
