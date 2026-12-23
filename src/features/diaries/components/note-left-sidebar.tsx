@@ -127,7 +127,7 @@ function NoteTimelineItemRow({
       */}
       <span aria-hidden="true" className="flex size-3 shrink-0 items-center justify-center">
         {active ? (
-          <span className="size-1.5 rotate-45 bg-[var(--accent-soft)]" />
+          <span className="size-1.5 rounded-full bg-[var(--accent-soft)]" />
         ) : null}
       </span>
       <Link
