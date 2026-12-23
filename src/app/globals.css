@@ -54,6 +54,18 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     scroll-behavior: smooth;
+    /*
+     * 页面根滚动条走标准属性（Shiro 同款，scrollbar.css 的 html 规则）：
+     * - 标准 scrollbar-width 生效时 Chrome/Safari 改用原生滚动条；macOS 上是
+     *   overlay 滚动条，不占布局宽度（innerWidth === clientWidth）。
+     * - 此前全站只有 ::-webkit-scrollbar 10px，等于强制常驻经典滚动条，占掉
+     *   视口 10px；预览/弹窗把 body 锁成 overflow:hidden 时滚动条消失，页面
+     *   可用宽度 1430 → 1440：正文有 padding-right 补偿不动，但 fixed 控件
+     *   （site-nav 居中内容 +5px、toolbar-dock +10px）会跳。
+     * - 根滚动条不占位后，「隐藏滚动条」不再改变布局宽度，补充宽度恒为 0。
+     */
+    scrollbar-width: thin;
+    scrollbar-color: var(--edge-strong) transparent;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -71,6 +83,12 @@
   }
 
   body {
+    /* scrollbar-width / scrollbar-color 会继承：这里重置回 auto，让内容区
+       滚动容器继续用下面的自定义 10px ::-webkit-scrollbar（浏览器在标准
+       属性非 auto 时会忽略 webkit 伪元素）。只有页面根滚动条用原生 thin
+       overlay，见上方 html 注释。 */
+    scrollbar-width: auto;
+    scrollbar-color: auto;
     margin: 0;
     background-color: var(--surface);
     color: var(--text-primary);
@@ -1647,14 +1665,13 @@ details[open] > .nav-group__summary .nav-group__chevron {
   text-decoration-color: var(--accent);
 }
 
-/* 页脚分隔符：两行共用同一套字号、间距与颜色，避免各写一份 mx-*。
-   固定 meta 字号，否则第一行会继承 16px 正文字号，两条分隔线一大一小。
-   只给右侧间距——左侧间距由 `.site-footer__meta` 的 `column-gap` 提供，
-   这样分隔符本身落到行首时不会带出一段缩进（见下方说明）。 */
+/* 页脚分隔符对齐 Shiro：半角 ` | `（两侧空格）+ 继承正文色再叠 opacity，
+   比全角「｜」+ 固定浅灰更细更轻，且与版权行同色系。
+   white-space: pre 保住两侧空格（Shiro 同款）；不加 margin，
+   这样每行「|」前后留白完全对称（实测各 2.7–2.8px），换行到行首也不带缩进。 */
 .footer-sep {
-  margin-inline-end: 0.45em;
-  color: var(--text-tertiary);
-  font-size: var(--text-meta);
+  opacity: 0.5;
+  white-space: pre;
 }
 
 /* ── Footer 布局：分类导航在上，信息区在左、设置区在右 ────────────
@@ -1664,26 +1681,30 @@ details[open] > .nav-group__summary .nav-group__chevron {
 /* 页脚 = L1 结构边界：主体内容在这里结束，而不是"又一个 section 开始了"。
    不铺底色（接续暖纸），靠三件事同时作用把它和普通区块分开：
      1) 线权重更高：--rule-strong，普通区块用 --rule-default；
-     2) 上方留白更大：区块线之上是 --spacing-section（80px），这里再加一段
-        32px，使顶线到导航内容约 56px，形成"收束"而不是"继续"；
+     2) 上方留白与页脚自身高度接近 1:1（对齐 Shiro 的视觉配平），
+        而不是「上面一小条、下面一大坨」；
      3) 内容分层：导航 / 版权 / 出处三组，元信息本身已弱化。
    顶线由 `rounded-rule-top` 的 ::before 绘制，颜色走它的 `--rounded-rule-color`
    钩子——直接改 border-top-color 不会影响那条线。 */
 .site-footer {
   --rounded-rule-color: var(--rule-strong);
-  /* 顶距与首页区块间距同一套节奏：≥lg 80px、<lg 收进 48px，
-     窄屏「最后一个区块 → 页脚」不再比区块之间多出一段断层。 */
-  margin-top: var(--spacing-section-sm);
+  /* 纵向留白对齐 Shiro：Shiro 实测 mt-32 = 112px、footer 高 137.5px，
+     「正文末 → 顶线」与「顶线 → 页脚末」接近 1:1。
+     我们收紧了页脚内部上下 padding 后 footer 高约 144px，
+     桌面取 --space-12（120px），两者视觉配平；窄屏按区块节奏收到 64px。 */
+  margin-top: var(--space-10);
 }
 
 @media (width >= 64rem) {
   .site-footer {
-    margin-top: var(--spacing-section);
+    margin-top: var(--space-12);
   }
 }
 
+/* 导航行的上下内边距压到 16px，对齐 Shiro py-6 的紧凑节奏；
+   链接本身仍保留 32px 点击高度，左右间距不受影响。 */
 .site-footer__nav {
-  padding-block: 1.5rem;
+  padding-block: var(--space-4);
 }
 
 .site-footer__nav-list,
@@ -1703,7 +1724,9 @@ details[open] > .nav-group__summary .nav-group__chevron {
 .site-footer__nav-group {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  /* 分类名 / 箭头 / 链接三者按视觉中心对齐（Shiro 同款），
+     baseline 会让 14px 图标与文字基线错开半格 */
+  align-items: center;
   gap: 0.25rem 0.75rem;
   min-width: 0;
   max-width: 100%;
@@ -1723,6 +1746,9 @@ details[open] > .nav-group__summary .nav-group__chevron {
   width: 0.875rem;
   height: 0.875rem;
   color: var(--text-tertiary);
+  /* 实心箭头的墨迹重心在 viewBox 里比几何中心略高 1px，
+     下移 1px 后与「关于 / 更多 / 联系」的字形上下缘完全对齐。 */
+  transform: translateY(1px);
 }
 
 .site-footer__nav-links {
@@ -1765,11 +1791,20 @@ details[open] > .nav-group__summary .nav-group__chevron {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.25rem 1rem;
-  padding-block: 1.5rem;
+  /* Shiro 导航行 → 版权行 21px、版权行 → 出处行 10.5px；
+     这里 0/16px 与 grid 的 4px 行距配合，得到约 20px / 10px 的两段呼吸。 */
+  padding-block: 0 var(--space-4);
 }
 
 .site-footer__line {
   text-align: center;
+}
+
+/* 站名跟版权行同字号、同字重、同色，只作为指向首页的链接存在
+   （对齐 Shiro footer 里的 <a href="/">站点名</a>）。 */
+.site-footer__owner {
+  color: inherit;
+  font: inherit;
 }
 
 .site-footer__meta,
@@ -1787,20 +1822,19 @@ details[open] > .nav-group__summary .nav-group__chevron {
 
 /*
  * 第二行是一条**可换行的流**，不是若干段落：
- * 「Powered by … Design.」「｜ 备案」都是流里的
+ * 「Powered by … Design.」「| 备案」都是流里的
  * `.site-footer__meta-unit`——不可拆的整体。正常情况排在同一视觉行；
  * 宽度不足时整个单元换行，分隔符跟着后面的链接一起走，
- * 所以不会出现行尾悬着一个孤立「｜」的情况。
+ * 所以不会出现行尾悬着一个孤立「|」的情况。
  *
- * 单元之间的横向间距交给 `column-gap`，分隔符自己只留右侧间距：
- * 若改成 `margin-inline` 双侧，被换到行首的分隔符会带着左侧间距一起换行，
- * 第二行看起来就比第一行缩进了一格（实测 0.55em ≈ 7px）。
+ * 单元之间不设 `column-gap`：分隔符已是 Shiro 式 ` | `（两侧空格），
+ * 额外加 gap 会让「|」左边比右边多出 4.2px，破坏对称。
+ * 换行到行首时也不会带出一段缩进。
  */
 .site-footer__meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  column-gap: 0.35em;
   row-gap: 0.2rem;
 }
 
@@ -1823,7 +1857,6 @@ details[open] > .nav-group__summary .nav-group__chevron {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  column-gap: 0.35em;
   white-space: normal;
 }
 
@@ -1945,7 +1978,7 @@ details[open] > .nav-group__summary .nav-group__chevron {
 
 @media (width >= 48rem) {
   .site-footer__nav {
-    padding-bottom: 2rem;
+    padding-bottom: var(--space-4);
   }
 
   .site-footer__nav-list {

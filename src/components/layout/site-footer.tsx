@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { Container } from '@/components/ui/container'
-import { iconClass } from '@/components/ui/icons'
 import { footerSinceYear, getThemeConfig } from '@/core/config/theme'
 import type { ThemeFooterLink } from '@/core/config/theme'
 import type { SiteIdentity } from '@/lib/api'
@@ -79,13 +78,15 @@ export async function SiteFooter({ identity }: { identity: SiteIdentity | null }
           <div className="site-footer__info">
             <p className="site-footer__line text-meta">
               <span className="meta">© {yearRange}</span>{' '}
-              <span className="text-small font-sans font-medium text-[var(--text-heading)]">
+              <Link href="/" className="link-quiet site-footer__owner">
                 {authorName}
-              </span>
+              </Link>
               {authorSign ? (
                 <>
                   <span aria-hidden="true" className="footer-sep">
-                    ｜
+                    {' '}
+                    |
+                    {' '}
                   </span>
                   <span className="text-small text-[var(--text-secondary)]">{authorSign}</span>
                 </>
@@ -96,7 +97,7 @@ export async function SiteFooter({ identity }: { identity: SiteIdentity | null }
              * 第二行：出处、备案、在线状态与自定义链接共用同一条流。
              * 用 flex-wrap 而不是若干 <p>：宽度不足时换行，但每个 `.meta-unit`
              * 是**不可拆**的整体（分隔符跟着它后面的链接走，`nowrap`），
-             * 所以换行只发生在链接之间，不会出现「行尾一个孤零零的｜」。
+             * 所以换行只发生在链接之间，不会出现「行尾一个孤零零的 |」。
              *
              * 这一行是 <div> 而不是 <p>：在线状态是个客户端组件，内部有浮层
              * （列表 + 段落），放进 <p> 会构成非法的块级嵌套。
@@ -134,7 +135,9 @@ export async function SiteFooter({ identity }: { identity: SiteIdentity | null }
                 {icp.enabled && icp.label ? (
                   <span className="site-footer__meta-unit">
                     <span aria-hidden="true" className="footer-sep">
-                      ｜
+                      {' '}
+                      |
+                      {' '}
                     </span>
                     <a
                       href={icp.url ?? ICP_QUERY_URL}
@@ -183,6 +186,23 @@ function FooterLink({ link }: { link: ThemeFooterLink }) {
 }
 
 function ChevronRight() {
-  // 与 toc / gallery / 菜单同一枚「展开」图标：收敛后不再手绘第二套箭头
-  return <i aria-hidden="true" className={iconClass('chevron', 'site-footer__nav-chevron')} />
+  /*
+   * 对齐 Shiro footer 分类名后的实心箭头（Ionicons ios-arrow-down 旋转 -90°）。
+   * 不用 iconClass('chevron')：mingcute 的细描边 › 墨迹重心比汉字中心高约 1px，
+   * 在 13px 字号下看着「飘在文字上方、没对齐」；这枚实心箭头与文字中心重合。
+   */
+  return (
+    <svg
+      aria-hidden="true"
+      className="site-footer__nav-chevron"
+      viewBox="0 0 512 512"
+      focusable="false"
+    >
+      <path
+        d="M256 294.1L383 167c9.4-9.4 24.6-9.4 33.9 0s9.3 24.6 0 34L273 345c-9.1 9.1-23.7 9.3-33.1.7L95 201.1c-4.7-4.7-7-10.9-7-17s2.3-12.3 7-17c9.4-9.4 24.6-9.4 33.9 0l127.1 127z"
+        transform="rotate(-90 256 256)"
+        fill="currentColor"
+      />
+    </svg>
+  )
 }

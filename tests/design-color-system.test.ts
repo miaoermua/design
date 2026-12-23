@@ -410,7 +410,6 @@ describe('文字颜色使用纪律（静态可识别范围）', () => {
       match: '.ai-gen__list li + li::before',
       reason: 'AI 参与声明的项目分隔符「·」，纯装饰',
     },
-    { file: 'src/app/globals.css', match: '.footer-sep', reason: '页脚分隔符，纯装饰' },
     {
       file: 'src/app/globals.css',
       match: '.site-footer__nav-chevron',

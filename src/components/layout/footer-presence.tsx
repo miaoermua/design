@@ -211,9 +211,11 @@ export function FooterPresence() {
           setOpen(true)
         }}
       >
-        {/* 分隔符跟着状态一起出现：未连接时整块返回 null，不会留下孤立的「｜」 */}
+        {/* 分隔符跟着状态一起出现：未连接时整块返回 null，不会留下孤立的「|」 */}
         <span aria-hidden="true" className="footer-sep">
-          ｜
+          {' '}
+          |
+          {' '}
         </span>
         <span className="footer-presence__dot" aria-hidden="true" />
         <span className="footer-presence__count">
