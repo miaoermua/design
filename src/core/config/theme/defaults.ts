@@ -1,5 +1,5 @@
 import { HOME_RECENT_ARTICLES, HOME_RECENT_DIARIES } from '../site'
-import type { FriendLinkVisibleState, ThemeConfig } from './types'
+import type { FriendLinkVisibleState, ThemeConfig, ThemeSubscribe } from './types'
 
 /**
  * Theme 配置默认值
@@ -72,6 +72,31 @@ export const SOCIAL_ICON_CLASS_MAX = 48
 /** CSS 图标最多由几个 class 组成：`fa fa-at fa-lg` 已经是 3 个 */
 export const SOCIAL_ICON_CLASS_PARTS_MAX = 4
 
+/**
+ * 自定义订阅入口条数上限。
+ *
+ * 与首页「更多」同档（12 条）：订阅选择器是一个下拉，不是目录页。
+ * 超过一屏下拉的渠道列表谁都不会读，而且每一条都可能在客户端触发一次
+ * favicon 探测——上限同时是性能边界。
+ */
+export const SUBSCRIBE_ITEM_MAX = 12
+
+/** 订阅渠道标题长度上限（与社交项目同档：过长的标题会撑坏选择器） */
+export const SUBSCRIBE_TITLE_MAX = 32
+
+/**
+ * 订阅渠道正文说明的长度上限（字符数）。
+ *
+ * 正文是一段「这个渠道是什么、为什么要用」的短说明，不是文章。
+ * 超过上限**截断**而不是整段丢弃：这里与友链公告不同——公告截断会产出
+ * 半个列表 / 半个链接，而一段普通说明被截在 2000 字处只是「话没说完」，
+ * 比让整条渠道失去说明要好。
+ */
+export const SUBSCRIBE_DESCRIPTION_MAX = 2000
+
+/** Folo 的默认地址：配置只写 `folo.enabled: true` 时用它 */
+export const DEFAULT_FOLO_URL = 'https://app.folo.is/'
+
 /** 页脚分类导航数量上限 */
 export const FOOTER_SECTION_MAX = 6
 /** 每个页脚分类的链接条数上限 */
@@ -130,6 +155,26 @@ export const FRIEND_ANNOUNCEMENT_MAX = 8192
  */
 export const DEFAULT_FRIEND_VISIBLE_STATES: FriendLinkVisibleState[] = ['pass', 'expired']
 
+/**
+ * 订阅弹窗的默认配置。
+ *
+ * 四个内置渠道默认全开（与类型注释的「默认 true」同一语义），标题 / 描述 /
+ * 图标一律 null——那是「用主题自带的」，由 i18n 与 favicon 回落补齐。
+ * 不想要哪一条就写 `enabled: false`；「漏写」不表达关闭，否则一次手滑
+ * 就会让整条渠道消失而没有痕迹。
+ *
+ * 老配置里 `social.items[].channel: true` 的迁移放在解析层（`subscribe.ts`），
+ * 不写进默认值：默认值是「站长没配置时是什么」，迁移是「站长配置过时读什么」。
+ */
+export const DEFAULT_SUBSCRIBE: ThemeSubscribe = {
+  enabled: true,
+  email: { enabled: true, title: null, description: null, icon: null },
+  folo: { enabled: true, title: null, description: null, icon: null, url: null },
+  rss: { enabled: true, title: null, description: null, icon: null },
+  notifications: { enabled: true, title: null, description: null, icon: null },
+  items: [],
+}
+
 export const DEFAULT_THEME_CONFIG: ThemeConfig = {
   site: { favicon: null },
   footer: {
@@ -147,6 +192,7 @@ export const DEFAULT_THEME_CONFIG: ThemeConfig = {
     items: [],
     iconStylesheets: [],
   },
+  subscribe: DEFAULT_SUBSCRIBE,
   custom: {
     css: [],
   },

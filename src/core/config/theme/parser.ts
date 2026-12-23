@@ -1,4 +1,6 @@
 import { normalizeCustomCssList } from './css-url'
+import { parseSubscribe } from './subscribe'
+import { safeHttpUrl } from './url'
 import {
   parseIconStylesheets,
   parseSocialIcon,
@@ -102,23 +104,10 @@ function readInt(value: unknown, min: number, max: number): number | null {
 /**
  * 只接受 http(s) 绝对地址。
  *
- * `javascript:`、`data:`、协议相对 `//host` 一律拒绝——后者会继承当前协议，
- * 在多域名部署下可能指向预期之外的主机。
+ * 实现移到了 `url.ts`（`subscribe.ts` 也要用，直接互相 import 会循环），
+ * 这里 re-export 保持既有导入点不变。
  */
-export function safeHttpUrl(value: unknown): string | null {
-  if (typeof value !== 'string') return null
-  const trimmed = value.trim()
-  if (!trimmed) return null
-  try {
-    const url = new URL(trimmed)
-    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null
-    // 明确排除无协议相对地址（new URL 在有 base 时才成立，这里没有 base）
-    if (!/^https?:\/\//i.test(trimmed)) return null
-    return url.toString()
-  } catch {
-    return null
-  }
-}
+export { safeHttpUrl } from './url'
 
 /* ── site ──────────────────────────────────────────────────── */
 
@@ -685,6 +674,9 @@ export function parseThemeConfig(
     footer: parseFooter(input.footer, currentYear),
     nav: parseNav(input.nav, fallback.nav),
     social: parseSocial(input.social),
+    // 订阅弹窗与 social 解耦：这里只认 `subscribe` 自己的输入；
+    // 老配置的 `social.items[].channel` 迁移在消费层做（见 subscribe-options.ts）
+    subscribe: parseSubscribe(input.subscribe),
     custom: parseCustom(input.custom),
     homepage: parseHomepage(input.homepage, fallback.homepage),
     donate: parseDonate(input.donate, fallback.donate),

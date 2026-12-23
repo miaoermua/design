@@ -168,7 +168,7 @@ export function parseSocialIcon(value: unknown): ThemeSocialIcon | null {
  * （`mailto:` 用邮箱地址）代替，而不是丢掉这一项。这样配置少写一个字段
  * 的后果是「标题不够漂亮」，而不是「链接消失」。
  */
-function fallbackTitle(url: string): string | null {
+export function fallbackTitleFromUrl(url: string): string | null {
   try {
     const parsed = new URL(url)
     if (parsed.protocol === 'mailto:') {
@@ -191,7 +191,7 @@ function parseSocialItem(value: unknown): ThemeSocialItem | null {
   const rawTitle = readName(value.title)
   const title =
     (rawTitle ? rawTitle.slice(0, SOCIAL_TITLE_MAX) : null) ??
-    fallbackTitle(url) ??
+    fallbackTitleFromUrl(url) ??
     // 兜底再兜底：URL 能被解析就一定能给出某种可读文本，这里只是类型收敛
     url
 

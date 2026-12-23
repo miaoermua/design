@@ -95,6 +95,11 @@ export interface ThemeSocialItem {
    *
    * 默认 false：社交链接不等于订阅频道，只有显式声明 `channel: true` 的项
    * 才会进弹窗。弹窗不重新维护一套标题 / 图标 / 地址，直接复用本项。
+   *
+   * @deprecated 新配置请用 `theme.subscribe.items`。这一项只作为**迁移兼容**
+   * 保留：仍然生效，但排在 `subscribe.items` 之后，且没有描述字段
+   * （`social` 的模型里没有「说明」这个概念，硬塞一个等于把两套语义混在一起）。
+   * 老站点照原样跑，新站点不该再往这里写。
    */
   channel: boolean
 }
@@ -114,6 +119,72 @@ export interface ThemeSocial {
    * 图标字体」变成「我顺手改了整个站点的样式」。
    */
   iconStylesheets: string[]
+}
+
+/**
+ * 订阅渠道的通用形状（邮件 / Folo / RSS / 浏览器通知共用）。
+ *
+ * 三个字段都允许 null，语义是「用主题自带的默认」而不是「关闭」——
+ * 关闭只有 `enabled: false` 一种写法。这样站长想换一句文案不必重新写
+ * 标题 / 图标，也不会因为漏写某个字段就把整条渠道弄没了。
+ */
+export interface ThemeSubscribeChannelConfig {
+  /** 是否出现在订阅弹窗的选择器里；默认 true */
+  enabled: boolean
+  /** 选择器与正文标题；null → 用 i18n 默认标题 */
+  title: string | null
+  /** 正文说明，markdown；null → 用 i18n 默认描述 */
+  description: string | null
+  /** null → 渲染层回落到该地址的 favicon */
+  icon: ThemeSocialIcon | null
+}
+
+/** 带跳转地址的内置渠道（当前只有 Folo） */
+export interface ThemeSubscribeLinkConfig extends ThemeSubscribeChannelConfig {
+  /** 站点地址；null → 代码默认（Folo 的 https://app.folo.is/） */
+  url: string | null
+}
+
+/**
+ * 自定义订阅入口（Telegram 频道、微信群之类）。
+ *
+ * 为什么必须有这一项：外部订阅渠道不是标准协议的一部分，主题不可能
+ * 预置一份名单——名字、地址、图标、配色都只有站长知道。把它写进配置
+ * 而不是代码，意味着加一个渠道不需要改主题。
+ *
+ * 与 `social.items[]` 的区别：这里只服务订阅弹窗，`title` 必填（缺了
+ * 用主机名兜底）、可带一段 markdown 描述；社交链接不会因为「都是外链」
+ * 被自动搬进来。
+ */
+export interface ThemeSubscribeCustomItem {
+  /** 展示标题；缺失时由解析层用主机名兜底（与 social 一致） */
+  title: string
+  /** 仅 http(s) 绝对地址；mailto / javascript / data / 协议相对一律拒绝 */
+  url: string
+  icon: ThemeSocialIcon | null
+  /** 已校验为安全的颜色字面量（hex 或 var(--accent-strong)） */
+  color: string | null
+  /** 正文说明，markdown；null 表示不额外说明 */
+  description: string | null
+}
+
+/**
+ * 订阅弹窗的配置（`theme.subscribe`）。
+ *
+ * 与 `social` **解耦**是刻意的：社交链接是「关于我」，订阅渠道是「跟着我」，
+ * 两组东西的生命周期不同（关掉社交行不该让订阅入口消失）。解耦的代价是
+ * 老配置里 `social.items[].channel: true` 的写法需要兼容——那批条目仍然
+ * 作为**已弃用**的自定义项排在 `items` 之后生效，见 `subscribe.ts`。
+ */
+export interface ThemeSubscribe {
+  /** 总开关，默认 true；false 时弹窗里一条渠道都没有 */
+  enabled: boolean
+  email: ThemeSubscribeChannelConfig
+  folo: ThemeSubscribeLinkConfig
+  rss: ThemeSubscribeChannelConfig
+  notifications: ThemeSubscribeChannelConfig
+  /** 自定义入口，配置顺序即展示顺序（排在四个内置项之后）；上限 12 条 */
+  items: ThemeSubscribeCustomItem[]
 }
 
 export interface ThemeCustom {
@@ -334,6 +405,7 @@ export interface ThemeConfig {
   footer: ThemeFooter
   nav: ThemeNav
   social: ThemeSocial
+  subscribe: ThemeSubscribe
   custom: ThemeCustom
   homepage: ThemeHomepage
   donate: ThemeDonate

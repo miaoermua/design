@@ -6,6 +6,7 @@
  *   parser.ts       对象校验 + 字段级降级 → ThemeConfig
  *   css-url.ts      自定义样式表的 URL 校验、去重、截断
  *   social.ts       社交项目与图标（builtin / css / iconify）的校验
+ *   subscribe.ts    订阅弹窗的渠道开关、描述与自定义入口校验
  *   defaults.ts     默认值（Snippet 缺失时页面行为与引入前一致）
  *   loader.ts       组合以上三者，对页面暴露「一定可用」的配置
  *   types.ts        类型定义
@@ -36,6 +37,7 @@ export {
   safeNavHref,
 } from './parser'
 export { normalizeCustomCssList, normalizeCssUrl, type CustomCssUrlResult } from './css-url'
+export { parseSubscribe, parseSubscribeItems } from './subscribe'
 export {
   IMPLEMENTED_ICON_TYPES,
   parseIconStylesheets,
@@ -78,6 +80,11 @@ export {
   SOCIAL_ITEM_MAX,
   SOCIAL_TITLE_MAX,
   SOCIAL_URL_MAX_LENGTH,
+  SUBSCRIBE_DESCRIPTION_MAX,
+  SUBSCRIBE_ITEM_MAX,
+  SUBSCRIBE_TITLE_MAX,
+  DEFAULT_FOLO_URL,
+  DEFAULT_SUBSCRIBE,
   cloneDefaultThemeConfig,
 } from './defaults'
 export type {
@@ -109,4 +116,8 @@ export type {
   ThemeSocial,
   ThemeSocialIcon,
   ThemeSocialItem,
+  ThemeSubscribe,
+  ThemeSubscribeChannelConfig,
+  ThemeSubscribeCustomItem,
+  ThemeSubscribeLinkConfig,
 } from './types'
