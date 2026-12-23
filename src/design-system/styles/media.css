@@ -141,14 +141,44 @@
   text-decoration: none;
 }
 
+/*
+ * 相册图尺寸：按原始比例，不铺满、不放大（Shiro FixedZoomedImage 同款策略，
+ * 见 calculateDimensions：ratio = min(容器宽/图宽, 容器高/图高, 1)）。
+ *
+ * 原理：`<img>` 带 width/height 属性时浏览器推出 aspect-ratio。max-width:100%
+ * 收到轨道宽度后，height:auto 按比例回算——横图占满轨道宽，竖图/方图比横图矮；
+ * 小图（原宽小于轨道）保持原尺寸不放大。max-height 只做兜底：
+ * 极端竖图（如 1:9 长图）压进 60vh，靠 object-fit: contain 留白不裁切。
+ *
+ * 缺尺寸属性时回退旧行为（width:100% 铺满），加载后不再跳——比错的更好。
+ */
 .md-gallery__link img {
-  width: 100%;
-  max-height: 70vh;
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: min(60vh, calc(100vh - 8rem));
   height: auto;
   object-fit: contain;
-  margin: 0;
+  margin: 0 auto;
   border-radius: 0;
   cursor: zoom-in;
+}
+
+/*
+ * 没拿到尺寸的图（`imageSizes` 未命中）：退回满宽铺满，行为与旧版一致。
+ *
+ * 判据是 `<img>` 上有没有 `width` 属性，而不是另加 data-* 标记：正文 HTML 要过
+ * sanitize 白名单（`sanitize.ts` 里 `li` 只放行 `id`），新属性会在清洗阶段被摘掉；
+ * 而 `width/height` 本来就在白名单里，是「服务端拿到真实尺寸」唯一可信的信号。
+ * 用 `:has()` 反向匹配：链接里没有带 width 的图 → 满宽。
+ */
+.md-gallery__item:has(.md-gallery__link img:not([width])) .md-gallery__link img {
+  width: 100%;
+}
+
+.md-gallery__link:has(img) {
+  width: fit-content;
+  margin-inline: auto;
 }
 
 /* 相册图加载淡入：与正文图同一节奏（--pending 透明 → load 后 200ms 淡入） */

@@ -162,6 +162,7 @@
 - `figure` 只有上下间距（并入 `--prose-gap-wide`，现状 2em → 1.9em `[定案]`），无边框；`figcaption` 居中 + `--text-caption` + `--text-secondary` `[现状]`。
 - 相册 / 轮播 / 预览层归 `media.css`，反色浮层是 §14.3 登记的唯一调色板直用例外 `[现状]`。
 - 图片尺寸用附件元数据真实值、按完整地址匹配；拿不到就一个属性都不加（AGENTS.md 图片铁律）。
+- **相册图按原始比例显示，不铺满、不放大** `[定案]`（2026-12-23，对齐 Shiro `FixedZoomedImage` 的 `calculateDimensions`）：轨道里一屏一张的宽度只是容器上限，图片 `width: auto` + `max-width: 100%` 按自身比例回算高度——横图占满轨道，竖图/方图更矮，原宽小于轨道的图保持原尺寸；`max-height: min(60vh, 100vh - 8rem)` 只做兜底，超长竖图靠 `object-fit: contain` 留白不裁切。判据是 `<img>` 上有没有 `width/height`（本来就是 sanitize 白名单内的属性；`li` 只放行 `id`，额外的 data-* 标记会被清洗掉）：拿不到尺寸的图退回满宽铺满，与旧行为一致，不因缺元数据而变形。`grid` 布局不受此规则影响（统一 4:3 `object-fit: cover`）。
 
 ### 7.7 公式与图
 

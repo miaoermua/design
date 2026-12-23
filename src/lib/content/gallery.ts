@@ -138,6 +138,8 @@ export function renderGalleryHtml(
           ].join('')
         : ''
       return [
+        // 尺寸策略的判据是 `<img>` 上有没有 `width/height`（见 media.css）：
+        // 正文 HTML 过 sanitize 白名单，`li` 只放行 `id`，额外标记会被摘掉。
         '<li class="md-gallery__item">',
         `<a class="md-gallery__link" href="${escapeAttribute(image.src)}" target="_blank" rel="noopener noreferrer">`,
         `<img src="${escapeAttribute(image.src)}" alt="${escapeAttribute(image.alt)}"${dimensions}${placeholderAttrs} loading="lazy" decoding="async"${title} />`,
