@@ -18,8 +18,13 @@ import { getThemeName } from '@/lib/api/config'
 
 const THEME_REFERENCE = 'theme'
 
-/** 与其他站点级配置同节奏；Snippet 改动不频繁，600s 足够 */
-const THEME_REVALIDATE = 600
+/**
+ * 与其他站点级配置同节奏；Snippet 改动不频繁，600s 足够。
+ *
+ * 开发模式不缓存：站长在后台改完主题 Snippet 之后刷新页面就该看到，
+ * 否则要等 10 分钟或重启 `next dev` 才能验证自己的配置。
+ */
+const THEME_REVALIDATE = process.env.NODE_ENV === 'development' ? 0 : 600
 
 export type ThemeFetchStatus = 'ok' | 'missing' | 'forbidden' | 'unavailable' | 'invalid'
 
