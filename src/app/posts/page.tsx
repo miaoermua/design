@@ -64,8 +64,10 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
           </section>
         ) : null}
 
+        {/* 浏览辅助区与阅读辅助区（ReadingAside）同一套跟随规则：≥lg 吸顶 top-28，
+            滚动时一直可见；栅格单元跨两行，sticky 在列表列高度范围内生效。 */}
         {searchEnabled || (taxonomyEnabled && tags.length > 0) ? (
-          <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
+          <div className="min-w-0 lg:sticky lg:top-28 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
             <ArticleSidebar
               tags={tags}
               locale={locale}
