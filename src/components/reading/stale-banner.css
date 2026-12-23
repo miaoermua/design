@@ -2,7 +2,7 @@
  * 过时提示横幅（StaleBanner）
  *
  * 站点给的「内容可能过时」提示，不复用作者正文里的 `::: banner` 语义：
- * 形态借 `.md-banner`（圆点通栏 + 语气底纹），字号另有一档。
+ * 形态借 `.md-banner`（Kami / Shiro Banner：浅底 + 描边 + 左侧警告图标），字号另有一档。
  *
  * 为什么不是 `--text-body`：`.md-banner__body` 的 `--text-body` 是 0.7 D3
  * 对「作者在正文里写的提示块」定的案（Callout 与 Banner 同字号），

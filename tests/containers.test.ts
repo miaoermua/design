@@ -5,11 +5,12 @@ import { sanitizeRenderedHtml } from '@/lib/content/sanitize'
 const wrap = (...lines: string[]): string => lines.join('\n')
 
 describe('提示块（Callout）', () => {
-  it('六种类型都能产出对应容器与默认标题', async () => {
+  it('六种类型都能产出对应容器与图标（无默认标题，对齐 Kami/Shiro Banner）', async () => {
     for (const type of ['info', 'warning', 'error', 'danger', 'success', 'note']) {
       const { html } = await renderMarkdown(wrap(`::: ${type}`, '正文', ':::'))
       expect(html).toContain(`class="md-callout md-callout--${type}"`)
-      expect(html).toContain('class="md-callout__title"')
+      expect(html).toContain('class="md-callout__icon')
+      expect(html).not.toContain('md-callout__title')
       expect(html).toContain('<p>正文</p>')
     }
   })

@@ -626,7 +626,7 @@ Markdown 扩展一律使用**真实渲染器输出的 `.md-*` 类名**；CSS 必
 | `footnotes.css` / `mentions.css` | 脚注、@提及                                                                                                 |
 | `reading.css`                    | AI 摘要卡、AI 精读窗口（含窗口内的 Markdown 排版）、评论区；只消费语义 Token，不新增全局材质                |
 
-- **Callout 类型配色只有一个实现**：`.md-callout--*` 的左边线与标题色在 `containers.css`；`prose.css` **不得**再出现同名规则，否则两个文件会争夺同一属性、调色时只改一处就静默失效。
+- **Callout / Banner 类型配色只有一个实现**：`.md-callout--*` / `.md-banner--*` 的底色、描边与图标色在 `containers.css`（Kami / Shiro Banner 外观，值来自 `tokens.css` 的 `--notice-*-*`）；`prose.css` **不得**再出现同名规则，否则两个文件会争夺同一属性、调色时只改一处就静默失效。
 - **Callout 的装饰色与文字色必须分开**：`--notice-tone` 只做左边线、圆点与 8% 底纹（装饰下限 3:1），标题文字用 `--notice-ink`（下限 4.5:1）。中性提示没有功能色，`--notice-ink` 取 `--text-primary`，**不得**复用 `--edge-strong` 这类描边色——早期二者共用同一变量，实测标题只有 1.5:1。
 - **Spoiler 是渐进增强**：无 JS 时内容必须正常可读（默认可见，不靠 CSS 兜底隐藏）；JS 初始化后容器带 `data-spoiler-ready="true"`，展开后该项带 `data-revealed="true"`。**不得**用旧的 `.prose .spoiler` 一类选择器把内容永久隐藏——那会让无 JS 读者看不到正文。
 - **代码块也是渐进增强**：折叠由客户端按「内容是否超过视口一半」施加，短块不出现控件，`expand` 与用户手动展开后不再折叠；`.code-block__body` 默认不限高，**不得**把 `max-height` 写成无条件的，否则无 JS 时长代码块会被永久截断且没有展开入口。

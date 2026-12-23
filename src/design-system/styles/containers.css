@@ -1,14 +1,11 @@
 /*
  * 提示类内容：Callout / Banner / GitHub Alerts / Details / Spoiler / Ins
  *
- * 共用一条「语气 → 颜色」的映射：每种类型只声明 `--notice-tone`（描边 / 圆点 / 底纹）
- * 与 `--notice-ink`（标题文字），背景与描边由 color-mix 从 tone 派生，因此新增类型不需要新增颜色。
- * tone 只取设计系统里的功能色（accent / info / success / warning / danger）与边框色，
- * 没有散落的固定色值，明暗主题共用同一份规则。
- *
- * tone 与 ink 必须分开：tone 是**装饰色**（下限 3:1），ink 是**文字色**（下限 4.5:1）。
- * 早期两者被合并成一个变量，导致中性提示（note）的标题直接取了描边色
- * `--edge-strong`，实测 1.5:1；把文字色拆出来后，装饰色仍可保持克制的浅灰。
+ * Callout（`::: info`）与 Banner（`::: banner{info}`）共用 Kami / Shiro 的 Banner
+ * 外观：浅色底 + 同色 300 描边 + 左侧 30px 图标 + 1.8 行高正文。类型只决定
+ * `--notice-bg` / `--notice-border` / `--notice-icon` 三个变量，明暗主题共用同一份规则。
+ * GitHub Alerts（`> [!NOTE]`）另走 `.md-alert`，沿用 Shiro 的左侧色条 blockquote 形态，
+ * 继续消费 `--notice-tone` / `--notice-ink`。
  */
 
 /* ── 1. 类型 → 语气 ─────────────────────────────────────────── */
@@ -18,15 +15,24 @@
   --notice-tone: var(--edge-strong);
   /* 中性提示没有功能色，标题用正文墨色，不能用描边色 */
   --notice-ink: var(--text-primary);
+  --notice-bg: var(--surface-sunk);
+  --notice-border: var(--edge-strong);
+  --notice-icon: var(--text-secondary);
 }
 
+/* note 与 info 同色：对齐 Shiro 的 `note → info` 归并 */
 .md-callout--info,
+.md-callout--note,
 .md-callout--important,
 .md-banner--info,
+.md-banner--note,
 .md-alert--info,
 .md-alert--important {
   --notice-tone: var(--state-info);
   --notice-ink: var(--state-info);
+  --notice-bg: var(--notice-info-bg);
+  --notice-border: var(--notice-info-border);
+  --notice-icon: var(--notice-info-icon);
 }
 
 .md-callout--success,
@@ -36,6 +42,9 @@
 .md-alert--tip {
   --notice-tone: var(--state-success);
   --notice-ink: var(--state-success);
+  --notice-bg: var(--notice-success-bg);
+  --notice-border: var(--notice-success-border);
+  --notice-icon: var(--notice-success-icon);
 }
 
 .md-callout--warning,
@@ -45,6 +54,9 @@
 .md-alert--caution {
   --notice-tone: var(--state-warning);
   --notice-ink: var(--state-warning);
+  --notice-bg: var(--notice-warning-bg);
+  --notice-border: var(--notice-warning-border);
+  --notice-icon: var(--notice-warning-icon);
 }
 
 .md-callout--error,
@@ -55,42 +67,85 @@
 .md-alert--danger {
   --notice-tone: var(--state-danger);
   --notice-ink: var(--state-danger);
+  --notice-bg: var(--notice-error-bg);
+  --notice-border: var(--notice-error-border);
+  --notice-icon: var(--notice-error-icon);
 }
 
-/* ── 2. Callout（`::: info`）───────────────────────────────── */
+/* ── 2. Callout / Banner（`::: warning` 与 `::: banner{warning}`）──
+ * 照抄 Kami / Shiro 的 Banner（Shiro Banner.tsx / Kami Banner/index.tsx）：
+ * 圆角 8px、1px 同色描边、24px 内边距、24px 彩色图标在左、16px 间距、
+ * 正文行高用正文档；窄屏图标在上居中，≥48rem 横排居中。
+ * 色值直接用 Tailwind 的 50 / 300 / 500（与 Shiro 同一组），文字色对齐
+ * Shiro 的 `text-neutral-900 dark:text-[#c4c4c4]`。
+ * 不再有左侧竖条、标题块与加粗着色标签。
+ */
 
-.md-callout {
-  display: grid;
-  gap: 0.5rem;
+.md-callout,
+.md-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
   /* 大块插入物的间距统一走 --prose-gap-wide（0.7 定案 D6） */
   margin-block: var(--prose-gap, 1.9em);
-  padding: 1rem 1.25rem;
-  border-left: 3px solid var(--notice-tone);
-  border-radius: var(--radius-sm);
-  background: color-mix(in oklab, var(--notice-tone) 8%, var(--surface-raised));
+  padding: var(--space-6);
+  border: 1px solid var(--notice-border);
+  border-radius: var(--radius-md);
+  background: var(--notice-bg);
 }
 
-.md-callout__title {
-  margin: 0;
-  /* 文字色走 ink，描边色只做装饰（见文件头注释） */
-  color: var(--notice-ink);
-  font-size: var(--text-caption);
-  font-weight: 600;
-  letter-spacing: var(--tracking-wide);
-  line-height: var(--text-caption--line-height);
+.md-callout__icon,
+.md-banner__icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--notice-icon);
 }
 
-.md-callout__body {
+.md-callout__body,
+.md-banner__body {
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--notice-text);
+  text-align: left;
+}
+
+/* 作者显式写标题（`::: warning 标题`）时，只在正文前加一行粗体说明，不再着色 */
+.md-callout__title {
+  margin: 0 0 var(--space-2);
+  color: var(--notice-text);
+  font-size: var(--text-body);
+  font-weight: 600;
   line-height: var(--text-body--line-height);
 }
 
-.md-callout__body > :first-child {
+.md-callout__body > :first-child,
+.md-banner__body > :first-child {
   margin-top: 0;
 }
 
-.md-callout__body > :last-child {
+.md-callout__body > :last-child,
+.md-banner__body > :last-child {
   margin-bottom: 0;
+}
+
+@media (width >= 48rem) {
+  .md-callout,
+  .md-banner {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .md-callout__icon,
+  .md-banner__icon {
+    align-self: flex-start;
+    margin-inline-end: var(--space-2);
+  }
 }
 
 /* ── 3. GitHub Alerts（`> [!NOTE]`）：照 Shiro 的左侧色条 blockquote ──
@@ -143,59 +198,7 @@
   margin-bottom: 0;
 }
 
-/* ── 4. Banner（`::: banner{info}`）：照 Shiro 的 p-6 软板 + 大图标 ──
- * Shiro Banner.tsx：flex/md:flex-row、items-center、gap-4、rounded-md、border、p-6、
- * 24–30px 彩色图标在左、正文在右。搬形状与尺寸，色板用我们的 token。
- */
-
-.md-banner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  margin-block: var(--prose-gap, 1.9em);
-  padding: 1.5rem;
-  border: 1px solid color-mix(in oklab, var(--notice-tone) 30%, var(--edge));
-  border-radius: var(--radius-md);
-  background: color-mix(in oklab, var(--notice-tone) 6%, var(--surface-raised));
-  text-align: center;
-}
-
-.md-banner__icon {
-  flex: none;
-  width: 2rem;
-  height: 2rem;
-  font-size: 2rem;
-  line-height: 1;
-  color: var(--notice-ink);
-}
-
-.md-banner__body {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
-  text-align: left;
-}
-
-.md-banner__body > :first-child {
-  margin-top: 0;
-}
-
-.md-banner__body > :last-child {
-  margin-bottom: 0;
-}
-
-@media (width >= 48rem) {
-  .md-banner {
-    flex-direction: row;
-    align-items: flex-start;
-    justify-content: center;
-    text-align: left;
-  }
-}
-
-/* ── 4. Details / Summary ───────────────────────────────────── */
+/* ── 3. Details / Summary ───────────────────────────────────── */
 
 .md-details {
   margin-block: var(--prose-gap, 1.9em);

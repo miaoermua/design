@@ -56,6 +56,26 @@ function color(theme: Theme, name: string): string {
 const STATE_NAMES = ['danger', 'warning', 'success', 'info'] as const
 const NOTE_NAMES = ['sage', 'blue', 'clay', 'ochre', 'cream'] as const
 
+/**
+ * 提示横幅（Kami / Shiro Banner）四色底：
+ * 亮色是 <tone>-50 实底，暗色是 <tone>-300 的 10% 透明叠在阅读纸面（raised）上。
+ * 值与 tokens.css 的 --notice-*-bg 对应，配方一致性由下方测试钉住。
+ */
+const NOTICE_BG_LIGHT: Record<(typeof STATE_NAMES)[number], string> = {
+  danger: '#fef2f2',
+  warning: '#fffbeb',
+  success: '#f0fdf4',
+  info: '#eff6ff',
+}
+const NOTICE_TONE_300: Record<(typeof STATE_NAMES)[number], string> = {
+  danger: '#fca5a5',
+  warning: '#fcd34d',
+  success: '#86efac',
+  info: '#93c5fd',
+}
+/** 提示横幅文字色：Shiro 原样 `text-neutral-900 dark:text-[#c4c4c4]` */
+const NOTICE_TEXT = { light: '#171717', dark: '#c4c4c4' } as const
+
 interface Bundle {
   inks: {
     primary: string
@@ -71,6 +91,7 @@ interface Bundle {
   noteHovers: Record<string, string>
   callout: Record<string, string>
   banner: Record<string, string>
+  noticeText: string
   nav: string[]
   states: Record<string, string>
 }
@@ -102,13 +123,15 @@ function bundle(theme: Theme): Bundle {
     NOTE_NAMES.map((name) => [name, mixSrgb(notes[name], primary, 0.92)]),
   ) as Record<string, string>
 
-  // Callout 8% / Banner 6% 底纹，配方写在 containers.css
-  const callout = Object.fromEntries(
-    STATE_NAMES.map((name) => [name, mixOklab(states[name], raised, 0.08)]),
+  // Callout / Banner 底纹：亮色为 <tone>-50 实底，暗色为 <tone>-300 @ 10% 叠在 raised 上
+  const noticeBg = Object.fromEntries(
+    STATE_NAMES.map((name) => [
+      name,
+      theme === 'light' ? NOTICE_BG_LIGHT[name] : composite(NOTICE_TONE_300[name], 0.1, raised),
+    ]),
   ) as Record<string, string>
-  const banner = Object.fromEntries(
-    STATE_NAMES.map((name) => [name, mixOklab(states[name], raised, 0.06)]),
-  ) as Record<string, string>
+  const callout = noticeBg
+  const banner = noticeBg
 
   // --nav-backdrop = glass-thin-backdrop = paper-raised @ 90%(亮)/91%(暗)，
   // 背后是可滚动的页面内容（2026-12-12 玻璃分档重构：82/88 → 90/91）
@@ -132,6 +155,7 @@ function bundle(theme: Theme): Bundle {
     noteHovers,
     callout,
     banner,
+    noticeText: NOTICE_TEXT[theme],
     nav,
     states,
   }
@@ -190,18 +214,12 @@ describe('颜色对比度矩阵（OKLab 混色，亮暗两套）', () => {
       expect(problems, problems.join('\n')).toEqual([])
     })
 
-    it(`${theme}：Callout 标题与 Banner 正文（四种状态）`, () => {
+    it(`${theme}：提示横幅正文（四种状态）≥ 4.5:1`, () => {
       const b = bundle(theme)
       const problems: string[] = []
       for (const name of STATE_NAMES) {
-        assertMin(problems, `${theme}/callout-${name}/title`, b.states[name], b.callout[name], 4.5)
-        assertMin(
-          problems,
-          `${theme}/banner-${name}/secondary`,
-          b.inks.secondary,
-          b.banner[name],
-          4.5,
-        )
+        // Callout / Banner 正文用 Shiro 的文字色落在同色系 50/10% 底上
+        assertMin(problems, `${theme}/notice-${name}/text`, b.noticeText, b.callout[name], 4.5)
         assertMin(problems, `${theme}/state-${name}/on-paper`, b.states[name], b.surfaces.paper, 3)
       }
       expect(problems, problems.join('\n')).toEqual([])
@@ -238,12 +256,19 @@ describe('颜色对比度矩阵（OKLab 混色，亮暗两套）', () => {
       'color-mix(in oklab, var(--color-paper-raised) 94%, var(--color-paper))',
     )
     const containers = readFileSync(`${SRC}/design-system/styles/containers.css`, 'utf8')
-    expect(containers).toContain(
-      'color-mix(in oklab, var(--notice-tone) 8%, var(--surface-raised))',
-    )
-    expect(containers).toContain(
-      'color-mix(in oklab, var(--notice-tone) 6%, var(--surface-raised))',
-    )
+    expect(containers).toContain('background: var(--notice-bg)')
+    expect(containers).toContain('border: 1px solid var(--notice-border)')
+    expect(rootBlock).toContain(`--notice-text: ${NOTICE_TEXT.light}`)
+    expect(darkBlock).toContain(`--notice-text: ${NOTICE_TEXT.dark}`)
+    // 提示横幅四色底 Token：亮色实底 / 暗色 300@10% 必须与 NOTICE_BG_LIGHT、NOTICE_TONE_300 一致
+    // 状态名 danger 对到 Banner 的 error 类型（两种写法映射到同一组 --notice-error-*）
+    const noticeKey = { danger: 'error', warning: 'warning', success: 'success', info: 'info' } as const
+    for (const name of STATE_NAMES) {
+      expect(rootBlock).toContain(`--notice-${noticeKey[name]}-bg: ${NOTICE_BG_LIGHT[name]}`)
+      const hex = NOTICE_TONE_300[name]
+      const rgb = `${parseInt(hex.slice(1, 3), 16)} ${parseInt(hex.slice(3, 5), 16)} ${parseInt(hex.slice(5, 7), 16)}`
+      expect(darkBlock).toContain(`--notice-${noticeKey[name]}-bg: rgb(${rgb} / 0.1)`)
+    }
     const tagNote = readFileSync(`${SRC}/features/taxonomy/tag-note.css`, 'utf8')
     expect(tagNote).toContain('color-mix(in srgb, var(--note-bg) 92%, var(--text-primary))')
     expect(rootBlock).toContain('color-mix(in srgb, var(--color-paper-raised) 90%, transparent)')

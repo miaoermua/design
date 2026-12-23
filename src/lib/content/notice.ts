@@ -61,8 +61,9 @@ export function noticeLabel(type: NoticeType, locale: Locale = DEFAULT_LOCALE): 
 /**
  * 拼出提示容器的 HTML。
  *
- * `title` 允许作者覆盖默认标签（`::: warning 备份已过期`）；
- * 空标题回落到类型标签，因此不会出现「有框无题」的信息缺口。
+ * Callout 与 Banner 共用 Kami / Shiro 的 Banner 外观：图标 + 正文，没有默认标题标签。
+ * `title` 只在作者显式写过时（`::: warning 备份已过期`）作为正文前的粗体说明输出。
+ * GitHub Alerts 仍需默认标题，回落逻辑保留。
  */
 export function renderNoticeHtml(
   kind: NoticeKind,
@@ -71,12 +72,12 @@ export function renderNoticeHtml(
   body: string,
   locale: Locale = DEFAULT_LOCALE,
 ): string {
-  const label = title.trim() || noticeLabel(type, locale)
+  const customTitle = title.trim()
 
   if (kind === 'banner') {
     return [
       `<aside class="md-banner md-banner--${type}">`,
-      `<i class="md-banner__icon i-mingcute-${ALERT_ICON[type]}" aria-hidden="true"></i>`,
+      `<i class="md-banner__icon ${ALERT_ICON[type]}" aria-hidden="true"></i>`,
       `<div class="md-banner__body">${body}</div>`,
       '</aside>',
     ].join('')
@@ -87,36 +88,39 @@ export function renderNoticeHtml(
     // 与 callout 分开 DOM，避免「改 alert 外观误伤 ::: 提示块」。
     // note 归到 info 语气：Shiro 的 NOTE 就是蓝色信息条。
     const alertType = type === 'note' ? 'info' : type
+    const label = customTitle || noticeLabel(type, locale)
     return [
       `<blockquote class="md-alert md-alert--${alertType}">`,
-      `<span class="md-alert__title"><i class="md-alert__icon i-mingcute-${ALERT_ICON[type]}" aria-hidden="true"></i>${escapeText(label)}</span>`,
+      `<span class="md-alert__title"><i class="md-alert__icon ${ALERT_ICON[type]}" aria-hidden="true"></i>${escapeText(label)}</span>`,
       `<div class="md-alert__body">${body}</div>`,
       '</blockquote>',
     ].join('')
   }
 
+  const titleHtml = customTitle ? `<p class="md-callout__title">${escapeText(customTitle)}</p>` : ''
   return [
     `<div class="md-callout md-callout--${type}">`,
-    `<p class="md-callout__title">${escapeText(label)}</p>`,
-    `<div class="md-callout__body">${body}</div>`,
+    `<i class="md-callout__icon ${ALERT_ICON[type]}" aria-hidden="true"></i>`,
+    `<div class="md-callout__body">${titleHtml}${body}</div>`,
     '</div>',
   ].join('')
 }
 
 /**
- * 类型 → MingCute 图标。图标集构建时摇树，这里只出现下列 9 个名字。
+ * 类型 → MingCute 图标（完整 class 字面量）。
+ * 图标集构建时摇树，必须写全 `i-mingcute-…`，不能靠模板拼前缀——否则图标被摇掉。
  * 与 Shiro 的 typedIconMap 语义对齐：info/tip 用信息图标，important/warning/caution/error 用警示图标。
  */
 const ALERT_ICON: Record<NoticeType, string> = {
-  note: 'information-line',
-  info: 'information-line',
-  tip: 'bulb-line',
-  success: 'check-circle-line',
-  important: 'alert-diamond-line',
-  warning: 'warning-line',
-  caution: 'alert-octagon-line',
-  error: 'close-circle-line',
-  danger: 'close-circle-line',
+  note: 'i-mingcute-information-line',
+  info: 'i-mingcute-information-line',
+  tip: 'i-mingcute-bulb-line',
+  success: 'i-mingcute-check-circle-line',
+  important: 'i-mingcute-alert-diamond-line',
+  warning: 'i-mingcute-warning-line',
+  caution: 'i-mingcute-alert-octagon-line',
+  error: 'i-mingcute-close-circle-line',
+  danger: 'i-mingcute-close-circle-line',
 }
 
 /** 原生折叠块（`::: details 概要`）：结构与 `<details>` 完全一致，只是由 Markdown 产出 */

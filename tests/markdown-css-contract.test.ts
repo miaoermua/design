@@ -181,18 +181,24 @@ describe('Markdown 真实 DOM 与 CSS 选择器契约', () => {
     }
   })
 
-  it('Callout 文字色与装饰色分离：标题不取描边色', () => {
+  it('提示块文字色与装饰色分离：标题不取描边色', () => {
     const containers = cssText.get('containers.css') as string
     const title = declarationsFor(containers, '.md-callout__title')
 
     expect(title, '找不到 .md-callout__title 声明块').not.toBeNull()
-    expect(title, '标题色必须走 --notice-ink').toContain('var(--notice-ink)')
+    expect(title, '标题色必须走提示块文字色 --notice-text').toContain('var(--notice-text)')
     expect(title, '标题色不得回退到装饰色 --notice-tone（4D-1 的 1.5:1 事故）').not.toContain(
       'var(--notice-tone)',
     )
 
-    // 五种语气（中性 + info / success / warning / error）都必须同时定义 tone 与 ink
-    for (const token of ['--notice-tone', '--notice-ink']) {
+    // 五种语气（中性 + info / success / warning / error）各定义一套色板
+    for (const token of [
+      '--notice-tone',
+      '--notice-ink',
+      '--notice-bg',
+      '--notice-border',
+      '--notice-icon',
+    ]) {
       const declared = (containers.match(new RegExp(`${token}:`, 'g')) ?? []).length
       expect(declared, `${token} 应声明 5 次（中性 + 4 种功能色）`).toBe(5)
     }
@@ -258,11 +264,10 @@ describe('Markdown 真实 DOM 与 CSS 选择器契约', () => {
 
   it('提示块正文字号统一 --text-body（0.7 D3）', () => {
     const containers = cssText.get('containers.css') as string
-    const calloutBody = declarationsFor(containers, '.md-callout__body')
-    const bannerBody = declarationsFor(containers, '.md-banner__body')
-    expect(calloutBody).toContain('font-size: var(--text-body)')
-    expect(bannerBody).toContain('font-size: var(--text-body)')
-    expect(bannerBody).not.toContain('var(--text-small)')
+    const bodies = declarationsFor(containers, '.md-callout__body,\n.md-banner__body')
+    expect(bodies, '找不到 .md-callout__body / .md-banner__body 声明块').not.toBeNull()
+    expect(bodies).toContain('font-size: var(--text-body)')
+    expect(bodies).not.toContain('var(--text-small)')
   })
 
   it('0.7 Markdown 样式定案的 CSS 契约（字号 / 间距阶 / Token 改名）', () => {

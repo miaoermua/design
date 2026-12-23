@@ -294,6 +294,22 @@
   --notice-banner-border: color-mix(in oklab, var(--state-success) 55%, transparent);
   --notice-banner-bg: color-mix(in oklab, var(--state-success) 12%, transparent);
 
+  /* 提示横幅（对齐 Kami / Shiro 的 Banner）：50 底 + 300 描边 + 500 图标。
+     四组明暗同名，暗色主题里换成 300 的 10% 透明底。 */
+  --notice-text: #171717;
+  --notice-info-bg: #eff6ff;
+  --notice-info-border: #93c5fd;
+  --notice-info-icon: #3b82f6;
+  --notice-success-bg: #f0fdf4;
+  --notice-success-border: #86efac;
+  --notice-success-icon: #22c55e;
+  --notice-warning-bg: #fffbeb;
+  --notice-warning-border: #fcd34d;
+  --notice-warning-icon: #f59e0b;
+  --notice-error-bg: #fef2f2;
+  --notice-error-border: #fca5a5;
+  --notice-error-icon: #ef4444;
+
   /* 链接卡片 hover 描边：强调色淡入边框，不改卡面底色 */
   --link-card-hover-edge: color-mix(in oklab, var(--accent) 30%, var(--edge));
 
@@ -465,6 +481,22 @@
   --color-warning: #fbbf24;
   --color-success: #4ade80;
   --color-info: #38bdf8;
+
+  /* 提示横幅暗色：底取同色系 300 的 10% 透明（叠在深色纸面），描边 300、图标 500
+     —— 照搬 Shiro `dark:bg-amber-300/10` 的配方。 */
+  --notice-text: #c4c4c4;
+  --notice-info-bg: rgb(147 197 253 / 0.1);
+  --notice-info-border: #93c5fd;
+  --notice-info-icon: #3b82f6;
+  --notice-success-bg: rgb(134 239 172 / 0.1);
+  --notice-success-border: #86efac;
+  --notice-success-icon: #22c55e;
+  --notice-warning-bg: rgb(252 211 77 / 0.1);
+  --notice-warning-border: #fcd34d;
+  --notice-warning-icon: #f59e0b;
+  --notice-error-bg: rgb(252 165 165 / 0.1);
+  --notice-error-border: #fca5a5;
+  --notice-error-icon: #ef4444;
 
   --color-note-sage: #0f2e22;
   --color-note-blue: #172554;
