@@ -83,7 +83,6 @@ export {
   SUBSCRIBE_DESCRIPTION_MAX,
   SUBSCRIBE_ITEM_MAX,
   SUBSCRIBE_TITLE_MAX,
-  DEFAULT_FOLO_URL,
   DEFAULT_SUBSCRIBE,
   cloneDefaultThemeConfig,
 } from './defaults'

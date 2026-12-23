@@ -177,8 +177,9 @@ export interface ThemeSubscribeCustomItem {
  * 作为**已弃用**的自定义项排在 `items` 之后生效，见 `subscribe.ts`。
  */
 export interface ThemeSubscribe {
-  /** 总开关，默认 true；false 时弹窗里一条渠道都没有 */
-  enabled: boolean
+  /* 没有总开关：订阅入口是主题的固定能力（与 social 的 `enabled` 不同），
+     不配置时就用下面四项的默认值，所以也不存在「整个订阅关掉」这个状态。
+     要关某一条渠道写它自己的 `enabled: false`。 */
   email: ThemeSubscribeChannelConfig
   folo: ThemeSubscribeLinkConfig
   rss: ThemeSubscribeChannelConfig

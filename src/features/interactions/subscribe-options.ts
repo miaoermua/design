@@ -1,5 +1,4 @@
 import type { ThemeConfig, ThemeSubscribe, ThemeSocial } from '@/core/config/theme'
-import { DEFAULT_FOLO_URL } from '@/core/config/theme'
 import type { SubscribeCapability } from '@/lib/api'
 import type { SubscribeType } from '@/lib/api/contracts/v2/interaction'
 import { renderSubscribeBody } from '@/lib/content/subscribe-body'
@@ -19,7 +18,8 @@ import { t, type MessageKey } from '@/lib/i18n/dictionary'
  *   - `link`          单向跳转（Folo / RSS / 自定义入口），按钮是「前往」
  *   - `notifications` 浏览器通知（开关在正文里，按钮是「开启 / 已开启」）
  *
- * 顺序固定为：邮件 → Folo → RSS → 通知 → 自定义项。内置项可以被配置关掉，
+ * 顺序固定为：本站（邮件）→ RSS → 浏览器通知 → Folo（若配置）→ 自定义项。
+ * 前三个是默认就在的，后面几项都是「主题配置里写了才有」。内置项可以被配置关掉，
  * 自定义项只来自 `theme.subscribe.items`（以及已弃用的 `social.items[].channel`）。
  */
 
@@ -114,8 +114,10 @@ function emailAvailable(capability: SubscribeCapability): boolean {
  * 把 `ThemeSubscribe` + 订阅能力 + （已弃用的）social channel 合成选项表。
  *
  * 为什么 social 也要传进来：老站点里 `social.items[].channel: true` 的写法
- * 仍然生效，但只有 `subscribe.enabled` 为真时才带上它们——订阅模块整体关闭
- * 时不该在弹窗里开一个例外。它们排在 `subscribe.items` 之后，没有描述。
+ * 仍然生效。它们排在 `subscribe.items` 之后，没有描述。
+ *
+ * 没有「订阅总开关」：订阅入口是主题的固定能力（交互模块开关由
+ * `readSubscribeOptions` 在外层处理），所以这里永远至少会返回默认几项。
  */
 export function buildSubscribeOptions(
   theme: ThemeConfig,
@@ -124,11 +126,6 @@ export function buildSubscribeOptions(
   siteName: string | null = null,
 ): SubscribeOptions {
   const config = theme.subscribe
-
-  if (!config.enabled) {
-    return { enabled: false, types: [], siteName, options: [] }
-  }
-
   const options: SubscribeOption[] = []
   const emailOn = config.email.enabled && emailAvailable(capability)
 
@@ -141,21 +138,6 @@ export function buildSubscribeOptions(
       icon: config.email.icon,
       url: null,
       external: false,
-      color: null,
-      legacy: false,
-    })
-  }
-
-  if (config.folo.enabled) {
-    const url = config.folo.url ?? DEFAULT_FOLO_URL
-    options.push({
-      id: 'folo',
-      kind: 'link',
-      title: builtinTitle('folo', config.folo.title, locale),
-      bodyHtml: builtinBody('folo', config.folo.description, locale),
-      icon: config.folo.icon,
-      url,
-      external: isHttpUrl(url),
       color: null,
       legacy: false,
     })
@@ -185,6 +167,28 @@ export function buildSubscribeOptions(
       icon: config.notifications.icon,
       url: null,
       external: false,
+      color: null,
+      legacy: false,
+    })
+  }
+
+  /**
+   * Folo 要「开关 + 地址」都在才出现，排在三个默认渠道之后、`items` 之前。
+   *
+   * 它不是本站的订阅方式，而是站长为读者选的另一个阅读器：没填地址就没有
+   * 可去的地方，只写 `enabled: true` 不给一个凭空编出来的默认链接。
+   * 默认配置里 `folo.enabled` 也是 false，不配置就压根没有这一项。
+   */
+  if (config.folo.enabled && config.folo.url) {
+    const url = config.folo.url
+    options.push({
+      id: 'folo',
+      kind: 'link',
+      title: builtinTitle('folo', config.folo.title, locale),
+      bodyHtml: builtinBody('folo', config.folo.description, locale),
+      icon: config.folo.icon,
+      url,
+      external: isHttpUrl(url),
       color: null,
       legacy: false,
     })

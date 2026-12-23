@@ -94,9 +94,6 @@ export const SUBSCRIBE_TITLE_MAX = 32
  */
 export const SUBSCRIBE_DESCRIPTION_MAX = 2000
 
-/** Folo 的默认地址：配置只写 `folo.enabled: true` 时用它 */
-export const DEFAULT_FOLO_URL = 'https://app.folo.is/'
-
 /** 页脚分类导航数量上限 */
 export const FOOTER_SECTION_MAX = 6
 /** 每个页脚分类的链接条数上限 */
@@ -158,8 +155,8 @@ export const DEFAULT_FRIEND_VISIBLE_STATES: FriendLinkVisibleState[] = ['pass', 
 /**
  * 订阅弹窗的默认配置。
  *
- * 四个内置渠道默认全开（与类型注释的「默认 true」同一语义），标题 / 描述 /
- * 图标一律 null——那是「用主题自带的」，由 i18n 与 favicon 回落补齐。
+ * 本站 / RSS / 浏览器通知默认开启（标题 / 描述 / 图标一律 null——那是
+ * 「用主题自带的」，由 i18n 与 favicon 回落补齐）；Folo 默认关闭。
  * 不想要哪一条就写 `enabled: false`；「漏写」不表达关闭，否则一次手滑
  * 就会让整条渠道消失而没有痕迹。
  *
@@ -167,9 +164,10 @@ export const DEFAULT_FRIEND_VISIBLE_STATES: FriendLinkVisibleState[] = ['pass', 
  * 不写进默认值：默认值是「站长没配置时是什么」，迁移是「站长配置过时读什么」。
  */
 export const DEFAULT_SUBSCRIBE: ThemeSubscribe = {
-  enabled: true,
   email: { enabled: true, title: null, description: null, icon: null },
-  folo: { enabled: true, title: null, description: null, icon: null, url: null },
+  // Folo 是第三方阅读器的自己的入口，不是本站的订阅方式：默认关闭，
+  // 没在配置里写明地址与开关就不出现（本站 / RSS / 通知才是默认几项）
+  folo: { enabled: false, title: null, description: null, icon: null, url: null },
   rss: { enabled: true, title: null, description: null, icon: null },
   notifications: { enabled: true, title: null, description: null, icon: null },
   items: [],

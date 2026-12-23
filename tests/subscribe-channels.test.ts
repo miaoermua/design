@@ -6,11 +6,14 @@ import { buildSubscribeOptions } from '@/features/interactions'
  * 订阅选项的构建规则
  *
  * 弹窗是「选择器 + 限高正文」。选择器里每一行都来自 `buildSubscribeOptions`：
- *   1. 顺序固定：本站（邮件）→ Folo → RSS → 浏览器通知 → 自定义项；
- *   2. 内置项可以被配置关掉；
- *   3. 自定义项只能来自 `theme.subscribe.items`，Telegram 这类渠道不硬编码；
- *   4. 老配置 `social.items[].channel: true` 仍然生效（已弃用），排在最后；
- *   5. 邮件能力不可用时，本站这一项整条不出现。
+ *   1. 顺序固定：本站（邮件）→ RSS → 浏览器通知 → Folo（若配置）→ 自定义项；
+ *   2. 没有订阅总开关（`subscribe.enabled` 被忽略，订阅是固定能力）；
+ *      本站 / RSS / 浏览器通知默认开启；**Folo 默认关闭**且必须有地址才出现
+ *      （它是站长自己选的第三方入口，不是本站的默认订阅方式）；
+ *   3. 内置项可以被配置关掉；
+ *   4. 自定义项只能来自 `theme.subscribe.items`，Telegram 这类渠道不硬编码；
+ *   5. 老配置 `social.items[].channel: true` 仍然生效（已弃用），排在最后；
+ *   6. 邮件能力不可用时，本站这一项整条不出现。
  */
 
 const CAPABILITY = { enabled: true, types: ['post_c', 'note_c'] as ('post_c' | 'note_c')[] }
@@ -32,8 +35,8 @@ const TELEGRAM = {
 }
 
 describe('buildSubscribeOptions：顺序与默认值', () => {
-  it('默认顺序是 本站 → Folo → RSS → 浏览器通知', () => {
-    expect(ids({})).toEqual(['email', 'folo', 'rss', 'notifications'])
+  it('默认只有 本站 → RSS → 浏览器通知：Folo 不配置就不出现', () => {
+    expect(ids({})).toEqual(['email', 'rss', 'notifications'])
   })
 
   it('内置项的默认标题来自 i18n，正文是渲染好的 HTML', () => {
@@ -49,14 +52,48 @@ describe('buildSubscribeOptions：顺序与默认值', () => {
     expect(rss.external).toBe(false)
   })
 
-  it('Folo 是外链，默认地址来自配置默认值', () => {
-    const folo = buildSubscribeOptions(theme({}), CAPABILITY, 'zh-CN').options.find(
-      (o) => o.id === 'folo',
-    )!
+  it('Folo 只有配置了地址才出现，排在默认三项之后、自定义项之前', () => {
+    expect(ids({ folo: { enabled: true, url: 'https://app.folo.is/' } })).toEqual([
+      'email',
+      'rss',
+      'notifications',
+      'folo',
+    ])
+    expect(
+      ids({
+        folo: { enabled: true, url: 'https://app.folo.is/' },
+        items: [TELEGRAM],
+      }),
+    ).toEqual(['email', 'rss', 'notifications', 'folo', 'custom:0'])
+    const folo = buildSubscribeOptions(
+      theme({ folo: { enabled: true, url: 'https://app.folo.is/' } }),
+      CAPABILITY,
+      'zh-CN',
+    ).options.find((o) => o.id === 'folo')!
 
     expect(folo.kind).toBe('link')
     expect(folo.url).toBe('https://app.folo.is/')
     expect(folo.external).toBe(true)
+  })
+
+  it('Folo 只写 enabled 不写地址仍然不出现，不凭空补默认链接', () => {
+    expect(ids({ folo: { enabled: true } })).toEqual(['email', 'rss', 'notifications'])
+  })
+
+  it('Folo 默认关闭：写了地址但不写 enabled 也不出现', () => {
+    expect(ids({ folo: { url: 'https://app.folo.is/' } })).toEqual([
+      'email',
+      'rss',
+      'notifications',
+    ])
+  })
+
+  it('Folo 地址非法时不出现', () => {
+    expect(ids({ folo: { enabled: true, url: 'javascript:alert(1)' } })).toEqual([
+      'email',
+      'rss',
+      'notifications',
+    ])
   })
 
   it('配置的 title / description 覆盖默认值，其余项不受影响', () => {
@@ -81,15 +118,26 @@ describe('buildSubscribeOptions：顺序与默认值', () => {
 
 describe('buildSubscribeOptions：关闭与能力', () => {
   it('enabled: false 的内置项从选择器里消失', () => {
-    expect(ids({ notifications: { enabled: false }, rss: { enabled: false } })).toEqual([
-      'email',
-      'folo',
-    ])
+    expect(ids({ notifications: { enabled: false }, rss: { enabled: false } })).toEqual(['email'])
   })
 
-  it('subscribe.enabled 为 false 时一条都没有', () => {
+  it('没有订阅总开关：配置里写 subscribe.enabled: false 也不生效，默认几项照常', () => {
     const result = buildSubscribeOptions(
       theme({ enabled: false, items: [TELEGRAM] }),
+      CAPABILITY,
+      'zh-CN',
+    )
+    expect(result.options.map((o) => o.id)).toEqual(['email', 'rss', 'notifications', 'custom:0'])
+    expect(result.enabled).toBe(true)
+  })
+
+  it('一条渠道都不剩时 enabled 为 false（弹窗退回欢迎语）', () => {
+    const result = buildSubscribeOptions(
+      theme({
+        email: { enabled: false },
+        rss: { enabled: false },
+        notifications: { enabled: false },
+      }),
       CAPABILITY,
       'zh-CN',
     )
@@ -99,7 +147,7 @@ describe('buildSubscribeOptions：关闭与能力', () => {
 
   it('邮件能力不可用时「本站」整条不出现，其它项照常', () => {
     const options = buildSubscribeOptions(theme({}), { enabled: false, types: [] }, 'zh-CN')
-    expect(options.options.map((o) => o.id)).toEqual(['folo', 'rss', 'notifications'])
+    expect(options.options.map((o) => o.id)).toEqual(['rss', 'notifications'])
     expect(options.types).toEqual([])
   })
 
@@ -114,7 +162,7 @@ describe('buildSubscribeOptions：关闭与能力', () => {
       { enabled: false, types: [] },
       'zh-CN',
     )
-    expect(options.options.map((o) => o.id)).toEqual(['folo', 'rss', 'notifications', 'custom:0'])
+    expect(options.options.map((o) => o.id)).toEqual(['rss', 'notifications', 'custom:0'])
   })
 })
 
@@ -235,11 +283,10 @@ describe('buildSubscribeOptions：老的 social.channel 兼容', () => {
 })
 
 describe('parseSubscribe：配置解析', () => {
-  it('未配置时整套取默认：四个内置渠道全开、没有自定义项', () => {
+  it('未配置时整套取默认：本站 / RSS / 通知开启，Folo 关闭，没有自定义项', () => {
     const subscribe = parseThemeConfig({}).subscribe
-    expect(subscribe.enabled).toBe(true)
     expect(subscribe.email.enabled).toBe(true)
-    expect(subscribe.folo.enabled).toBe(true)
+    expect(subscribe.folo.enabled).toBe(false)
     expect(subscribe.rss.enabled).toBe(true)
     expect(subscribe.notifications.enabled).toBe(true)
     expect(subscribe.items).toEqual([])
@@ -271,7 +318,7 @@ describe('parseSubscribe：配置解析', () => {
     expect(subscribe.items[1]?.icon).toBeNull()
   })
 
-  it('folo 地址非法时回落到 null（渲染层再用默认地址），不保留坏链接', () => {
+  it('folo 地址非法时回落到 null（等于没配，不出现），不保留坏链接', () => {
     const junk = parseThemeConfig({
       subscribe: { folo: { url: 'javascript:alert(1)' } },
     }).subscribe

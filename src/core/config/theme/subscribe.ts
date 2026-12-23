@@ -74,7 +74,7 @@ function readDescription(value: unknown): string | null {
  * 解析一个内置渠道的通用字段。
  *
  * `enabled` 的默认值来自 `fallback`（即 `DEFAULT_SUBSCRIBE` 里对应那一条），
- * 而不是写死 `true`：`folo` 这类「另一套阅读器」的渠道将来若要改成默认关闭，
+ * 而不是写死 `true`：`folo` 这类「另一套阅读器」的渠道就是靠默认值关闭的，
  * 只需要改默认值一处，不用在解析器里加分支。
  */
 function parseChannel(
@@ -93,9 +93,10 @@ function parseChannel(
 /**
  * Folo 这类「带地址的内置渠道」。
  *
- * 地址非法 / 未配置一律 `null`——渲染层据此回落到代码里的默认地址，
- * 而不是渲染一个坏链接。空字符串、`javascript:`、协议相对地址都算非法，
- * 与 `safeHttpUrl` 的拒绝清单完全一致。
+ * 地址非法 / 未配置一律 `null`。与其它内置渠道不同，Folo **没有默认地址**：
+ * 它是站长自己选的第三方入口，没写地址就当没配，渲染层也不会补一个默认
+ * 链接（详见 `subscribe-options.ts`）。空字符串、`javascript:`、协议相对
+ * 地址都算非法，与 `safeHttpUrl` 的拒绝清单完全一致。
  */
 function parseLinkChannel(
   value: unknown,
@@ -163,8 +164,8 @@ export function parseSubscribeItems(value: unknown): ThemeSubscribeCustomItem[] 
 /**
  * 解析 `subscribe`。
  *
- * 不配置时整块取 `DEFAULT_SUBSCRIBE`：弹窗里就是邮件 + Folo + RSS + 通知，
- * 没有自定义入口——与「引入配置之前」的渠道集合一致，只是排布变了。
+ * 不配置时整块取 `DEFAULT_SUBSCRIBE`：弹窗里就是本站 + RSS + 浏览器通知，
+ * 没有自定义入口——订阅是主题的固定能力，没有总开关，不写配置也在。
  *
  * 老配置的迁移（`social.items[].channel: true`）**不在这里**：本函数只认
  * `subscribe` 自己的输入，迁移要同时看到 `social`，放在消费层
@@ -175,7 +176,7 @@ export function parseSubscribe(value: unknown): ThemeSubscribe {
   const source = record(value)
 
   return {
-    enabled: readBool(source.enabled, DEFAULT_SUBSCRIBE.enabled),
+    // 没有总开关：老配置里写的 `subscribe.enabled` 会被忽略（订阅不靠开关开）
     email: parseChannel(source.email, DEFAULT_SUBSCRIBE.email),
     folo: parseLinkChannel(source.folo, DEFAULT_SUBSCRIBE.folo),
     rss: parseChannel(source.rss, DEFAULT_SUBSCRIBE.rss),
