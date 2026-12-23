@@ -12,8 +12,8 @@ importers:
         specifier: 0.1.2
         version: 0.1.2(@babel/core@7.29.17)(@babel/template@7.29.17)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
       '@mx-space/api-client':
-        specifier: 6.0.0
-        version: 6.0.0
+        specifier: 6.3.0
+        version: 6.3.0
       '@radix-ui/react-dialog':
         specifier: 1.3.4
         version: 1.3.4(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -520,8 +520,8 @@ packages:
     resolution: {integrity: sha512-j37dj/h6p6pots1L7pLPPNuABEEu9WP4OYg9pW1g+nYG331j0+3canE9OagtYdytYvdSAMG+2fKU5cxep6LgjA==}
     engines: {node: '>=22.12.0'}
 
-  '@mx-space/api-client@6.0.0':
-    resolution: {integrity: sha512-RPmPqNsxaYJovVtatGEclauTYX3jijwPO3duCaD5altmO4zuUvzDw9kK7e0sy9K42mfFd9KM0c+FczliovuIMg==}
+  '@mx-space/api-client@6.3.0':
+    resolution: {integrity: sha512-U0sf0K0+J0nFi3vBktgSgz+Hq06wRY6j/V4RxG2+NpmGxPQ1NnNFgyVO1CLdKxHSAhFBb122Ik9AWr2aSH45WQ==}
     engines: {node: '>=26.0.0'}
 
   '@napi-rs/wasm-runtime@1.2.6':
@@ -3963,7 +3963,7 @@ snapshots:
     dependencies:
       '@chevrotain/types': 13.2.0
 
-  '@mx-space/api-client@6.0.0': {}
+  '@mx-space/api-client@6.3.0': {}
 
   '@napi-rs/wasm-runtime@1.2.6(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)':
     dependencies:
