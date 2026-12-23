@@ -51,7 +51,9 @@
   /* 评论：交互才有意义的区块 */
   .comments,
   /* 页脚 */
-  footer {
+  footer,
+  /* 正文链接前置的站点图标：屏幕上的识别辅助，纸上链接本身已带下划线 */
+  .md-link-icon {
     display: none !important;
   }
 

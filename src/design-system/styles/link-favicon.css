@@ -1,0 +1,101 @@
+/*
+ * 正文链接前置站点图标（.md-link-icon，link-favicon-enhancer 生产）
+ *
+ * 对齐 Shiro MarkdownLink + Favicon：图标是链接的附属装饰，不是独立可点
+ * 元素（aria-hidden + 紧贴锚点前）；尺寸跟随正文字号——favicon 图片 0.9em，
+ * 品牌 SVG 0.8em（Shiro 的 `[&_svg]:h-[0.8em]!`）。
+ *
+ * 容器固定 0.9em 宽：探测期间先占位，拿到 favicon 直接填进去，文字不位移；
+ * 探测失败加 `--empty`，width / margin 过渡到 0 把空位收掉（动画吃掉空位），
+ * 之后节点被 enhancer 摘掉，链接回到普通超链接的样子（不显示地球图标）。
+ *
+ * 颜色分两套：
+ *   - favicon 图片是真实素材，不改色；
+ *   - 品牌 SVG 用 Shiro 的实心品牌标志 + 品牌色（下面逐项列出，GitHub / TMDB
+ *     带暗色变体）。
+ */
+
+.md-link-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0.3em;
+  vertical-align: -0.08em;
+  overflow: hidden;
+  color: var(--text-secondary);
+  transition:
+    width var(--duration-base) var(--ease-out-soft),
+    margin-right var(--duration-base) var(--ease-out-soft),
+    opacity var(--duration-base) var(--ease-out-soft);
+}
+
+.md-link-icon--empty {
+  width: 0;
+  margin-right: 0;
+  opacity: 0;
+}
+
+.md-link-icon > img,
+.md-link-icon > svg {
+  display: block;
+  width: 0.9em;
+  height: 0.9em;
+  object-fit: contain;
+  border-radius: var(--radius-xs);
+}
+
+.md-link-icon > svg {
+  width: 0.8em;
+  height: 0.8em;
+}
+
+/* ── 品牌色（照 Shiro rich-link/Favicon.tsx 的 className） ────────── */
+.md-link-icon--github {
+  color: #1d2127;
+}
+
+[data-theme='dark'] .md-link-icon--github {
+  color: #ffffff;
+}
+
+.md-link-icon--twitter {
+  color: #1da1f2;
+}
+
+.md-link-icon--telegram {
+  color: #2aabee;
+}
+
+.md-link-icon--bilibili {
+  color: #469ecf;
+}
+
+.md-link-icon--zhihu {
+  color: #0084ff;
+}
+
+.md-link-icon--wikipedia {
+  color: currentColor;
+}
+
+.md-link-icon--tmdb {
+  color: #0d243f;
+}
+
+[data-theme='dark'] .md-link-icon--tmdb {
+  color: #5cb7d2;
+}
+
+.md-link-icon--mozilla {
+  color: #8cb4ff;
+}
+
+.md-link-icon--npm {
+  color: #cb3837;
+}
+
+.md-link-icon--xiaohongshu {
+  color: #fe2442;
+}

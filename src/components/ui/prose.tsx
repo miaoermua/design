@@ -1,6 +1,7 @@
 import { CodeBlockEnhancer } from '@/components/markdown/code-block-enhancer'
 import { DetailsMotionEnhancer } from '@/components/markdown/details-motion-enhancer'
 import { DetailsPrintEnhancer } from '@/components/markdown/details-print-enhancer'
+import { LinkFaviconEnhancer } from '@/components/markdown/link-favicon-enhancer'
 import { LinkUrlEnhancer } from '@/components/markdown/link-url-enhancer'
 import { MediaEnhancer } from '@/components/markdown/media-enhancer'
 import { SpoilerEnhancer } from '@/components/markdown/spoiler-enhancer'
@@ -25,6 +26,7 @@ export function Prose({ html, className }: ProseProps) {
       <MediaEnhancer />
       <SpoilerEnhancer />
       <LinkUrlEnhancer />
+      <LinkFaviconEnhancer />
       <DetailsPrintEnhancer />
       <DetailsMotionEnhancer />
     </>
