@@ -262,6 +262,20 @@
   padding-top: 1.25rem;
 }
 
+/*
+ * 桌面（悬停浮卡 / 键盘模态）：二维码一行排开（暂定——先看一行是否够用），
+ * 不再折成两排。放得下时居中（`safe center`：真的放不下也不裁掉左端），
+ * 放不下就在这一行里横向滚动，不把面板撑出视口。
+ * 手机托盘（`.donate-layer__panel--sheet`）不在这条里，保持折行。
+ */
+.donate-popover .donate-layer__qrcodes,
+.donate-layer--overlay .donate-layer__qrcodes {
+  flex-wrap: nowrap;
+  justify-content: safe center;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
 .donate-layer__qrcode {
   display: flex;
   width: 10rem;
@@ -316,11 +330,11 @@
   transform: translateY(-50%);
 }
 
-/* 25rem 是为了让两张 10rem 二维码并排：面板内宽 21.75rem（减去 1.25rem 内边距
-   与 1px 描边），两张码 + 1.25rem 间距 = 21.25rem。21rem / 24rem 都差几像素，
-   折行后两张码就竖着叠成两屏高。 */
+/* 宽度跟二维码数量走（一行排布后不再写死 25rem）：`max-content` 让两张码
+   时收成一张卡宽、三张码时自然变宽；上限钳在视口内，超出由列表自己横向滚动。
+   定位由 enhancer 按实际宽高量（见 donate-action.tsx），不依赖这里的宽度。 */
 .donate-popover .donate-layer__panel {
-  width: 25rem;
+  width: max-content;
   max-width: calc(100vw - 1.5rem);
   max-height: min(30rem, calc(100dvh - 1.5rem));
   padding: 1.25rem;

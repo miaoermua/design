@@ -194,6 +194,77 @@ describe('桌面悬停浮卡', () => {
   })
 })
 
+describe('悬停浮卡定位（不盖住触发按钮）', () => {
+  const setViewport = (width: number, height: number) => {
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: width })
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: height })
+  }
+  const rectOf = (r: { left: number; right: number; top: number; bottom: number }) =>
+    ({
+      ...r,
+      x: r.left,
+      y: r.top,
+      width: r.right - r.left,
+      height: r.bottom - r.top,
+      toJSON() {},
+    }) as DOMRect
+  const withPopoverSize = (width: number, height: number, run: () => void) => {
+    const wDesc = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')
+    const hDesc = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight')
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.classList.contains('donate-popover') ? width : 0
+      },
+    })
+    Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.classList.contains('donate-popover') ? height : 0
+      },
+    })
+    try {
+      run()
+    } finally {
+      if (wDesc) Object.defineProperty(HTMLElement.prototype, 'offsetWidth', wDesc)
+      if (hDesc) Object.defineProperty(HTMLElement.prototype, 'offsetHeight', hDesc)
+    }
+  }
+
+  it('右侧触发器：按实测宽度展开在左侧，浮卡右缘不越过触发器左缘', () => {
+    stubHover(true)
+    setViewport(1440, 900)
+    withPopoverSize(600, 220, () => {
+      const { root, trigger } = renderAction()
+      trigger.getBoundingClientRect = () =>
+        rectOf({ left: 1200, right: 1240, top: 300, bottom: 340 })
+
+      fireEvent.pointerEnter(root, { pointerType: 'mouse' })
+      const popover = document.body.querySelector('.donate-popover') as HTMLElement
+      expect(popover.style.left).toBe('588px') // 1200 - 12 - 600
+      expect(588 + 600).toBeLessThanOrEqual(1200)
+      expect(popover.style.visibility).toBe('')
+    })
+  })
+
+  it('左右都放不下：改到触发器上方，底边与触发器顶边留出间距', () => {
+    stubHover(true)
+    setViewport(700, 900)
+    withPopoverSize(600, 220, () => {
+      const { root, trigger } = renderAction()
+      trigger.getBoundingClientRect = () => rectOf({ left: 300, right: 340, top: 400, bottom: 440 })
+
+      fireEvent.pointerEnter(root, { pointerType: 'mouse' })
+      const popover = document.body.querySelector('.donate-popover') as HTMLElement
+      const center = Number.parseFloat(popover.style.top)
+      const top = center - 220 / 2 // CSS translateY(-50%)
+      expect(top).toBe(168) // 400 - 12 - 220
+      expect(top + 220).toBeLessThanOrEqual(400)
+      expect(Number.parseFloat(popover.style.left)).toBe(88) // 屏内钳制：700 - 12 - 600
+    })
+  })
+})
+
 describe('图片加载失败降级', () => {
   it('失败的那一张替换为文字占位，其余不受影响', () => {
     const { trigger } = renderAction()

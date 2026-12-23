@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { SheetHandle } from '@/components/ui/sheet-handle'
@@ -32,11 +32,19 @@ function supportsHover() {
   )
 }
 
-/** 浮卡宽度与屏幕边距：位置计算只在此尺寸下做一次，滚动/改窗即关不需要重算 */
-const POPOVER_WIDTH = 336
+/**
+ * 浮卡与触发器、屏幕边距之间的间距（px）。
+ *
+ * 浮卡宽度不再写死：二维码在桌面改成一行排布后，宽度随二维码数量变，
+ * 定位改成挂载后按实际尺寸量（见 layout effect）。
+ */
+const POPOVER_GAP = 12
 const POPOVER_MARGIN = 12
 /** 指针离开触发器/浮卡后的宽限：跨过两者之间的空隙时不闪关 */
 const HOVER_CLOSE_DELAY = 140
+
+/** 服务端没有 layout 阶段：用 useEffect 占位，客户端才在绘制前同步定位 */
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 /**
  * 阅读辅助栏的赞赏入口。
@@ -84,26 +92,57 @@ export function DonateAction({
   }, [])
 
   const openPopover = useCallback(() => {
-    const trigger = triggerRef.current
-    if (!trigger) return
-    const rect = trigger.getBoundingClientRect()
-    // 优先展开在触发器左侧（阅读辅助栏贴着视口右缘，右侧没有空间）；
-    // 左侧放不下时贴到右侧，仍放不下就钳在屏内。
-    let left = rect.left - POPOVER_WIDTH - POPOVER_MARGIN
-    if (left < POPOVER_MARGIN) {
-      left = Math.min(
-        rect.right + POPOVER_MARGIN,
-        window.innerWidth - POPOVER_WIDTH - POPOVER_MARGIN,
-      )
-    }
-    if (left < POPOVER_MARGIN) left = POPOVER_MARGIN
-    const top = Math.max(
-      POPOVER_MARGIN,
-      Math.min(rect.top + rect.height / 2, window.innerHeight - POPOVER_MARGIN),
-    )
-    setPopoverPosition({ left, top })
+    // 位置等浮卡挂载后按实际尺寸算（useLayoutEffect），先以未定位态挂上
+    setPopoverPosition(null)
     setLayer('popover')
   }, [])
+
+  /*
+   * 浮卡定位：按实际宽高算，**不能盖住触发按钮**（鼠标要一直落在按钮上）。
+   *
+   * 优先级：左侧 → 右侧 → 上 / 下方。左右都放不下时改到正上或正下（水平对齐
+   * 触发器并钳在屏内），垂直方向与触发器留出 POPOVER_GAP，与触发器矩形零重叠；
+   * 在左侧 / 右侧时垂直居中对齐触发器并钳在视口内。二维码一行排布后浮卡
+   * 宽度不定，所以用 offsetWidth/offsetHeight 量，而不是写死 336。
+   */
+  useIsomorphicLayoutEffect(() => {
+    if (layer !== 'popover') return
+    const popover = popoverRef.current
+    const trigger = triggerRef.current
+    if (!popover || !trigger) return
+
+    const rect = trigger.getBoundingClientRect()
+    const width = popover.offsetWidth
+    const height = popover.offsetHeight
+    const vw = window.innerWidth
+    const vh = window.innerHeight
+
+    const clampTop = (centerY: number) =>
+      Math.min(Math.max(centerY, POPOVER_MARGIN + height / 2), vh - POPOVER_MARGIN - height / 2)
+
+    let left: number | null = null
+    if (rect.left - POPOVER_GAP - width >= POPOVER_MARGIN) {
+      left = rect.left - POPOVER_GAP - width
+    } else if (rect.right + POPOVER_GAP + width <= vw - POPOVER_MARGIN) {
+      left = rect.right + POPOVER_GAP
+    }
+
+    if (left !== null) {
+      // 浮卡 CSS 是 translateY(-50%)：top 给的是浮卡垂直中线
+      setPopoverPosition({ left, top: clampTop(rect.top + rect.height / 2) })
+      return
+    }
+
+    // 左右都放不下：放触发器上方或下方，水平贴齐并钳在屏内
+    const horizontal = Math.min(Math.max(rect.left, POPOVER_MARGIN), vw - POPOVER_MARGIN - width)
+    const aboveTop = rect.top - POPOVER_GAP - height
+    if (aboveTop >= POPOVER_MARGIN) {
+      setPopoverPosition({ left: Math.max(POPOVER_MARGIN, horizontal), top: aboveTop + height / 2 })
+    } else {
+      const belowTop = Math.min(rect.bottom + POPOVER_GAP, vh - POPOVER_MARGIN - height)
+      setPopoverPosition({ left: Math.max(POPOVER_MARGIN, horizontal), top: belowTop + height / 2 })
+    }
+  }, [layer])
 
   /* 悬停：进入触发器区域即出浮卡；进入浮卡或回到触发器都取消关闭计时。 */
   const handlePointerEnter = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -327,6 +366,8 @@ export function DonateAction({
               style={{
                 left: popoverPosition?.left ?? 0,
                 top: popoverPosition?.top ?? 0,
+                // 首帧还没量尺寸：先占位隐藏，layout effect 定位后再显形
+                visibility: popoverPosition ? undefined : 'hidden',
               }}
               onPointerEnter={() => window.clearTimeout(closeTimerRef.current)}
               onPointerLeave={handlePointerLeave}
