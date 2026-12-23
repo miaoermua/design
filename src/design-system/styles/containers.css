@@ -243,14 +243,19 @@
 }
 
 /*
- * 展开 / 收起：原生 `::details-content` 高度过渡，纯 CSS、零 JS、无 max-height 魔数。
+ * 展开 / 收起：原生 `::details-content` 高度过渡，无 max-height 魔数。
  *
  * 只管动画，**不动视觉**：CMS 正文里的裸 `<details>`（core 返回的 HTML 不带类名）
  * 保持浏览器给的原样——三角 marker、无边框、无内边距。折叠块看起来应该和
  * 没有动画时一样，只是开合多了一段滑动。
  *
- * 支持面：Chrome 131+ / Safari 18.4+；Firefox 还不认这个伪元素，
- * 退化成瞬时开关（不是坏掉）。`prefers-reduced-motion: reduce` 下同样瞬时。
+ * 动画由 `DetailsMotionEnhancer` 在 `data-details-motion="js"` 下接管：照 Shiro /
+ * Kami 的 Collapse 思路先在 JS 里测出内容高度，再把 `--details-block-size` 的
+ * 像素值交给 `::details-content` 补间（0 ↔ 实测高度），不再依赖
+ * `interpolate-size: allow-keywords` 的关键字插值——0 → auto 的补间在新版
+ * Chrome 上也会出现展开不补间、只有收起有动画。下面第一段 `0 ↔ auto` 仅作
+ * 禁用 JS 时的现代浏览器兜底。不支持 `::details-content` 的浏览器退化成瞬时开关，
+ * `prefers-reduced-motion: reduce` 下同样瞬时。
  */
 
 .md-details,
@@ -279,6 +284,32 @@
 .md-details[open]::details-content,
 .prose details[open]::details-content {
   block-size: auto;
+}
+
+/*
+ * JS 驱动路径（`data-details-motion="js"`）：由 DetailsMotionEnhancer 把 block-size
+ * 锁到 `--details-block-size` 的像素值，0 ↔ 实测高度两边都是数值再补间。
+ */
+.prose[data-details-motion='js'] details::details-content {
+  block-size: var(--details-block-size, 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .prose[data-details-motion='js'] details::details-content {
+    transition-behavior: normal;
+    transition-property: block-size;
+    transition-duration: var(--duration-base);
+    transition-timing-function: var(--ease-out-soft);
+  }
+
+  /* 量自然高度瞬间关掉过渡，否则读到的是过渡起点而不是目标值 */
+  .prose[data-details-motion='js'] details[data-details-measuring]::details-content {
+    transition: none;
+  }
+}
+
+.prose[data-details-motion='js'] details[open]::details-content {
+  block-size: var(--details-block-size, auto);
 }
 
 /* ── 5. Ins：原生插入语义，靠底色和虚线下划线区分，不加图标 ── */

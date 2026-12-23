@@ -173,7 +173,7 @@
 - **Callout 与 Banner 统一采用 Kami / Shiro 的 Banner 外观** `[定案]`（2026-12-23，覆盖旧版左侧色条 + 标题块）：浅色底（同色系 50，暗色为主题里 300@10%）+ 1px 同色系 300 描边 + 8px 圆角 + 24px 内边距 + 左侧 24px 彩色图标（500）+ 16px 间距 + 正文行高沿用正文档（1.7）；窄屏图标在上、≥48rem 横排居中。`::: warning` 与 `::: banner{warning}` 同形同色，不再输出默认标题标签；作者显式写的标题（`::: warning 标题`）只作为正文前一行粗体说明，不再着色。
 - 类型 → 颜色映射只在 `containers.css`：每种语气声明 `--notice-bg` / `--notice-border` / `--notice-icon`（值来自 `tokens.css` 的 `--notice-*-*`）；`note` 与 `info` 同色（对齐 Shiro 的 `note → info`）。GitHub Alerts（`> [!NOTE]`）仍走 Shiro 的左侧色条 blockquote（`.md-alert`），继续消费 `--notice-tone` / `--notice-ink`，与 `:::` 容器分开 DOM。
 - **正文字号统一 `--text-body`** `[定案]`（D3）：Callout 与 Banner 同字号，不因形态不同而不同。
-- Details / Summary：原生语义、键盘可达、打印时展开（`details-print-enhancer`）`[现状]`。
+- Details / Summary：原生语义、键盘可达、打印时展开（`details-print-enhancer`）；开合动画对齐 Shiro / Kami 的 Collapse 思路，由 `details-motion-enhancer` 量出内容高度后用 `--details-block-size` 做 0 ↔ 实测像素补间（展开、收起都补间；禁用 JS 时现代浏览器仍走 CSS `::details-content` + `interpolate-size` 兜底）`[现状]`。
 - Spoiler：无 JS 完全可读，`data-spoiler-ready` 后才模糊可展开；禁止任何「默认不可见」的实现 `[现状]`。
 
 ### 7.9 脚注与提及

@@ -52,6 +52,8 @@ export const KNOWN_UNUSED_MOTION_TOKENS = ['--ease-in-out-soft'] as const
 export const RUNTIME_INJECTED_PROPERTIES: Record<string, string> = {
   '--char-index': 'home/hero.tsx 逐字错峰动画：每个字符的序号，消费处带 `, 0` fallback',
   '--block-delay': 'home/hero.tsx 区块入场延迟：每个块的毫秒数，消费处带 `, 0ms` fallback',
+  '--details-block-size':
+    'details-motion-enhancer.tsx 兜底动画写入的折叠内容高度，消费处带 `, 0` / `, auto` fallback',
 }
 
 export function walk(dir: string, out: string[] = []): string[] {
