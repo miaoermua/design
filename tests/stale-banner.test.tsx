@@ -108,7 +108,7 @@ describe('StaleBanner：过时提示横幅', () => {
     expect(banner).not.toBeNull()
   })
 
-  it('正文字号与 AI 摘要正文对齐（1rem / lh 1.7），不跟作者正文的 --text-body', () => {
+  it('正文字号与 AI 摘要正文对齐（--text-small / lh 1.7），比作者正文小一号', () => {
     // 组件挂 .stale-banner 作用域类：提示形态仍借 .md-banner，字号另有一档。
     const view = mount({ publishedAt: VERY_STALE, modifiedAt: null })
     const banner = view.container.querySelector('aside[role="note"]')
@@ -117,17 +117,17 @@ describe('StaleBanner：过时提示横幅', () => {
     const css = readFileSync(join(process.cwd(), 'src/components/reading/stale-banner.css'), 'utf8')
     const rule = /\.stale-banner \.md-banner__body\s*\{([^}]*)\}/.exec(css)?.[1] ?? ''
     expect(rule, '找不到 .stale-banner .md-banner__body 规则').not.toBe('')
-    expect(rule).toContain('font-size: 1rem')
+    expect(rule).toContain('font-size: var(--text-small)')
     expect(rule).toContain('line-height: 1.7')
 
-    // 与 AI 摘要正文（.ai-summary__text）同一档：1rem / 1.7
+    // 与 AI 摘要正文（.ai-summary__text）同一档：--text-small / 1.7
     const reading = readFileSync(
       join(process.cwd(), 'src/design-system/styles/reading.css'),
       'utf8',
     )
     const summary = /\.ai-summary__text\s*\{([^}]*)\}/.exec(reading)?.[1] ?? ''
     expect(summary, '找不到 .ai-summary__text 规则').not.toBe('')
-    expect(summary).toContain('font-size: 1rem')
+    expect(summary).toContain('font-size: var(--text-small)')
     expect(summary).toContain('line-height: 1.7')
 
     // 作者正文里的 ::: banner 仍守 0.7 D3 的 --text-body，不被这条作用域规则改动

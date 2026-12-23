@@ -138,9 +138,9 @@
   padding-top: 0.75rem;
   border-top: 1px dashed var(--edge);
   font-family: var(--font-sans);
-  /* 1rem：与正文同字号（0.8 定案正文 16px 后两者持平），标注这是
-     「辅助阅读」而不是第二段正文。标准值 1rem，刻意不入全局比例尺。 */
-  font-size: 1rem;
+  /* 辅助阅读信息退居二线：比正文（--text-body 15px）小一号走 --text-small（13px），
+     行高仍随正文 1.7，不抢正文视线。 */
+  font-size: var(--text-small);
   line-height: 1.7;
   color: var(--text-secondary);
   overflow-wrap: anywhere;
@@ -161,8 +161,8 @@
 
 .summary-fallback__text {
   font-family: var(--font-sans);
-  /* 16px：与 AI 摘要正文同一档，两者是同位内容 */
-  font-size: 1rem;
+  /* 与 AI 摘要正文同一档（--text-small，比正文小一号），两者是同位内容 */
+  font-size: var(--text-small);
   line-height: 1.7;
   color: var(--text-secondary);
   overflow-wrap: anywhere;

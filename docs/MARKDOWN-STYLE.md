@@ -70,7 +70,8 @@
   - `blockquote p { font-size: 1.02em }` **删除**；blockquote 本体的 `1.04em` **改为不缩放**（1em）——引用与正文同字号，层级靠衬线、颜色与左线表达。Shiro / Kami 的引用块同样不放大正文。
   - `.prose .katex { font-size: 1.04em }` 改为 `calc(var(--text-body) * 1.04)`——公式校正系数相对正文根固定，进引用 / 提示块不再二次相乘。
   - `.prose--compact :is(pre, table, blockquote) { font-size: 0.95em }` 允许保留：compact 根字号是固定 Token，此处是单层乘法，且 compact 域不与 blockquote 缩放叠加（上一条已归一）。
-- 已知字面量字号例外登记（B6）：code-block 窄屏 `0.8125rem`（组件局部收缩，随 43.75rem 断点，见 §8）；`.ai-summary__text` 1rem/1.7（AI 卡组件域，不入正文比例尺）。
+- 已知字面量字号例外登记（B6）：code-block 窄屏 `0.8125rem`（组件局部收缩，随 43.75rem 断点，见 §8）。
+- 辅助阅读信息（AI 摘要 `.ai-summary__text`、手写摘要兜底 `.summary-fallback__text`、站点过期提醒 `.stale-banner .md-banner__body`）统一走 `--text-small`（13px）/ lh 1.7，比正文 `--text-body`（15px）小一号，不再用 1rem 字面量反超正文。
 
 ## 4. 间距体系（块间距阶）
 
