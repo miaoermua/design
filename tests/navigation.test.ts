@@ -238,3 +238,38 @@ describe('interactions 开关', () => {
     expect(featureFlags.aiInsights).toBe(true)
   })
 })
+
+describe('getQuickNav：nav.more 配置接管「更多」', () => {
+  it('配了 nav.more.subMenu 就整份接管子项（不再拼内置的一言 / 项目），外链不参与高亮前缀', () => {
+    const more = getQuickNav(buildNav(), [
+      { href: '/about', label: '关于' },
+      { href: '/tags', label: '标签' },
+      { href: 'https://www.travellings.cn/go.html', label: '开往', external: true },
+    ]).find((entry) => entry.href === '/more')
+
+    expect(more?.branch?.items).toEqual([
+      { href: '/about', label: '关于' },
+      { href: '/tags', label: '标签' },
+      { href: 'https://www.travellings.cn/go.html', label: '开往', external: true },
+    ])
+    expect(more?.matchPrefixes).toEqual(['/about', '/tags'])
+  })
+
+  it('不配（空数组）时退回内置的一言 / 项目；配了空清单以外的东西也不混入内置项', () => {
+    const fallback = getQuickNav(buildNav(), []).find((entry) => entry.href === '/more')
+    expect(fallback?.branch?.items.map((item) => item.href)).toEqual(['/says', '/projects'])
+
+    const replaced = getQuickNav(buildNav(), [{ href: '/about', label: '关于' }]).find(
+      (entry) => entry.href === '/more',
+    )
+    expect(replaced?.branch?.items.map((item) => item.href)).toEqual(['/about'])
+  })
+
+  it('内置「更多」为空时，配置条目照样撑起「更多」入口', () => {
+    const more = getQuickNav(
+      buildNav().filter((entry) => entry.section !== 'more'),
+      [{ href: '/about', label: '关于' }],
+    ).find((entry) => entry.href === '/more')
+    expect(more?.branch?.items.map((item) => item.href)).toEqual(['/about'])
+  })
+})

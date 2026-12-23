@@ -1,5 +1,6 @@
 import { listCategories, listPages } from '@/lib/api'
-import { buildNav, type NavBranch } from '@/core/navigation'
+import { buildNav, type NavBranch, type NavBranchItem } from '@/core/navigation'
+import { getThemeConfig } from '@/core/config/theme'
 import { isFeatureEnabled } from '@/core/registry/features'
 import { dictionary } from '@/lib/i18n/dictionary'
 import { getLocale } from '@/lib/i18n/server'
@@ -33,6 +34,13 @@ import { SiteHeaderClient } from './site-header-client'
 export async function SiteHeader({ identity }: { identity: SiteIdentity | null }) {
   const locale = await getLocale()
   const messages = dictionary(locale)
+  // 顶栏「更多」：主题配置 `nav.more.subMenu` 非空就整份接管该下拉（Shiro 同名字段）
+  const theme = await getThemeConfig()
+  const moreItems: NavBranchItem[] = theme.nav.more.subMenu.map((item) => ({
+    href: item.url,
+    label: item.title,
+    external: !item.url.startsWith('/'),
+  }))
 
   const [categories, pages] = await Promise.allSettled([listCategories(), listPages()])
 
@@ -111,6 +119,7 @@ export async function SiteHeader({ identity }: { identity: SiteIdentity | null }
       siteName={siteTitle(identity)}
       // 站点图标优先，其次作者头像：两者都是「这个站点的身份」，不额外取数
       avatarUrl={identity?.icon ?? identity?.owner.avatar ?? null}
+      moreItems={moreItems}
       messages={messages}
       searchEnabled={isFeatureEnabled('search')}
     />

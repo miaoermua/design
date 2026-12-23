@@ -42,6 +42,12 @@ interface SiteHeaderClientProps {
    * `groups` 四个 props 是同一份 `ALL_NAV` 的四次重新描述，已合并。
    */
   nav: NavEntry[]
+  /**
+   * 主题配置 `nav.more.subMenu`：整份接管「更多」的子项（非空时不再拼内置的
+   * 一言 / 项目，对齐 Shiro 的「更多」subMenu 清单）。桌面悬停下拉、手机
+   * 「更多」托盘、手机抽屉里的「更多」折叠行读同一份。
+   */
+  moreItems?: NavBranchItem[]
   siteName: string
   avatarUrl: string | null
   messages: Record<MessageKey, string>
@@ -80,6 +86,7 @@ interface SiteHeaderClientProps {
  */
 export function SiteHeaderClient({
   nav,
+  moreItems = [],
   siteName,
   avatarUrl,
   messages,
@@ -88,7 +95,7 @@ export function SiteHeaderClient({
   const pathname = usePathname()
   const tocItems = useTocItems()
   // 顶栏直接可见的高频入口：同一棵树上的投影，不另存一份清单
-  const quickNav = getQuickNav(nav)
+  const quickNav = getQuickNav(nav, moreItems)
   // 「更多」容器的 branch：手机托盘与桌面悬停下拉读同一份
   const moreBranch = quickNav.find((item) => !hasLanding(item))?.branch
   const [searchOpen, setSearchOpen] = useState(false)
@@ -318,6 +325,7 @@ export function SiteHeaderClient({
             id={MENU_ID}
             closing={closing}
             nav={nav}
+            moreItems={moreItems}
             messages={messages}
             onNavigate={() => closeMenu(false)}
             onDismiss={() => closeMenu(false)}
@@ -533,6 +541,8 @@ export function SiteHeaderClient({
                                         href={child.href}
                                         aria-current={child.href === pathname ? 'page' : undefined}
                                         title={childLabel}
+                                        target={child.external ? '_blank' : undefined}
+                                        rel={child.external ? 'noopener noreferrer' : undefined}
                                         className="nav-row nav-row--child"
                                       >
                                         {childLabel}
@@ -837,6 +847,8 @@ function MoreSheet({ open, onOpenChange, items, messages, pathname, onNavigate }
                       aria-current={active ? 'page' : undefined}
                       data-active={active ? 'true' : undefined}
                       title={label}
+                      target={item.external ? '_blank' : undefined}
+                      rel={item.external ? 'noopener noreferrer' : undefined}
                       className="nav-row nav-row--child"
                       onClick={onNavigate}
                     >

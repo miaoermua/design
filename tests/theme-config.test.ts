@@ -7,6 +7,8 @@ import {
   HOME_MORE_ITEM_MAX,
   HOME_MORE_TITLE_MAX,
   IMPLEMENTED_ICON_TYPES,
+  NAV_MORE_ITEM_MAX,
+  NAV_MORE_TITLE_MAX,
   SOCIAL_ICON_STYLESHEET_MAX,
   SOCIAL_ITEM_MAX,
   footerSinceYear,
@@ -14,6 +16,7 @@ import {
   normalizeCssUrl,
   parseFooter,
   parseHomepage,
+  parseNav,
   parseThemeConfig,
   safeFaviconUrl,
   safeHttpUrl,
@@ -893,5 +896,55 @@ describe('Theme：Custom CSS 解析入口', () => {
   it('配置里的未知 custom 子键被忽略', () => {
     const config = parseThemeConfig({ custom: { css: [], somethingElse: 'x' } })
     expect(config.custom).toEqual({ css: [] })
+  })
+})
+
+describe('Theme：nav.more 自定义条目', () => {
+  it('默认没有自定义条目：内置的一言 / 项目来自 ALL_NAV，不走配置', () => {
+    const config = parseThemeConfig({})
+    expect(config.nav).toEqual(DEFAULT_THEME_CONFIG.nav)
+    expect(config.nav.more.subMenu).toEqual([])
+  })
+
+  it('站内路径与 http(s) 外链都收，按 url 去重，非法项丢弃', () => {
+    const config = parseThemeConfig({
+      nav: {
+        more: {
+          subMenu: [
+            { title: '关于', url: '/about' },
+            { title: 'GitHub', url: 'https://github.com/miaoermua' },
+            { title: '重复', url: '/about' },
+            { title: '伪协议', url: 'javascript:alert(1)' },
+            { title: '协议相对', url: '//evil.example/x' },
+            { title: '   ', url: '/blank' },
+            { title: '没地址' },
+          ],
+        },
+      },
+    })
+
+    expect(config.nav.more.subMenu).toEqual([
+      { title: '关于', url: '/about' },
+      { title: 'GitHub', url: 'https://github.com/miaoermua' },
+    ])
+  })
+
+  it('条目数量与标题长度按上限收敛；nav 里其它键被忽略（不支持排序 / 删除内置）', () => {
+    const items = Array.from({ length: NAV_MORE_ITEM_MAX + 5 }, (_, index) => ({
+      title: `入口 ${index}`,
+      url: `/p/${index}`,
+    }))
+    const nav = parseNav(
+      { more: { subMenu: items, hidden: ['/posts'] }, order: ['/about'] },
+      DEFAULT_THEME_CONFIG.nav,
+    )
+    expect(nav.more.subMenu).toHaveLength(NAV_MORE_ITEM_MAX)
+    expect(nav).not.toHaveProperty('order')
+
+    const long = parseNav(
+      { more: { subMenu: [{ title: 'x'.repeat(NAV_MORE_TITLE_MAX + 10), url: '/about' }] } },
+      DEFAULT_THEME_CONFIG.nav,
+    )
+    expect(long.more.subMenu[0].title).toHaveLength(NAV_MORE_TITLE_MAX)
   })
 })

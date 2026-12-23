@@ -4,7 +4,13 @@ import { cn } from '@/lib/utils/cn'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useCallback, type ReactNode, type RefObject, type SyntheticEvent } from 'react'
-import { hasLanding, HOME_NAV, isNavItemActive, type NavEntry } from '@/core/navigation'
+import {
+  hasLanding,
+  HOME_NAV,
+  isNavItemActive,
+  type NavBranchItem,
+  type NavEntry,
+} from '@/core/navigation'
 import type { MessageKey } from '@/lib/i18n/dictionary'
 import { SheetHandle } from '@/components/ui/sheet-handle'
 import { VaulSheet } from '@/components/ui/vaul-sheet'
@@ -21,6 +27,8 @@ interface SiteNavMenuProps {
    * `section` 分成两段渲染，父级入口的子项就挂在它自己的 `branch` 上。
    */
   nav: NavEntry[]
+  /** 主题配置 `nav.more.subMenu`：整份接管「更多」的子项（非空时不渲染内置的一言 / 项目） */
+  moreItems?: NavBranchItem[]
   messages: Record<MessageKey, string>
   /** 点击任意导航项后收起菜单（不还原焦点：焦点已经跟着页面走了） */
   onNavigate: () => void
@@ -71,6 +79,7 @@ export function SiteNavMenu({
   id,
   closing,
   nav,
+  moreItems = [],
   messages,
   onNavigate,
   onDismiss,
@@ -191,9 +200,10 @@ export function SiteNavMenu({
              * 上一版把它做成带标题的虚线分区，读起来像另一份清单；
              * 现在它就是这张列表里的最后一行，只是没有自己的落地页。
              */}
-            {moreNav.length > 0 ? (
+            {moreNav.length > 0 || moreItems.length > 0 ? (
               <NavMoreGroup
-                entries={moreNav}
+                entries={moreItems.length > 0 ? [] : moreNav}
+                moreItems={moreItems}
                 pathname={pathname}
                 currentUrl={currentUrl}
                 messages={messages}
@@ -326,6 +336,7 @@ function NavEntryRow({
  */
 function NavMoreGroup({
   entries,
+  moreItems,
   pathname,
   currentUrl,
   messages,
@@ -333,17 +344,21 @@ function NavMoreGroup({
   onGroupToggle,
 }: {
   entries: NavEntry[]
+  moreItems: NavBranchItem[]
   pathname: string
   currentUrl: string
   messages: Record<MessageKey, string>
   onNavigate: () => void
   onGroupToggle: (event: SyntheticEvent<HTMLDetailsElement>) => void
 }) {
-  // 子项里有一项是当前页 → 这一行也算「在这里」，和目录型入口同一套判定
-  const active = entries.some((entry) => isNavItemActive(entry, pathname, entry.branch?.listHref))
-  const hasActiveChild = entries.some(
-    (entry) => entry.href === currentUrl || entry.href === pathname,
-  )
+  // 子项里有一项是当前页 → 这一行也算「在这里」，和目录型入口同一套判定。
+  // 配置接管的条目（moreItems）是成品字符串，直接按 href 比；外链永远不算当前页。
+  const active =
+    entries.some((entry) => isNavItemActive(entry, pathname, entry.branch?.listHref)) ||
+    moreItems.some((item) => !item.external && item.href === pathname)
+  const hasActiveChild =
+    entries.some((entry) => entry.href === currentUrl || entry.href === pathname) ||
+    moreItems.some((item) => !item.external && (item.href === currentUrl || item.href === pathname))
 
   return (
     <li>
@@ -374,6 +389,22 @@ function NavMoreGroup({
               </li>
             )
           })}
+          {/* 主题配置 `nav.more.subMenu` 接管的条目：成品文案，外链新窗口开 */}
+          {moreItems.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noopener noreferrer' : undefined}
+                aria-current={!item.external && item.href === pathname ? 'page' : undefined}
+                data-active={!item.external && item.href === pathname ? 'true' : undefined}
+                className="nav-row nav-row--child"
+                onClick={onNavigate}
+              >
+                {item.label}
+              </Link>
+            </li>
+          ))}
         </ul>
       </details>
     </li>

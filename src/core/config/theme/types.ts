@@ -300,9 +300,39 @@ export interface ThemeBackground {
   opacity: number
 }
 
+/**
+ * 顶部导航配置。
+ *
+ * 范围只到「更多」这一个下拉：对齐 Shiro 的「更多」subMenu 是**一份完整清单**，
+ * 配了 `more.subMenu` 就整份接管（不再拼内置的 一言 / 项目，不分割成两段）；
+ * 不配则退回 `ALL_NAV` 的内置项。
+ *
+ * ⚠️ 其它内置导航入口（首页 / 文章 / 日记 / 探索 / 友链）的**排序、删除、改名
+ * 暂不考虑做**——要做得单独设计，别从这份配置顺手扩展。
+ */
+export interface ThemeNav {
+  more: ThemeNavMore
+}
+
+export interface ThemeNavMore {
+  /**
+   * 顶栏「更多」的完整子项清单；空数组 = 退回内置的一言 / 项目。
+   * 键名沿用 Shiro / Kami 的 `subMenu`（「更多」下级的原词），不另造 `items`。
+   */
+  subMenu: ThemeNavMoreItem[]
+}
+
+export interface ThemeNavMoreItem {
+  /** 文案；缺省或非法时该条目被丢弃 */
+  title: string
+  /** 站内路径或 http(s) 绝对地址；缺失或非法时该条目被丢弃 */
+  url: string
+}
+
 export interface ThemeConfig {
   site: ThemeSite
   footer: ThemeFooter
+  nav: ThemeNav
   social: ThemeSocial
   custom: ThemeCustom
   homepage: ThemeHomepage

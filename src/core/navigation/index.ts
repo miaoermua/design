@@ -177,32 +177,46 @@ export function hasLanding(entry: { linkable?: boolean }): boolean {
  * `inBar: 'desktop'` 的条目两端都在 DOM 里，手机上由 CSS 收起
  * （`data-compact`）——只有一棵 DOM，不做 JS 视口判断，也就不会有水合不一致。
  */
-export function getQuickNav(nav: NavEntry[]): NavBarItem[] {
+export function getQuickNav(nav: NavEntry[], moreItems: NavBranchItem[] = []): NavBarItem[] {
   // 「页面」只有一个目录、没有自己的列表页，它的下级挂到首页入口上
   const pagesBranch = nav.find((entry) => entry.href === '/pages')?.branch
   const moreEntries = nav.filter((item) => item.section === 'more' && hasLanding(item))
+
+  const builtInMore: NavBranchItem[] = moreEntries.map((item) => ({
+    href: item.href,
+    // 内置子项直接来自 `ALL_NAV`，只有字典键；成品文案在渲染处取
+    label: item.label,
+    labelKey: item.label,
+  }))
+
+  /*
+   * 主题配置 `nav.more.subMenu`（Shiro 同名字段）是**一份完整清单**，
+   * 配了就整份接管「更多」的子项（不再拼内置的 一言 / 项目，也不分割成两段）；
+   * 没配（空数组）才退回 `ALL_NAV` 里 section: 'more' 的内置项。
+   * 只接管「更多」的内容；其它内置入口的排序 / 删除仍暂不考虑做。
+   */
+  const useCustomMore = moreItems.length > 0
+  const shownMore = useCustomMore ? moreItems : builtInMore
+  const morePrefixes = useCustomMore
+    ? moreItems.filter((item) => !item.external).map((item) => item.href)
+    : moreEntries.flatMap((item) => item.matchPrefixes ?? [item.href])
 
   const items: NavBarItem[] = [
     { ...HOME_NAV, inBar: 'desktop', branch: pagesBranch },
     ...nav.filter((item) => (item.section ?? 'main') === 'main' && hasLanding(item)),
   ]
 
-  if (moreEntries.length > 0) {
+  if (shownMore.length > 0) {
     items.push({
       ...MORE_NAV,
       inBar: 'desktop',
       linkable: false,
-      matchPrefixes: moreEntries.flatMap((item) => item.matchPrefixes ?? [item.href]),
+      matchPrefixes: morePrefixes,
       branch: {
         emptyLabel: 'nav.more',
         errorLabel: 'nav.more',
         status: 'ok',
-        items: moreEntries.map((item) => ({
-          href: item.href,
-          // 「更多」的子项直接来自 `ALL_NAV`，只有字典键；成品文案在渲染处取
-          label: item.label,
-          labelKey: item.label,
-        })),
+        items: shownMore,
       },
     })
   }
@@ -219,6 +233,11 @@ export function isDesktopOnly(item: NavBarItem): boolean {
 export interface NavBranchItem {
   href: string
   label: string
+  /**
+   * 外链（http(s) 绝对地址）：由主题配置 `nav.more.subMenu` 接管的条目标出来。
+   * 渲染处据此加 `target="_blank" rel="noopener noreferrer"`；内置项都是站内路径，不设。
+   */
+  external?: boolean
   /**
    * 文案是**字典键**而不是成品字符串时给出，渲染处优先用它。
    *
@@ -301,11 +320,7 @@ export function buildNav(branches: Partial<Record<string, NavBranch>> = {}): Nav
  * 所以列表页在场时，当前页归列表那一行；入口只保留「所属分区」语义。
  * 详情页 `/notes/:nid` 不受影响，仍然高亮入口。
  */
-export function isNavItemActive(
-  item: NavLink,
-  pathname: string,
-  listHref?: string,
-): boolean {
+export function isNavItemActive(item: NavLink, pathname: string, listHref?: string): boolean {
   if (item.href === '/') return pathname === '/'
   if (listHref && listHref !== item.href && pathname === listHref) return false
   const prefixes = item.matchPrefixes ?? [item.href]

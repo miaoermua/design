@@ -26,6 +26,9 @@ import {
   HOME_LIMIT_MIN,
   HOME_MORE_ITEM_MAX,
   HOME_MORE_TITLE_MAX,
+  NAV_MORE_ITEM_MAX,
+  NAV_MORE_TITLE_MAX,
+  NAV_MORE_URL_MAX_LENGTH,
   SINCE_MIN,
   cloneDefaultThemeConfig,
 } from './defaults'
@@ -49,6 +52,8 @@ import type {
   ThemeHomepageMoreItem,
   ThemeHomepageSection,
   ThemeIcp,
+  ThemeNav,
+  ThemeNavMoreItem,
   ThemeSocial,
 } from './types'
 
@@ -416,6 +421,46 @@ function parseHomepageMore(value: unknown, fallback: ThemeHomepageMore): ThemeHo
   return { items }
 }
 
+/* ── nav ────────────────────────────────────────────────────── */
+
+/**
+ * 顶栏「更多」的条目。
+ *
+ * 对齐 Shiro 的「更多」subMenu：`nav.more.subMenu` 是一份**完整清单**，配了就
+ * 整份接管该下拉（不和内置的一言 / 项目拼接）；空数组 / 未配置时渲染层退回
+ * `ALL_NAV` 内置项。校验规则与页脚链接同一套（`safeNavHref`：站内根路径或
+ * http(s) 绝对地址，`//host` / `javascript:` 等一律拒绝），并按 url 去重。
+ */
+function parseNavMoreItem(value: unknown): ThemeNavMoreItem | null {
+  if (!isRecord(value)) return null
+
+  const title = readString(value.title, NAV_MORE_TITLE_MAX)
+  if (!title) return null
+
+  const href = safeNavHref(value.url)
+  if (!href || href.length > NAV_MORE_URL_MAX_LENGTH) return null
+
+  return { title, url: href }
+}
+
+export function parseNav(value: unknown, fallback: ThemeNav): ThemeNav {
+  const source = record(value)
+  const more = record(source.more)
+  if (!Array.isArray(more.subMenu)) return { more: { subMenu: [...fallback.more.subMenu] } }
+
+  const items: ThemeNavMoreItem[] = []
+  const seen = new Set<string>()
+  for (const raw of more.subMenu) {
+    if (items.length >= NAV_MORE_ITEM_MAX) break
+    const item = parseNavMoreItem(raw)
+    if (!item || seen.has(item.url)) continue
+    seen.add(item.url)
+    items.push(item)
+  }
+
+  return { more: { subMenu: items } }
+}
+
 /* ── donate ─────────────────────────────────────────────────── */
 
 /**
@@ -593,9 +638,10 @@ export function safeBackgroundImageUrl(value: unknown): string | null {
  */
 export function parseBackground(value: unknown, fallback: ThemeBackground): ThemeBackground {
   const source = record(value)
-  const opacity = typeof source.opacity === 'number' && Number.isFinite(source.opacity)
-    ? Math.min(BACKGROUND_OPACITY_MAX, Math.max(0, source.opacity))
-    : fallback.opacity
+  const opacity =
+    typeof source.opacity === 'number' && Number.isFinite(source.opacity)
+      ? Math.min(BACKGROUND_OPACITY_MAX, Math.max(0, source.opacity))
+      : fallback.opacity
   return {
     enabled: readBool(source.enabled, fallback.enabled),
     image: safeBackgroundImageUrl(source.image),
@@ -637,6 +683,7 @@ export function parseThemeConfig(
   return {
     site: parseSite(input.site),
     footer: parseFooter(input.footer, currentYear),
+    nav: parseNav(input.nav, fallback.nav),
     social: parseSocial(input.social),
     custom: parseCustom(input.custom),
     homepage: parseHomepage(input.homepage, fallback.homepage),

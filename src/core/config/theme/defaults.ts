@@ -88,6 +88,13 @@ export const HOME_MORE_ITEM_MAX = 12
 /** 首页更多入口标题长度上限 */
 export const HOME_MORE_TITLE_MAX = 32
 
+/** 顶栏「更多」条目上限（与首页「更多」同一量级，下拉不宜再长） */
+export const NAV_MORE_ITEM_MAX = 12
+/** 顶栏「更多」条目标题长度上限（与页脚链接标题同档） */
+export const NAV_MORE_TITLE_MAX = 32
+/** 顶栏「更多」条目地址长度上限（与页脚链接同档） */
+export const NAV_MORE_URL_MAX_LENGTH = 2048
+
 /** Hero 标题模板元素条数上限：24 个元素足够「多行标题 + 换行 + 副标题」的常见组合 */
 export const HERO_TEMPLATE_MAX = 24
 /** Hero 标题模板单个元素的文字长度上限 */
@@ -129,6 +136,11 @@ export const DEFAULT_THEME_CONFIG: ThemeConfig = {
     since: null,
     icp: { enabled: false, label: null, url: null },
     linkSections: [],
+  },
+  // 顶栏「更多」默认不配置：空数组时退回 `ALL_NAV` 里 section: 'more' 的内置项
+  // （一言 / 项目）；配了 `more.subMenu` 就整份接管该下拉（对齐 Shiro 的 subMenu 清单）
+  nav: {
+    more: { subMenu: [] },
   },
   social: {
     enabled: true,
