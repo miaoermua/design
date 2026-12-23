@@ -31,8 +31,9 @@ export async function PageLoadingArticles() {
 
         <div className="mt-12 grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-x-16">
           <div className="min-w-0">
-            {/* 置顶卡片区：真实卡片是 raised 底 + 边框 + 圆角，骨架保留轮廓 */}
-            <div className="rounded-[var(--radius-md)] border border-[var(--edge)] p-5 sm:p-6">
+            {/* 置顶卡片区：真实卡片是 raised 底 + 边框 + 圆角，骨架保留轮廓；
+                ≥lg 的 `-mx-6` 出血也照搬，加载完不跳版 */}
+            <div className="rounded-[var(--radius-md)] border border-[var(--edge)] p-5 sm:p-6 lg:-mx-[calc(1.5rem+1px)]">
               <div className="h-3 w-12 bg-[var(--surface-sunk)]" />
               <div className="mt-3 h-5 w-3/4 bg-[var(--surface-sunk)]" />
               <div className="mt-3 h-3 w-full max-w-[36rem] bg-[var(--surface-sunk)]" />

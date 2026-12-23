@@ -53,7 +53,7 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
             {pinned.map((article) => (
               <div
                 key={article.id}
-                className="rounded-[var(--radius-md)] border border-[var(--edge)] bg-[var(--surface-raised)] p-5 sm:p-6 [&>.article-row]:pt-3 [&>.article-row]:pb-0"
+                className="rounded-[var(--radius-md)] border border-[var(--edge)] bg-[var(--surface-raised)] p-5 transition-shadow duration-[var(--duration-base)] hover:shadow-[0_2px_16px_rgb(var(--shadow-color)/0.05)] sm:p-6 lg:-mx-[calc(1.5rem+1px)] [&>.article-row]:pt-3 [&>.article-row]:pb-0"
               >
                 <p className="text-small font-medium text-[var(--accent-strong)]">
                   {t(locale, 'article.pinned')}
@@ -90,6 +90,7 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
                   article={article}
                   timeZone={timeZone}
                   withExcerpt
+                  hoverCard
                   locale={locale}
                 />
               ))}

@@ -25,6 +25,12 @@ interface ArticleRowProps {
    * 新增调用点不会意外多出一行。
    */
   withExcerpt?: boolean
+  /**
+   * hover 时浮出卡片底（Shiro 同款「选中候选」的影子）：样式在
+   * `article-row.css` 的 `.article-row--hover-card`，行用 -1rem 出血 +
+   * 1rem 内边距，内文始终留在原对齐线上，不位移。
+   */
+  hoverCard?: boolean
   locale?: Locale
 }
 
@@ -48,6 +54,7 @@ export function ArticleRow({
   compact = false,
   minimal = false,
   withExcerpt = false,
+  hoverCard = false,
   locale = DEFAULT_LOCALE,
 }: ArticleRowProps) {
   const href = articlePath(article.category?.slug, article.slug)
@@ -78,7 +85,13 @@ export function ArticleRow({
   const showExcerpt = excerpt.length > 0 && collapse(excerpt) !== collapse(summary)
 
   return (
-    <article className={cn('article-row group', compact ? 'py-5 first:pt-0 last:pb-0' : 'py-6')}>
+    <article
+      className={cn(
+        'article-row group',
+        compact ? 'py-5 first:pt-0 last:pb-0' : 'py-6',
+        hoverCard && 'article-row--hover-card',
+      )}
+    >
       <div className="min-w-0">
         <h3
           className={cn(
