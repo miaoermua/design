@@ -3,6 +3,10 @@
 记录每个版本用户可感知的变化：新功能、样式改版、修复与行为调整。
 现行设计规范在 `DESIGN-SYSTEM.md`，功能事实快照在 `FEATURE.md`，这里不做标准答案。
 
+## 未发布
+
+- 社交 / 订阅图标支持 `icon: { type: iconify, name: mingcute:xxx }`：按静态白名单映射成 mingcute 的 `i-mingcute-*` class，构建期把 SVG 打进 CSS，不请求 Iconify API、不在运行时拉图标。白名单覆盖 qq / youtube / bilibili / mail / rss / github / telegram / twitter / discord / instagram / facebook / linkedin / mastodon / reddit / twitch / spotify（line 与 fill），名单外降级兜底图形；mingcute 没有 X 标志，X 继续用 `builtin: x`。
+
 ## 0.8.0（2026-12-23）
 
 这一版把订阅弹窗从「表单 + RSS + 频道 + 通知」平铺改成「选择器 + 限高正文 + 右下角按钮」，订阅渠道改由主题配置 `theme.subscribe` 统一声明。
