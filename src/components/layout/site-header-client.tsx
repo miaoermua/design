@@ -783,8 +783,8 @@ function shouldOpenMoreSheet(): boolean {
 }
 
 function ArrowUpIcon() {
-  // 与阅读辅助区的回顶入口同一图标（mingcute arrow-up-circle），全站一个样
-  return <i className={cn('size-[1.05rem]', 'i-mingcute-arrow-up-circle-line')} />
+  // 右下角浮标专用：mingcute arrow-to-up（非阅读辅助栏；辅助栏的 BackToTop 仍是 arrow-up-circle）
+  return <i className={cn('size-[1.05rem]', 'i-mingcute-arrow-to-up-line')} />
 }
 
 interface MoreSheetProps {
