@@ -59,7 +59,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
   const { items, pagination } = result
 
   return (
-    <Container>
+    <Container width="list">
       <PageHeader
         kicker={t(locale, 'categories.kicker')}
         title={category.name}

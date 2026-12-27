@@ -28,12 +28,14 @@ import { getLocale } from '@/lib/i18n/server'
 interface PageLoadingProps {
   variant?: 'rows' | 'rows-excerpt' | 'timeline' | 'timeline-years'
   rows?: number
+  /** 与真实页面同一个 Container 宽度，避免骨架 → 内容时壳宽度跳变 */
+  width?: 'wide' | 'list'
 }
 
 /** 年份分节里每组的条目数（一组 = 一天，放两篇日记足够读出层级） */
 const YEARS_GROUP_ROWS = 2
 
-export async function PageLoading({ variant = 'rows', rows = 4 }: PageLoadingProps) {
+export async function PageLoading({ variant = 'rows', rows = 4, width }: PageLoadingProps) {
   const locale = await getLocale()
   const excerpt = variant === 'rows-excerpt'
   const timeline = variant === 'timeline' || variant === 'timeline-years'
@@ -50,7 +52,7 @@ export async function PageLoading({ variant = 'rows', rows = 4 }: PageLoadingPro
 
   if (byYear) {
     return (
-      <Container>
+      <Container width={width}>
         <div className="animate-pulse pt-16 pb-8" aria-busy="true" aria-live="polite">
           {header}
           <div className="mt-12 flex flex-col">
@@ -90,7 +92,7 @@ export async function PageLoading({ variant = 'rows', rows = 4 }: PageLoadingPro
   }
 
   return (
-    <Container>
+    <Container width={width}>
       <div className="animate-pulse pt-16 pb-8" aria-busy="true" aria-live="polite">
         {header}
         <div className="rounded-rule-top mt-12 space-y-6 border-t border-dashed border-[var(--edge)] pt-8">

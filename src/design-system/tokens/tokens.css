@@ -185,6 +185,11 @@
   --gap-rail: 2.25rem; /* 36px · 内容与标签轨之间 */
 
   --container-wide: 72rem;
+  /* 列表壳宽度 = Pages 页的正文版心（--measure-copy + 左右栏距 = 52rem，内文 48rem / 768px）。
+     分类页、日记列表页、探索页用这个壳做居中单列（Container width="list"）；
+     /posts 的主列靠 栅格 1fr 也落到同一宽度（全宽版心 68rem − 侧栏 18rem − 栏距 2rem = 48rem）。
+     列表和独立页面读起来是同一条专注线，不再各自一套数字 */
+  --container-list: calc(var(--measure-copy) + 4rem);
   --container-narrow: 30rem;
 
   --pad-paper-inline: clamp(0px, 8vw - 3rem, 3.5rem);

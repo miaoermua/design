@@ -83,7 +83,7 @@ export default async function NotesListPage({ searchParams }: NotesListPageProps
   const years = groupDiariesByYear(groups)
 
   return (
-    <Container>
+    <Container width="list">
       <IndexPageHeader
         title={topic ? topic.name : t(locale, 'diaries.heading')}
         meta={

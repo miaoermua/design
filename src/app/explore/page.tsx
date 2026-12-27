@@ -76,7 +76,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
   const showTopics = isFeatureEnabled('diaries') && topics.length > 0
 
   return (
-    <Container>
+    <Container width="list" className="explore-shell">
       <IndexPageHeader title={t(locale, 'explore.heading')} />
 
       <ExploreTabs

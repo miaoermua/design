@@ -1,3 +1,18 @@
+/*
+ * 探索页收窄到 --container-list（Pages / 列表页同一条专注线）后，左轨（年份 / 标签 / 分类）
+ * 同步收紧：原来的 --rail-home 11rem + --gap-rail 2.25rem 是按 72rem 全宽版心配的，
+ * 放在 52rem 壳里会吃掉三成宽度，内容列被挤得太窄。
+ * 优先缩「标签列 → 内容列」的距离（轨距 2.25rem → 1.5rem），轨本身只留得住
+ * 年份四位数（22px 字号约 50px 宽）和一行「N 条」的宽度（11rem → 6rem）。
+ * 所有 IndexSection / INDEX_CONTENT_OFFSET 都消费这两个变量，改这里即整页生效。
+ */
+@media (width >= 64rem) {
+  .explore-shell {
+    --rail-home: 6rem;
+    --gap-rail: 1.5rem;
+  }
+}
+
 /* 探索页：上层是页签与搜索，细线下方悬挂归档便签 */
 .explore-tabs__row {
   position: relative;

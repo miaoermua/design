@@ -8,7 +8,7 @@ import { getLocale } from '@/lib/i18n/server'
  * 不复用 `PageLoading` 的 rows/timeline：文章列表是**两栏**布局——
  * 主列（置顶卡片 + 计数行 + 文章流）加 18rem 侧栏，与通用「标题 + 摘要行」
  * 形状不同。骨架按真实栅格搭：
- *   - 栅格与真实页面同为 `lg:grid-cols-[minmax(0,1fr)_18rem]`、`gap-x-16`，
+ *   - 栅格与真实页面同为 `lg:grid-cols-[minmax(0,1fr)_18rem]`、`gap-x-8`，
  *     侧栏加载完成时不产生宽度跳变；
  *   - 置顶卡片区用与真实卡片同款的边框 + 圆角 + `p-5 sm:p-6`；
  *   - 文章行按 `ArticleRow(withExcerpt)` 的垂直节奏排：标题（rowtitle）→
@@ -29,7 +29,7 @@ export async function PageLoadingArticles() {
         <div className="h-3 w-16 bg-[var(--surface-sunk)]" />
         <div className="mt-5 h-9 w-1/3 bg-[var(--surface-sunk)]" />
 
-        <div className="mt-12 grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-x-16">
+        <div className="mt-12 grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-x-8">
           <div className="min-w-0">
             {/* 置顶卡片区：真实卡片是 raised 底 + 边框 + 圆角，骨架保留轮廓；
                 ≥lg 的 `-mx-6` 出血也照搬，加载完不跳版 */}

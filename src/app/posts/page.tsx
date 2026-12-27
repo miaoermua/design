@@ -44,7 +44,7 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
     <Container>
       <PageHeader title={t(locale, 'articles.heading')} />
 
-      <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-x-16">
+      <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-x-8">
         {page === 1 && pinned.length > 0 ? (
           <section
             aria-label={t(locale, 'article.pinned')}
