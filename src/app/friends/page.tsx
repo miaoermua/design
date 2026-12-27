@@ -28,7 +28,7 @@ export default async function FriendsPage() {
 
   // 可见状态来自主题配置的白名单（默认 [pass, expired]）；审核中 / 屏蔽 / 拒绝
   // 只有在前两者之外的配置里被点名才可能出现，且屏蔽 / 拒绝永远无法被点名。
-  const { announcement, visibleStates } = theme.friends
+  const { announcement, visibleStates, shuffle } = theme.friends
   const [links, expiredLinks, announcementHtml] = await Promise.all([
     listFriendLinks(visibleStates),
     listExpiredFriendLinks(visibleStates),
@@ -36,6 +36,9 @@ export default async function FriendsPage() {
     // 这里只取 HTML；TOC 对一段公告没有意义。
     announcement ? renderMarkdown(announcement, locale).then((rendered) => rendered.html) : null,
   ])
+
+  // 友链信封默认随机排序（每次访问都重新打乱）；过期列表保持 Core 原顺序
+  if (shuffle) shuffleInPlace(links)
 
   return (
     <Container className="@container">
@@ -50,7 +53,7 @@ export default async function FriendsPage() {
           两列 41.5rem（664px）、三列 63.5rem（1016px）。差 1px 都不放下一整列，
           所以轨道始终是完整的 19.5rem，卡片、邮票与文字区在任何列数下都不被压缩。 */}
       {links.length > 0 ? (
-        <ul className="grid grid-cols-1 justify-items-center gap-3 @min-[41.5rem]:grid-cols-[repeat(2,minmax(0,19.5rem))] @min-[41.5rem]:justify-center @min-[41.5rem]:gap-10 @min-[63.5rem]:grid-cols-[repeat(3,minmax(0,19.5rem))]">
+        <ul className="grid grid-cols-1 justify-items-center gap-10 @min-[41.5rem]:grid-cols-[repeat(2,minmax(0,19.5rem))] @min-[41.5rem]:justify-center @min-[63.5rem]:grid-cols-[repeat(3,minmax(0,19.5rem))]">
           {links.map((link) => (
             <li key={link.id}>
               <FriendCard link={link} />
@@ -68,7 +71,7 @@ export default async function FriendsPage() {
           不做卡片；轨道与上面信封完全相同（19.5rem 定宽列 + 2.5rem 列距 + 居中），
           在同一组容器断点上切换，所以两块的列缘逐列对齐。 */}
       {expiredLinks.length > 0 ? (
-        <section className="mt-12" aria-label={t(locale, 'friends.expiredTitle')}>
+        <section className="mt-10" aria-label={t(locale, 'friends.expiredTitle')}>
           <SectionHeading
             title={t(locale, 'friends.expiredTitle')}
             action={
@@ -89,4 +92,12 @@ export default async function FriendsPage() {
       <FriendApplication siteIdentity={siteContext.identity} announcementHtml={announcementHtml} />
     </Container>
   )
+}
+
+/** Fisher–Yates 洗牌；只用于主列表（已通过的信封） */
+function shuffleInPlace<T>(items: T[]): void {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[items[i], items[j]] = [items[j], items[i]]
+  }
 }

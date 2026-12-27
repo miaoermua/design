@@ -326,6 +326,8 @@ export interface ThemeFriends {
   announcement: string | null
   /** 可见状态白名单；未配置或没有一项合法时回退 `[pass, expired]`（改动前的线上行为） */
   visibleStates: FriendLinkVisibleState[]
+  /** 每次都把主列表（已通过的信封）打乱顺序；默认开启。过期 / 屏蔽 / 拒绝不受影响 */
+  shuffle: boolean
 }
 
 /**

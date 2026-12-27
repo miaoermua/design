@@ -1,6 +1,14 @@
 'use client'
 
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react'
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react'
 import { DialogHeader } from '@/components/ui/dialog'
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog'
 import { iconClass } from '@/components/ui/icons'
@@ -170,133 +178,135 @@ export function FriendApplication({
 
   return (
     <section className="friend-application" aria-labelledby={headingId}>
-      {/* 公告落在虚线之下、「交换友链」小标题之上：先读公告，再看表单 */}
-      <FriendsAnnouncement html={announcementHtml ?? null} />
-      <h2 id={headingId} className="text-h3 text-heading font-sans">
-        {t(locale, 'friends.applyHeading')}
-      </h2>
-      <p className="friend-application__description">{t(locale, 'friends.applyDescription')}</p>
+      <div className="friend-application__note">
+        <h2 id={headingId} className="text-h3 text-heading font-sans">
+          {t(locale, 'friends.applyHeading')}
+        </h2>
 
-      <div className="friend-application__site">
-        <h3 className="friend-application__site-title">{t(locale, 'friends.siteInfoHeading')}</h3>
-        {siteIdentity ? (
-          <dl className="friend-application__details">
-            {/* 站点名字与站点地址合并成一个超链接：名字可点，href 指向地址 */}
-            <div className="friend-application__detail">
-              <dt>{t(locale, 'friends.siteTitleLabel')}</dt>
-              <dd>
-                {siteIdentity.siteUrl ? (
-                  <a
-                    className="friend-application__site-link"
-                    href={siteIdentity.siteUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {siteIdentity.title}
-                  </a>
-                ) : (
-                  siteIdentity.title || t(locale, 'friends.siteInfoMissing')
-                )}
-              </dd>
-            </div>
-            <div className="friend-application__detail">
-              <dt>{t(locale, 'friends.siteDescriptionLabel')}</dt>
-              <dd>{siteIdentity.description || t(locale, 'friends.siteInfoMissing')}</dd>
-            </div>
-            {/* 头像不摊 URL：主操作是下载头像，复制按钮跟在其后（无底色） */}
-            <div className="friend-application__detail">
-              <dt>{t(locale, 'friends.siteIconLabel')}</dt>
-              <dd>
-                {siteAvatar ? (
-                  <span className="friend-application__avatar-actions">
+        {/* 公告挂在「交换友链」标题下，读起来是标题 → 站长的话 → 本站信息 → 申请 */}
+        <FriendsAnnouncement html={announcementHtml ?? null} />
+
+        <div className="friend-application__site">
+          <h3 className="friend-application__site-title">{t(locale, 'friends.siteInfoHeading')}</h3>
+          {siteIdentity ? (
+            <dl className="friend-application__details">
+              {/* 站点名字与站点地址合并成一个超链接：名字可点，href 指向地址 */}
+              <div className="friend-application__detail">
+                <dt>{t(locale, 'friends.siteTitleLabel')}</dt>
+                <dd>
+                  {siteIdentity.siteUrl ? (
                     <a
-                      className="friend-application__avatar-action"
-                      href={siteAvatar}
-                      download
+                      className="friend-application__site-link"
+                      href={siteIdentity.siteUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      {t(locale, 'friends.siteIconDownload')}
+                      {siteIdentity.title}
                     </a>
-                    <button
-                      type="button"
-                      className="friend-application__avatar-action inline-flex items-center"
-                      onClick={() => copyAvatarUrl(siteAvatar)}
-                    >
-                      <i
-                        aria-hidden="true"
-                        className={iconClass('copy', 'size-[0.9em]')}
-                      />
-                      {/* 无障碍名字不进视觉：纯图标按钮，屏幕阅读器仍可读 */}
-                      <span className="sr-only">{t(locale, 'friends.siteIconCopyAction')}</span>
-                    </button>
-                    {avatarCopyState === 'copied' ? (
-                      <span role="status" className="friend-application__status">
-                        {t(locale, 'friends.siteIconCopied')}
-                      </span>
-                    ) : null}
-                    {avatarCopyState === 'failed' ? (
-                      <span role="alert" className="friend-application__message friend-application__message--error">
-                        {t(locale, 'friends.siteIconCopyFailed')}
-                      </span>
-                    ) : null}
-                  </span>
-                ) : (
-                  t(locale, 'friends.siteInfoMissing')
-                )}
-              </dd>
-            </div>
-            <div className="friend-application__detail">
-              <dt>{t(locale, 'friends.siteOwnerLabel')}</dt>
-              <dd>{siteIdentity.owner.name || t(locale, 'friends.siteInfoMissing')}</dd>
-            </div>
-          </dl>
-        ) : (
-          <p role="status" className="friend-application__status">
-            {t(locale, 'friends.siteInfoUnavailable')}
-          </p>
-        )}
-      </div>
+                  ) : (
+                    siteIdentity.title || t(locale, 'friends.siteInfoMissing')
+                  )}
+                </dd>
+              </div>
+              <div className="friend-application__detail">
+                <dt>{t(locale, 'friends.siteDescriptionLabel')}</dt>
+                <dd>{siteIdentity.description || t(locale, 'friends.siteInfoMissing')}</dd>
+              </div>
+              {/* 头像不摊 URL：主操作是下载头像，复制按钮跟在其后（无底色） */}
+              <div className="friend-application__detail">
+                <dt>{t(locale, 'friends.siteIconLabel')}</dt>
+                <dd>
+                  {siteAvatar ? (
+                    <span className="friend-application__avatar-actions">
+                      <a
+                        className="friend-application__avatar-action"
+                        href={siteAvatar}
+                        download
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {t(locale, 'friends.siteIconDownload')}
+                      </a>
+                      <button
+                        type="button"
+                        className="friend-application__avatar-action inline-flex items-center"
+                        onClick={() => copyAvatarUrl(siteAvatar)}
+                      >
+                        <i aria-hidden="true" className={iconClass('copy', 'size-[0.9em]')} />
+                        {/* 无障碍名字不进视觉：纯图标按钮，屏幕阅读器仍可读 */}
+                        <span className="sr-only">{t(locale, 'friends.siteIconCopyAction')}</span>
+                      </button>
+                      {avatarCopyState === 'copied' ? (
+                        <span role="status" className="friend-application__status">
+                          {t(locale, 'friends.siteIconCopied')}
+                        </span>
+                      ) : null}
+                      {avatarCopyState === 'failed' ? (
+                        <span
+                          role="alert"
+                          className="friend-application__message friend-application__message--error"
+                        >
+                          {t(locale, 'friends.siteIconCopyFailed')}
+                        </span>
+                      ) : null}
+                    </span>
+                  ) : (
+                    t(locale, 'friends.siteInfoMissing')
+                  )}
+                </dd>
+              </div>
+              <div className="friend-application__detail">
+                <dt>{t(locale, 'friends.siteOwnerLabel')}</dt>
+                <dd>{siteIdentity.owner.name || t(locale, 'friends.siteInfoMissing')}</dd>
+              </div>
+            </dl>
+          ) : (
+            <p role="status" className="friend-application__status">
+              {t(locale, 'friends.siteInfoUnavailable')}
+            </p>
+          )}
+        </div>
 
-      <div className="friend-application__action">
-        {capability === 'loading' ? (
-          <p role="status" className="friend-application__status">
-            {t(locale, 'friends.applyStatusLoading')}
-          </p>
-        ) : null}
-        {capability === 'closed' ? (
-          <p role="status" className="friend-application__status">
-            {t(locale, 'friends.applyClosed')}
-          </p>
-        ) : null}
-        {capability === 'unknown' ? (
-          <p role="status" className="friend-application__status">
-            {t(locale, 'friends.applyStatusError')}
-          </p>
-        ) : null}
-        {capability === 'open' || capability === 'unknown' ? (
-          <button
-            ref={triggerRef}
-            type="button"
-            className="folio-btn folio-btn--accent"
-            onClick={openForm}
-          >
-            {t(locale, 'friends.applyAction')}
-          </button>
+        <div className="friend-application__action">
+          {capability === 'loading' ? (
+            <p role="status" className="friend-application__status">
+              {t(locale, 'friends.applyStatusLoading')}
+            </p>
+          ) : null}
+          {capability === 'closed' ? (
+            <p role="status" className="friend-application__status">
+              {t(locale, 'friends.applyClosed')}
+            </p>
+          ) : null}
+          {capability === 'unknown' ? (
+            <p role="status" className="friend-application__status">
+              {t(locale, 'friends.applyStatusError')}
+            </p>
+          ) : null}
+          {capability === 'open' || capability === 'unknown' ? (
+            <button
+              ref={triggerRef}
+              type="button"
+              className="folio-btn folio-btn--accent"
+              onClick={openForm}
+            >
+              {t(locale, 'friends.applyAction')}
+            </button>
+          ) : null}
+        </div>
+
+        {open ? (
+          <ApplicationDialog
+            formId={formId}
+            locale={locale}
+            formState={formState}
+            message={message}
+            onClose={closeForm}
+            onSubmit={submitApplication}
+            returnFocusRef={triggerRef}
+          />
         ) : null}
       </div>
-
-      {open ? (
-        <ApplicationDialog
-          formId={formId}
-          locale={locale}
-          formState={formState}
-          message={message}
-          onClose={closeForm}
-          onSubmit={submitApplication}
-          returnFocusRef={triggerRef}
-        />
-      ) : null}
     </section>
   )
 }

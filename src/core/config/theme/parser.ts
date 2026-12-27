@@ -582,6 +582,8 @@ export function parseFriends(value: unknown, fallback: ThemeFriends): ThemeFrien
     announcement: parseFriendAnnouncement(source.announcement),
     // 回退用 fallback 而不是硬编码默认值：调用方传了自定义默认值时也要尊重
     visibleStates: parseFriendVisibleStates(source.visibleStates) ?? [...fallback.visibleStates],
+    // 打乱信封顺序默认开启；只有显式写 false 才保持 Core 返回的原始顺序
+    shuffle: readBool(source.shuffle, fallback.shuffle),
   }
 }
 

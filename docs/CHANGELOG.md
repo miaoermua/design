@@ -5,6 +5,10 @@
 
 ## 未发布
 
+- 友链页新增 `friends.shuffle` 配置（默认 `true`）：主列表的已通过信封每次访问都随机打乱顺序；过期、屏蔽、拒绝的条目不受影响，仍按 Core 原顺序展示。
+- 友链页信封网格行列间距统一为 `2.5rem`（单列也如此），过期区块与「交换友链」区块的上间距同样收到 `2.5rem`，卡片之间与四周留白趋于一致。
+- 按钮形状统一改为「首页 more 的 like / 订阅按钮」那套：`.folio-btn` 全站从药丸（`--radius-pill`）改回 `--radius-md` + 粗体 + `0.5rem 0.75rem` 内边距，颜色不变；所有弹窗 / 手机托盘里的按钮跟着生效。友链便签的「和我做朋友吧!」贴到右下角。
+- 友链页「交换友链」区块改成居中一张白色便签纸（底色用 `--surface-lift`，比页面纸面更白；圆角 + 轻影 + 略歪 `--friend-note-tilt: -1.5deg`），原先的白色便签纸壳去掉，改成普通正文块，宽度跟随友链页容器（与信封墙同宽）：标题 → 公告 → 本站信息 → 申请按钮，按钮靠左；公告沿用 `.prose` 默认的 Markdown 规则，正文统一 `--text-body`。便签里删掉了「填写站点信息提交申请……」这句说明（`friends.applyDescription` 一并移除）。
 - 错误页统一：抽 `PageError`（kicker → 标题 → 描述 → 诊断 → 操作区）供 404 与 `error.tsx` 共用，视觉是居中一张略歪（-1.5°）的便签纸——纸色从 `/says` 一言便利贴的五档纸色里按出错路径哈希分配（同一坏链恒同色），内容跟着纸一起旋转；纸面文字只用 `--text-primary` / `--text-heading`。操作区统一为三枚带 mingcute 图标的动作：回到首页 / 返回 / 刷新（error.tsx 的刷新先 `reset()`）。404 的 kicker 为 `404 · NOT FOUND`、error 为「应用错误 / APPLICATION ERROR」。新增 `global-error.tsx` 兜 root layout 级错误（自带 html/body 与内联样式、同一套便签视觉，不依赖设计 token 与 Provider）。区块级 `ErrorState` 保持不变。
 - 社交 / 订阅图标支持 `icon: { type: iconify, name: mingcute:xxx }`：按静态白名单映射成 mingcute 的 `i-mingcute-*` class，构建期把 SVG 打进 CSS，不请求 Iconify API、不在运行时拉图标。白名单覆盖 qq / youtube / bilibili / mail / rss / github / telegram / twitter / discord / instagram / facebook / linkedin / mastodon / reddit / twitch / spotify（line 与 fill），名单外降级兜底图形；mingcute 没有 X 标志，X 继续用 `builtin: x`。
 

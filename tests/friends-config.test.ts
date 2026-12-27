@@ -113,7 +113,11 @@ describe('Theme：friends.visibleStates', () => {
       friends: { announcement: 42, visibleStates: ['nope'] },
       footer: { since: 2021 },
     })
-    expect(config.friends).toEqual({ announcement: null, visibleStates: ['pass', 'expired'] })
+    expect(config.friends).toEqual({
+      announcement: null,
+      visibleStates: ['pass', 'expired'],
+      shuffle: true,
+    })
     expect(config.footer.since).toBe(2021)
   })
 
@@ -122,6 +126,7 @@ describe('Theme：friends.visibleStates', () => {
       expect(parseFriends(value, DEFAULT_THEME_CONFIG.friends)).toEqual({
         announcement: null,
         visibleStates: ['pass', 'expired'],
+        shuffle: true,
       })
     }
   })

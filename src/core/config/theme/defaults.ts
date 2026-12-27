@@ -214,6 +214,7 @@ export const DEFAULT_THEME_CONFIG: ThemeConfig = {
     // 默认没有公告：不配置时页面上不会多出一个空盒子
     announcement: null,
     visibleStates: [...DEFAULT_FRIEND_VISIBLE_STATES],
+    shuffle: true,
   },
   bandevtool: { enabled: false },
   // 页面装饰默认全关：不配置时页面与引入前完全一致，不输出 Canvas / 图片层；

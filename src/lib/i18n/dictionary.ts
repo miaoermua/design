@@ -392,7 +392,6 @@ const zhCN = {
   'friends.emptyHint': '还没有通过审核的友链。',
   'friends.expiredTitle': '已过期的友链',
   'friends.applyHeading': '交换友链',
-  'friends.applyDescription': '填写站点信息提交申请；提交成功不代表已通过，最终结果由站长审核。',
   'friends.applyAction': '和我做朋友吧!',
   'friends.applyStatusLoading': '正在确认是否开放申请…',
   'friends.applyStatusError': '暂时无法确认申请状态，仍可打开表单；提交时服务端会再次校验。',
@@ -970,8 +969,6 @@ const en: Record<MessageKey, string> = {
   'friends.emptyHint': 'No link has been approved yet.',
   'friends.expiredTitle': 'Expired links',
   'friends.applyHeading': 'Exchange links',
-  'friends.applyDescription':
-    'Submit your site details for review. Submission does not mean approval; the site owner makes the final decision.',
   'friends.applyAction': 'Let’s be friends!',
   'friends.applyStatusLoading': 'Checking whether applications are open…',
   'friends.applyStatusError':

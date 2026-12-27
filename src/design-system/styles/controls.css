@@ -12,7 +12,8 @@
  *   .folio-btn--secondary  描边：并列的普通操作
  *   .folio-btn--ghost      无边框：工具栏、排序切换等低权重操作
  *   .folio-btn--sm         紧凑尺寸（行内、筛选条）
- * 形状统一药丸（--radius-pill），与导航、工具胶囊同族。
+ * 形状统一中圆角（--radius-md）+ 粗体，对齐首页 more 的 like / 订阅按钮
+ *（2026-12-27 起；之前是药丸 --radius-pill）。
  * 选中 / 按下态统一 aria-pressed="true"：accent 描边 + accent-wash 底 + accent-strong 字。
  */
 
@@ -22,11 +23,12 @@
   justify-content: center;
   gap: 0.5rem;
   min-height: 2.25rem;
-  padding: 0.5rem 1rem;
+  padding: 0.5rem 0.75rem;
   border: 1px solid transparent;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   font-family: var(--font-sans);
   font-size: var(--text-small);
+  font-weight: 600;
   line-height: 1.3;
   white-space: nowrap;
   transition:
