@@ -18,8 +18,8 @@ interface DiaryYearRuleProps {
  *
  * 结构自上而下：
  *   - `ANNO` 小标（`.meta`：13px、宽字距、次要色）
- *   - 大号年份（`text-display`：本主题最大字号档，标题族唯一使用处之外的
- *     年份场景），与右侧小字同基线
+ *   - 年份（`text-headline`：比页头 `h1` 的 `text-pageheading` 低一档，
+ *     不争主标题的层级），与右侧小字同基线
  *   - 右侧小字篇数（`.meta` 次要色），贴右缘
  *   - 下方一条发丝线，跨满版心
  *
@@ -36,7 +36,7 @@ export async function DiaryYearRule({ year, count, id }: DiaryYearRuleProps) {
           <p className="meta">{t(locale, 'diaries.yearKicker')}</p>
           <h2
             id={id}
-            className="text-display mt-1 font-sans text-[var(--text-heading)] tabular-nums"
+            className="text-headline mt-1 font-sans text-[var(--text-heading)] tabular-nums"
           >
             {year}
           </h2>

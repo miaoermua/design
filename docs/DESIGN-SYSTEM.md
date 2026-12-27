@@ -354,6 +354,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | 名称      | Token                     | 值                                | 用途                     |
 | --------- | ------------------------- | --------------------------------- | ------------------------ |
 | 页面版心  | `--container-wide`        | 72rem                             | 首页、列表页、导航       |
+| 列表面心  | `--container-list`        | `calc(var(--measure-copy) + 4rem)` | ≥lg 收窄的居中单列（分类、日记列表、日记专栏、探索），与 /posts 文章列同宽 |
 | 窄栏      | `--container-narrow`      | 30rem                             | 搜索空态等               |
 | 页边距    | `--spacing-gutter`        | `clamp(1.25rem, 0.189rem + 4.528vw, 2rem)` | 页面左右           |
 | 区块间距  | `--spacing-section`       | `var(--space-11)`                 | 区块之间                 |
@@ -385,6 +386,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | 分隔线      | `--border-rule`     | 1px                                                                                                  | 区块分隔；端点使用 `--radius-full` |
 | 平面        | `--shadow-flat`     | `none`                                                                                               | 无阴影                 |
 | 抬起        | `--shadow-raised`   | `0 1px 2px rgb(var(--shadow-color) / 0.06), 0 8px 24px -12px rgb(var(--shadow-color) / 0.12)`        | 纸面抬起               |
+| 列表行抬起  | `--shadow-row-hover` | `0 1px 2px rgb(var(--shadow-color) / 0.05), 0 6px 14px -8px rgb(var(--shadow-color) / 0.1)`         | 列表行 / 置顶卡 hover  |
 | 浮层        | `--shadow-overlay`  | `0 4px 12px rgb(var(--shadow-color) / 0.08), 0 24px 48px -16px rgb(var(--shadow-color) / 0.24)`       | 弹窗、下拉             |
 | 兼容别名    | `--shadow-raise`    | `var(--shadow-raised)`                                                                               | 旧消费者               |
 | 兼容别名    | `--shadow-pop`      | `var(--shadow-overlay)`                                                                              | 旧消费者               |
@@ -566,7 +568,7 @@ Frost 的去向：`--color-frost` 不再以 RGB 三元组形式服务玻璃 tint
 | `Gallery` / `ImagePreview`                   | `markdown/gallery.tsx`、`markdown/image-preview.tsx` | 正文相册与轮播使用 MingCute 前后箭头，鼠标悬停时显现、触屏常显；全屏预览的关闭与翻页按钮共用 44px 对齐控件和 MingCute 图标                                                                                                    |
 | `Comments`                                   | `features/comments/...`                     | 编辑式版面 + Shiro 聊天气泡：标题 → 无外框匿名表单 → 气泡列表（三面 `--radius-lg`、贴头像的左下角 `--radius-sm`；头像在流内与气泡底缘对齐）→ 右下角 24px 回复小圆键（`i-mingcute-message-circle-reply-line`）→ 加载更多；子回复缩进一个头像位、不画竖线；正文非空后才显示发送与悄悄话选项，悄悄话说明通过问号提示查看；根评论与回复共用表单组件                                                                                                                                 |
 | `Toc` / `TocList`                            | `ui/toc.tsx` / `ui/toc-list.tsx`            | ≥1280 sticky 右栏（`Toc`）；<1280 只有底部导航托盘一个入口，由 `site-header-client` 直接渲染 `TocList`；`aria-current="location"` 跟随滚动；活跃项 `w-[2px] rounded-full bg-accent` 竖线指示。已删除 `inline` 变体（正文内折叠目录不再存在）                                                                                                                                                             |
-| `DiaryYearRule`                             | `features/diaries/...`                      | 时间线的年份分节线：横贯版心（**不占左轨**，左轨留给「天」），自上而下是 `ANNO` 小标（`.meta`）→ 大号年份（`text-display`）→ 右侧贴右缘的篇数小字（`.meta` 次要色）→ 下方发丝线。首个年份线不额外加顶部留白，其后每年用 `--spacing-section` 拉开 |
+| `DiaryYearRule`                             | `features/diaries/...`                      | 时间线的年份分节线：横贯版心（**不占左轨**，左轨留给「天」），自上而下是 `ANNO` 小标（`.meta`）→ 年份（`text-headline`，比页头 `h1` 的 `text-pageheading` 低一档）→ 右侧贴右缘的篇数小字（`.meta` 次要色）→ 下方发丝线。首个年份线不额外加顶部留白，其后每年用 `--spacing-section` 拉开 |
 | `DiaryDayGroup`                              | `features/diaries/...`                      | 编辑索引栅格的一节：左轨 `IndexRailLabel`（`MM.DD` 无衬线 `text-h2` + 「星期」meta，≥lg 吸顶），内容列放当天条目。**年份不在这里**——已由 `DiaryYearRule` 给出，天分组再写一遍会让同一年重复十几次 |
 | `DiaryEntry`                                 | 同上                                        | **列表条目 = 摘要，不是正文**：文字列（时刻 · 状态 · 阅读数 → 标题 → 纯文本摘要 `excerpt()` 140 字 `line-clamp-3`）+ 右侧**最多一张**代表图缩略框（`firstImageSource()`，正文优先、再退附件；固定 4:3，窄屏 72px / ≥sm 144px，`object-cover`）。标题链接扩展为整条入口。不跑 Markdown 渲染、不输出全部附件；完整正文与 Shiki/KaTeX 只在 `/notes/:nid` |
 | `NoteLeftSidebar`                            | `features/diaries/...`                      | ≥xl 位于日记正文左侧的历史日记与专栏快速跳转；历史日记显示当前项并标记 `aria-current="page"`，专栏区块以细线与历史列表分隔；窄屏与打印隐藏 |

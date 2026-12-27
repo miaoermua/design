@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Container } from '@/components/ui/container'
 import { EmptyState } from '@/components/ui/empty-state'
-import { INDEX_CONTENT_OFFSET, IndexPageHeader } from '@/components/ui/index-grid'
+import { INDEX_CONTENT_OFFSET } from '@/components/ui/index-grid'
 import { Pagination } from '@/components/ui/pagination'
 import { LIST_PAGE_SIZE } from '@/core/config/site'
 import { requireFeature } from '@/core/registry/guard'
@@ -14,6 +14,7 @@ import {
   groupDiariesByYear,
   listDiariesByTopic,
 } from '@/lib/api'
+import { renderMarkdown } from '@/lib/content/markdown'
 import { toContentLang } from '@/lib/i18n/config'
 import { t, tf } from '@/lib/i18n/dictionary'
 import { getLocale } from '@/lib/i18n/server'
@@ -75,23 +76,52 @@ export default async function SeriesPage({ params, searchParams }: SeriesPagePro
 
   const groups = groupDiariesByDay(result.items, timeZone)
   const years = groupDiariesByYear(groups)
+  // 同 Kami NoteTopic：introduce 是短导语，description 是可选的详细说明（Markdown）
+  const descriptionHtml = topic.description
+    ? (await renderMarkdown(topic.description, locale)).html
+    : ''
 
   return (
-    <Container>
-      <IndexPageHeader
-        title={topic.name}
-        meta={
-          <p className="meta">
-            {tf(locale, 'meta.listSummary', {
-              total: result.pagination.total,
-              page: result.pagination.page,
-              pages: result.pagination.totalPages,
-            })}
-          </p>
-        }
-      >
-        {/* 专栏内无再筛选：专栏本身就是筛选条件，不再渲染专栏胶囊条 */}
-      </IndexPageHeader>
+    <Container width="list">
+      <header className="pt-12 pb-12 sm:pt-16">
+        <div className="flex items-center gap-4">
+          {topic.icon ? (
+            <img
+              src={topic.icon}
+              alt=""
+              width={80}
+              height={80}
+              className="h-20 w-20 shrink-0 rounded-[var(--radius-lg)] object-cover"
+            />
+          ) : (
+            <span
+              aria-hidden="true"
+              className="grid h-20 w-20 shrink-0 place-items-center rounded-[var(--radius-lg)] bg-[var(--note-ochre)] text-h2 font-sans font-semibold text-[var(--text-heading)]"
+            >
+              {[...topic.name][0] ?? ''}
+            </span>
+          )}
+          <div className="min-w-0">
+            <h1 className="text-pageheading font-sans text-[var(--text-heading)]">{topic.name}</h1>
+            {topic.introduce ? (
+              <p className="text-small mt-1 text-[var(--text-secondary)]">{topic.introduce}</p>
+            ) : null}
+          </div>
+        </div>
+        <p className="meta mt-5">
+          {tf(locale, 'meta.listSummary', {
+            total: result.pagination.total,
+            page: result.pagination.page,
+            pages: result.pagination.totalPages,
+          })}
+        </p>
+        {descriptionHtml ? (
+          <div
+            className="prose prose--compact mt-3 text-[var(--text-secondary)]"
+            dangerouslySetInnerHTML={{ __html: descriptionHtml }}
+          />
+        ) : null}
+      </header>
 
       {years.length > 0 ? (
         <div className="flex flex-col">
@@ -99,7 +129,7 @@ export default async function SeriesPage({ params, searchParams }: SeriesPagePro
             <section
               key={year.year}
               aria-labelledby={`diary-year-${year.year}`}
-              className={cn(yearIndex === 0 ? 'mt-4' : 'mt-[var(--spacing-section)]')}
+              className={cn(yearIndex === 0 ? 'mt-2' : 'mt-[var(--spacing-section)]')}
             >
               <DiaryYearRule id={`diary-year-${year.year}`} year={year.year} count={year.count} />
               <div className="mt-12 flex flex-col gap-12">

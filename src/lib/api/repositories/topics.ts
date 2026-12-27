@@ -4,15 +4,28 @@ import { unwrapListBody } from '../adapters/common'
 
 const TAG = ['topics']
 
-/** 顶栏选择器只需要的字段；不把 description / introduce 带进导航 */
+/** 顶栏选择器只消费 id / name / slug；专栏页头另用 description / introduce / icon */
 export interface Topic {
   id: string
   name: string
   slug: string
+  /** 短简介（对应后台「简介」） */
+  description: string | null
+  /** 长介绍（对应后台「详细描述」） */
+  introduce: string | null
+  /** 图标 URL */
+  icon: string | null
 }
 
 function toTopic(row: V2TopicRow): Topic {
-  return { id: row.id, name: row.name, slug: row.slug }
+  return {
+    id: row.id,
+    name: row.name,
+    slug: row.slug,
+    description: row.description ?? null,
+    introduce: row.introduce ?? null,
+    icon: row.icon ?? null,
+  }
 }
 
 /** GET /topics/all —— 专栏没有分页接口，这个接口一次返回全部 */
