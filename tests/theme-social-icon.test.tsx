@@ -70,6 +70,48 @@ describe('Social Icon：builtin', () => {
   })
 })
 
+describe('Social Icon：iconify（mingcute 静态白名单）', () => {
+  it('已实现清单包含 iconify', () => {
+    expect(IMPLEMENTED_ICON_TYPES).toContain('iconify')
+  })
+
+  it('白名单内的名字渲染 <i class>，不请求外部资源', () => {
+    const { container } = render(
+      <SocialIcon icon={{ type: 'iconify', name: 'mingcute:telegram-fill' }} />,
+    )
+    const i = container.querySelector('i')
+    expect(i?.getAttribute('class')).toBe('i-mingcute-telegram-fill')
+    expect(i?.getAttribute('aria-hidden')).toBe('true')
+    expect(container.querySelector('svg')).toBeNull()
+    expect(container.querySelector('img')).toBeNull()
+  })
+
+  it('常见社交平台在名单里', () => {
+    for (const name of [
+      'mingcute:qq-line',
+      'mingcute:youtube-line',
+      'mingcute:bilibili-line',
+      'mingcute:mail-line',
+      'mingcute:rss-line',
+      'mingcute:github-line',
+      'mingcute:telegram-fill',
+    ]) {
+      cleanup()
+      const { container } = render(<SocialIcon icon={{ type: 'iconify', name }} />)
+      expect(container.querySelector('i')?.getAttribute('class'), name).toBe(
+        `i-${name.replace(':', '-')}`,
+      )
+    }
+  })
+
+  it('名字大小写不敏感', () => {
+    const { container } = render(
+      <SocialIcon icon={{ type: 'iconify', name: 'MingCute:Telegram-Fill' }} />,
+    )
+    expect(container.querySelector('i')?.getAttribute('class')).toBe('i-mingcute-telegram-fill')
+  })
+})
+
 describe('Social Icon：降级', () => {
   it('未知内置图标降级为通用图形，不是空白', () => {
     const svg = renderIcon(builtin('nonexistent-icon'))
@@ -83,10 +125,10 @@ describe('Social Icon：降级', () => {
     expect(svg?.querySelectorAll('path, rect, circle').length).toBeGreaterThan(0)
   })
 
-  it('iconify 明确降级为 SVG（当前没有运行时加载器）', () => {
-    const svg = renderIcon({ type: 'iconify', name: 'mingcute:telegram-fill' })
+  it('白名单之外的 iconify 名字降级为 SVG，不是空白', () => {
+    const svg = renderIcon({ type: 'iconify', name: 'mingcute:no-such-icon' })
     expect(svg).not.toBeNull()
-    expect(IMPLEMENTED_ICON_TYPES).not.toContain('iconify')
+    expect(svg?.querySelectorAll('path, rect, circle').length).toBeGreaterThan(0)
   })
 
   it('css 类型渲染 <i class>，不产生 svg，也不产生脚本', () => {

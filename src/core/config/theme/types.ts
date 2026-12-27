@@ -59,9 +59,9 @@ export interface ThemeFooterLink {
  *   - `builtin`：主题自带的纯内联 SVG，随 RSC payload 一起到达，永远可用；
  *   - `css`：一个图标字体 class 名，只有当 `iconStylesheets` 真的声明了
  *     对应样式表时才有意义，否则浏览器无从解析这个 class；
- *   - `iconify`：仅保存图标标识，**当前没有运行时加载器**，渲染时降级为
- *     builtin 的兜底图形。保留该类型是为了让配置可以被无损解析、
- *     被将来的加载器接管，而不是假装已经支持。
+ *   - `iconify`：图标标识（如 `mingcute:telegram-fill`），由渲染层按
+ *     静态白名单映射成 mingcute 的构建期图标 class；白名单外的名字
+ *     降级为 builtin 的兜底图形。不请求 Iconify API。
  */
 export type SocialIconType = 'builtin' | 'css' | 'iconify'
 

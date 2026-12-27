@@ -13,9 +13,12 @@ import { IMPLEMENTED_ICON_TYPES, safeCssIconClass } from '@/core/config/theme/so
  *     把 class 变成字形。这是唯一会额外加载外部资源的类型，所以它的
  *     前提条件也最硬——没有声明样式表时，class 只是一个没有意义的字符串，
  *     这里直接降级，避免页面上出现看不见的空位。
- *   - `iconify`：**尚未实现**。本主题没有 Iconify 运行时（那是要额外拉
- *     `@iconify/*` 与按需 CSS 的客户端能力），因此这里只做降级。
- *     配置层仍会解析并保留这个名称，方便将来接入；但不会假装它已经生效。
+ *   - `iconify`：**静态白名单**。配置里写 `mingcute:telegram-fill` 这类
+ *     标识，查 `MINGCUTE_ICON_CLASS` 映射成 `i-mingcute-…` 类名——全站用的
+ *     `@egoist/tailwindcss-icons` 在构建期就把图标 SVG 打进 CSS，不请求
+ *     Iconify API，也不在运行时拉任何图标。白名单之外的名字降级为
+ *     builtin 的兜底图形。为什么不直接拼 `i-${name}`：Tailwind 摇树只认
+ *     源码里的**完整字面量**，运行时拼接扫不到，图标会静默消失。
  *
  * 关键约束：**配置只能提供图标名，永远不能提供标记**。`builtin` 走 switch
  * 查表，`css` 只接受白名单字符的 class 串，两者都不可能注入 SVG/HTML。
@@ -134,6 +137,58 @@ export function isIconTypeImplemented(type: SocialIconType): boolean {
   return IMPLEMENTED_ICON_TYPES.includes(type)
 }
 
+/**
+ * iconify 名字 → mingcute 图标 class 的**静态白名单**。
+ *
+ * 值必须是完整 class 字面量（Tailwind 摇树约束，见文件头）；键是配置里
+ * 写的 iconify 标识。只想支持截图里出现过的社交平台，不做「任意集合」。
+ * mingcute 没有 X 的 logo（它的 `twitter-*` 是旧小鸟），X 请用
+ * `builtin: x`。
+ */
+const MINGCUTE_ICON_CLASS: Record<string, string> = {
+  'mingcute:bilibili-fill': 'i-mingcute-bilibili-fill',
+  'mingcute:bilibili-line': 'i-mingcute-bilibili-line',
+  'mingcute:discord-fill': 'i-mingcute-discord-fill',
+  'mingcute:discord-line': 'i-mingcute-discord-line',
+  'mingcute:facebook-fill': 'i-mingcute-facebook-fill',
+  'mingcute:facebook-line': 'i-mingcute-facebook-line',
+  'mingcute:github-fill': 'i-mingcute-github-fill',
+  'mingcute:github-line': 'i-mingcute-github-line',
+  'mingcute:github-2-fill': 'i-mingcute-github-2-fill',
+  'mingcute:github-2-line': 'i-mingcute-github-2-line',
+  'mingcute:instagram-fill': 'i-mingcute-instagram-fill',
+  'mingcute:instagram-line': 'i-mingcute-instagram-line',
+  'mingcute:linkedin-fill': 'i-mingcute-linkedin-fill',
+  'mingcute:linkedin-line': 'i-mingcute-linkedin-line',
+  'mingcute:mail-fill': 'i-mingcute-mail-fill',
+  'mingcute:mail-line': 'i-mingcute-mail-line',
+  'mingcute:mastodon-fill': 'i-mingcute-mastodon-fill',
+  'mingcute:mastodon-line': 'i-mingcute-mastodon-line',
+  'mingcute:qq-fill': 'i-mingcute-qq-fill',
+  'mingcute:qq-line': 'i-mingcute-qq-line',
+  'mingcute:reddit-fill': 'i-mingcute-reddit-fill',
+  'mingcute:reddit-line': 'i-mingcute-reddit-line',
+  'mingcute:rss-fill': 'i-mingcute-rss-fill',
+  'mingcute:rss-line': 'i-mingcute-rss-line',
+  'mingcute:rss-2-fill': 'i-mingcute-rss-2-fill',
+  'mingcute:rss-2-line': 'i-mingcute-rss-2-line',
+  'mingcute:spotify-fill': 'i-mingcute-spotify-fill',
+  'mingcute:spotify-line': 'i-mingcute-spotify-line',
+  'mingcute:telegram-fill': 'i-mingcute-telegram-fill',
+  'mingcute:telegram-line': 'i-mingcute-telegram-line',
+  'mingcute:twitch-fill': 'i-mingcute-twitch-fill',
+  'mingcute:twitch-line': 'i-mingcute-twitch-line',
+  'mingcute:twitter-fill': 'i-mingcute-twitter-fill',
+  'mingcute:twitter-line': 'i-mingcute-twitter-line',
+  'mingcute:youtube-fill': 'i-mingcute-youtube-fill',
+  'mingcute:youtube-line': 'i-mingcute-youtube-line',
+}
+
+/** 未收录的 iconify 名返回 null，由调用方降级 */
+function iconifyIconClass(name: string): string | null {
+  return MINGCUTE_ICON_CLASS[name.toLowerCase()] ?? null
+}
+
 interface SocialIconProps {
   /** 图标描述；null / 未声明时渲染兜底图形 */
   icon: ThemeSocialIcon | null
@@ -157,8 +212,13 @@ export function SocialIcon({ icon, className }: SocialIconProps) {
   }
 
   if (icon.type === 'iconify') {
-    // 未实现：明确降级，而不是留白
-    return <BuiltinSocialIcon name="unknown" className={className} />
+    const glyph = iconifyIconClass(icon.name)
+    // 白名单之外的 iconify 名：明确降级，而不是留白
+    return glyph ? (
+      <i aria-hidden="true" className={cn(glyph, className)} />
+    ) : (
+      <BuiltinSocialIcon name="unknown" className={className} />
+    )
   }
 
   return <BuiltinSocialIcon name={icon.name} className={className} />

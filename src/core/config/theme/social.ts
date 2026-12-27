@@ -18,7 +18,7 @@ import type { SocialIconType, ThemeSocialIcon, ThemeSocialItem } from './types'
  *
  * 另一个差别是**图标**：这里要处理三种来源，其中只有一种是真正可用的。
  * 明确的边界写在 `parseSocialIcon` 与 `SocialIcon` 组件里，不在配置层
- * 假装 `iconify` 已经能加载。
+ * 假装 `iconify` 任意名字都能加载。
  */
 
 type UnknownRecord = Record<string, unknown>
@@ -30,10 +30,11 @@ function isRecord(value: unknown): value is UnknownRecord {
 const ICON_TYPES: readonly SocialIconType[] = ['builtin', 'css', 'iconify']
 
 /**
- * 只有这两种类型在渲染层有实现；`iconify` 会被解析并保留，但渲染时降级。
+ * 三种类型在渲染层都有实现：`builtin` 内联 SVG、`css` 图标字体 class、
+ * `iconify` 按静态白名单映射成 mingcute 的构建期图标 class（白名单外降级）。
  * 把「支持」写成数据而不是散落在 if 分支里，测试才能直接断言它。
  */
-export const IMPLEMENTED_ICON_TYPES: readonly SocialIconType[] = ['builtin', 'css']
+export const IMPLEMENTED_ICON_TYPES: readonly SocialIconType[] = ['builtin', 'css', 'iconify']
 
 /**
  * 单个 class 名：字母数字与 `-` `_`。
@@ -154,7 +155,7 @@ export function parseSocialIcon(value: unknown): ThemeSocialIcon | null {
   }
 
   if (type === 'iconify') {
-    // 解析保留、渲染降级：不做「保存了名字就算支持」的假实现
+    // 名字合法性在这里校验；是否真的能画出来由渲染层的静态白名单决定
     return ICONIFY_NAME.test(rawName) ? { type, name: rawName.toLowerCase() } : null
   }
 

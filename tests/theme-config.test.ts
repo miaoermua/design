@@ -381,7 +381,7 @@ describe('Theme：Social 图标类型', () => {
     expect(bad.social.items.map((item) => item.icon)).toEqual([null, null, null])
   })
 
-  it('iconify 名称被保留（解析支持），但类型不在已实现清单里', () => {
+  it('iconify 名称被保留并小写化，类型在已实现清单里', () => {
     const config = parseThemeConfig({
       social: {
         items: [
@@ -393,7 +393,7 @@ describe('Theme：Social 图标类型', () => {
       type: 'iconify',
       name: 'mingcute:telegram-fill',
     })
-    expect(IMPLEMENTED_ICON_TYPES).not.toContain('iconify')
+    expect(IMPLEMENTED_ICON_TYPES).toContain('iconify')
   })
 
   it('未知类型或缺失字段降级为 null', () => {

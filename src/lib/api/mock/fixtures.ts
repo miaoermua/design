@@ -590,7 +590,7 @@ export const mockThemeSnippet: Record<string, unknown> = {
   social: {
     enabled: true,
     // 三种图标类型都有示例：builtin（默认路径）、css（需配样式表）、
-    // iconify（当前降级，用于验证不会留白）。
+    // iconify（mingcute 静态白名单：telegram-fill 可画）。
     items: [
       {
         url: 'https://github.com/miaoermua',
