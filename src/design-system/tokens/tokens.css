@@ -220,6 +220,10 @@
     0 1px 2px rgb(var(--shadow-color) / 0.06), 0 8px 24px -12px rgb(var(--shadow-color) / 0.12);
   --shadow-overlay:
     0 4px 12px rgb(var(--shadow-color) / 0.08), 0 24px 48px -16px rgb(var(--shadow-color) / 0.24);
+  /* 列表行 / 置顶卡 hover 的浮起影：沿用 --shadow-raised 的两段式，整体收一档
+     （blur 14 − spread 8），只托起卡片，不在行四周晕出一圈灰 */
+  --shadow-row-hover:
+    0 1px 2px rgb(var(--shadow-color) / 0.05), 0 6px 14px -8px rgb(var(--shadow-color) / 0.1);
   /* 兼容别名 */
   --shadow-raise: var(--shadow-raised);
   --shadow-pop: var(--shadow-overlay);
