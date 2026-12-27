@@ -30,7 +30,6 @@
 .explore-tabs__search {
   display: flex;
   flex: 0 0 auto;
-  /* 搜索按钮底部与 tab 底边线对齐，图标居中于按钮内，与 tab 文字同高度 */
   align-items: center;
   align-self: end;
   margin-inline-start: auto;
@@ -39,9 +38,14 @@
 .explore-tabs__search .explore-search {
   display: grid;
   width: var(--space-7);
-  height: var(--space-7);
+  /*
+   * 图标中线与左侧 tab 文字中线对齐：tab 用 pb-3（--space-3）把文字抬起，
+   * 按钮也留同样的底边距，高度随内容（图标 20px + 12px）而不是定死 32px，
+   * 否则贴底的 32px 盒子会比 19.5px 行高的文字低约 7px。
+   */
+  height: auto;
   place-items: center;
-  padding: 0;
+  padding: 0 0 var(--space-3);
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -165,11 +169,13 @@
   background: color-mix(in srgb, var(--note-ochre) 84%, var(--text-primary));
 }
 
-/* hover / focus：整张纸向下抽出 12px（= 被遮量），顶部圆角完整露出来 */
+/* hover / focus：只向下抽 4px（遮线片 12px − 圆角 8px）。
+   再往下就把本该压在标签线下的顶部圆角露出来了——动画必须停在圆角之前，
+   露出的边缘始终是遮线片下的水平切口。 */
 .explore-filter__option:hover,
 .explore-filter__option:focus-visible {
   border-color: var(--accent-strong);
-  transform: translateY(var(--space-3));
+  transform: translateY(var(--space-1));
 }
 
 .explore-filter__option:not([aria-current='page']):hover:nth-child(1),
@@ -269,13 +275,5 @@
 
   .explore-filter__option {
     padding-inline: var(--space-2);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .explore-filter__option,
-  .explore-tabs__search .explore-search,
-  .archive-year-pill {
-    transition: none;
   }
 }
