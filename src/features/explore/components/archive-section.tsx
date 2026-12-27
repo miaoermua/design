@@ -1,11 +1,7 @@
 import Link from 'next/link'
 import { EmptyState } from '@/components/ui/empty-state'
-import {
-  INDEX_CONTENT_OFFSET,
-  INDEX_RULE,
-  IndexRailLabel,
-  IndexSection,
-} from '@/components/ui/index-grid'
+import { INDEX_RULE, IndexRailLabel, IndexSection } from '@/components/ui/index-grid'
+import { YearIndex } from '@/features/explore/components/year-index'
 import type { Article, Diary } from '@/lib/api'
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config'
 import { t, tf, type MessageKey } from '@/lib/i18n/dictionary'
@@ -108,7 +104,6 @@ export function buildYears(articles: Article[], diaries: Diary[], timeZone: stri
 
 interface ArchiveSectionProps {
   years: YearGroup[]
-  total: number
   /** 年份锚点前缀：同一页面上有多个区块时避免 id 冲突 */
   idPrefix?: string
   locale?: Locale
@@ -116,7 +111,6 @@ interface ArchiveSectionProps {
 
 export function ArchiveSection({
   years,
-  total,
   idPrefix = 'year',
   locale = DEFAULT_LOCALE,
 }: ArchiveSectionProps) {
@@ -133,22 +127,20 @@ export function ArchiveSection({
    * 编辑索引栅格：年份落左轨（≥lg 吸顶，下方一行「N 篇」），月份 + 条目落内容列。
    * 与日记列表的「日期落左轨」是同一套版式；年份之间用 INDEX_RULE 分隔。
    * 年份快速索引放在内容列顶部，与左轨对齐线一致。
+   * 汇总（共 N 条记录 · M 个年份）不在这里——它是探索页页头的附属结果。
    */
   return (
     <>
-      <div className={INDEX_CONTENT_OFFSET}>
-        <p className="meta">{tf(locale, 'archive.summary', { total, years: years.length })}</p>
-        {years.length > 1 ? (
-          <nav aria-label={t(locale, 'archive.yearIndex')} className="archive-year-index mt-4">
-            {years.map((group) => (
-              <a key={group.year} href={`#${idPrefix}-${group.year}`} className="archive-year-pill">
-                <span>{group.year}</span>
-                <span className="meta tabular-nums">({group.count})</span>
-              </a>
-            ))}
-          </nav>
-        ) : null}
-      </div>
+      {years.length > 1 ? (
+        <YearIndex
+          label={t(locale, 'archive.yearIndex')}
+          idPrefix={idPrefix}
+          items={years.map((group) => ({
+            year: group.year,
+            count: `(${group.count})`,
+          }))}
+        />
+      ) : null}
 
       {years.map((group, yearIndex) => (
         <div

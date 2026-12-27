@@ -327,6 +327,8 @@ const zhCN = {
   'archive.emptyTitle': '归档还是空的',
   'archive.emptyHint': '还没有可归档的文章或日记。',
   'archive.summary': '共 {total} 条记录 · {years} 个年份',
+  'explore.tagsSummary': '共 {count} 个标签',
+  'explore.categoriesSummary': '共 {categories} 个分类 · {topics} 个专栏',
   'archive.yearIndex': '年份索引',
   'archive.yearCount': '{count} 条',
 
@@ -906,6 +908,8 @@ const en: Record<MessageKey, string> = {
   'archive.emptyTitle': 'The archive is empty',
   'archive.emptyHint': 'No articles or notes to archive yet.',
   'archive.summary': '{total} entries · {years} years',
+  'explore.tagsSummary': '{count} tags',
+  'explore.categoriesSummary': '{categories} categories · {topics} topics',
   'archive.yearIndex': 'Year index',
   'archive.yearCount': '{count} entries',
 

@@ -2,16 +2,24 @@ import type { Metadata } from 'next'
 import { SearchTrigger } from '@/components/layout/search-trigger'
 import { Container } from '@/components/ui/container'
 import { EmptyState } from '@/components/ui/empty-state'
-import { INDEX_RULE, IndexPageHeader, IndexRailLabel, IndexSection } from '@/components/ui/index-grid'
+import {
+  INDEX_CONTENT_OFFSET,
+  INDEX_RULE,
+  IndexPageHeader,
+  IndexRailLabel,
+  IndexSection,
+} from '@/components/ui/index-grid'
 import { isFeatureEnabled } from '@/core/registry/features'
 import { requireFeature } from '@/core/registry/guard'
 import { ArchiveSection, ExploreTabs, buildYears, type ExploreTab } from '@/features/explore'
 import { ArchiveFilter, type ArchiveFilterType } from '@/features/explore/components/archive-filter'
-import { CategoryNoteList, TagNoteList, TopicNoteList } from '@/features/taxonomy'
+import { TagNoteList } from '@/features/taxonomy'
+import { renderInline } from '@/lib/content/markdown'
 import { getSiteTimezone, getTimeline, listCategories, listTags, listTopics } from '@/lib/api'
 import { toContentLang } from '@/lib/i18n/config'
-import { t } from '@/lib/i18n/dictionary'
+import { t, tf } from '@/lib/i18n/dictionary'
 import { getLocale } from '@/lib/i18n/server'
+import { categoryPath, noteSeriesPath } from '@/lib/routes'
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale()
@@ -75,9 +83,41 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
   // 专栏归属日记模块：模块关掉时不渲染专栏组（数据取了也不用）
   const showTopics = isFeatureEnabled('diaries') && topics.length > 0
 
+  // 分类 / 专栏先按普通 markdown 正文列表渲染，看看效果（链接与计数同源走 renderInline）
+  const categoryLinks = categories.map((category) =>
+    renderInline(
+      `[${category.name}](${categoryPath(category.slug)})${
+        category.count !== null
+          ? ` ${tf(locale, 'categories.countArticles', { count: category.count })}`
+          : ''
+      }`,
+    ),
+  )
+  const topicLinks = topics.map((topic) =>
+    renderInline(`[${topic.name}](${noteSeriesPath(topic.slug)})`),
+  )
+
   return (
     <Container width="list" className="explore-shell">
-      <IndexPageHeader title={t(locale, 'explore.heading')} />
+      <IndexPageHeader
+        title={t(locale, 'explore.heading')}
+        meta={
+          /* 结果汇总统一挂在「探索」标题下：跟当前 Tab / 筛选联动，
+             不重复占分区标题的位置 */
+          active === 'archives' && years.length > 0 ? (
+            <p className="meta">{tf(locale, 'archive.summary', { total, years: years.length })}</p>
+          ) : active === 'tags' && sortedTags.length > 0 ? (
+            <p className="meta">{tf(locale, 'explore.tagsSummary', { count: sortedTags.length })}</p>
+          ) : active === 'categories' && (categories.length > 0 || showTopics) ? (
+            <p className="meta">
+              {tf(locale, 'explore.categoriesSummary', {
+                categories: categories.length,
+                topics: showTopics ? topics.length : 0,
+              })}
+            </p>
+          ) : null
+        }
+      />
 
       <ExploreTabs
         active={active}
@@ -109,29 +149,24 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
             <h2 id="explore-archives-heading" className="sr-only">
               {t(locale, 'explore.archivesTitle')}
             </h2>
-            <ArchiveSection years={years} total={total} idPrefix="explore-year" locale={locale} />
+            <ArchiveSection years={years} idPrefix="explore-year" locale={locale} />
           </section>
         }
         tags={
-          <IndexSection
-            aria-labelledby="explore-tags-heading"
-            rail={
-              <IndexRailLabel
-                id="explore-tags-heading"
-                title={t(locale, 'explore.tags')}
-                sub={String(sortedTags.length)}
-              />
-            }
-          >
+          /* 标签区没有标题也不留左轨空位：直接平铺到容器左缘 */
+          <div aria-labelledby="explore-tags-heading">
+            <h2 id="explore-tags-heading" className="sr-only">
+              {t(locale, 'explore.tags')}
+            </h2>
             {sortedTags.length > 0 ? (
-              <TagNoteList tags={sortedTags} className="lg:pt-2" locale={locale} />
+              <TagNoteList tags={sortedTags} locale={locale} />
             ) : (
               <EmptyState
                 title={t(locale, 'explore.noTags')}
                 description={t(locale, 'explore.noTagsHint')}
               />
             )}
-          </IndexSection>
+          </div>
         }
         categories={
           /* 分类 tab 同时承载两种主题维度：博客分类（categoryPath）与
@@ -146,11 +181,16 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                     <IndexRailLabel
                       id="explore-categories-heading"
                       title={t(locale, 'explore.blogCategories')}
-                      sub={String(categories.length)}
                     />
                   }
                 >
-                  <CategoryNoteList categories={categories} className="lg:pt-2" locale={locale} />
+                  <div className="prose">
+                    <ul>
+                      {categoryLinks.map((html, index) => (
+                        <li key={categories[index]?.id} dangerouslySetInnerHTML={{ __html: html }} />
+                      ))}
+                    </ul>
+                  </div>
                 </IndexSection>
               ) : null}
               {showTopics ? (
@@ -161,30 +201,26 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                     <IndexRailLabel
                       id="explore-topics-heading"
                       title={t(locale, 'explore.diaryTopics')}
-                      sub={String(topics.length)}
                     />
                   }
                 >
-                  <TopicNoteList topics={topics} className="lg:pt-2" />
+                  <div className="prose">
+                    <ul>
+                      {topicLinks.map((html, index) => (
+                        <li key={topics[index]?.id} dangerouslySetInnerHTML={{ __html: html }} />
+                      ))}
+                    </ul>
+                  </div>
                 </IndexSection>
               ) : null}
             </div>
           ) : (
-            <IndexSection
-              aria-labelledby="explore-categories-heading"
-              rail={
-                <IndexRailLabel
-                  id="explore-categories-heading"
-                  title={t(locale, 'explore.categories')}
-                  sub="0"
-                />
-              }
-            >
+            <div className={INDEX_CONTENT_OFFSET}>
               <EmptyState
                 title={t(locale, 'explore.noCategories')}
                 description={t(locale, 'explore.noCategoriesHint')}
               />
-            </IndexSection>
+            </div>
           )
         }
       />

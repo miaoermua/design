@@ -84,19 +84,24 @@
 }
 
 /*
- * 遮线片：一条与页面同色的窄带，下沿压在 .explore-tabs__row 的底边线上。
+ * 遮线片：一条与页面同色的带子，下沿压在 .explore-tabs__row 的底边线上。
  * 便签上移后顶部一段落进这条带子里被盖住：
- *   盖 12px —— 圆角半径是 --radius-md（8px），多出 4px 余量，
+ *   盖 12px（--space-3）—— 圆角半径是 --radius-md（8px），多出 4px 余量，
  *   整段弧线连同抗锯齿都在遮区内，露出的边缘是干净的水平切口；
  *   只盖 8px 的话，弧的切点正好压在边界上，4 倍放大能看到两侧残留一丝弧。
  * 便签上内边距 16px > 12px，所以遮区只吃 padding，碰不到文字。
+ *
+ * 遮线片还向上加高到 --space-8（40px）：便签的 --shadow-raised 模糊会向上
+ * 扩散（hover 抽出后更靠下、影子上沿仍探到线上方），只遮 12px 的话影子会从
+ * 遮线片顶上漏出来，在上方隐隐约约一片。上面的标签行 z-index 更高，栏内
+ * 文字与底边线不受这截加高影响；便签本体只被底部 12px 遮住，遮挡量不变。
  */
 .explore-tabs__tools::before {
   position: absolute;
   z-index: var(--z-sticky);
   inset-inline: 0;
-  top: calc(-1 * var(--space-3));
-  height: var(--space-3);
+  top: calc(-1 * var(--space-8));
+  height: var(--space-8);
   border-bottom: var(--border-rule) solid var(--edge);
   background: var(--surface);
   content: '';
@@ -238,9 +243,13 @@
   padding: var(--space-1) var(--space-4);
   font-size: var(--text-small);
   line-height: var(--text-small--line-height);
-  border: var(--border-hairline) solid var(--edge);
+  /*
+   * 平时不画框：边框留透明、底色留透明，但边框宽度与内边距照旧占位——
+   * 胶囊之间的间距等于「套着框」时的距离，hover 时只是把框显出来，不挪位置。
+   */
+  border: var(--border-hairline) solid transparent;
   border-radius: var(--radius-full);
-  background: var(--surface-sunk);
+  background: transparent;
   color: var(--text-secondary);
   transition:
     border-color var(--duration-fast) var(--ease-out-soft),
@@ -248,8 +257,10 @@
     color var(--duration-fast) var(--ease-out-soft);
 }
 
+/* 只有「选中」（当前所在年份）或「候选」（hover / focus）才显示颜色框 */
 .archive-year-pill:hover,
-.archive-year-pill:focus-visible {
+.archive-year-pill:focus-visible,
+.archive-year-pill[aria-current='location'] {
   border-color: var(--accent-line);
   background: var(--accent-wash);
   color: var(--accent-strong);
