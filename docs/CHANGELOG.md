@@ -5,6 +5,7 @@
 
 ## 未发布
 
+- 错误页统一：抽 `PageError`（kicker → 标题 → 描述 → 诊断 → 操作区）供 404 与 `error.tsx` 共用，视觉是居中一张略歪（-1.5°）的便签纸——纸色从 `/says` 一言便利贴的五档纸色里按出错路径哈希分配（同一坏链恒同色），内容跟着纸一起旋转；纸面文字只用 `--text-primary` / `--text-heading`。操作区统一为三枚带 mingcute 图标的动作：回到首页 / 返回 / 刷新（error.tsx 的刷新先 `reset()`）。404 的 kicker 为 `404 · NOT FOUND`、error 为「应用错误 / APPLICATION ERROR」。新增 `global-error.tsx` 兜 root layout 级错误（自带 html/body 与内联样式、同一套便签视觉，不依赖设计 token 与 Provider）。区块级 `ErrorState` 保持不变。
 - 社交 / 订阅图标支持 `icon: { type: iconify, name: mingcute:xxx }`：按静态白名单映射成 mingcute 的 `i-mingcute-*` class，构建期把 SVG 打进 CSS，不请求 Iconify API、不在运行时拉图标。白名单覆盖 qq / youtube / bilibili / mail / rss / github / telegram / twitter / discord / instagram / facebook / linkedin / mastodon / reddit / twitch / spotify（line 与 fill），名单外降级兜底图形；mingcute 没有 X 标志，X 继续用 `builtin: x`。
 
 ## 0.8.0（2026-12-23）

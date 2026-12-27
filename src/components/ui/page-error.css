@@ -1,0 +1,93 @@
+/*
+ * 整页错误（404 / error.tsx）—— 居中一张便签纸。
+ *
+ * 纸色与 /says 一言便利贴同源（--note-* 五档），由 page-error-note.tsx 按出错路径
+ * 哈希分配（同一条坏链恒同色）；内容跟着纸一起歪；
+ * 便签是彩色纸面，文字只用 --text-primary / --text-heading（--text-secondary
+ * 在这些纸色上达不到 4.5:1，同 say-note.css 的结论）。
+ *
+ * 歪的角度由 --page-error-tilt 控制，调这一个数就行。
+ */
+
+.page-error {
+  display: flex;
+  justify-content: center;
+  padding-block: 6rem;
+}
+
+@media (min-width: 40rem) {
+  .page-error {
+    padding-block: 8rem;
+  }
+}
+
+.page-error__note {
+  --note-bg: var(--note-sage);
+  --page-error-tilt: -1.5deg;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 34rem;
+  padding: 2rem 2.25rem;
+  border-radius: var(--radius-md);
+  background-color: var(--note-bg);
+  box-shadow: 0 1px 2px rgb(var(--shadow-color) / 0.08);
+  text-align: center;
+  transform: rotate(var(--page-error-tilt));
+}
+
+.page-error__note--sage {
+  --note-bg: var(--note-sage);
+}
+
+.page-error__note--blue {
+  --note-bg: var(--note-blue);
+}
+
+.page-error__note--clay {
+  --note-bg: var(--note-clay);
+}
+
+.page-error__note--ochre {
+  --note-bg: var(--note-ochre);
+}
+
+.page-error__note--cream {
+  --note-bg: var(--note-cream);
+}
+
+.page-error__note .meta {
+  color: var(--text-primary);
+}
+
+.page-error__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 2rem;
+}
+
+.page-error__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-small);
+  color: var(--text-primary);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-out-soft);
+}
+
+.page-error__action:hover,
+.page-error__action:focus-visible {
+  color: var(--accent-strong);
+}

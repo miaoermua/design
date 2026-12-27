@@ -133,11 +133,21 @@ describe('工具组：搜索入口已移除', () => {
 
 describe('搜索能力本身未受影响', () => {
   it('文章侧栏标签链接直达标签页，眉题移除、「所有标签」出口不带箭头', () => {
-    render(<ArticleSidebar tags={[{ name: 'React', count: 3 }]} locale="zh-CN" searchEnabled={true} taxonomyEnabled={true} exploreEnabled={true} />)
+    render(
+      <ArticleSidebar
+        tags={[{ name: 'React', count: 3 }]}
+        locale="zh-CN"
+        searchEnabled={true}
+        taxonomyEnabled={true}
+        exploreEnabled={true}
+      />,
+    )
     expect(screen.getByRole('link', { name: 'React (3)' }).getAttribute('href')).toBe('/tags/React')
     // 视觉降噪后：不再有「标签」眉题；出口保留但文案不带 `→`
     expect(screen.queryByText(messages['tags.sectionTags'])).toBeNull()
-    expect(screen.getByRole('link', { name: messages['category.allTagsPlain'] }).getAttribute('href')).toBe('/explore?tab=tags')
+    expect(
+      screen.getByRole('link', { name: messages['category.allTagsPlain'] }).getAttribute('href'),
+    ).toBe('/explore?tab=tags')
     expect(screen.queryByRole('link', { name: messages['category.allTags'] })).toBeNull()
   })
 
@@ -197,9 +207,9 @@ describe('搜索能力本身未受影响', () => {
     const routes = readFileSync(join(ROOT, 'src/lib/routes.ts'), 'utf8')
     expect(routes).not.toMatch(/export function searchPath/)
 
-    // 404 页的搜索入口走面板触发器，不再是死链
+    // 404 页操作区是 回到首页 / 返回 / 刷新，不再有指向 /search 的死链
     const notFound = readFileSync(join(ROOT, 'src/app/not-found.tsx'), 'utf8')
-    expect(notFound).toContain('SearchTrigger')
+    expect(notFound).toContain('PageErrorActions')
     expect(notFound).not.toContain('href="/search"')
   })
 

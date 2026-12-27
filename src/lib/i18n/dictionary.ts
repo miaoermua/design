@@ -63,6 +63,8 @@ const zhCN = {
   'action.close': '关闭',
   'action.retry': '重试',
   'action.backHome': '回到首页',
+  'action.back': '返回',
+  'action.refresh': '刷新',
 
   // ── 通用状态 ───────────────────────────────────────────────────
   'state.loading': '正在加载',
@@ -454,13 +456,18 @@ const zhCN = {
   'projects.docs': '文档',
 
   // ── 404 / 错误边界 ─────────────────────────────────────────────
+  'notFound.kicker': '404 · NOT FOUND',
   'notFound.title': '这一页不在这里',
   'notFound.description': '链接可能已经过期，或者这个模块在当前主题配置里被关闭了。',
   'notFound.backHome': '← 回到首页',
   'notFound.browseArchives': '浏览归档',
   'notFound.search': '搜索文章',
-  'error.kicker': '出错了',
+  'error.kicker': '应用错误',
   'error.title': '这个页面没能完成渲染',
+  'error.description': '页面遇到了暂时无法处理的问题，可以尝试重新加载。',
+  'globalError.kicker': '系统错误',
+  'globalError.title': '页面暂时无法使用',
+  'globalError.description': '应用遇到了无法恢复的错误，请尝试重新加载。',
 
   // ── 通知 / 状态 / 订阅 ────────────────────────────────────────
   'notify.region': '通知',
@@ -647,6 +654,8 @@ const en: Record<MessageKey, string> = {
   'action.close': 'Close',
   'action.retry': 'Try again',
   'action.backHome': 'Back to home',
+  'action.back': 'Back',
+  'action.refresh': 'Refresh',
 
   'state.loading': 'Loading',
   'state.errorTitle': 'Could not load content',
@@ -1025,14 +1034,19 @@ const en: Record<MessageKey, string> = {
   'projects.preview': 'Preview',
   'projects.docs': 'Docs',
 
+  'notFound.kicker': '404 · NOT FOUND',
   'notFound.title': 'This page is not here',
   'notFound.description':
     'The link may have expired, or this module is disabled in the current theme configuration.',
   'notFound.backHome': '← Back to home',
   'notFound.browseArchives': 'Browse the archive',
   'notFound.search': 'Search articles',
-  'error.kicker': 'Something broke',
+  'error.kicker': 'APPLICATION ERROR',
   'error.title': 'This page could not finish rendering',
+  'error.description': 'The page ran into a problem it could not recover from. Try reloading.',
+  'globalError.kicker': 'APPLICATION FAILURE',
+  'globalError.title': 'This page is temporarily unavailable',
+  'globalError.description': 'The application hit an unrecoverable error. Try reloading.',
 
   'notify.region': 'Notifications',
   'notify.dismiss': 'Dismiss notification',
