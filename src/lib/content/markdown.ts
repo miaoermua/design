@@ -156,6 +156,8 @@ interface RenderState {
   mermaidSources: Set<string>
   /** 渲染器真实产出的相册容器 id，安全边界据此保留容器属性 */
   galleryIds: Set<string>
+  /** 相册 id → 描述文本 JSON，供安全边界核对 data-gallery-captions */
+  galleryCaptions: Map<string, string>
   /** 文档级已占用的 HTML id：标题锚点与脚注共用，保证跨命名空间唯一 */
   usedIds: Set<string>
   /** 本次渲染的脚注状态（定义、编号、返回锚点），随任务回收 */
@@ -403,7 +405,16 @@ function createMarkdownEngine(state: RenderState): Marked {
   engine.use(createContainerExtension(state.locale))
   engine.use(createAlertExtension(state.locale))
   // 相册/轮播：解析与 HTML 产出在 ./gallery，这里只把登记回调接进当前任务的状态
-  engine.use(createGalleryExtension((id) => state.galleryIds.add(id), state.imageSizes, state.imagePlaceholders))
+  engine.use(
+    createGalleryExtension(
+      (id, captions) => {
+        state.galleryIds.add(id)
+        if (captions.length > 0) state.galleryCaptions.set(id, JSON.stringify(captions))
+      },
+      state.imageSizes,
+      state.imagePlaceholders,
+    ),
+  )
   // 脚注：定义与编号都挂在本次渲染的状态上，id 走文档级 claimId（与标题共用占用表）
   engine.use(createFootnoteExtension(state.footnotes, (base) => claimId(state, base)))
   // 提及：URL 由平台常量表拼出，登记真实产出的 href 供清洗阶段校验样式类
@@ -444,6 +455,7 @@ export async function renderMarkdown(
     headingIds: new Set(),
     mermaidSources: new Set(),
     galleryIds: new Set(),
+    galleryCaptions: new Map(),
     usedIds: new Set(),
     footnotes: createFootnoteState(locale),
     mentionHrefs: new Set(),
@@ -467,6 +479,7 @@ export async function renderMarkdown(
       headingIds: state.headingIds,
       mermaidSources: state.mermaidSources,
       galleryIds: state.galleryIds,
+      galleryCaptions: state.galleryCaptions,
       imagePlaceholders: state.imagePlaceholders,
       footnoteIds: state.footnotes.trustedIds,
       mentionHrefs: state.mentionHrefs,

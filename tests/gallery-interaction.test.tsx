@@ -42,12 +42,29 @@ afterEach(() => {
 })
 
 describe('相册与轮播的共有行为', () => {
-  it('渲染全部图片、计数与圆点', () => {
+  it('渲染全部图片与圆点，不显示 n / total 计数', () => {
     const { container } = render(<Gallery images={images} />)
 
     expect(container.querySelectorAll('.md-gallery__item')).toHaveLength(3)
-    expect(container.querySelector('.md-gallery__counter')?.textContent).toBe('1 / 3')
+    expect(container.querySelector('.md-gallery__counter')).toBeNull()
     expect(container.querySelectorAll('.md-gallery__dot')).toHaveLength(3)
+  })
+
+  it('图片描述只出现在全屏预览，轨道上不显示', () => {
+    const { container } = render(
+      <>
+        <Gallery images={images} captions={['描述一', '描述二', '描述三']} />
+        <ImageViewer />
+      </>,
+    )
+
+    expect(container.querySelector('.md-gallery__root')?.textContent).not.toContain('描述一')
+    expect(container.querySelectorAll('.md-gallery__link img[title]')).toHaveLength(0)
+    expect(container.querySelectorAll('.md-gallery__link img[alt]')).toHaveLength(3)
+    expect([...container.querySelectorAll('.md-gallery__link img')].every((img) => img.getAttribute('alt') === '')).toBe(true)
+
+    fireEvent.click(container.querySelectorAll('.md-gallery__link')[1] as HTMLElement)
+    expect(screen.getByRole('dialog').querySelector('.md-preview__caption')?.textContent).toBe('描述二')
   })
 
   it('相册与轮播都提供 MingCute 导航按钮（首尾张按方向显隐）', () => {
@@ -66,10 +83,10 @@ describe('相册与轮播的共有行为', () => {
     stubGeometry(getTrack(container))
 
     fireEvent.click(screen.getByLabelText('下一张'))
-    expect(container.querySelector('.md-gallery__counter')?.textContent).toBe('2 / 3')
+    expect(container.querySelectorAll('.md-gallery__dot')[1]?.getAttribute('aria-current')).toBe('true')
 
     fireEvent.click(screen.getByLabelText('上一张'))
-    expect(container.querySelector('.md-gallery__counter')?.textContent).toBe('1 / 3')
+    expect(container.querySelectorAll('.md-gallery__dot')[0]?.getAttribute('aria-current')).toBe('true')
   })
 
   it('点击圆点切换索引', () => {
@@ -79,7 +96,7 @@ describe('相册与轮播的共有行为', () => {
     const dots = container.querySelectorAll('.md-gallery__dot')
     fireEvent.click(dots[2] as HTMLElement)
 
-    expect(container.querySelector('.md-gallery__counter')?.textContent).toBe('3 / 3')
+    expect(container.querySelectorAll('.md-gallery__dot')[2]?.getAttribute('aria-current')).toBe('true')
     expect(dots[2]?.getAttribute('aria-current')).toBe('true')
   })
 
@@ -92,7 +109,7 @@ describe('相册与轮播的共有行为', () => {
     fireEvent.scroll(track)
     await act(() => new Promise((resolve) => setTimeout(resolve, 30)))
 
-    expect(container.querySelector('.md-gallery__counter')?.textContent).toBe('2 / 3')
+    expect(container.querySelectorAll('.md-gallery__dot')[1]?.getAttribute('aria-current')).toBe('true')
   })
 
   it('点击图片打开预览并落在对应索引', () => {
@@ -121,25 +138,25 @@ describe('轮播交互', () => {
     expect(screen.queryByLabelText('上一张')).toBeNull()
 
     fireEvent.click(screen.getByLabelText('下一张'))
-    expect(container.querySelector('.md-gallery__counter')?.textContent).toBe('2 / 3')
+    expect(container.querySelectorAll('.md-gallery__dot')[1]?.getAttribute('aria-current')).toBe('true')
     // 中间张：两个箭头都有
     expect(screen.getByLabelText('上一张')).toBeTruthy()
     expect(screen.getByLabelText('下一张')).toBeTruthy()
 
     // 最后一张：只有「上一张」
     fireEvent.click(screen.getByLabelText('下一张'))
-    expect(container.querySelector('.md-gallery__counter')?.textContent).toBe('3 / 3')
+    expect(container.querySelectorAll('.md-gallery__dot')[2]?.getAttribute('aria-current')).toBe('true')
     expect(screen.getByLabelText('上一张')).toBeTruthy()
     expect(screen.queryByLabelText('下一张')).toBeNull()
 
     // 回到第一张，验证到头不循环：第一张 ArrowLeft 停在第一张
     fireEvent.click(screen.getByLabelText('上一张'))
     fireEvent.click(screen.getByLabelText('上一张'))
-    expect(container.querySelector('.md-gallery__counter')?.textContent).toBe('1 / 3')
+    expect(container.querySelectorAll('.md-gallery__dot')[0]?.getAttribute('aria-current')).toBe('true')
     fireEvent.keyDown(container.querySelector('.md-gallery__root') as HTMLElement, {
       key: 'ArrowLeft',
     })
-    expect(container.querySelector('.md-gallery__counter')?.textContent).toBe('1 / 3')
+    expect(container.querySelectorAll('.md-gallery__dot')[0]?.getAttribute('aria-current')).toBe('true')
   })
 
   it('键盘 ← → Home End 可用', () => {
@@ -148,38 +165,40 @@ describe('轮播交互', () => {
     const root = container.querySelector('.md-gallery__root') as HTMLElement
 
     fireEvent.keyDown(root, { key: 'ArrowRight' })
-    expect(container.querySelector('.md-gallery__counter')?.textContent).toBe('2 / 3')
+    expect(container.querySelectorAll('.md-gallery__dot')[1]?.getAttribute('aria-current')).toBe('true')
 
     fireEvent.keyDown(root, { key: 'End' })
-    expect(container.querySelector('.md-gallery__counter')?.textContent).toBe('3 / 3')
+    expect(container.querySelectorAll('.md-gallery__dot')[2]?.getAttribute('aria-current')).toBe('true')
 
     fireEvent.keyDown(root, { key: 'Home' })
-    expect(container.querySelector('.md-gallery__counter')?.textContent).toBe('1 / 3')
+    expect(container.querySelectorAll('.md-gallery__dot')[0]?.getAttribute('aria-current')).toBe('true')
 
     // 到头不循环：第一张 ArrowLeft 停在第一张
     fireEvent.keyDown(root, { key: 'ArrowLeft' })
-    expect(container.querySelector('.md-gallery__counter')?.textContent).toBe('1 / 3')
+    expect(container.querySelectorAll('.md-gallery__dot')[0]?.getAttribute('aria-current')).toBe('true')
   })
 
   it('关闭自动播放时不会自行切换', () => {
     const { container } = render(<Gallery images={images} variant="carousel" />)
 
     fireEvent.click(screen.getByLabelText('下一张'))
-    expect(container.querySelector('.md-gallery__counter')?.textContent).toBe('2 / 3')
+    expect(container.querySelectorAll('.md-gallery__dot')[1]?.getAttribute('aria-current')).toBe('true')
   })
 
   it('开启自动播放后按间隔前进，手动操作即停止', () => {
     vi.useFakeTimers()
     const { container } = render(<Gallery images={images} variant="carousel" autoplay />)
-    const counter = (): string | null | undefined =>
-      container.querySelector('.md-gallery__counter')?.textContent
+    const currentIndex = (): number =>
+      [...container.querySelectorAll('.md-gallery__dot')].findIndex(
+        (dot) => dot.getAttribute('aria-current') === 'true',
+      ) + 1
 
-    expect(counter()).toBe('1 / 3')
+    expect(currentIndex()).toBe(1)
 
     act(() => {
       vi.advanceTimersByTime(5000)
     })
-    expect(counter()).toBe('2 / 3')
+    expect(currentIndex()).toBe(2)
 
     // 用户滚动一次后，自动播放永久让位
     fireEvent.pointerDown(container.querySelector('.md-gallery__root') as HTMLElement)
@@ -187,7 +206,7 @@ describe('轮播交互', () => {
     act(() => {
       vi.advanceTimersByTime(20000)
     })
-    expect(counter()).toBe('2 / 3')
+    expect(currentIndex()).toBe(2)
   })
 
   it('卸载时清掉自动播放定时器与帧回调', () => {
@@ -265,6 +284,7 @@ describe('图片预览', () => {
     expect(screen.queryByLabelText('上一张')).toBeNull()
     expect(screen.queryByLabelText('下一张')).toBeNull()
     expect(screen.queryByText('1 / 1')).toBeNull()
+    expect(screen.queryByText('1 / 3')).toBeNull()
   })
 
   it('打开时锁滚动、聚焦关闭按钮；关闭后恢复', () => {
@@ -329,7 +349,7 @@ describe('静态 HTML 增强', () => {
 
     const gallery = document.querySelector('.md-gallery') as HTMLElement
     expect(gallery.querySelector('.md-gallery__root')).toBeTruthy()
-    expect(gallery.querySelector('.md-gallery__counter')?.textContent).toBe('1 / 2')
+    expect(gallery.querySelectorAll('.md-gallery__dot')[0]?.getAttribute('aria-current')).toBe('true')
 
     fireEvent.click(gallery.querySelector('.md-gallery__link') as HTMLElement)
     expect(screen.getByRole('dialog').querySelector('img')?.getAttribute('src')).toBe('/a.webp')

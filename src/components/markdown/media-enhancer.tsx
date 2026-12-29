@@ -17,7 +17,12 @@
 
 import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { createPortal } from 'react-dom'
-import type { GalleryImage, GalleryLayout, GalleryVariant } from '@/lib/content/gallery'
+import {
+  parseGalleryCaptions,
+  type GalleryImage,
+  type GalleryLayout,
+  type GalleryVariant,
+} from '@/lib/content/gallery'
 import { useLocale } from '@/lib/i18n/client'
 import { t, tf } from '@/lib/i18n/dictionary'
 import { locateProseScope } from './content-scope'
@@ -37,6 +42,8 @@ interface GalleryHost {
   id: string
   node: HTMLElement
   images: GalleryImage[]
+  /** 只在全屏预览里出现的描述，按图片顺序（与 images 对齐） */
+  captions: readonly string[]
   variant: GalleryVariant
   layout: GalleryLayout
 }
@@ -135,6 +142,7 @@ export function MediaEnhancer(): ReactElement {
         id: node.dataset.galleryId ?? `gallery-${mounted.length}`,
         node: mount,
         images,
+        captions: parseGalleryCaptions(node.getAttribute('data-gallery-captions')),
         variant: node.classList.contains('md-gallery--carousel') ? 'carousel' : 'gallery',
         layout: node.dataset['layout'] === 'grid' ? 'grid' : 'track',
       })
@@ -229,7 +237,16 @@ export function MediaEnhancer(): ReactElement {
       {/* 只用来定位本实例的正文容器，不进布局、不进可访问性树 */}
       <span ref={markerRef} hidden />
       {hosts.map((host) =>
-        createPortal(<Gallery images={host.images} variant={host.variant} layout={host.layout} />, host.node, host.id),
+        createPortal(
+          <Gallery
+            images={host.images}
+            captions={host.captions}
+            variant={host.variant}
+            layout={host.layout}
+          />,
+          host.node,
+          host.id,
+        ),
       )}
     </>
   )

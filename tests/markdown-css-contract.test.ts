@@ -402,7 +402,6 @@ describe('图片预览与材质边界', () => {
     expect(declarationsFor(media, '.md-preview')).toContain('var(--media-preview-bg)')
     for (const selector of [
       '.md-preview__caption',
-      '.md-preview__counter',
       '.md-preview__close,\n.md-preview__nav',
     ]) {
       const block = declarationsFor(media, selector)

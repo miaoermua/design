@@ -1057,8 +1057,7 @@ hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知
 | ---- | ------------- |
 | 有序列表序号 | `.prose ol > li::marker`（`prose.css`） |
 | 标题悬停锚点 `#` | `.prose .heading-anchor`（`prose.css`） |
-| 相册计数器 | `.md-gallery__counter`（`media.css`） |
-| 全屏预览计数器 | `.md-preview__counter`（`media.css`） |
+| 相册圆点指示器 | `.md-gallery__dot`（`media.css`，hover 显现） |
 | 错误页 / 空状态详情 | `app/error.tsx`、`components/ui/error-state.tsx` 的 `font-mono` |
 | 首页 Hero 行内代码样式 | `components/home/hero.tsx` 的 `font-mono` |
 | layout 的一段 meta 文本 | `app/layout.tsx` 的 `font-mono` |

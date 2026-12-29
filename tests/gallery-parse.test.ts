@@ -150,6 +150,16 @@ describe('相册容器渲染', () => {
 
     expect(html).toContain('alt="&lt;b&gt;&quot;引号&quot;&lt;/b&gt;"')
     expect(html).not.toContain('<b>')
+    expect(html).toContain('data-gallery-captions=')
+    expect(html).not.toContain('data-gallery-captions="[\"<b>')
+  })
+
+  it('相册描述挂在受信任容器上，供全屏预览读取', async () => {
+    const { html } = await renderMarkdown(
+      gallery('![第一张](/a.webp)\n![第二张](/b.webp "自定义标题")'),
+    )
+
+    expect(html).toContain('data-gallery-captions="[&quot;第一张&quot;,&quot;自定义标题&quot;]"')
   })
 })
 
@@ -168,6 +178,15 @@ describe('相册容器的安全边界', () => {
     const { html } = await renderMarkdown('<div data-gallery-id="g1">只是 div</div>')
 
     expect(html).not.toContain('data-gallery-id')
+  })
+
+  it('作者手写的 data-gallery-captions 不会通过清洗', async () => {
+    const { html } = await renderMarkdown(
+      '<div class="md-gallery" data-gallery-id="g1" data-gallery-captions="[\"伪造\"]"><p>伪造</p></div>',
+    )
+
+    expect(html).not.toContain('data-gallery-captions')
+    expect(html).not.toContain('md-gallery')
   })
 
   it('容器不会因为相册而放开任意 data-* 或 style', async () => {

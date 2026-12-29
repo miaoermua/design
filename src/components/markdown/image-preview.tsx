@@ -31,6 +31,8 @@ import { t, tf } from '@/lib/i18n/dictionary'
 export interface PreviewState {
   images: readonly GalleryImage[]
   index: number
+  /** 相册描述（只在全屏预览显示）；普通图片为空 */
+  captions: readonly string[]
 }
 
 let current: PreviewState | null = null
@@ -46,9 +48,13 @@ function wrapIndex(index: number, total: number): number {
 }
 
 /** 打开预览；空集合直接忽略 */
-export function openPreview(images: readonly GalleryImage[], index = 0): void {
+export function openPreview(
+  images: readonly GalleryImage[],
+  index = 0,
+  captions: readonly string[] = [],
+): void {
   if (images.length === 0) return
-  current = { images, index: wrapIndex(index, images.length) }
+  current = { images, index: wrapIndex(index, images.length), captions }
   emit()
 }
 
@@ -63,7 +69,11 @@ export function stepPreview(delta: number): void {
   if (!current) return
   const total = current.images.length
   if (total < 2) return
-  current = { images: current.images, index: wrapIndex(current.index + delta, total) }
+  current = {
+    images: current.images,
+    index: wrapIndex(current.index + delta, total),
+    captions: current.captions,
+  }
   emit()
 }
 
@@ -85,6 +95,7 @@ export function usePreviewState(): PreviewState | null {
 
 interface ImagePreviewProps {
   images: readonly GalleryImage[]
+  captions: readonly string[]
   index: number
   onClose: () => void
   onStep: (delta: number) => void
@@ -129,7 +140,13 @@ function clampPan(pan: Pan, scale: number, element: HTMLElement, container: HTML
 /**
  * 预览浮层本体：只受 props 驱动，卸载即清理监听、滚动锁与焦点。
  */
-export function ImagePreview({ images, index, onClose, onStep }: ImagePreviewProps): ReactElement {
+export function ImagePreview({
+  images,
+  captions,
+  index,
+  onClose,
+  onStep,
+}: ImagePreviewProps): ReactElement {
   const locale = useLocale()
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -464,16 +481,10 @@ export function ImagePreview({ images, index, onClose, onStep }: ImagePreviewPro
                 transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${scale})`,
               }}
             />
-            {image.alt ? (
-              <figcaption className="md-preview__caption">{image.alt}</figcaption>
+            {captions[index] ? (
+              <figcaption className="md-preview__caption">{captions[index]}</figcaption>
             ) : null}
           </figure>
-        ) : null}
-
-        {total > 1 ? (
-          <p className="md-preview__counter">
-            {index + 1} / {total}
-          </p>
         ) : null}
       </div>
     </div>
@@ -489,6 +500,7 @@ export function ImageViewer(): ReactElement | null {
   return createPortal(
     <ImagePreview
       images={preview.images}
+      captions={preview.captions}
       index={preview.index}
       onClose={closePreview}
       onStep={stepPreview}

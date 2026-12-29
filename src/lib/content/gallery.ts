@@ -26,7 +26,7 @@
  */
 
 import type { MarkedExtension, Token, Tokens } from 'marked'
-import { escapeAttribute } from './escape'
+import { escapeAttribute, escapeText } from './escape'
 import { safeUrl } from './sanitize'
 
 export type GalleryVariant = 'gallery' | 'carousel'
@@ -149,11 +149,31 @@ export function renderGalleryHtml(
     })
     .join('')
 
+  // 相册描述（alt / title）不出现在轨道里，只在全屏预览中显示。
+  // 服务端把描述数组挂在受信任容器上，由客户端 enhancer 回读后交给预览；
+  // 脏文本先 escapeText 再 escapeAttribute，sanitize 还会核对本次渲染的登记值。
+  const captions = images.map((image) => image.title || image.alt || '').filter(Boolean)
+  const captionAttr = captions.length
+    ? ` data-gallery-captions="${escapeAttribute(JSON.stringify(captions))}"`
+    : ''
+
   return [
-    `<div class="md-gallery md-gallery--${variant}" data-gallery-id="${escapeAttribute(id)}" data-layout="${layout}">`,
+    `<div class="md-gallery md-gallery--${variant}" data-gallery-id="${escapeAttribute(id)}" data-layout="${layout}"${captionAttr}>`,
     `<ul class="md-gallery__track">${items}</ul>`,
     '</div>',
   ].join('')
+}
+
+/** 从相册静态 HTML 回读描述数组；JSON 解析失败时返回空串数组，不影响相册交互 */
+export function parseGalleryCaptions(raw: string | null | undefined): string[] {
+  if (!raw) return []
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed.map((item) => (typeof item === 'string' ? escapeText(item) : ''))
+  } catch {
+    return []
+  }
 }
 
 interface GalleryToken extends Tokens.Generic {
@@ -175,7 +195,7 @@ interface GalleryToken extends Tokens.Generic {
  * 文字继续可见，非法图片自然被清洗掉（空相册不占位、不报错）。
  */
 export function createGalleryExtension(
-  register: (id: string) => void,
+  register: (id: string, captions: string[]) => void,
   imageSizes?: ReadonlyMap<string, { width: number; height: number }>,
   imagePlaceholders?: ReadonlyMap<
     string,
@@ -230,7 +250,10 @@ export function createGalleryExtension(
             return gallery.tokens.length > 0 ? this.parser.parse(gallery.tokens) : ''
           }
 
-          register(gallery.id)
+          register(
+            gallery.id,
+            gallery.images.map((image) => image.title || image.alt || '').filter(Boolean),
+          )
           return renderGalleryHtml(gallery.id, gallery.variant, gallery.images, imageSizes, imagePlaceholders, gallery.layout)
         },
       },

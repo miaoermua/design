@@ -230,20 +230,34 @@
 
 /* ── 索引、圆点、切换按钮 ───────────────────────────────────── */
 
-.md-gallery__counter {
-  margin: 0.5rem 0 0;
-  text-align: center;
-  font-family: var(--font-mono);
-  font-size: var(--text-meta);
-  font-variant-numeric: tabular-nums;
-  color: var(--text-secondary);
-}
-
+/* 圆点指示器（Shiro gallery-indicator 同款）：hover 相册才显现，无 n / total 数字，
+   常驻只有圆点。定位在图片底部，和 Shiro 的 absolute bottom-[24px] 对齐。 */
 .md-gallery__dots {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  z-index: var(--z-base);
   display: flex;
   justify-content: center;
   gap: 0.5rem;
-  margin-top: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--media-controls-bg);
+  opacity: 0;
+  transform: translateX(-50%);
+  backdrop-filter: blur(6px);
+  transition: opacity var(--duration-base) var(--ease-out-soft);
+}
+
+.md-gallery__root:hover .md-gallery__dots,
+.md-gallery__root:focus-within .md-gallery__dots {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .md-gallery__dots {
+    opacity: 1;
+  }
 }
 
 .md-gallery__dot {
@@ -252,7 +266,7 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--edge-strong);
+  background: var(--text-primary);
   opacity: 0.45;
   cursor: pointer;
   transition:
@@ -261,7 +275,6 @@
 }
 
 .md-gallery__dot[aria-current='true'] {
-  background: var(--accent);
   opacity: 1;
 }
 
@@ -470,14 +483,6 @@
   font-family: var(--font-sans);
   font-size: var(--text-caption);
   text-align: center;
-}
-
-.md-preview__counter {
-  margin: 0.5rem 0 0;
-  color: var(--media-preview-ink-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-meta);
-  font-variant-numeric: tabular-nums;
 }
 
 /* 右上角工具条：把缩放与关闭并排放在一起，沿用原来关闭按钮的贴边位置。 */

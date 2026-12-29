@@ -27,7 +27,8 @@
  *   - Mermaid：占位容器必须同时满足「class 含 mermaid-block」且「data-mermaid-src 属于
  *     本次渲染登记的源码集合」，作者伪造的容器会被降级为普通 div
  *   - 相册：容器必须同时满足「class 含 md-gallery」且「data-gallery-id 属于本次渲染登记的
- *     容器 id」，作者手写的同名容器会被摘掉 class 与 id，客户端不会增强它
+ *     容器 id」，作者手写的同名容器会被摘掉 class 与 id，客户端不会增强它；
+ *     描述文本 `data-gallery-captions` 只在受信任容器上保留，且值必须与本次渲染登记一致
  *   - 提示块 / 横幅 / 折叠块 / Spoiler：只用 class 与原生语义标签（div / aside / details /
  *     summary / ins / span），不产出任何自定义 data-*，因此不需要新的信任凭据；
  *     `details` 只多放行 `open` 一个属性
@@ -353,6 +354,8 @@ export interface SanitizeContext {
   mermaidSources?: ReadonlySet<string>
   /** 渲染器登记的相册容器 id；不在集合内的 `data-gallery-id` 一律丢弃 */
   galleryIds?: ReadonlySet<string>
+  /** 相册 id → 描述文本 JSON（相册描述只在全屏预览里出现，轨道不显示） */
+  galleryCaptions?: ReadonlyMap<string, string>
   /** 渲染器登记的脚注 id；只对 `sup` / `li` 生效，不在集合内的 id 一律丢弃 */
   footnoteIds?: ReadonlySet<string>
   /**
@@ -396,6 +399,7 @@ function createOptions(context: SanitizeContext): sanitizeHtml.IOptions {
   const headingIds = context.headingIds ?? new Set<string>()
   const mermaidSources = context.mermaidSources ?? new Set<string>()
   const galleryIds = context.galleryIds ?? new Set<string>()
+  const galleryCaptions = context.galleryCaptions
   const footnoteIds = context.footnoteIds ?? new Set<string>()
   const mentionHrefs = context.mentionHrefs ?? new Set<string>()
   const imagePlaceholders = context.imagePlaceholders
@@ -436,7 +440,7 @@ function createOptions(context: SanitizeContext): sanitizeHtml.IOptions {
       input: ['type', 'value', 'checked', 'disabled', 'name'],
       // 渲染器产出的语言标记、Mermaid 源码与相册 id；作者写同名属性只在通过校验后保留
       pre: ['data-lang', 'tabindex'],
-      div: ['data-mermaid-src', 'data-gallery-id', 'data-layout'],
+      div: ['data-mermaid-src', 'data-gallery-id', 'data-layout', 'data-gallery-captions'],
       h1: ['id'],
       h2: ['id'],
       h3: ['id'],
@@ -520,8 +524,17 @@ function createOptions(context: SanitizeContext): sanitizeHtml.IOptions {
 
           if (trusted) {
             seenGalleryIds.add(galleryId)
+            // 相册描述只在全屏预览里出现：只认本次渲染登记过的 JSON 值。
+            // 必须在 seenGalleryIds.add 之前/同时核对，避免二次判定撞上「同一 id 只认第一次」。
+            if (
+              'data-gallery-captions' in next &&
+              next['data-gallery-captions'] !== galleryCaptions?.get(galleryId)
+            ) {
+              delete next['data-gallery-captions']
+            }
           } else {
             delete next['data-gallery-id']
+            delete next['data-gallery-captions']
             if (classes.includes(GALLERY_CLASS)) {
               const rest = classes
                 .split(/\s+/)
@@ -540,6 +553,10 @@ function createOptions(context: SanitizeContext): sanitizeHtml.IOptions {
         // 相册布局标记：只认 renderer 产出的两个值，防止作者手写伪造
         if ('data-layout' in next && next['data-layout'] !== 'track' && next['data-layout'] !== 'grid') {
           delete next['data-layout']
+        }
+        // 非 div 上的 data-gallery-captions 一律丢弃（div 已在上面按信任凭据处理）
+        if (tagName !== 'div' && 'data-gallery-captions' in next) {
+          delete next['data-gallery-captions']
         }
 
         // 4.5 提及：`md-mention*` 是「系统产出的提及」的视觉标记，只认渲染器真实产出的

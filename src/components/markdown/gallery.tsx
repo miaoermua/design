@@ -50,6 +50,8 @@ export function nearestImageIndex(track: HTMLElement): number {
 
 interface GalleryProps {
   images: readonly GalleryImage[]
+  /** 只在全屏预览里出现的描述；按 images 顺序对齐 */
+  captions?: readonly string[]
   variant?: GalleryVariant
   layout?: GalleryLayout
   /** 可选能力，默认关闭；一旦用户滚动 / 点击 / 按键就永久停止 */
@@ -59,6 +61,7 @@ interface GalleryProps {
 
 export function Gallery({
   images,
+  captions = [],
   variant = 'gallery',
   layout = 'track',
   autoplay = false,
@@ -235,13 +238,13 @@ export function Gallery({
                   onClick={(event) => {
                     event.preventDefault()
                     stopAutoplay()
-                    openPreview(images, position)
+                    openPreview(images, position, captions)
                   }}
                 >
                   <img
                     src={image.src}
-                    alt={image.alt}
-                    title={image.title}
+                    alt=""
+                    title={undefined}
                     /* 宽高来自服务端静态轨道上的同名属性（media-enhancer 回读）。
                        带上它们，浏览器在下载前就能算出 aspect-ratio 并占位。 */
                     width={image.width}
@@ -302,12 +305,6 @@ export function Gallery({
           </>
         ) : null}
       </div>
-
-      {!isGrid ? (
-        <p className="md-gallery__counter">
-          {total === 0 ? 0 : index + 1} / {total}
-        </p>
-      ) : null}
 
       {total > 1 && !isGrid ? (
         <div className="md-gallery__dots">
