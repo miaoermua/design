@@ -43,9 +43,10 @@ export function SubscribePanel({
         ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
+        data-action="subscribe"
         className={cn('action-rail-button', buttonClassName)}
       >
-        <i className={cn('size-[1.05rem]', 'i-mingcute-mail-line')} />
+        <i className={cn('size-6', 'i-mingcute-mail-line')} />
         <span>{t(locale, 'subscribe.button')}</span>
       </button>
 

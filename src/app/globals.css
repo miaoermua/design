@@ -2309,30 +2309,61 @@ details[open] > .nav-group__summary .nav-group__chevron {
   height: 0.95rem;
 }
 
-/* 阅读操作栏按钮
-   四个操作始终是一排：移动端在文末、图标与文字横向排布；
-   ≥1280px 落在右侧目录列表下方，改为纯图标横排——
-   文字隐藏只留图标，图标放大到 20px，用 accent-wash 底色悬停反馈。
-   参考 Shiro 的操作按钮做法：图标为主、无文字。 */
+/* 阅读操作栏按钮（Shiro 同款极简纯图标）
+   所有断点都只留图标：文字标签裁到 1px 留给读屏，图标 24px，无药丸底色。
+   悬停变亮并按语义变色（喜欢 warning / 分享 info / 订阅 accent / 赞赏 danger），
+   轻抬 6%。桌面端外层 .action-rail-cluster 负责整簇 20% → 100% 的显影。 */
 .action-rail-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.5rem;
+  padding: 0.25rem;
   border-radius: var(--radius-pill);
-  font-family: var(--font-sans);
-  font-size: var(--text-meta);
-  line-height: var(--text-meta--line-height);
   color: var(--text-secondary);
+  opacity: 0.8;
   transition:
     color var(--duration-fast) var(--ease-out-soft),
-    background-color var(--duration-fast) var(--ease-out-soft);
+    opacity var(--duration-fast) var(--ease-out-soft),
+    transform var(--duration-fast) var(--ease-out-soft),
+    rotate var(--duration-base) var(--ease-out-soft);
+}
+
+/* 纯图标模式：文字只服务读屏，不再占位 */
+.action-rail-button > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.action-rail-button > i,
+.action-rail-button > svg {
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 .action-rail-button:hover:not(:disabled) {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+.action-rail-button[data-action='like']:hover:not(:disabled) {
+  color: var(--state-warning);
+}
+
+.action-rail-button[data-action='share']:hover:not(:disabled) {
+  color: var(--state-info);
+}
+
+.action-rail-button[data-action='subscribe']:hover:not(:disabled) {
   color: var(--accent-strong);
-  background-color: var(--accent-wash);
+}
+
+.action-rail-button[data-action='donate']:hover:not(:disabled) {
+  color: var(--state-danger);
 }
 
 .action-rail-button:focus-visible {
@@ -2344,20 +2375,30 @@ details[open] > .nav-group__summary .nav-group__chevron {
   opacity: 0.55;
 }
 
-/* 桌面端（≥80rem）：纯图标，隐藏文字标签，图标放大 */
-@media (width >= 80rem) {
-  .action-rail-button span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
+/* 桌面操作簇：静止 20% 半隐，指针进入或键盘聚焦后显影（Shiro 的边吸附观感）。
+   触屏没有悬停，保持常显可点。 */
+.action-rail-cluster {
+  transition: opacity var(--duration-base) var(--ease-out-soft);
+}
+
+@media (hover: hover) {
+  .action-rail-cluster {
+    opacity: 0.2;
   }
 
-  .action-rail-button svg {
-    width: 1.25rem;
-    height: 1.25rem;
+  .action-rail-cluster:hover,
+  .action-rail-cluster:focus-within {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action-rail-button {
+    transition: none;
+  }
+
+  .action-rail-button:hover:not(:disabled) {
+    transform: none;
   }
 }
 

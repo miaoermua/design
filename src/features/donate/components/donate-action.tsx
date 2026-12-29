@@ -276,12 +276,7 @@ export function DonateAction({
 
   const triggerContent = (
     <>
-      <i
-        className={cn(
-          'i-mingcute-gift-line',
-          variant === 'rail' ? 'size-[1.05rem]' : 'size-[0.95rem]',
-        )}
-      />
+      <i className={cn('i-mingcute-gift-line', variant === 'rail' ? 'size-6' : 'size-[0.95rem]')} />
       <span>{label}</span>
     </>
   )
@@ -335,6 +330,7 @@ export function DonateAction({
           aria-controls={layer === 'overlay' || layer === 'tray' ? panelId : undefined}
           aria-haspopup="dialog"
           onClick={handleClick}
+          data-action={variant === 'rail' ? 'donate' : undefined}
           className={triggerClassName}
         >
           {triggerContent}
@@ -349,6 +345,7 @@ export function DonateAction({
           aria-controls={layer === 'overlay' || layer === 'tray' ? panelId : undefined}
           aria-haspopup="dialog"
           onClick={handleClick}
+          data-action={variant === 'rail' ? 'donate' : undefined}
           className={triggerClassName}
         >
           {triggerContent}

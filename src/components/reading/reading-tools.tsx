@@ -50,47 +50,6 @@ function useAtPageBottom(): boolean {
   return atBottom
 }
 
-/**
- * 悬浮横排的 footer 安全线：返回它在视口里应距底部的距离（px）。
- *
- * 触底横排原本 `bottom-6` 会压进站点页脚（footer 顶边进入视口后横排落在
- * 618–800 的页脚区，越过安全线）。这里订阅 `.site-footer` 的视口顶边，
- * 让横排始终停在页脚顶边之上 0.75rem；页脚未进入视口时退化为 1.5rem。
- * render 期不读 window，SSR 与 hydration 首帧一致。
- */
-function useFooterSafeBottom(): number {
-  const [bottom, setBottom] = useState(24)
-  const frame = useRef(0)
-
-  useEffect(() => {
-    const update = () => {
-      frame.current = 0
-      // 站点页脚没有 `.site-footer` 基础类（只有修饰类 site-footer--has-nav），
-      // 用内部稳定节点反查 footer
-      const footer = document.querySelector('.site-footer__inner')?.closest('footer')
-      if (!footer) return
-      const footerTop = footer.getBoundingClientRect().top
-      const safe = Math.max(24, window.innerHeight - footerTop + 12)
-      setBottom(safe)
-    }
-    const schedule = () => {
-      if (frame.current) return
-      frame.current = window.requestAnimationFrame(update)
-    }
-
-    update()
-    window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', schedule)
-    return () => {
-      window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', schedule)
-      if (frame.current) window.cancelAnimationFrame(frame.current)
-    }
-  }, [])
-
-  return bottom
-}
-
 interface ReadingToolsProps {
   items: TocItem[]
   /** 正文元素 id，进度环以此为口径 */
@@ -153,7 +112,6 @@ export function ReadingAside({
 }: ReadingAsideProps) {
   const hasToc = items.length >= 2
   const railHorizontal = useAtPageBottom()
-  const footerSafeBottom = useFooterSafeBottom()
 
   /*
    * 悬浮层 portal 宿主从 effect 里拿（0ms 宏任务，不与本次提交同步 setState）。
@@ -173,49 +131,35 @@ export function ReadingAside({
         {/*
          * 与文章 grid **同宽同居中**的容器（shell），右缘落在 grid 右缘；
          * 图标定位到 `100% − rail-toc` = 目录列左缘 =「阅读辅助安全线」（红线）。
-         * 之前用 shell−rail-toc 单独居中导致右缘偏移、图标比红线靠右 104px。
          * shell 宽度文章页 `--shell-post`、日记页 `--shell-note-nav`。
          */}
         <div className="relative mx-auto h-full w-full" style={{ maxWidth: shellWidth }}>
-          {/* 竖排：阅读中左缘贴安全线（红线），向右展开在 gap 区，不侵入正文。 */}
+          {/*
+           * Shiro 同款单簇操作栏：始终贴在视口右下安全线上（距底 2rem）。
+           * 触底（useAtPageBottom，剩余 ≤96px）时整簇以左上角为原点 −90° 旋转成横排，
+           * 每个按钮再 +90° 回正——位置不动、不跟页脚走，也不会从 footer 方向往正文爬。
+           */}
           <div
             className={cn(
-              'absolute top-[60vh] flex w-9 flex-col items-center gap-1 transition-all duration-[var(--duration-base)] motion-safe:ease-[var(--ease-out-soft)]',
-              railHorizontal
-                ? 'pointer-events-none translate-y-3 opacity-0'
-                : 'pointer-events-auto translate-y-0 opacity-100',
+              'pointer-events-auto absolute origin-top-left motion-safe:transition-[rotate] motion-safe:duration-[var(--duration-base)] motion-safe:ease-[var(--ease-out-soft)]',
+              railHorizontal && '-rotate-90 [&_.action-rail-button]:rotate-90',
             )}
-            style={{ left: 'calc(100% - var(--rail-toc))' }}
+            style={{
+              left: 'calc(100% - var(--rail-toc))',
+              bottom: 'calc(var(--space-7) + env(safe-area-inset-bottom))',
+            }}
           >
-            <ActionRail {...actionRail} orientation="vertical" />
-            {donate ? (
-              <DonateAction
-                label={donate.label}
-                qrcodes={donate.qrcodes}
-                pagesUrl={donate.pagesUrl}
-                variant="rail"
-              />
-            ) : null}
-          </div>
-          {/* 横排：触底后左缘贴安全线向右展开（目录区内），水平形态。 */}
-          <div
-            className={cn(
-              'absolute flex items-center gap-1 transition-all duration-[var(--duration-base)] motion-safe:ease-[var(--ease-out-soft)]',
-              railHorizontal
-                ? 'pointer-events-auto translate-y-0 opacity-100'
-                : 'pointer-events-none translate-y-3 opacity-0',
-            )}
-            style={{ left: 'calc(100% - var(--rail-toc))', bottom: footerSafeBottom }}
-          >
-            <ActionRail {...actionRail} orientation="horizontal" className="gap-1" />
-            {donate ? (
-              <DonateAction
-                label={donate.label}
-                qrcodes={donate.qrcodes}
-                pagesUrl={donate.pagesUrl}
-                variant="rail"
-              />
-            ) : null}
+            <div className="action-rail-cluster flex flex-col items-center gap-3">
+              <ActionRail {...actionRail} orientation="vertical" />
+              {donate ? (
+                <DonateAction
+                  label={donate.label}
+                  qrcodes={donate.qrcodes}
+                  pagesUrl={donate.pagesUrl}
+                  variant="rail"
+                />
+              ) : null}
+            </div>
           </div>
         </div>
       </div>,
@@ -228,12 +172,10 @@ export function ReadingAside({
         {/* 侧栏 sticky 容器：只放目录与回顶，高度由内容决定（无 min-height）——
             这样 sticky 始终能贴顶跟随，正文读完随 aside 自然退场。 */}
         <div className="mt-8 pt-4 xl:sticky xl:top-28 xl:mt-0 xl:pt-0">
-          {/* 桌面端有一份高度预算：目录区终点必须 ≤ 浮动操作栏的起点（60vh），
-              否则长目录会压过 like / 分享 / 订阅（Shiro 的同款思路：先划地皮、
-              再摆放）。预算 = 60dvh 起点 − 7rem（top-28）− 1rem（与浮动栏的
-              最小间距）。目录 `flex-1 min-h-0` 吃掉剩余空间、内部滚动；
-              回顶 `shrink-0` 永远完整。`overflow-hidden` 兜底：即使极端矮视口
-              下预算被压得极小，也不会越过 60dvh 安全线。 */}
+          {/* 桌面端保留一份高度预算（60dvh）：操作簇已改为贴底吸附（Shiro 同款），
+              预算仍用于兜住极端矮视口，别让长目录一路压到底部操作簇。
+              目录 `flex-1 min-h-0` 吃掉剩余空间、内部滚动；回顶 `shrink-0`
+              永远完整。`overflow-hidden` 兜底。 */}
           <div className="hidden flex-col xl:flex xl:max-h-[calc(60dvh-8rem)] xl:overflow-hidden">
             {/* 阅读进度环：目录标题行的辅助信息，只读、不可点击（Shiro 同款——
                 进度展示与回顶入口是两个元素，不该绑在一个按钮里）。
@@ -258,12 +200,9 @@ export function ReadingAside({
 
           {/* 移动端（<xl）：目录与回到顶部已迁入底部导航托盘「阅读」页签，这里只留文末操作与赞赏。 */}
           <div className="xl:hidden">
-            <div className="flex items-center">
-              <ActionRail
-                {...actionRail}
-                className="!contents"
-                buttonClassName="w-1/4 justify-center"
-              />
+            {/* Shiro 手机端同款：纯图标居中横排（gap-6 + 按钮 4px 内边距 = 图标间距 32px）。 */}
+            <div className="flex items-center justify-center gap-6">
+              <ActionRail {...actionRail} className="!contents" />
               {donate ? (
                 <DonateAction
                   label={donate.label}
@@ -271,7 +210,6 @@ export function ReadingAside({
                   pagesUrl={donate.pagesUrl}
                   variant="rail"
                   className="!contents"
-                  buttonClassName="w-1/4 justify-center"
                 />
               ) : null}
             </div>

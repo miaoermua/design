@@ -147,7 +147,7 @@ export function ActionRail({
   return (
     <div
       className={cn(
-        'flex items-center gap-1',
+        'flex items-center gap-3',
         orientation === 'vertical' ? 'flex-col items-start' : 'flex-row justify-between',
         className,
       )}
@@ -160,6 +160,7 @@ export function ActionRail({
           onClick={handleLike}
           disabled={like === 'pending'}
           aria-pressed={liked}
+          data-action="like"
           className={cn('action-rail-button', buttonClassName)}
         >
           <HeartIcon filled={liked} />
@@ -170,6 +171,7 @@ export function ActionRail({
       <button
         type="button"
         onClick={handleShare}
+        data-action="share"
         className={cn('action-rail-button', buttonClassName)}
       >
         <ShareIcon />
@@ -189,13 +191,9 @@ export function ActionRail({
 }
 
 function HeartIcon({ filled }: { filled: boolean }) {
-  return (
-    <i
-      className={cn('size-[1.05rem]', filled ? 'i-mingcute-heart-fill' : 'i-mingcute-heart-line')}
-    />
-  )
+  return <i className={cn('size-6', filled ? 'i-mingcute-heart-fill' : 'i-mingcute-heart-line')} />
 }
 
 function ShareIcon() {
-  return <i className={cn('size-[1.05rem]', 'i-mingcute-share-2-line')} />
+  return <i className={cn('size-6', 'i-mingcute-share-2-line')} />
 }

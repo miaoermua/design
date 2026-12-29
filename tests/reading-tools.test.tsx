@@ -148,9 +148,10 @@ describe('ReadingAside 悬浮操作组（portal + fixed）', () => {
 
     // portal 宿主在 0ms 宏任务里挂载，等图标组出现
     await waitFor(() => {
-      expect(screen.getAllByRole('group', { name: '文章操作' }).length).toBeGreaterThanOrEqual(3)
+      expect(screen.getAllByRole('group', { name: '文章操作' }).length).toBeGreaterThanOrEqual(2)
     })
-    // 侧栏内只剩移动端文末那一份操作组；竖排/横排两份都在 body 的 portal 层
+    // 侧栏内只剩移动端文末那一份操作组；桌面操作簇只有一份，在 body 的 portal 层
+    // 触底变横是同一簇原地旋转（Shiro 同款），不再另渲染一份横排
     expect(aside.querySelectorAll('[role="group"]').length).toBe(1)
   })
 })
