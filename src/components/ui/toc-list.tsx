@@ -37,6 +37,7 @@ interface TocListProps {
  */
 export function TocList({ items, onSelect }: TocListProps) {
   const [activeId, setActiveId] = useState<string | null>(null)
+  const [indicator, setIndicator] = useState<{ top: number; height: number } | null>(null)
   const frame = useRef(0)
   const listRef = useRef<HTMLUListElement>(null)
 
@@ -89,11 +90,58 @@ export function TocList({ items, onSelect }: TocListProps) {
     scrollActiveIntoView(listRef.current, activeId)
   }, [activeId])
 
+  /*
+   * 量出当前项在列表里的位置，交给唯一的指示条去滑。`offsetTop` 以最近的
+   * 定位祖先 `ul` 为基准，所以 ul 必须带 `relative`。
+   */
+  useEffect(() => {
+    const list = listRef.current
+    if (!list) {
+      setIndicator(null)
+      return
+    }
+
+    const measure = () => {
+      const active = list.querySelector<HTMLElement>('a[aria-current="location"]')
+      const item = active?.parentElement
+      // 隐藏容器（如未展开的移动端菜单）里的目录量出来是 0，先不画
+      if (!item || item.offsetHeight === 0) {
+        setIndicator(null)
+        return
+      }
+      const next = { top: item.offsetTop + 3, height: item.offsetHeight - 6 }
+      setIndicator((prev) =>
+        prev && prev.top === next.top && prev.height === next.height ? prev : next,
+      )
+    }
+
+    measure()
+    // 侧栏 / 托盘从隐藏变可见、或宽度变化导致折行时重新对齐
+    // （jsdom 测试环境没有 ResizeObserver，跳过观察，首次 measure 仍生效）
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(list)
+    return () => observer.disconnect()
+  }, [activeId, items])
+
   return (
-    <ul
-      ref={listRef}
-      className="space-y-1 rounded-rule-left border-l border-[var(--edge)]"
-    >
+    <ul ref={listRef} className="relative flex flex-col gap-1">
+      {/*
+        对齐 Shiro TocTree 的 `layoutId="active-toc-item"`：整列只有一个
+        指示条，换项时在原位平滑滑到新的当前项（transform 平移 + 高度补间），
+        不是旧的「消失一个、冒出一个」。Shiro 用 motion/react 的 layout 动画，
+        这里按 Folio 的一贯做法用纯 CSS transition 实现，不引依赖。
+      */}
+      {indicator ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-0 w-[2px] rounded-[var(--radius-full)] bg-[var(--accent)] transition-[transform,height] duration-[var(--duration-base)] ease-[var(--ease-out-soft)] motion-reduce:transition-none"
+          style={{
+            height: `${indicator.height}px`,
+            transform: `translateY(${indicator.top}px)`,
+          }}
+        />
+      ) : null}
       {items.map((item) => {
         const active = item.id === activeId
         return (
@@ -116,12 +164,6 @@ export function TocList({ items, onSelect }: TocListProps) {
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-heading)]',
               )}
             >
-              {active ? (
-                <span
-                  aria-hidden="true"
-                  className="absolute top-0.5 bottom-0.5 -left-px w-[2px] rounded-full bg-[var(--accent)]"
-                />
-              ) : null}
               {item.text}
             </a>
           </li>

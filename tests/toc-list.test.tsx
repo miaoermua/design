@@ -61,4 +61,11 @@ describe('TocList 截断与锚点', () => {
     const { container } = render(<TocList items={[]} />)
     expect(container.querySelectorAll('li')).toHaveLength(0)
   })
+
+  it('对齐 Shiro：没有常驻左边细线轨道，只留当前项圆角指示条的挂点', () => {
+    const { container } = render(<TocList items={ITEMS} />)
+    const list = container.querySelector('ul')
+    expect(list?.className).not.toContain('rounded-rule-left')
+    expect(list?.className).not.toMatch(/\bborder-l\b/)
+  })
 })
