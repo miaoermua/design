@@ -1686,32 +1686,23 @@ details[open] > .nav-group__summary .nav-group__chevron {
    `.site-footer__inner` 仍是两个平级区域：信息 / 语言与主题。 */
 
 /* 页脚 = L1 结构边界：主体内容在这里结束，而不是"又一个 section 开始了"。
-   不铺底色（接续暖纸），靠三件事同时作用把它和普通区块分开：
-     1) 线权重更高：--rule-strong，普通区块用 --rule-default；
-     2) 上方留白与页脚自身高度接近 1:1（对齐 Shiro 的视觉配平），
-        而不是「上面一小条、下面一大坨」；
-     3) 内容分层：导航 / 版权 / 出处三组，元信息本身已弱化。
-   顶线由 `rounded-rule-top` 的 ::before 绘制，颜色走它的 `--rounded-rule-color`
-   钩子——直接改 border-top-color 不会影响那条线。 */
+   用 `--surface-sunk`（亮色 #f4f4f5 / 暗色 #050507）沉底铺满整行，
+   搭配 1px 细顶线把全站页脚从正文阅读面明确分离出来；
+   不再需要靠 120px 大留白或 `rounded-rule-top` 硬撑隔离感。 */
 .site-footer {
-  --rounded-rule-color: var(--rule-strong);
-  /* 纵向留白对齐 Shiro：Shiro 实测 mt-32 = 112px、footer 高 137.5px，
-     「正文末 → 顶线」与「顶线 → 页脚末」接近 1:1。
-     我们收紧了页脚内部上下 padding 后 footer 高约 144px，
-     桌面取 --space-12（120px），两者视觉配平；窄屏按区块节奏收到 64px。 */
-  margin-top: var(--space-10);
+  background: var(--surface-sunk);
+  margin-top: var(--space-9);
 }
 
 @media (width >= 64rem) {
   .site-footer {
-    margin-top: var(--space-12);
+    margin-top: var(--space-11);
   }
 }
 
-/* 导航行的上下内边距压到 16px，对齐 Shiro py-6 的紧凑节奏；
-   链接本身仍保留 32px 点击高度，左右间距不受影响。 */
+/* 顶部留足 24px 呼吸，导航到信息区过渡 16px，与信息区底部的 24px 形成对称框。 */
 .site-footer__nav {
-  padding-block: var(--space-4);
+  padding-block: var(--space-6) var(--space-4);
 }
 
 .site-footer__nav-list,
@@ -1798,9 +1789,9 @@ details[open] > .nav-group__summary .nav-group__chevron {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.25rem 1rem;
-  /* Shiro 导航行 → 版权行 21px、版权行 → 出处行 10.5px；
-     这里 0/16px 与 grid 的 4px 行距配合，得到约 20px / 10px 的两段呼吸。 */
-  padding-block: 0 var(--space-4);
+  /* 无导航时顶部与底色边缘保持 24px 呼吸；有导航时由上面的
+     `.site-footer--has-nav .site-footer__inner` 清掉 padding-top。 */
+  padding-block: var(--space-6);
 }
 
 .site-footer__line {
@@ -2063,7 +2054,7 @@ details[open] > .nav-group__summary .nav-group__chevron {
  */
 @media (width < 40rem) {
   .site-footer__inner {
-    padding-bottom: 3.5rem;
+    padding-bottom: 5rem;
   }
 }
 

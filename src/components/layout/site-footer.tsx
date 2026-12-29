@@ -44,9 +44,9 @@ export async function SiteFooter({ identity }: { identity: SiteIdentity | null }
   return (
     <footer
       className={cn(
-        // 顶距走 globals.css 里 `.site-footer` 的响应式 margin-top
-        // （≥lg 80px / <lg 48px），这里不再叠一份写死的 mt-*。
-        'site-footer rounded-rule-top border-t border-[var(--edge)]',
+        // 通栏沉底表面 + 1px 细顶线把页脚从正文区独立出来；
+        // 顶距走 globals.css 里 `.site-footer` 的响应式 margin-top。
+        'site-footer border-t border-[var(--edge)]',
         linkSections.length > 0 && 'site-footer--has-nav',
       )}
     >
