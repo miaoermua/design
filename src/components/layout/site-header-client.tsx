@@ -150,8 +150,6 @@ export function SiteHeaderClient({
   const holdFrom = useRef<number | null>(null)
 
   const rootRef = useRef<HTMLDivElement>(null)
-  /** 导航托盘 Portal 锚点：header 最前的空节点，面板挂进它里面 */
-  const navPortalRef = useRef<HTMLSpanElement>(null)
   const mountedRef = useRef(false)
 
   /**
@@ -242,7 +240,10 @@ export function SiteHeaderClient({
     if (!mounted) return
 
     const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) closeMenu(false)
+      const target = event.target as Node
+      if (!rootRef.current?.contains(target) && !panelRef.current?.contains(target)) {
+        closeMenu(false)
+      }
     }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -310,16 +311,7 @@ export function SiteHeaderClient({
   return (
     <>
       <header ref={rootRef} data-mode={mode} className="site-nav">
-        {/*
-         * 导航托盘的 Portal 锚点：放在 header 最前（scrim 与胶囊之前）。
-         * 层次靠 DOM 顺序：panel（锚点内）→ scrim → nav-shell（胶囊）。
-         * portal 不能挂 header 根——Radix Portal 追加到容器末尾，面板会
-         * 排在 scrim/胶囊之后、把它们整块盖住（实测层叠全乱）。
-         */}
-        <span ref={navPortalRef} aria-hidden="true" style={{ display: 'contents' }} />
-
-        {/* 抽屉与胶囊是兄弟：panel → scrim → nav-shell（胶囊）就是层次——
-            抽屉最下、安全区遮罩垫在抽屉之上、胶囊压在最后。 */}
+        {/* 导航托盘挂载到 body，作为全局托盘覆盖底部胶囊与工具浮标 */}
         {mounted ? (
           <SiteNavMenu
             id={MENU_ID}
@@ -330,7 +322,6 @@ export function SiteHeaderClient({
             onNavigate={() => closeMenu(false)}
             onDismiss={() => closeMenu(false)}
             panelRef={panelRef}
-            container={navPortalRef}
             tocSlot={
               tocItems.length >= 2 ? (
                 <div className="nav-toc__list">
@@ -338,19 +329,6 @@ export function SiteHeaderClient({
                 </div>
               ) : undefined
             }
-          />
-        ) : null}
-
-        {/*
-          导航岛的安全区遮罩：只铺胶囊那一条（视口底边 → 胶囊上沿），
-          不压正文。渲染在抽屉之后、胶囊之前，所以它垫在抽屉上面、
-          又不会盖住胶囊。`pointer-events: none` 由 CSS 保证。
-        */}
-        {mounted ? (
-          <span
-            aria-hidden="true"
-            className="nav-scrim"
-            data-motion={closing ? 'leave' : 'enter'}
           />
         ) : null}
 

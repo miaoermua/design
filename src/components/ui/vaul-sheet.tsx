@@ -54,6 +54,16 @@ export interface VaulSheetProps {
   onBackdropDown?: (
     event: React.PointerEvent<HTMLDivElement> | React.MouseEvent<HTMLDivElement>,
   ) => void
+  /**
+   * 可选的多高度吸附档位（视口高度比例 0~1，升序排列，如 `[0.48, 0.72, 0.9]`）。
+   * 传入后用户可通过拖动顶部把手实时调整抽屉高度，松手后自动吸附到对应档位；
+   * 从最低档继续向下拖过阈值或轻甩则收起。
+   */
+  snapPoints?: readonly number[]
+  /** 多高度模式下的初始档位索引（默认为 0） */
+  defaultSnapIndex?: number
+  /** 面板外部需要一并渲染进 Portal 的节点（如全屏遮罩 scrim） */
+  portalOverlay?: ReactNode
   children: ReactNode
 }
 
@@ -104,6 +114,7 @@ const STALL_MS = 80
 /** 判定为拖拽意图的最小位移：低于它是点按/抖动 */
 const DRAG_START_SLOP = 8
 const SPRING_BACK_MS = 220
+const SNAP_SETTLE_MS = 240
 const EXIT_MS = 180
 /** 甩出去的收起更快：手指已经给了速度，再按 180ms 收会慢半拍 */
 const FLING_EXIT_MS = 120
@@ -120,6 +131,12 @@ interface DragState {
   lastMoveT: number
   /** 触点元素：指针捕获与滚动阻断沿它定位 */
   target: HTMLElement
+  /** 是否从顶部拖动区发起（拖动区允许向上拉高，内容区仅允许在到顶时向下拖） */
+  fromZone: boolean
+  /** 拖拽开始时面板的像素高度（仅多高度模式下使用） */
+  startHeight: number
+  /** 拖拽过程中的实时高度（仅多高度模式下使用） */
+  currentHeight: number
 }
 
 /**
@@ -191,47 +208,63 @@ export function VaulSheet({
   container,
   panelRef,
   onBackdropDown,
+  snapPoints,
+  defaultSnapIndex = 0,
+  portalOverlay,
   children,
 }: VaulSheetProps) {
   const dragRef = useRef<DragState | null>(null)
   const draggedRef = useRef(false)
   const exitAnimRef = useRef<Animation | null>(null)
+  const snapAnimRef = useRef<Animation | null>(null)
+  const snapIndexRef = useRef(defaultSnapIndex)
   const diag = diagnosticFlags()
 
-  // 托盘重新打开时，清理上一次拖拽留下的内联位移（拖完没过阈值的回弹
-  // 由 element.animate 自己放完，但内联值要等下一次入场前清干净）
+  const contentRef = useRef<HTMLDivElement | null>(null)
+
+  const getViewportHeight = useCallback(() => {
+    if (typeof window === 'undefined') return 800
+    return window.innerHeight || document.documentElement.clientHeight || 800
+  }, [])
+
+  const applySnapHeight = useCallback(
+    (panel: HTMLDivElement, index: number) => {
+      if (!snapPoints || snapPoints.length === 0) return
+      const clamped = Math.min(Math.max(0, index), snapPoints.length - 1)
+      snapIndexRef.current = clamped
+      const px = Math.round(snapPoints[clamped]! * getViewportHeight())
+      panel.style.height = `${px}px`
+    },
+    [snapPoints, getViewportHeight],
+  )
+
+  // 托盘重新打开时，清理上一次拖拽留下的内联位移并重置到初始吸附档位
   useEffect(() => {
     if (open) {
       draggedRef.current = false
       exitAnimRef.current?.cancel()
       exitAnimRef.current = null
-      // panelRef 可能是函数 ref 或对象 ref；面板节点由 contentRef 持有
+      snapAnimRef.current?.cancel()
+      snapAnimRef.current = null
       const panel = contentRef.current
-      if (panel) panel.style.removeProperty('transform')
+      if (panel) {
+        panel.style.removeProperty('transform')
+        if (snapPoints && snapPoints.length > 0) {
+          applySnapHeight(panel, defaultSnapIndex)
+        } else {
+          panel.style.removeProperty('height')
+        }
+      }
     }
-  }, [open])
-
-  const contentRef = useRef<HTMLDivElement | null>(null)
+  }, [open, snapPoints, defaultSnapIndex, applySnapHeight])
 
   /*
    * 原生滚动的阻断（touchmove 层）——内容区拖拽在手机上能跑起来的关键。
    *
-   * pointerdown 时改 `touch-action: none` 太晚：浏览器在 touchstart 就
-   * 按 `pan-y` 接管了滚动，随后 pointercancel 掉我们的手势。vaul 自己的
-   * 解法也是这条路——非 passive 的 touchmove 里 preventDefault。
-   *
-   * 分工：pointer 层在**按下那一刻**定归属（dragTarget 查 scrollTop，
-   * 到顶才建 dragRef），这一层负责「接管之后阻断原生滚动」。
-   *
-   * 只拦**向下**的移动（关闭方向）：向上滑是滚内容，一律放行——否则
-   * 顶部时内容完全滚不动（实测「只能缓慢识别」：慢拖时浏览器还没提交
-   * 滚动决策，阻断来得及；快甩时被 pointercancel 掐掉）。方向用相邻
-   * 两次 touchmove 的 pageY 差判断，与 vaul 的 `hasDraggedUp` 同源。
-   *
-   * 监听挂 document 而不是 panel：vaul 的 Portal 延迟挂载，`open` 变
-   * true 时 effect 跑的那一刻 `contentRef.current` 还是 null，挂在 panel
-   * 上会漏挂（实测 touchmove 没被 preventDefault）。document 上的监听
-   * 与挂载时机无关，且 dragRef 只在面板手势期间存在，不会误拦别处滚动。
+   * 监听挂 document 而不是 panel：Portal 延迟挂载，`open` 变 true 时 effect
+   * 跑的那一刻 `contentRef.current` 还是 null，挂在 panel 上会漏挂。
+   *   - 从顶部拖动区发起（fromZone）：向上/向下拖均阻断页面滚动（用于多高度拉伸）。
+   *   - 从滚动区发起：仅向下移动（关闭方向）时让位，向上滑照常滚内容。
    */
   useEffect(() => {
     if (!open) return
@@ -246,9 +279,8 @@ export function VaulSheet({
       const y = touch.pageY
       const movedDown = y > lastY
       lastY = y
-      // 手势已接管 + 向下移动（关闭方向）：原生滚动让位。
-      // 向上滑放行——那是滚内容，不是关闭。
-      if (dragRef.current && movedDown && event.cancelable) {
+      const drag = dragRef.current
+      if (drag && (drag.fromZone || movedDown) && event.cancelable) {
         event.preventDefault()
       }
     }
@@ -263,12 +295,15 @@ export function VaulSheet({
   const setPanelRef = useCallback(
     (node: HTMLDivElement | null) => {
       contentRef.current = node
+      if (node && open && snapPoints && snapPoints.length > 0 && !node.style.height) {
+        applySnapHeight(node, defaultSnapIndex)
+      }
       if (typeof panelRef === 'function') panelRef(node)
       else if (panelRef && typeof panelRef === 'object') {
         ;(panelRef as React.RefObject<HTMLDivElement | null>).current = node
       }
     },
-    [panelRef],
+    [panelRef, open, snapPoints, defaultSnapIndex, applySnapHeight],
   )
 
   const onPointerDown = useCallback(
@@ -282,13 +317,28 @@ export function VaulSheet({
       if (!hit) return
       exitAnimRef.current?.cancel()
       exitAnimRef.current = null
+      snapAnimRef.current?.cancel()
+      snapAnimRef.current = null
       draggedRef.current = false
+      const fromZone = Boolean(hit.closest('[data-sheet-drag-zone]'))
+      const rectHeight = Math.round(panel.getBoundingClientRect().height)
+      const fallbackHeight =
+        snapPoints && snapPoints.length > 0
+          ? Math.round(
+              snapPoints[Math.min(Math.max(0, snapIndexRef.current), snapPoints.length - 1)]! *
+                getViewportHeight(),
+            )
+          : 0
+      const startHeight = rectHeight > 0 ? rectHeight : fallbackHeight
       dragRef.current = {
         startY: event.clientY,
         dy: 0,
         samples: [{ t: event.timeStamp, y: event.clientY }],
         lastMoveT: event.timeStamp,
         target: hit,
+        fromZone,
+        startHeight,
+        currentHeight: startHeight,
       }
       // 归属在按下这一刻定（dragTarget 已查 scrollTop）：手势接管就立刻
       // 压掉 vaul 的 transform 过渡、阻断滚动容器的原生触摸滚动——
@@ -300,32 +350,77 @@ export function VaulSheet({
       }
       event.currentTarget.setPointerCapture(event.pointerId)
     },
-    [onBackdropDown, diag.noGesture],
+    [onBackdropDown, diag.noGesture, snapPoints, getViewportHeight],
   )
 
-  const onPointerMove = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
-    const panel = contentRef.current
-    const drag = dragRef.current
-    if (!panel || !drag) return
-    const dy = Math.max(0, event.clientY - drag.startY)
+  const onPointerMove = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      const panel = contentRef.current
+      const drag = dragRef.current
+      if (!panel || !drag) return
 
-    if (dy > DRAG_START_SLOP) {
-      draggedRef.current = true
-      // 让补发的 click（把手/按钮）知道这次是拖拽，不当点按执行
-      panel.dataset.sheetDragged = 'true'
-    }
-    drag.dy = dy
+      const rawDy = event.clientY - drag.startY
 
-    const t = event.timeStamp
-    drag.lastMoveT = t
-    drag.samples.push({ t, y: event.clientY })
-    // 只留窗口内的点：拖得再久，速度也只反映最后这一小段
-    while (drag.samples.length > 2 && t - drag.samples[0].t > VELOCITY_WINDOW_MS) {
-      drag.samples.shift()
-    }
+      // 内容区发起且用户向上滑：取消拖拽、交还浏览器原生滚动
+      if (!drag.fromZone && rawDy < -DRAG_START_SLOP) {
+        dragRef.current = null
+        delete panel.dataset.sheetDragging
+        for (const scroller of panel.querySelectorAll<HTMLElement>('[data-sheet-drag-touch]')) {
+          delete scroller.dataset.sheetDragTouch
+        }
+        return
+      }
 
-    panel.style.setProperty('transform', `translate3d(0, ${dy}px, 0)`, 'important')
-  }, [])
+      const t = event.timeStamp
+      drag.lastMoveT = t
+      drag.samples.push({ t, y: event.clientY })
+      while (drag.samples.length > 2 && t - drag.samples[0].t > VELOCITY_WINDOW_MS) {
+        drag.samples.shift()
+      }
+
+      if (snapPoints && snapPoints.length > 0) {
+        const vh = getViewportHeight()
+        const minSnapPx = Math.round(snapPoints[0]! * vh)
+        const maxSnapPx = Math.round(snapPoints[snapPoints.length - 1]! * vh)
+        const rawHeight = drag.startHeight - rawDy
+
+        if (Math.abs(rawDy) > DRAG_START_SLOP) {
+          draggedRef.current = true
+          panel.dataset.sheetDragged = 'true'
+        }
+
+        if (rawHeight >= minSnapPx) {
+          // 超过最高档时加轻度阻尼，松手后平滑回落到最高档
+          const nextHeight =
+            rawHeight <= maxSnapPx
+              ? Math.round(rawHeight)
+              : maxSnapPx + Math.round((rawHeight - maxSnapPx) * 0.25)
+          drag.dy = 0
+          drag.currentHeight = nextHeight
+          panel.style.height = `${nextHeight}px`
+          panel.style.setProperty('transform', 'translate3d(0, 0, 0)', 'important')
+        } else {
+          // 低于最低档时锁定最低高度并整体向下位移，进入关闭过渡区
+          const dismissDy = Math.round(minSnapPx - rawHeight)
+          drag.dy = dismissDy
+          drag.currentHeight = minSnapPx
+          panel.style.height = `${minSnapPx}px`
+          panel.style.setProperty('transform', `translate3d(0, ${dismissDy}px, 0)`, 'important')
+        }
+        return
+      }
+
+      const dy = Math.max(0, rawDy)
+      if (dy > DRAG_START_SLOP) {
+        draggedRef.current = true
+        // 让补发的 click（把手/按钮）知道这次是拖拽，不当点按执行
+        panel.dataset.sheetDragged = 'true'
+      }
+      drag.dy = dy
+      panel.style.setProperty('transform', `translate3d(0, ${dy}px, 0)`, 'important')
+    },
+    [snapPoints, getViewportHeight],
+  )
 
   const onPointerUp = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -346,39 +441,138 @@ export function VaulSheet({
       }, 0)
       if (!drag) return
       const { dy } = drag
+      const velocity = measureVelocity(drag, event.timeStamp)
       panel.style.removeProperty('transform')
+
+      if (snapPoints && snapPoints.length > 0) {
+        const vh = getViewportHeight()
+        const snapHeights = snapPoints.map((ratio) => Math.round(ratio * vh))
+
+        // 情况 A：拖到了最低档以下，按关闭阈值或下滑速度决定收起或回弹到最低档
+        if (dy > 0) {
+          const isFlingDown = velocity > FLING_VELOCITY && dy > FLING_MIN_DISTANCE
+          if (dy > DISMISS_THRESHOLD || isFlingDown) {
+            if (typeof panel.animate === 'function') {
+              const exit = panel.animate(
+                [
+                  { transform: `translate3d(0, ${dy}px, 0)` },
+                  { transform: 'translate3d(0, 100%, 0)' },
+                ],
+                {
+                  duration: isFlingDown ? FLING_EXIT_MS : EXIT_MS,
+                  easing: 'ease-out',
+                  fill: 'forwards',
+                },
+              )
+              exitAnimRef.current = exit
+              void exit.finished.then(
+                () => onOpenChange(false),
+                () => onOpenChange(false),
+              )
+            } else {
+              onOpenChange(false)
+            }
+            return
+          }
+          snapIndexRef.current = 0
+          if (typeof panel.animate === 'function') {
+            panel.animate(
+              [{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
+              { duration: SPRING_BACK_MS, easing: 'ease-out' },
+            )
+          }
+          return
+        }
+
+        // 情况 B：在档位区间内松手，根据速度与最近距离吸附到预设高度
+        const rawDy = event.clientY - drag.startY
+        const currentHeight = drag.currentHeight || drag.startHeight
+        let nextIndex = snapIndexRef.current
+
+        if (velocity < -FLING_VELOCITY && rawDy < -FLING_MIN_DISTANCE) {
+          // 向上轻甩：跳到更高的档位（速度很快直接到顶）
+          nextIndex =
+            Math.abs(velocity) > 1.1
+              ? snapHeights.length - 1
+              : Math.min(snapHeights.length - 1, snapIndexRef.current + 1)
+        } else if (velocity > FLING_VELOCITY && rawDy > FLING_MIN_DISTANCE) {
+          // 向下轻甩：已在最低档则直接收起，否则降一档
+          if (snapIndexRef.current === 0) {
+            if (typeof panel.animate === 'function') {
+              const exit = panel.animate(
+                [{ transform: 'translate3d(0, 0, 0)' }, { transform: 'translate3d(0, 100%, 0)' }],
+                { duration: FLING_EXIT_MS, easing: 'ease-out', fill: 'forwards' },
+              )
+              exitAnimRef.current = exit
+              void exit.finished.then(
+                () => onOpenChange(false),
+                () => onOpenChange(false),
+              )
+            } else {
+              onOpenChange(false)
+            }
+            return
+          }
+          nextIndex = Math.max(0, snapIndexRef.current - 1)
+        } else {
+          // 慢拖松手：结合轻微惯性投影找最近的档位
+          const projected = currentHeight - velocity * 100
+          let bestDist = Infinity
+          snapHeights.forEach((h, idx) => {
+            const dist = Math.abs(h - projected)
+            if (dist < bestDist) {
+              bestDist = dist
+              nextIndex = idx
+            }
+          })
+        }
+
+        snapIndexRef.current = nextIndex
+        const targetHeight = snapHeights[nextIndex]!
+        panel.style.height = `${targetHeight}px`
+        if (currentHeight !== targetHeight && typeof panel.animate === 'function') {
+          snapAnimRef.current = panel.animate(
+            [{ height: `${currentHeight}px` }, { height: `${targetHeight}px` }],
+            { duration: SNAP_SETTLE_MS, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+          )
+        }
+        return
+      }
+
       if (dy <= 0) return
 
-      const isFling =
-        measureVelocity(drag, event.timeStamp) > FLING_VELOCITY && dy > FLING_MIN_DISTANCE
+      const isFling = velocity > FLING_VELOCITY && dy > FLING_MIN_DISTANCE
 
       if (dy > DISMISS_THRESHOLD || isFling) {
-        // 退出动画在我们的状态切换之前播：vaul 收到 open=false 后自己
-        // 会播 data-state 退场，这里先用 animate 把「从当前位置划出」
-        // 接住，再切状态——两段不会断（vaul 退场从 transform 当前值起）。
-        const exit = panel.animate(
-          [{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: 'translate3d(0, 100%, 0)' }],
-          {
-            duration: isFling ? FLING_EXIT_MS : EXIT_MS,
-            easing: 'ease-out',
-            fill: 'forwards',
-          },
-        )
-        exitAnimRef.current = exit
-        void exit.finished.then(
-          () => onOpenChange(false),
-          () => onOpenChange(false),
-        )
+        if (typeof panel.animate === 'function') {
+          const exit = panel.animate(
+            [{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: 'translate3d(0, 100%, 0)' }],
+            {
+              duration: isFling ? FLING_EXIT_MS : EXIT_MS,
+              easing: 'ease-out',
+              fill: 'forwards',
+            },
+          )
+          exitAnimRef.current = exit
+          void exit.finished.then(
+            () => onOpenChange(false),
+            () => onOpenChange(false),
+          )
+        } else {
+          onOpenChange(false)
+        }
         return
       }
 
       // 没到任一条件：回弹
-      panel.animate(
-        [{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
-        { duration: SPRING_BACK_MS, easing: 'ease-out' },
-      )
+      if (typeof panel.animate === 'function') {
+        panel.animate(
+          [{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
+          { duration: SPRING_BACK_MS, easing: 'ease-out' },
+        )
+      }
     },
-    [onOpenChange],
+    [onOpenChange, snapPoints, getViewportHeight],
   )
 
   const panelClassName = cn(
@@ -429,6 +623,7 @@ export function VaulSheet({
     return (
       <RadixDialog.Root open={open} onOpenChange={onOpenChange} modal={false}>
         <RadixDialog.Portal container={portalContainer}>
+          {portalOverlay}
           <RadixDialog.Content
             ref={setPanelRef}
             id={id}
@@ -457,6 +652,7 @@ export function VaulSheet({
       modal={modal}
     >
       <Drawer.Portal>
+        {portalOverlay}
         <Drawer.Content ref={setPanelRef} id={id} className={panelClassName}>
           {gestureLayer}
         </Drawer.Content>

@@ -43,6 +43,12 @@
   cursor: grabbing;
 }
 
+.sheet-handle:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+
 .sheet-handle__grip {
   width: 3rem;
   height: 0.25rem;
@@ -83,11 +89,11 @@
 
 .bottom-sheet--nav {
   /*
-   * 垫在胶囊之下：胶囊（`.nav-shell`）是它的兄弟节点、在它之后渲染，
-   * 所以这里用最底层级。若给 --z-sticky，托盘会盖住 .nav-glass，
-   * 胶囊变成一块没有材质的实心块。
+   * 延续全局托盘覆盖语义：盖住底部胶囊与工具浮标，作为手机端核心操作抽屉。
+   * 上限放开到 92dvh，支持多高度拖拽吸附（48% / 72% / 90%）。
    */
-  z-index: var(--z-base);
+  z-index: var(--z-modal);
+  max-height: 92dvh;
   pointer-events: auto;
 }
 
@@ -204,6 +210,7 @@
  * 仍归 vaul。手势仲裁在 `ui/vaul-sheet.tsx` 的手势层（`data-sheet-scroll`
  * 是「这里不发起拖动关闭」的标记），`touch-action` 兜底。
  */
+.bottom-sheet--vaul [data-sheet-scroll],
 .bottom-sheet--vaul .folio-dialog__body,
 .bottom-sheet--vaul .comment-composer__picker-sheet-body {
   touch-action: pan-y;

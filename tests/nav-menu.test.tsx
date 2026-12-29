@@ -339,57 +339,80 @@ describe('手机抽屉里的「本文目录」', () => {
     act(() => tocStore.clear())
   })
 
-  it('阅读页把目录推进抽屉：与站点导航各有标题、互不混读', () => {
+  it('阅读页分离出「导航 / 阅读」左右切换：默认展示非折叠目录与回到顶部，切到导航可看全站入口', () => {
     renderHeader()
     act(() => tocStore.setItems(toc))
 
     const node = openMenu()
-    const tocSection = node.querySelector('.nav-toc') as HTMLElement
+    const tabs = [...node.querySelectorAll('[role="tab"]')]
+    expect(tabs.map((tab) => tab.textContent?.trim())).toEqual([
+      messages['nav.tabNav'],
+      messages['nav.tabReading'],
+    ])
+    expect(tabs[1]?.getAttribute('aria-selected')).toBe('true')
 
+    // 阅读视图：无 <details> 折叠，标题行左「目录」右「回到顶部」，下方平铺目录锚点
+    const tocSection = node.querySelector('.nav-toc') as HTMLElement
     expect(tocSection).toBeTruthy()
-    // A. 文章内目录：标题 + 锚点，点击后收起菜单
-    expect(tocSection.textContent).toContain(messages['toc.title'])
+    expect(tocSection.tagName).not.toBe('DETAILS')
+    expect(tocSection.querySelector('summary')).toBeNull()
+    const tocHeader = tocSection.querySelector('.nav-toc__header') as HTMLElement
+    expect(tocHeader).toBeTruthy()
+    expect(tocHeader.querySelector('.nav-toc__title')?.textContent?.trim()).toBe(
+      messages['toc.title'],
+    )
+    expect(tocHeader.querySelector('.nav-toc__top-btn')?.textContent?.trim()).toBe(
+      messages['action.backToTop'],
+    )
     expect([...tocSection.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual([
       '#h-intro',
       '#h-detail',
       '#h-sub',
     ])
+    expect(node.querySelector('.nav-section')).toBeNull()
 
-    // B. 博客导航：紧随其后，用 data-has-toc 标出「上面还有目录」；
-    //    分区靠虚线分隔，不再写「主导航」这类小标题
-    const navSection = node.querySelector('.nav-section') as HTMLElement
-    expect(navSection.getAttribute('data-has-toc')).toBe('true')
-    expect(navSection.textContent).not.toContain(messages['nav.main'])
-    // 目录里的锚点不能混进站点导航的列表
-    expect(navSection.querySelector('.nav-toc')).toBeNull()
+    // 切到「导航」页签：展示原站点导航逻辑
+    fireEvent.click(tabs[0] as HTMLElement)
+    expect(tabs[0]?.getAttribute('aria-selected')).toBe('true')
+    expect(node.querySelector('.nav-toc')).toBeNull()
+    expect(node.querySelector('.nav-section')).toBeTruthy()
   })
 
-  it('只有一节时不展示目录：菜单不该为一行标题腾出一整块', () => {
+  it('只有一节时不展示切换栏与目录：直接展示站点导航', () => {
     renderHeader()
     act(() => tocStore.setItems([toc[0]!]))
 
     const node = openMenu()
+    expect(node.querySelector('[role="tablist"]')).toBeNull()
     expect(node.querySelector('.nav-toc')).toBeNull()
-    expect(node.querySelector('.nav-section')?.getAttribute('data-has-toc')).toBeNull()
+    expect(node.querySelector('.nav-section')).toBeTruthy()
   })
 
-  it('离开阅读页后目录被清空：菜单不会残留上一篇的章节', () => {
+  it('离开阅读页后目录被清空：菜单自动切回站点导航，不会残留上一篇的章节', () => {
     renderHeader()
     act(() => tocStore.setItems(toc))
     expect(openMenu().querySelector('.nav-toc')).toBeTruthy()
 
     act(() => tocStore.clear())
     expect(panel()!.querySelector('.nav-toc')).toBeNull()
+    expect(panel()!.querySelector('[role="tablist"]')).toBeNull()
+    expect(panel()!.querySelector('.nav-section')).toBeTruthy()
   })
 
-  it('点目录项后收起菜单：锚点跳转与「关掉遮挡」是同一次点击', () => {
+  it('点目录项或回到顶部后收起菜单：跳转与「关掉遮挡」是同一次点击', async () => {
+    const scrollTo = vi.fn()
+    window.scrollTo = scrollTo
     renderHeader()
     act(() => tocStore.setItems(toc))
 
     const node = openMenu()
-    fireEvent.click(node.querySelector('.nav-toc a') as HTMLElement)
+    fireEvent.click(node.querySelector('.nav-toc__top-btn') as HTMLElement)
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
+    await waitFor(() => expect(panel()).toBeNull())
 
-    return waitFor(() => expect(panel()).toBeNull())
+    const reopened = openMenu()
+    fireEvent.click(reopened.querySelector('.nav-toc a') as HTMLElement)
+    await waitFor(() => expect(panel()).toBeNull())
   })
 })
 

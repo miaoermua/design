@@ -3,7 +3,7 @@
 import { cn } from '@/lib/utils/cn'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { useCallback, type ReactNode, type RefObject, type SyntheticEvent } from 'react'
+import { useCallback, useState, type ReactNode, type RefObject, type SyntheticEvent } from 'react'
 import {
   hasLanding,
   HOME_NAV,
@@ -36,10 +36,9 @@ interface SiteNavMenuProps {
   onDismiss: () => void
   panelRef: RefObject<HTMLDivElement | null>
   /**
-   * Portal 挂载点（header 根节点）：`.site-shell` 是 stacking context，
-   * 「托盘最底 → 遮罩垫中 → 胶囊压顶」只在同一容器里成立。
+   * 可选 Portal 挂载点；默认挂 `document.body`，作为全局托盘覆盖底部导航栏。
    */
-  container: RefObject<HTMLElement | null>
+  container?: RefObject<HTMLElement | null>
   /**
    * 当前阅读页的「本文目录」。
    *
@@ -75,6 +74,9 @@ interface SiteNavMenuProps {
  * 它不是模态对话框：不劫持焦点、不加 `aria-modal`、不锁背景滚动。
  * 菜单只是导航的展开形态——用户随时可以点页面其它地方继续阅读。
  */
+/** 手机端导航/阅读托盘的三档吸附高度（占视口高度比例） */
+const NAV_TRAY_SNAP_POINTS = [0.48, 0.72, 0.9] as const
+
 export function SiteNavMenu({
   id,
   closing,
@@ -91,6 +93,19 @@ export function SiteNavMenu({
   const searchParams = useSearchParams()
   const currentQuery = searchParams.toString()
   const currentUrl = currentQuery ? `${pathname}?${currentQuery}` : pathname
+
+  const hasToc = Boolean(tocSlot)
+  const [tab, setTab] = useState<'nav' | 'reading'>(() => (tocSlot ? 'reading' : 'nav'))
+  const currentTab = hasToc ? tab : 'nav'
+
+  const handleBackToTop = useCallback(() => {
+    const reduced =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
+    onDismiss()
+  }, [onDismiss])
 
   // 同一棵树的两个投影：分区只是呈现，不是第二份配置
   const mainEntries = nav.filter((entry) => (entry.section ?? 'main') === 'main')
@@ -138,81 +153,99 @@ export function SiteNavMenu({
       modal={false}
       panelRef={panelRef}
       container={container}
+      snapPoints={NAV_TRAY_SNAP_POINTS}
+      defaultSnapIndex={0}
+      portalOverlay={
+        <span aria-hidden="true" className="nav-scrim" data-motion={closing ? 'leave' : 'enter'} />
+      }
       className="nav-panel"
     >
-      {/* 把手：往下拖过阈值或点一下收起（手势在 VaulSheet 的手势层，
-          这里只留视觉把手与点按收起——`gesture="external"`） */}
+      {/* 把手与「导航 / 阅读」左右切换区（整块属于顶部拖动区，空白处可拖拉调高度） */}
       <SheetHandle
         panelRef={panelRef}
         onDismiss={onDismiss}
         label={messages['action.close']}
         gesture="external"
-      />
-
-      <div className="nav-panel__scroll">
-        {/*
-          文章内目录：长目录不能把抽屉撑满，所以折叠头由这里统一给
-          （`<details>` 默认展开，点一下收起来）。它与下面的站点导航
-          之间靠虚线分隔，不用小标题——用户不需要读「目录」以外的分类名。
-        */}
-        {tocSlot ? (
-          <details className="nav-toc" role="group" aria-label={messages['toc.title']} open>
-            <summary className="nav-toc__summary">
-              <span>{messages['toc.title']}</span>
-              <ChevronIcon />
-            </summary>
-            {tocSlot}
-          </details>
+      >
+        {hasToc ? (
+          <div role="tablist" aria-label={messages['nav.main']} className="nav-tray-tabs">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={currentTab === 'nav'}
+              data-active={currentTab === 'nav' ? 'true' : undefined}
+              className="nav-tray-tab"
+              onClick={() => setTab('nav')}
+            >
+              {messages['nav.tabNav']}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={currentTab === 'reading'}
+              data-active={currentTab === 'reading' ? 'true' : undefined}
+              className="nav-tray-tab"
+              onClick={() => setTab('reading')}
+            >
+              {messages['nav.tabReading']}
+            </button>
+          </div>
         ) : null}
+      </SheetHandle>
 
-        {/* B. 主导航 + 更多：同一张列表里的若干行 */}
-        <nav
-          aria-label={messages['nav.main']}
-          className="nav-section"
-          data-has-toc={tocSlot ? 'true' : undefined}
-        >
-          {/* 不再写「主导航」小标题：分区靠上方的虚线分隔就够了，
-              没有人需要先读一个分类名才敢往下点。 */}
-          <ul className="nav-list">
-            <NavEntryRow
-              entry={homeEntry}
-              pathname={pathname}
-              currentUrl={currentUrl}
-              messages={messages}
-              onNavigate={onNavigate}
-              onGroupToggle={onGroupToggle}
-            />
-            {mainNav.map((entry) => (
+      <div className="nav-panel__scroll" data-sheet-scroll="">
+        {currentTab === 'reading' && tocSlot ? (
+          <div className="nav-toc" role="region" aria-label={messages['toc.title']}>
+            <div className="nav-toc__header">
+              <p className="nav-toc__title">{messages['toc.title']}</p>
+              <button type="button" className="nav-toc__top-btn" onClick={handleBackToTop}>
+                <i aria-hidden="true" className="i-mingcute-arrow-up-circle-line size-[0.875rem]" />
+                <span>{messages['action.backToTop']}</span>
+              </button>
+            </div>
+            {tocSlot}
+          </div>
+        ) : (
+          <nav aria-label={messages['nav.main']} className="nav-section">
+            <ul className="nav-list">
               <NavEntryRow
-                key={entry.href}
-                entry={entry}
+                entry={homeEntry}
                 pathname={pathname}
                 currentUrl={currentUrl}
                 messages={messages}
                 onNavigate={onNavigate}
                 onGroupToggle={onGroupToggle}
               />
-            ))}
+              {mainNav.map((entry) => (
+                <NavEntryRow
+                  key={entry.href}
+                  entry={entry}
+                  pathname={pathname}
+                  currentUrl={currentUrl}
+                  messages={messages}
+                  onNavigate={onNavigate}
+                  onGroupToggle={onGroupToggle}
+                />
+              ))}
 
-            {/*
-             * 「更多」是**一行菜单**，不是一个分区：它和其他入口一样是
-             * 可折叠的一行（`<details>`），子项收在自己的折叠里。
-             * 上一版把它做成带标题的虚线分区，读起来像另一份清单；
-             * 现在它就是这张列表里的最后一行，只是没有自己的落地页。
-             */}
-            {moreNav.length > 0 || moreItems.length > 0 ? (
-              <NavMoreGroup
-                entries={moreItems.length > 0 ? [] : moreNav}
-                moreItems={moreItems}
-                pathname={pathname}
-                currentUrl={currentUrl}
-                messages={messages}
-                onNavigate={onNavigate}
-                onGroupToggle={onGroupToggle}
-              />
-            ) : null}
-          </ul>
-        </nav>
+              {/*
+               * 「更多」是**一行菜单**，不是一个分区：它和其他入口一样是
+               * 可折叠的一行（`<details>`），子项收在自己的折叠里。
+               */}
+              {moreNav.length > 0 || moreItems.length > 0 ? (
+                <NavMoreGroup
+                  entries={moreItems.length > 0 ? [] : moreNav}
+                  moreItems={moreItems}
+                  pathname={pathname}
+                  currentUrl={currentUrl}
+                  messages={messages}
+                  onNavigate={onNavigate}
+                  onGroupToggle={onGroupToggle}
+                />
+              ) : null}
+            </ul>
+          </nav>
+        )}
       </div>
     </VaulSheet>
   )

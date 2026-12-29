@@ -256,11 +256,7 @@ export function ReadingAside({
             </div>
           </div>
 
-          {/* 移动端（<xl）：目录只在底部导航托盘里，这里只剩文末的操作、赞赏入口与回顶。
-              操作按钮 + 赞赏做成一行 4 个入口、间距均匀：ActionRail 用
-              `display:contents` 摊平自身盒子，让内部按钮与赞赏成为同一 flex 的
-              平级子项，`justify-between` 才能均分全部 4 项（否则 ActionRail 内部
-              justify-between 撑满、赞赏只剩外层 gap，间距 37/37/8 不均）。 */}
+          {/* 移动端（<xl）：目录与回到顶部已迁入底部导航托盘「阅读」页签，这里只留文末操作与赞赏。 */}
           <div className="xl:hidden">
             <div className="flex items-center">
               <ActionRail
@@ -278,9 +274,6 @@ export function ReadingAside({
                   buttonClassName="w-1/4 justify-center"
                 />
               ) : null}
-            </div>
-            <div className="mt-3 flex">
-              <BackToTop label={backToTopLabel} />
             </div>
           </div>
         </div>
