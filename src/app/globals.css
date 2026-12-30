@@ -71,6 +71,19 @@
     scrollbar-color: var(--edge-strong) transparent;
   }
 
+  /*
+   * 悼念日（`decoration.mourning` 命中当天时 layout 在 <html> 上输出 data-mourning）：
+   * 整站黑白。滤镜挂在根元素而不是 body / 内容容器——带 filter 的元素会成为
+   * fixed 后代的包含块（见 .nav-glass 注释），挂内层会把导航、底部托盘、对话框
+   * 这些 fixed 层困住；根元素是规范给 document root 的例外，实测 fixed 层不受影响。
+   * 不做 transition：当天首帧就应该是灰的。
+   *
+   * In tribute to everyone who is willing to speak the truth.
+   */
+  html[data-mourning='true'] {
+    filter: grayscale(1);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;

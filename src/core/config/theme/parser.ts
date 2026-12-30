@@ -28,6 +28,7 @@ import {
   HOME_LIMIT_MIN,
   HOME_MORE_ITEM_MAX,
   HOME_MORE_TITLE_MAX,
+  MOURNING_DATES_MAX,
   NAV_MORE_ITEM_MAX,
   NAV_MORE_TITLE_MAX,
   NAV_MORE_URL_MAX_LENGTH,
@@ -54,6 +55,7 @@ import type {
   ThemeHomepageMoreItem,
   ThemeHomepageSection,
   ThemeIcp,
+  ThemeMourning,
   ThemeNav,
   ThemeNavMoreItem,
   ThemeSocial,
@@ -641,16 +643,86 @@ export function parseBackground(value: unknown, fallback: ThemeBackground): Them
 }
 
 /**
+ * 悼念日日期校验。
+ *
+ * 两种写法都接受：
+ *   - `MM-DD`      每年重复（如 `12-13`），用闰年基准校验，`02-29` 合法
+ *   - `YYYY-MM-DD` 只此一次（如 `2026-12-30`）
+ * 只认真实存在的日期（`13-40` / `2026-02-30` 一律拒绝），不猜、不补零。
+ */
+function isValidMourningDate(text: string): boolean {
+  const annual = /^(\d{2})-(\d{2})$/.exec(text)
+  if (annual) {
+    return isRealDate(2000, Number(annual[1]), Number(annual[2]))
+  }
+  const once = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text)
+  if (once) {
+    return isRealDate(Number(once[1]), Number(once[2]), Number(once[3]))
+  }
+  return false
+}
+
+function isRealDate(year: number, month: number, day: number): boolean {
+  if (month < 1 || month > 12 || day < 1 || day > 31) return false
+  const date = new Date(Date.UTC(year, month - 1, day))
+  return (
+    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+  )
+}
+
+/**
+ * 悼念日配置解析。
+ *
+ * 默认关闭；`dates` 里两种写法可混写，非法条目逐条丢弃（不去重后的其他条目
+ * 不受影响）。去重、按书写顺序截断到 `MOURNING_DATES_MAX` 条。
+ * 只设一天时允许写单个字符串（`dates: 12-30` 与 `dates: ["12-30"]` 等价，
+ * YAML 里一个不加横线的标量不是数组，但站长写到这一步的意思很明确）。
+ */
+export function parseMourning(value: unknown, fallback: ThemeMourning): ThemeMourning {
+  const source = record(value)
+  const raw =
+    typeof source.dates === 'string'
+      ? [source.dates]
+      : Array.isArray(source.dates)
+        ? source.dates
+        : []
+  const dates: string[] = []
+  for (const item of raw) {
+    if (dates.length >= MOURNING_DATES_MAX) break
+    const text = readString(item)
+    if (!text || dates.includes(text) || !isValidMourningDate(text)) continue
+    dates.push(text)
+  }
+  return {
+    enabled: readBool(source.enabled, fallback.enabled),
+    dates,
+  }
+}
+
+/**
+ * 站点时区的「今天」（`YYYY-MM-DD`）是否命中悼念日。
+ *
+ * `dates` 里的 `MM-DD` 每年命中，`YYYY-MM-DD` 只在当天命中；
+ * 未启用或列表为空时恒为 false（不关心日期）。
+ */
+export function isMourningDay(mourning: ThemeMourning, today: string): boolean {
+  if (!mourning.enabled) return false
+  const monthDay = today.slice(5)
+  return mourning.dates.includes(today) || mourning.dates.includes(monthDay)
+}
+
+/**
  * 页面装饰配置解析。
  *
- * `ambient` 与 `background` 各自独立解析、独立降级：一个配错不影响另一个，
- * 也没有共享总开关。旧 snippet 没有 `decoration` 字段时两者都取默认关闭。
+ * `ambient` / `background` / `mourning` 各自独立解析、独立降级：一个配错不影响
+ * 另一个，也没有共享总开关。旧 snippet 没有 `decoration` 字段时三者都取默认关闭。
  */
 export function parseDecoration(value: unknown, fallback: ThemeDecoration): ThemeDecoration {
   const source = record(value)
   return {
     ambient: parseAmbient(source.ambient, fallback.ambient),
     background: parseBackground(source.background, fallback.background),
+    mourning: parseMourning(source.mourning, fallback.mourning),
   }
 }
 

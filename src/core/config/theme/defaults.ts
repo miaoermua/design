@@ -137,6 +137,14 @@ export const DEFAULT_BACKGROUND_OPACITY = 0.1
 export const BACKGROUND_OPACITY_MAX = 0.35
 
 /**
+ * 悼念日日期条数上限。
+ *
+ * 一年几十个纪念日已经远超个人博客需要；无上限的列表只是给配置留个
+ * 无限长的垃圾场。超出部分按顺序截断（前 N 条生效）。
+ */
+export const MOURNING_DATES_MAX = 32
+
+/**
  * 友链页公告的长度上限（字符数，按 UTF-16 code unit 计）。
  *
  * 超过上限**整字段丢弃**而不是截断：截断一段 Markdown 会产出半个列表、
@@ -222,6 +230,7 @@ export const DEFAULT_THEME_CONFIG: ThemeConfig = {
   decoration: {
     ambient: { enabled: false, effect: null },
     background: { enabled: false, image: null, opacity: DEFAULT_BACKGROUND_OPACITY },
+    mourning: { enabled: false, dates: [] },
   },
 }
 

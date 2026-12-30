@@ -545,6 +545,7 @@ Frost 的去向：`--color-frost` 不再以 RGB 三元组形式服务玻璃 tint
 2. 主题写入只有一处：`useThemePreference()`，全站只有一个消费点——页脚的三段单选（`FooterSettings`）。**`system` 的实现是删除 `folio-theme` 键**，不存一个 `'system'` 字面量 —— 所以「跟随系统」永远等价于「没有偏好」。
 3. 所有颜色来自 CSS 变量，切主题不需要重新请求、不需要 `dark:` 类。
 4. Mermaid 图表监听 `data-theme` 变化重新渲染，并在取色时把 `color-mix()/oklab()` 解析成 sRGB（见 `mermaid-hydrator.tsx`）。
+5. `<html data-mourning="true">` 是悼念日整站灰度的唯一开关：`decoration.mourning` 命中站点时区的当天时由 `layout.tsx` 在服务端输出，`globals.css` 的 `html[data-mourning='true']` 挂 `filter: grayscale(1)`。滤镜只能挂根元素——带 filter 的元素会成为 `position: fixed` 后代的包含块。
 
 ---
 

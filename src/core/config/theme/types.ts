@@ -333,13 +333,32 @@ export interface ThemeFriends {
 /**
  * 页面装饰配置（`src/components/decoration`）。
  *
- * `ambient` 与 `background` 是两个**平级、独立启用**的子模块：
- * 只共享配置归属，不共享开关语义，也不共享实现（Canvas 粒子 vs 纯 CSS 图片）。
- * 刻意不设 `decoration.enabled` 总开关——关掉一个不能影响另一个。
+ * `ambient`、`background`、`mourning` 是三个**平级、独立启用**的子模块：
+ * 只共享配置归属，不共享开关语义，也不共享实现（Canvas 粒子 vs 纯 CSS 图片 vs
+ * 根元素灰度滤镜）。刻意不设 `decoration.enabled` 总开关——关掉一个不能影响另一个。
  */
 export interface ThemeDecoration {
   ambient: ThemeAmbient
   background: ThemeBackground
+  mourning: ThemeMourning
+}
+
+/**
+ * 悼念日整站黑白（`decoration.mourning`）。
+ *
+ * 命中站点时区的「今天」时，`layout` 在 `<html>` 上输出 `data-mourning`，
+ * 根元素挂灰度滤镜（整站含 fixed 层一起变灰——滤镜挂 html 不影响 fixed 包含块，
+ * 挂 body / 容器才会，见 `.nav-glass` 注释）。当天之外什么都不做，零开销。
+ *
+ * `dates` 两种写法混在同一个列表里：
+ *   - `MM-DD`       每年这一天（如 `12-13`）
+ *   - `YYYY-MM-DD`  只此一次（如 `2026-12-30`）
+ */
+export interface ThemeMourning {
+  /** 显式 true 才参与判定 */
+  enabled: boolean
+  /** 日期列表；非法条目逐条丢弃，空数组 = 不启用。配置里只写一天时可以是单个字符串（解析后归一化成数组） */
+  dates: string[]
 }
 
 /**

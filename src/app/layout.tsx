@@ -21,14 +21,15 @@ import { DevtoolNotice } from '@/components/ui/devtool-notice'
 import { SonnerToaster } from '@/components/ui/sonner-toaster'
 import { SystemNotificationBridge } from '@/components/ui/system-notification-bridge'
 import { ConnectionNoticeBridge } from '@/components/ui/connection-notice-bridge'
-import { getThemeConfig } from '@/core/config/theme'
-import { describeError } from '@/lib/api'
+import { getThemeConfig, isMourningDay } from '@/core/config/theme'
+import { describeError, getSiteTimezone } from '@/lib/api'
 import { LocaleProvider } from '@/lib/i18n/client'
 import { toOgLocale } from '@/lib/i18n/config'
 import { t, tf } from '@/lib/i18n/dictionary'
 import { getLocale } from '@/lib/i18n/server'
 import { resolveRealtimeConfig } from '@/lib/realtime/config'
 import { loadSiteContext, siteBaseUrl, siteDescription, siteTitle } from '@/lib/site'
+import { getDateParts } from '@/lib/utils/date'
 
 /**
  * 主题的每个页面都依赖后端实时内容，因此不做构建期静态预渲染：
@@ -83,6 +84,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   ])
   // 实时连接的 origin 只在服务端解析：浏览器只拿到 origin，拿不到任何后端配置
   const realtime = resolveRealtimeConfig(locale)
+  /*
+   * 悼念日（`decoration.mourning`）：按站点时区的「今天」判定，命中时在
+   * `<html>` 上输出 `data-mourning`，CSS 在根元素挂灰度滤镜。
+   * 服务端判定（layout 是 force-dynamic，每次请求重算），不依赖访客时钟——
+   * 全世界访客在同一天看到同一个状态，且首帧就是灰的、不闪。
+   */
+  const timeZone = getSiteTimezone()
+  const today = getDateParts(new Date().toISOString(), timeZone)
+  const mourning = isMourningDay(theme.decoration.mourning, `${today.year}-${today.month}-${today.day}`)
 
   return (
     // `data-scroll-behavior="smooth"`：告诉 Next「全站的平滑滚动是我有意加的」
@@ -90,7 +100,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     // 过渡时会临时把平滑关掉，新页面一次性落到目标位置；不加则过渡滚动是动画的，
     // 途中一帧帧派发 scroll，导航形态跟着翻（hidden → floating → top），看起来
     // 就是「跳转后导航还悬浮着」。缺了它 Next 会在控制台警告。
-    <html lang={locale} data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html
+      lang={locale}
+      data-scroll-behavior="smooth"
+      data-mourning={mourning ? 'true' : undefined}
+      suppressHydrationWarning
+    >
       <body>
         {/*
           防闪：首帧之前决定 data-theme，避免先画浅色再翻黑。

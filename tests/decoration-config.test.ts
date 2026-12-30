@@ -3,18 +3,22 @@ import { describe, expect, it } from 'vitest'
 import {
   BACKGROUND_OPACITY_MAX,
   DEFAULT_THEME_CONFIG,
+  MOURNING_DATES_MAX,
   cloneDefaultThemeConfig,
+  isMourningDay,
   parseAmbient,
   parseBackground,
   parseDecoration,
+  parseMourning,
   parseThemeConfig,
 } from '@/core/config/theme'
 
 describe('decoration 默认值', () => {
-  it('两个子模块都默认关闭，互不影响', () => {
+  it('三个子模块都默认关闭，互不影响', () => {
     expect(DEFAULT_THEME_CONFIG.decoration).toEqual({
       ambient: { enabled: false, effect: null },
       background: { enabled: false, image: null, opacity: 0.1 },
+      mourning: { enabled: false, dates: [] },
     })
     expect(cloneDefaultThemeConfig().decoration).toEqual(DEFAULT_THEME_CONFIG.decoration)
   })
@@ -25,6 +29,8 @@ describe('decoration 默认值', () => {
     expect(config.decoration.ambient.effect).toBeNull()
     expect(config.decoration.background.enabled).toBe(false)
     expect(config.decoration.background.image).toBeNull()
+    expect(config.decoration.mourning.enabled).toBe(false)
+    expect(config.decoration.mourning.dates).toEqual([])
   })
 
   it('旧 snippet 没有 decoration 字段时照常降级为关闭', () => {
@@ -114,20 +120,109 @@ describe('parseBackground', () => {
   })
 })
 
+describe('parseMourning', () => {
+  const fallback = cloneDefaultThemeConfig().decoration.mourning
+
+  it('显式 enabled: true 才启用', () => {
+    expect(parseMourning({ enabled: true, dates: ['12-13'] }, fallback).enabled).toBe(true)
+    expect(parseMourning({ enabled: false, dates: ['12-13'] }, fallback).enabled).toBe(false)
+    expect(parseMourning({ dates: ['12-13'] }, fallback).enabled).toBe(false)
+    expect(parseMourning({ enabled: 'yes' }, fallback).enabled).toBe(false)
+  })
+
+  it('两种写法都接受：MM-DD 每年、YYYY-MM-DD 一次性', () => {
+    expect(parseMourning({ dates: ['12-13'] }, fallback).dates).toEqual(['12-13'])
+    expect(parseMourning({ dates: ['2026-12-30'] }, fallback).dates).toEqual(['2026-12-30'])
+    expect(parseMourning({ dates: ['12-13', '2026-12-30', '04-04'] }, fallback).dates).toEqual([
+      '12-13',
+      '2026-12-30',
+      '04-04',
+    ])
+    // 闰日按每年写法合法
+    expect(parseMourning({ dates: ['02-29'] }, fallback).dates).toEqual(['02-29'])
+  })
+
+  it('非法日期逐条丢弃，不影响其他条目', () => {
+    const config = parseMourning(
+      { dates: ['12-13', '13-40', '2026-02-30', '2026-13-01', '12-32', 'abc', '', 42, null] },
+      fallback,
+    )
+    expect(config.dates).toEqual(['12-13'])
+  })
+
+  it('去重且保持书写顺序', () => {
+    expect(parseMourning({ dates: ['12-13', '12-13', '04-04'] }, fallback).dates).toEqual([
+      '12-13',
+      '04-04',
+    ])
+  })
+
+  it('超长列表按顺序截断到 MOURNING_DATES_MAX 条', () => {
+    const many = Array.from({ length: MOURNING_DATES_MAX + 5 }, (_, i) => {
+      const month = String(Math.floor(i / 28) + 1).padStart(2, '0')
+      const day = String((i % 28) + 1).padStart(2, '0')
+      return `${month}-${day}`
+    })
+    expect(parseMourning({ dates: many }, fallback).dates).toHaveLength(MOURNING_DATES_MAX)
+  })
+
+  it('单个字符串等价于单元素列表（dates: 12-30）', () => {
+    expect(parseMourning({ dates: '12-30' }, fallback).dates).toEqual(['12-30'])
+    expect(parseMourning({ dates: '2026-12-30' }, fallback).dates).toEqual(['2026-12-30'])
+    expect(parseMourning({ dates: '13-40' }, fallback).dates).toEqual([])
+  })
+
+  it('dates 缺失 / 非法类型时为空数组，不抛错', () => {
+    expect(parseMourning({ enabled: true }, fallback).dates).toEqual([])
+    expect(parseMourning({ enabled: true, dates: 42 }, fallback).dates).toEqual([])
+    expect(parseMourning('nonsense', fallback).dates).toEqual([])
+  })
+})
+
+describe('isMourningDay', () => {
+  const on = (dates: string[]) => ({ enabled: true, dates })
+
+  it('MM-DD 命中年份无关的每年当天', () => {
+    expect(isMourningDay(on(['12-13']), '2026-12-13')).toBe(true)
+    expect(isMourningDay(on(['12-13']), '2030-12-13')).toBe(true)
+    expect(isMourningDay(on(['12-13']), '2026-12-14')).toBe(false)
+  })
+
+  it('YYYY-MM-DD 只命中那一年那一天', () => {
+    expect(isMourningDay(on(['2026-12-30']), '2026-12-30')).toBe(true)
+    expect(isMourningDay(on(['2026-12-30']), '2027-12-30')).toBe(false)
+  })
+
+  it('两种写法混写时任一命中即可', () => {
+    const mourning = on(['12-13', '2026-12-30'])
+    expect(isMourningDay(mourning, '2026-12-30')).toBe(true)
+    expect(isMourningDay(mourning, '2026-12-13')).toBe(true)
+    expect(isMourningDay(mourning, '2026-12-29')).toBe(false)
+  })
+
+  it('未启用或列表为空时恒为 false', () => {
+    expect(isMourningDay({ enabled: false, dates: ['12-13'] }, '2026-12-13')).toBe(false)
+    expect(isMourningDay(on([]), '2026-12-13')).toBe(false)
+  })
+})
+
 describe('parseDecoration', () => {
   const fallback = cloneDefaultThemeConfig().decoration
 
-  it('两个子模块独立解析、独立降级', () => {
+  it('三个子模块独立解析、独立降级', () => {
     const config = parseDecoration(
       {
         ambient: { enabled: true, effect: 'firefly' },
         background: { enabled: true, image: 'http://insecure.example.com/a.webp' },
+        mourning: { enabled: true, dates: ['13-40'] },
       },
       fallback,
     )
     // ambient 配错效果不影响 background，background 配错地址也不影响 ambient
     expect(config.ambient).toEqual({ enabled: true, effect: null })
     expect(config.background).toEqual({ enabled: true, image: null, opacity: 0.1 })
+    // mourning 配错日期不影响另外两个，只丢掉非法条目
+    expect(config.mourning).toEqual({ enabled: true, dates: [] })
   })
 
   it('只配一个子模块时另一个保持默认关闭', () => {
@@ -138,6 +233,14 @@ describe('parseDecoration', () => {
     const onlyAmbient = parseDecoration({ ambient: { enabled: true, effect: 'snow' } }, fallback)
     expect(onlyAmbient.ambient).toEqual({ enabled: true, effect: 'snow' })
     expect(onlyAmbient.background).toEqual(fallback.background)
+
+    const onlyMourning = parseDecoration(
+      { mourning: { enabled: true, dates: ['12-13'] } },
+      fallback,
+    )
+    expect(onlyMourning.mourning).toEqual({ enabled: true, dates: ['12-13'] })
+    expect(onlyMourning.ambient).toEqual(fallback.ambient)
+    expect(onlyMourning.background).toEqual(fallback.background)
   })
 
   it('非对象输入整体降级', () => {
@@ -150,11 +253,13 @@ describe('parseDecoration', () => {
       decoration: {
         ambient: { enabled: true, effect: 'ginkgo' },
         background: { enabled: true, image: 'https://cdn.example.com/a.webp', opacity: 0.15 },
+        mourning: { enabled: true, dates: ['12-13'] },
       },
     })
     expect(config.decoration).toEqual({
       ambient: { enabled: true, effect: 'ginkgo' },
       background: { enabled: true, image: 'https://cdn.example.com/a.webp', opacity: 0.15 },
+      mourning: { enabled: true, dates: ['12-13'] },
     })
   })
 })

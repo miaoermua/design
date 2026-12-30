@@ -138,7 +138,8 @@ describe('layout.tsx：html lang 与 OG locale 同源', () => {
       /const\s*\[\{[^}]*\}\s*,\s*locale\s*,\s*theme\]\s*=\s*await\s+Promise\.all\(/,
     )
     expect(source).toContain('getLocale()')
-    expect(source).toContain('<html lang={locale}')
+    // 属性可以换行（html 多了 data-mourning），断言只看「lang 直接取 locale」
+    expect(source).toMatch(/<html\s+lang=\{locale\}/)
   })
 
   it('OG locale 用 toOgLocale 映射，不直接塞 BCP 47', () => {

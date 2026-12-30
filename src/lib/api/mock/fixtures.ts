@@ -659,10 +659,12 @@ export const mockThemeSnippet: Record<string, unknown> = {
   },
   bandevtool: { enabled: false },
   // 页面装饰：离线预览默认开启，方便本地验证。
-  // 只影响 mock 数据；生产默认值在 defaults.ts（两个子模块都关闭）。
+  // 只影响 mock 数据；生产默认值在 defaults.ts（三个子模块都关闭）。
   decoration: {
     ambient: { enabled: true, effect: 'snow' },
     background: { enabled: false, image: null, opacity: 0.1 },
+    // 悼念日：mock 默认关闭，验证时把日期加在这里（MM-DD 每年 / YYYY-MM-DD 一次性）
+    mourning: { enabled: false, dates: [] },
   },
 }
 
