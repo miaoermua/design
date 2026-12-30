@@ -50,7 +50,7 @@
  * 避免长期留一个空的 live region。
  */
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
 import { Toaster, toast } from 'sonner'
 import { notificationStore } from '@/lib/notifications/store'
@@ -67,6 +67,32 @@ import { t } from '@/lib/i18n/dictionary'
  */
 const EXIT_GRACE_MS = 300
 
+/**
+ * 手机形态断点：与贴底导航岛同一条（md = 48rem）。
+ *
+ * 手机上底部已经被导航岛、右下工具浮标和输入法占满，通知放在右下会压住
+ * 导航岛、被键盘顶走；顶部此时没有顶栏（顶栏只在 ≥48rem 存在），是空的。
+ * 所以窄屏改为顶部居中下拉，桌面保持右下角。Sonner 的 `position` 是单值、
+ * 不支持按断点切换，这里订阅 matchMedia 自己切；服务端与无 matchMedia 的环境
+ * 一律按桌面形态，水合输出一致。
+ */
+const NARROW_QUERY = '(width < 48rem)'
+
+function subscribeNarrow(onChange: () => void): () => void {
+  if (typeof window.matchMedia !== 'function') return () => {}
+  const media = window.matchMedia(NARROW_QUERY)
+  media.addEventListener('change', onChange)
+  return () => media.removeEventListener('change', onChange)
+}
+
+function readNarrow(): boolean {
+  return typeof window.matchMedia === 'function' && window.matchMedia(NARROW_QUERY).matches
+}
+
+function readServerNarrow(): boolean {
+  return false
+}
+
 export interface SonnerToasterProps {
   locale?: Locale
 }
@@ -76,6 +102,7 @@ export function SonnerToaster({ locale = DEFAULT_LOCALE }: SonnerToasterProps) {
   const items = useNotifications()
   const shown = useRef(new Set<string>())
   const [collapsed, setCollapsed] = useState(true)
+  const narrow = useSyncExternalStore(subscribeNarrow, readNarrow, readServerNarrow)
 
   /*
    * 队列空时延迟卸载：给最后一条留出走完退场动画的时间。
@@ -135,7 +162,7 @@ export function SonnerToaster({ locale = DEFAULT_LOCALE }: SonnerToasterProps) {
   return (
     <Toaster
       className="folio-toaster"
-      position="bottom-right"
+      position={narrow ? 'top-center' : 'bottom-right'}
       // store 已把队列限制在 3 条，这里保持一致；超出时 Sonner 负责堆叠动画
       visibleToasts={3}
       closeButton
@@ -145,8 +172,14 @@ export function SonnerToaster({ locale = DEFAULT_LOCALE }: SonnerToasterProps) {
       // 保证界面上不出现与语言无关的英文可访问名称。
       // 注意它在 ToastOptions 里，不在 ToasterProps 顶层。
       toastOptions={{ closeButtonAriaLabel: t(locale, 'notify.dismiss') }}
-      offset={{ right: 24, bottom: 24 }}
-      mobileOffset={{ right: 16, bottom: 16 }}
+      offset={{ top: 24, right: 24, bottom: 24 }}
+      // 顶部要让开刘海 / 灵动岛：安全区之下再留 12px
+      mobileOffset={{
+        top: 'calc(env(safe-area-inset-top, 0px) + 12px)',
+        right: 16,
+        bottom: 16,
+        left: 16,
+      }}
     />
   )
 }
