@@ -21,7 +21,6 @@ import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import {
   launchChrome,
-  navigate,
   openPage,
   preparePage,
   screenshot,

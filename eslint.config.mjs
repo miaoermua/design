@@ -8,7 +8,16 @@ import nextTypescript from 'eslint-config-next/typescript'
 const config = [
   {
     // .worktrees/** 是并行阶段工作树，里面是同一仓库的源码副本，不应参与主工作区的 lint
-    ignores: ['.next/**', 'node_modules/**', 'next-env.d.ts', 'coverage/**', '.worktrees/**'],
+    // `.next-*` 是视觉脚本 / 并行 dev server 的独立构建目录（next.config 的 FOLIO_NEXT_DIST），
+    // 与 `.next` 同属构建产物；不忽略的话 `pnpm lint` 会扫进上万条编译产物告警。
+    ignores: [
+      '.next/**',
+      '.next-*/**',
+      'node_modules/**',
+      'next-env.d.ts',
+      'coverage/**',
+      '.worktrees/**',
+    ],
   },
   ...nextVitals,
   ...nextTypescript,

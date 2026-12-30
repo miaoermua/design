@@ -173,6 +173,23 @@ function dragCandidate(
   return { fromZone: false, scroller }
 }
 
+/**
+ * 把面板节点转交给调用方的 ref（函数 ref 或对象 ref 都支持）。
+ *
+ * 写在组件外：在组件体内直接给 prop 的 `.current` 赋值会被 React Compiler
+ * 的不可变检查拦下（props 视为只读）；转交 ref 本来就是 ref 的约定用法，
+ * 放进普通函数里语义清楚，也不让组件看起来在「改 props」。
+ */
+function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
+  if (typeof ref === 'function') {
+    ref(value)
+    return
+  }
+  if (ref && typeof ref === 'object') {
+    ;(ref as React.RefObject<T | null>).current = value
+  }
+}
+
 export function VaulSheet({
   variant,
   open,
@@ -341,10 +358,7 @@ export function VaulSheet({
       if (node && open && snapPoints && snapPoints.length > 0 && !node.style.height) {
         applySnapHeight(node, defaultSnapIndex)
       }
-      if (typeof panelRef === 'function') panelRef(node)
-      else if (panelRef && typeof panelRef === 'object') {
-        ;(panelRef as React.RefObject<HTMLDivElement | null>).current = node
-      }
+      assignRef(panelRef, node)
     },
     [panelRef, open, snapPoints, defaultSnapIndex, applySnapHeight],
   )

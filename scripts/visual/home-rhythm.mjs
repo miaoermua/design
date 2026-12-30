@@ -19,14 +19,12 @@
  */
 
 import { spawn } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { launchChrome, navigate, openPage, preparePage, settle, sleep, waitUntil } from './cdp.mjs'
 
-const BASE = process.env.FOLIO_BASE_URL ?? 'http://127.0.0.1:3000'
 const jsonOut = process.argv.includes('--json')
   ? process.argv[process.argv.indexOf('--json') + 1]
   : null
@@ -239,7 +237,6 @@ for (const [mode, mutate] of [
     },
   ],
 ]) {
-  const hero = mode === 'with-hero' ? HERO_SNIPPET : null
   const proxy = await startProxy({ upstream: UPSTREAM, mutate })
   const port = await freePort()
   const distName = `rhythm-${mode}`
