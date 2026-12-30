@@ -965,6 +965,57 @@
   margin-left: 0;
 }
 
+/* ── 回复表单的展开槽 ──
+ * 打开：从气泡下方展开；关闭：先收起再卸载（组件里的 useReplySlot 管状态）。
+ * 用 grid 行 0fr ↔ 1fr 做高度过渡：不测量高度、不写死高度，表单多高都跟得上
+ * （与 AI 摘要卡的折叠同一做法），Shiro 的 AutoResizeHeight 是 0.2s，这里用
+ * --duration-base。展开过程中裁切，展开完成（data-settled）后放开，表单里的
+ * 表情 / 颜文字浮层不被裁掉。 */
+.comment__reply-slot {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--duration-base) var(--ease-out-soft),
+    opacity var(--duration-fast) linear;
+}
+
+.comment__reply-slot[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.comment__reply-slot-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.comment__reply-slot[data-settled='true'] .comment__reply-slot-inner {
+  overflow: visible;
+}
+
+/* 正在回复某条评论时，顶部的「发新评论」表单退到次要层级：降透明度 + 去饱和，
+   不隐藏、不收起——它的高度一个像素都不变，页面不会因为开关回复而滚动漂移。
+   指针移上去或焦点进入时立刻恢复，仍然可以直接用；回复收起即恢复原样。 */
+.comments > .comment-composer {
+  transition:
+    opacity var(--duration-base) var(--ease-out-soft),
+    filter var(--duration-base) var(--ease-out-soft);
+}
+
+.comments:has(.comment__reply-slot[data-open='true'])
+  > .comment-composer:not(:hover, :focus-within) {
+  opacity: 0.4;
+  filter: saturate(0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comment__reply-slot,
+  .comments > .comment-composer {
+    transition: none;
+  }
+}
+
 /* ── 评论表单 ── */
 
 .comment-composer {

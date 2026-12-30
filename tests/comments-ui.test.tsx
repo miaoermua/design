@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CommentItem, CommentPage } from '@/lib/api/domain/comment'
@@ -557,7 +559,7 @@ describe('回复', () => {
     expect(JSON.parse(String(post?.init?.body))).toMatchObject({ parentId: '1' })
   })
 
-  it('取消回复后表单收起', () => {
+  it('取消回复后表单先收起、收起动画结束再卸载', () => {
     render(
       <CommentsThread
         refId="42"
@@ -575,7 +577,30 @@ describe('回复', () => {
     ).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: '取消回复' }))
+    // 收起动画期间表单仍在 DOM 里（高度连续变化，页面不跳位），槽已切到收起态
+    const slot = document.querySelector('.comment__reply-slot') as HTMLElement
+    expect(slot.dataset.open).toBe('false')
+    expect(screen.queryByRole('form', { name: /^回复/ })).not.toBeNull()
+
+    // 表单内部控件的过渡冒泡上来不算数
+    const textarea = slot.querySelector('textarea') as HTMLElement
+    fireEvent.transitionEnd(textarea, { propertyName: 'grid-template-rows' })
+    expect(screen.queryByRole('form', { name: /^回复/ })).not.toBeNull()
+
+    // 槽自身的行高过渡结束：卸载
+    fireEvent.transitionEnd(slot, { propertyName: 'grid-template-rows' })
     expect(screen.queryByRole('form', { name: /^回复/ })).toBeNull()
+  })
+
+  it('回复中：顶部发评论表单只降级显示，不隐藏也不收起', () => {
+    // 样式契约：降级规则挂在「有展开中的回复槽」上，且不改变布局（不出现 display / height）
+    const css = readFileSync(resolve(process.cwd(), 'src/design-system/styles/reading.css'), 'utf8')
+    const rule = css.match(
+      /\.comments:has\(\.comment__reply-slot\[data-open='true'\]\)[^{]*\{([^}]*)\}/,
+    )
+    expect(rule).not.toBeNull()
+    expect(rule![1]).toMatch(/opacity/)
+    expect(rule![1]).not.toMatch(/display|height|visibility/)
   })
 })
 
