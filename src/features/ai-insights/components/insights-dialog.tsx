@@ -152,11 +152,14 @@ export function InsightsDialog({
             ) : null}
           </div>
 
-          <p className="folio-dialog__foot">
-            {t(locale, 'insights.source')}
-            {refs.total > 0 ? tf(locale, 'insights.references', { count: refs.total }) : null}
-            {unresolved > 0 ? tf(locale, 'insights.unresolved', { count: unresolved }) : null}
-          </p>
+          {/* 署名栏只报引用命中情况；不再写「由 Mix Space Core 生成」——
+              标题旁的 AI 图标与「AI 精读」已经说明来源。没有引用就整栏不渲染。 */}
+          {refs.total > 0 ? (
+            <p className="folio-dialog__foot">
+              {tf(locale, 'insights.references', { count: refs.total })}
+              {unresolved > 0 ? tf(locale, 'insights.unresolved', { count: unresolved }) : null}
+            </p>
+          ) : null}
         </>
       )}
     </ResponsiveDialog>
