@@ -454,27 +454,42 @@ describe('桌面顶栏的排布契约', () => {
     expect(indicator).toContain('border-radius: var(--radius-pill)')
     expect(css).toMatch(/\.nav-link\[data-active='true'\]::after \{[^}]*opacity: 1/)
     expect(css).toMatch(/\.nav-link:hover::after \{\s*opacity: 1/)
+    // 当前页的短线常亮，悬停必须另有变化；下拉展开时入口保持点亮
+    expect(css).toMatch(/\.nav-link\[data-active='true'\]:hover::after \{\s*transform: [^;]*scaleX/)
+    expect(css).toMatch(/:where\(\.nav-flyout:hover\) > \.nav-link::after/)
+    expect(css).toMatch(/\.nav-avatar:hover > \* \{\s*transform: scale/)
     expect(css).not.toContain('.nav-avatar::after')
     expect(css).not.toContain(".nav-avatar[aria-current='page']::after")
   })
 
   it('移动端 Dock 是轻毛玻璃胶囊：外框全圆、内部热区同心、激活铺胶囊底', () => {
     // 外框：--radius-pill 全圆 + 60px 高、上下 8px 内边距 → 内部热区 44px 同心
-    const mobile = css.match(/@media \(width < 48rem\) \{[\s\S]*?\.nav-card \{([\s\S]*?)\}/)?.[1] ?? ''
+    const mobile =
+      css.match(/@media \(width < 48rem\) \{[\s\S]*?\.nav-card \{([\s\S]*?)\}/)?.[1] ?? ''
     expect(mobile).toContain('height: 3.75rem')
     expect(mobile).toContain('border-radius: var(--radius-pill)')
     // 内部元素（头像 / 导航项 / 菜单键）统一 2.75rem 热区
-    expect(css).toMatch(/@media \(width < 48rem\) \{[\s\S]*?\.nav-avatar \{[^}]*border-radius: var\(--radius-pill\)/)
+    expect(css).toMatch(
+      /@media \(width < 48rem\) \{[\s\S]*?\.nav-avatar \{[^}]*border-radius: var\(--radius-pill\)/,
+    )
     expect(css).toMatch(/@media \(width < 48rem\) \{[\s\S]*?\.nav-link \{[^}]*height: 2\.75rem/)
-    expect(css).toMatch(/@media \(width < 48rem\) \{[\s\S]*?\.nav-menu-trigger \{[^}]*height: 2\.75rem/)
+    expect(css).toMatch(
+      /@media \(width < 48rem\) \{[\s\S]*?\.nav-menu-trigger \{[^}]*height: 2\.75rem/,
+    )
     // 触屏激活：全圆胶囊底替代桌面短线（::after 在移动端退场）
     expect(css).toMatch(
       /@media \(width < 48rem\) \{[\s\S]*?\.nav-link\[data-active='true'\] \{[^}]*background-color: var\(--nav-item-active\)/,
     )
     // 轻毛玻璃参数集中在 tokens.css 的 --nav-dock-*，断点内只引用
-    expect(tokens).toContain('--nav-dock-backdrop: color-mix(in srgb, var(--color-paper) 82%, transparent)')
-    expect(tokens).toContain('--nav-dock-edge: color-mix(in srgb, var(--color-ink) 6%, transparent)')
-    expect(css).toMatch(/@media \(width < 48rem\) \{[\s\S]*?\.site-nav \{[^}]*--nav-backdrop: var\(--nav-dock-backdrop\)/)
+    expect(tokens).toContain(
+      '--nav-dock-backdrop: color-mix(in srgb, var(--color-paper) 82%, transparent)',
+    )
+    expect(tokens).toContain(
+      '--nav-dock-edge: color-mix(in srgb, var(--color-ink) 6%, transparent)',
+    )
+    expect(css).toMatch(
+      /@media \(width < 48rem\) \{[\s\S]*?\.site-nav \{[^}]*--nav-backdrop: var\(--nav-dock-backdrop\)/,
+    )
     expect(css).toMatch(/@media \(width < 48rem\) \{[\s\S]*?\.site-nav \{[^}]*--nav-blur: 16px/)
   })
 
@@ -483,7 +498,9 @@ describe('桌面顶栏的排布契约', () => {
       const rule = css.match(new RegExp(`\\.${selector} \\{([\\s\\S]*?)\\}`))?.[1] ?? ''
       expect(rule).toContain('border-radius: var(--nav-dock-radius)')
     }
-    expect(css).toMatch(/\.nav-avatar__image,\s*\.nav-avatar__fallback \{[^}]*border-radius: inherit/)
+    expect(css).toMatch(
+      /\.nav-avatar__image,\s*\.nav-avatar__fallback \{[^}]*border-radius: inherit/,
+    )
     expect(css).toMatch(
       /@media \(width >= 48rem\) \{\s*\.site-nav\[data-mode='top'\] \.nav-glass \{\s*opacity: 0/,
     )

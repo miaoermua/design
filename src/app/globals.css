@@ -659,6 +659,7 @@
   height: 1.5rem;
   border-radius: inherit;
   background-color: var(--surface-sunk);
+  transition: transform var(--duration-fast) var(--ease-out-soft);
 }
 
 .nav-avatar__image {
@@ -702,6 +703,9 @@
   transition: color var(--duration-fast) var(--ease-out-soft);
 }
 
+/* 指针移进下拉面板后，入口自己不再是 :hover——由外层 .nav-flyout 接着点亮，
+   读者才知道面板属于哪一项。`:where` 不加权重，当前页的强调色照旧优先。 */
+:where(.nav-flyout:hover) > .nav-link,
 .nav-link:hover {
   color: var(--nav-ink-strong);
 }
@@ -721,7 +725,9 @@
   background-color: currentColor;
   opacity: 0;
   transform: translateX(-50%);
-  transition: opacity var(--duration-fast) var(--ease-out-soft);
+  transition:
+    opacity var(--duration-fast) var(--ease-out-soft),
+    transform var(--duration-fast) var(--ease-out-soft);
 }
 
 .nav-link[data-active='true']::after {
@@ -729,14 +735,28 @@
   opacity: 1;
 }
 
-@media (hover: hover) {
+/* `any-hover`：触屏笔记本的主输入可能是手指，但接着鼠标时同样要有悬停反馈 */
+@media (any-hover: hover) {
+  :where(.nav-flyout:hover) > .nav-link::after,
   .nav-link:hover::after {
     opacity: 1;
+  }
+
+  /* 当前页的短线本来就亮着，悬停时加宽一截，否则这一项指上去毫无反应 */
+  :where(.nav-flyout:hover) > .nav-link[data-active='true']::after,
+  .nav-link[data-active='true']:hover::after {
+    transform: translateX(-50%) scaleX(1.5);
+  }
+
+  /* 头像不画装饰线，悬停时图像本身微微放大 */
+  .nav-avatar:hover > * {
+    transform: scale(1.1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nav-link::after {
+  .nav-link::after,
+  .nav-avatar > * {
     transition: none;
   }
 }
