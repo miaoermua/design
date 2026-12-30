@@ -13,6 +13,21 @@ import {
 } from 'react'
 
 import { cn } from '@/lib/utils/cn'
+import {
+  canStartDrag,
+  DRAG_START_SLOP,
+  type DragSample,
+  EXIT_MS,
+  FLING_EXIT_MS,
+  FLING_MIN_DISTANCE,
+  FLING_TO_TOP_VELOCITY,
+  FLING_VELOCITY,
+  measureVelocity,
+  shouldDismiss,
+  SNAP_SETTLE_MS,
+  SPRING_BACK_MS,
+  VELOCITY_WINDOW_MS,
+} from './sheet-gesture'
 
 export interface VaulSheetProps {
   /**
@@ -62,6 +77,13 @@ export interface VaulSheetProps {
   snapPoints?: readonly number[]
   /** 多高度模式下的初始档位索引（默认为 0） */
   defaultSnapIndex?: number
+  /**
+   * 展开优先（Material 3 底部抽屉的嵌套滚动）：多档位且未到最高档时，
+   * 内容区不滚动，上滑先把托盘拉高；到最高档后内容才开始滚，内容滚回
+   * 顶部再下拉则降档 / 收起。适合「打开时只露一部分、要读再拉满」的长内容
+   * （AI 精读）。导航抽屉不开：它的子菜单需要在任意档位都能直接滚。
+   */
+  expandBeforeScroll?: boolean
   /** 面板外部需要一并渲染进 Portal 的节点（如全屏遮罩 scrim） */
   portalOverlay?: ReactNode
   children: ReactNode
@@ -70,24 +92,25 @@ export interface VaulSheetProps {
 /*
  * ── 手势层（Folio 自有，vaul 的拖拽已整体禁用）────────────────────────
  *
- * vaul 的关闭判定（`dy >= height * closeThreshold` 或全程平均速度 > 0.4）
- * 与产品约定（固定 96px、最近 100ms 窗口速度 > 0.5 且 dy > 24）不一致，
- * 且它的 onRelease 是事后通知，判定无法拦截——两套判定并存必然出现
- * 「vaul 先回弹、业务再补关」的双阶段动画。
+ * vaul 的关闭判定（按高度比例 + 全程平均速度）与产品约定不一致，且它的
+ * onRelease 是事后通知、无法拦截——两套判定并存必然出现「vaul 先回弹、
+ * 业务再补关」的双阶段动画。
  *
- * 所以：`handleOnly` + 不渲染 `Drawer.Handle`，vaul 的拖拽起点永不建立
- * （Content 的 onPointerDown/onPointerMove 第一行就 return，onRelease 因
- * isDragging 恒为 false 空转——dist/index.mjs 1471/1490/1223 行）。拖动、
- * 回弹、退出动画全部由下面的手势层负责，判定只有一套：
+ * 所以：`handleOnly` + 不渲染 `Drawer.Handle`，vaul 的拖拽起点永不建立。
+ * 拖动、回弹、吸附、退出动画全部由下面的手势层负责，阈值与测速统一来自
+ * `sheet-gesture.ts`。vaul 保留的只有弹层基础设施：Dialog 语义、Portal、
+ * Esc、焦点圈定、遮罩与滚动锁、入场/退场的 data-state 动画。
  *
- *     dy > 96 || (velocity > 0.5 && dy > 24)
+ * 起拖分两步（详见 sheet-gesture.ts）：按下记「候选」，越过 slop 再按方向
+ * 与区域认领。认领规则：
  *
- * vaul 保留的只有弹层基础设施：Dialog 语义、Portal、Esc、焦点圈定、
- * 遮罩与滚动锁、入场/退场的 data-state 动画。
+ *   区域                           向下              向上
+ *   顶部拖动区 data-sheet-drag-zone  拖动/收起         拉高（多档位）
+ *   展开优先模式、未到最高档的内容区   降档/收起         拉高（MD3 抽屉）
+ *   滚动区，按下时已在顶部            拖动/收起         交还滚动
+ *   滚动区，按下时不在顶部            —（按下时就不成为候选，归滚动）
+ *   非滚动区的其它位置               拖动/收起         —
  */
-const DISMISS_THRESHOLD = 96
-/** 甩出速度阈值：px/ms，向下为正（0.5 ≈ 500 px/s，明显有意的轻甩） */
-const FLING_VELOCITY = 0.5
 
 /*
  * ── 诊断开关（排查「小米上拖拽拉伸」的 A/B 实验用，定位后可删）──────
@@ -95,7 +118,6 @@ const FLING_VELOCITY = 0.5
  * URL 参数控制，不改代码就能在真机切换：
  *   ?noSheetGesture  禁用 Folio 拖拽手势（实验 C：手势 vs 浏览器仲裁）
  *   ?noSheetScroll   禁用托盘内部滚动（实验 B：滚动容器 vs 手势）
- * 两个都开 = 实验 D 的变体（托盘开着但既不能拖也不能滚）。
  */
 function diagnosticFlags(): { noGesture: boolean; noScroll: boolean } {
   if (typeof window === 'undefined') return { noGesture: false, noScroll: false }
@@ -105,97 +127,50 @@ function diagnosticFlags(): { noGesture: boolean; noScroll: boolean } {
     noScroll: params.has('noSheetScroll'),
   }
 }
-/** 速度判定的最小位移：点击时指针抖动几像素也会被算成高速，要求至少 24px */
-const FLING_MIN_DISTANCE = 24
-/** 速度采样窗口：只看最近 100ms，不看整段拖拽 */
-const VELOCITY_WINDOW_MS = 100
-/** 松手前手指停住超过这个时长，速度按 0 算 */
-const STALL_MS = 80
-/** 判定为拖拽意图的最小位移：低于它是点按/抖动 */
-const DRAG_START_SLOP = 8
-const SPRING_BACK_MS = 220
-const SNAP_SETTLE_MS = 240
-const EXIT_MS = 180
-/** 甩出去的收起更快：手指已经给了速度，再按 180ms 收会慢半拍 */
-const FLING_EXIT_MS = 120
-
-interface DragSample {
-  t: number
-  y: number
-}
 
 interface DragState {
+  /** pending：只是候选，未越过 slop；active：已认领，面板跟手 */
+  phase: 'pending' | 'active'
+  startX: number
   startY: number
   dy: number
   samples: DragSample[]
   lastMoveT: number
-  /** 触点元素：指针捕获与滚动阻断沿它定位 */
-  target: HTMLElement
-  /** 是否从顶部拖动区发起（拖动区允许向上拉高，内容区仅允许在到顶时向下拖） */
+  /** 是否从顶部拖动区发起（拖动区允许向上拉高） */
   fromZone: boolean
-  /** 拖拽开始时面板的像素高度（仅多高度模式下使用） */
+  /** 是否处于「展开优先」：内容区上下拖都归面板（未到最高档） */
+  expandable: boolean
+  /** 触点所在的滚动容器（认领后临时阻断它的原生滚动） */
+  scroller: HTMLElement | null
+  /** 拖拽开始时面板的像素高度 */
   startHeight: number
   /** 拖拽过程中的实时高度（仅多高度模式下使用） */
   currentHeight: number
 }
 
 /**
- * 松手时的速度（px/ms，向下为正）。
+ * 按下这一刻能否成为候选；能则返回区域信息。
  *
- * 只取最近 `VELOCITY_WINDOW_MS` 内的首尾两个采样点，窗口里凑不出两点就算 0。
- * 采样点只来自 move（down 那一下算起点）：松手事件自己的位置不参与——
- * 手指停住时它和最后一个 move 重合，混进来会把窗口拉短、把速度稀释成 0。
+ * 滚动区里**按下时没在顶部**的直接归滚动、不成候选：等移动时再判，浏览器
+ * 已经按 `pan-y` 把内容滚起来，pointermove 的 dy 只剩残差（实测只能回弹）。
+ * 在顶部时成为候选，向下的那一下由 document 上的 touchmove 拦截抢在浏览器
+ * 之前（见下方 effect）。
  */
-function measureVelocity(drag: DragState, upT: number): number {
-  if (upT - drag.lastMoveT > STALL_MS) return 0
+function dragCandidate(
+  target: HTMLElement,
+  panel: HTMLElement,
+  expandable: boolean,
+): { fromZone: boolean; scroller: HTMLElement | null } | null {
+  if (!canStartDrag(target)) return null
 
-  const samples = drag.samples
-  const last = samples[samples.length - 1]
-  if (!last) return 0
-
-  const first = samples.find((sample) => last.t - sample.t <= VELOCITY_WINDOW_MS)
-  if (!first || first === last) return 0
-
-  const dt = last.t - first.t
-  if (dt <= 0) return 0
-
-  return (last.y - first.y) / dt
-}
-
-/**
- * 手势启动资格：这块被按下的区域允不允许发起「拖动关闭」。
- *
- * 归属在**按下那一刻**定（vaul `shouldDrag` 的同款语义），不推迟到移动
- * 时——推迟会让浏览器先按 `pan-y` 把内容滚起来，pointermove 的 dy 变成
- * 「手指位移减内容滚动」的残差，永远到不了阈值（实测：内容区只能回弹）。
- *
- *   - 把手、标题栏等顶部拖动区（`data-sheet-drag-zone`）：无条件允许。
- *   - 内容区：落在滚动容器（`data-sheet-scroll`）里时，**按下那一刻
- *     scrollTop 到顶（<= 0）才归手势**——到顶后浏览器没有可滚的余地，
- *     向下拖不与滚动冲突；没到顶归滚动，手势不启动。
- *   - 非滚动区的空白：直接可拖。
- *   - 交互控件（按钮/链接/输入框/文本域）一律不启动：点按不能借拖动
- *     误关。唯一例外是把手按钮自己——它既是点按关闭目标，也是拖拽起点
- *     （与 `sheet-handle.tsx` 的 native 手势同一条规则，两边必须一致）。
- *
- * 手势一旦接管，滚动容器的 `touch-action` 立刻改 `none`（`data-sheet-drag-touch`），
- * 原生滚动不再跟手吞 dy；松手撤掉，滚动照常。
- */
-function dragTarget(event: ReactPointerEvent<HTMLElement>, panel: HTMLElement): HTMLElement | null {
-  const target = event.target as HTMLElement
-  // 交互控件不发起拖拽：否则 setPointerCapture 会抢走它们的 click，或点按误关
-  const interactive = target.closest('button, a, input, select, textarea')
-  if (interactive && !interactive.classList.contains('sheet-handle')) return null
-
-  // 顶部拖动区：无条件可拖（把手/标题栏本身不滚动）
   const zone = target.closest<HTMLElement>('[data-sheet-drag-zone]')
-  if (zone && panel.contains(zone)) return zone
+  if (zone && panel.contains(zone)) return { fromZone: true, scroller: null }
 
-  // 内容区：滚动容器里没到顶 → 归滚动，手势不启动
-  const scroller = target.closest<HTMLElement>('[data-sheet-scroll]')
-  if (scroller && panel.contains(scroller) && scroller.scrollTop > 0) return null
+  const found = target.closest<HTMLElement>('[data-sheet-scroll]')
+  const scroller = found && panel.contains(found) ? found : null
+  if (scroller && scroller.scrollTop > 0 && !expandable) return null
 
-  return target
+  return { fromZone: false, scroller }
 }
 
 export function VaulSheet({
@@ -210,6 +185,7 @@ export function VaulSheet({
   onBackdropDown,
   snapPoints,
   defaultSnapIndex = 0,
+  expandBeforeScroll = false,
   portalOverlay,
   children,
 }: VaulSheetProps) {
@@ -221,21 +197,82 @@ export function VaulSheet({
   const diag = diagnosticFlags()
 
   const contentRef = useRef<HTMLDivElement | null>(null)
+  const hasSnaps = Boolean(snapPoints && snapPoints.length > 0)
 
   const getViewportHeight = useCallback(() => {
     if (typeof window === 'undefined') return 800
     return window.innerHeight || document.documentElement.clientHeight || 800
   }, [])
 
+  /**
+   * 记录当前档位，并同步「展开优先」标记：
+   * 未到最高档时内容区不滚（CSS 按 `data-sheet-expandable` 关掉滚动），
+   * 上滑先把托盘拉满；回落到低档时把滚动区归零，下次展开从头读起。
+   */
+  const setSnapIndex = useCallback(
+    (panel: HTMLDivElement, index: number) => {
+      snapIndexRef.current = index
+      if (!expandBeforeScroll || !snapPoints || snapPoints.length < 2) return
+      const expandable = index < snapPoints.length - 1
+      if (expandable) {
+        panel.dataset.sheetExpandable = 'true'
+        for (const scroller of panel.querySelectorAll<HTMLElement>('[data-sheet-scroll]')) {
+          scroller.scrollTop = 0
+        }
+      } else {
+        delete panel.dataset.sheetExpandable
+      }
+    },
+    [expandBeforeScroll, snapPoints],
+  )
+
   const applySnapHeight = useCallback(
     (panel: HTMLDivElement, index: number) => {
       if (!snapPoints || snapPoints.length === 0) return
       const clamped = Math.min(Math.max(0, index), snapPoints.length - 1)
-      snapIndexRef.current = clamped
+      setSnapIndex(panel, clamped)
       const px = Math.round(snapPoints[clamped]! * getViewportHeight())
       panel.style.height = `${px}px`
     },
-    [snapPoints, getViewportHeight],
+    [snapPoints, getViewportHeight, setSnapIndex],
+  )
+
+  /** 动画吸附到某一档（滚轮展开、松手吸附共用） */
+  const settleToSnap = useCallback(
+    (panel: HTMLDivElement, index: number, fromHeight: number) => {
+      if (!snapPoints || snapPoints.length === 0) return
+      const clamped = Math.min(Math.max(0, index), snapPoints.length - 1)
+      const target = Math.round(snapPoints[clamped]! * getViewportHeight())
+      setSnapIndex(panel, clamped)
+      panel.style.height = `${target}px`
+      if (fromHeight !== target && typeof panel.animate === 'function') {
+        snapAnimRef.current = panel.animate(
+          [{ height: `${fromHeight}px` }, { height: `${target}px` }],
+          { duration: SNAP_SETTLE_MS, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+        )
+      }
+    },
+    [snapPoints, getViewportHeight, setSnapIndex],
+  )
+
+  /** 从当前位移把面板送出视口，结束后通知关闭 */
+  const animateExit = useCallback(
+    (panel: HTMLDivElement, fromDy: number, fast: boolean) => {
+      if (typeof panel.animate !== 'function') {
+        onOpenChange(false)
+        return
+      }
+      const exit = panel.animate(
+        [{ transform: `translate3d(0, ${fromDy}px, 0)` }, { transform: 'translate3d(0, 100%, 0)' }],
+        { duration: fast ? FLING_EXIT_MS : EXIT_MS, easing: 'ease-out', fill: 'forwards' },
+      )
+      exitAnimRef.current = exit
+      void exit.finished.then(
+        () => onOpenChange(false),
+        () => onOpenChange(false),
+      )
+    },
+    [onOpenChange],
   )
 
   // 托盘重新打开时，清理上一次拖拽留下的内联位移并重置到初始吸附档位
@@ -261,28 +298,34 @@ export function VaulSheet({
   /*
    * 原生滚动的阻断（touchmove 层）——内容区拖拽在手机上能跑起来的关键。
    *
-   * 监听挂 document 而不是 panel：Portal 延迟挂载，`open` 变 true 时 effect
-   * 跑的那一刻 `contentRef.current` 还是 null，挂在 panel 上会漏挂。
-   *   - 从顶部拖动区发起（fromZone）：向上/向下拖均阻断页面滚动（用于多高度拉伸）。
-   *   - 从滚动区发起：仅向下移动（关闭方向）时让位，向上滑照常滚内容。
+   * 指针事件里没法阻止浏览器滚动，只有 touchmove 的 preventDefault 可以，
+   * 且必须赶在浏览器开始滚动之前（第一下 touchmove 仍可取消）。所以候选
+   * 阶段就要判断「这一下会不会归我们」：
+   *   - 已认领 / 顶部拖动区 / 展开优先：一律拦；
+   *   - 滚动区顶部的候选：只拦纵向为主且向下的移动，横滑、上滑照常交给浏览器。
+   * 监听挂 document 而不是 panel：Portal 延迟挂载，effect 跑时面板可能还不在。
    */
   useEffect(() => {
     if (!open) return
-    let lastY = 0
+    let startX = 0
+    let startY = 0
     const onStart = (event: TouchEvent) => {
       const touch = event.touches[0]
-      if (touch) lastY = touch.pageY
+      if (!touch) return
+      startX = touch.clientX
+      startY = touch.clientY
     }
     const onMove = (event: TouchEvent) => {
-      const touch = event.touches[0]
-      if (!touch) return
-      const y = touch.pageY
-      const movedDown = y > lastY
-      lastY = y
       const drag = dragRef.current
-      if (drag && (drag.fromZone || movedDown) && event.cancelable) {
+      const touch = event.touches[0]
+      if (!drag || !touch || !event.cancelable) return
+      if (drag.phase === 'active' || drag.fromZone || drag.expandable) {
         event.preventDefault()
+        return
       }
+      const dx = touch.clientX - startX
+      const dy = touch.clientY - startY
+      if (dy > 0 && dy >= Math.abs(dx)) event.preventDefault()
     }
     document.addEventListener('touchstart', onStart, { passive: true })
     document.addEventListener('touchmove', onMove, { passive: false })
@@ -306,21 +349,31 @@ export function VaulSheet({
     [panelRef, open, snapPoints, defaultSnapIndex, applySnapHeight],
   )
 
+  /** 结束一次拖拽：撤掉拖动标记与滚动阻断 */
+  const releaseDrag = useCallback((panel: HTMLDivElement) => {
+    delete panel.dataset.sheetDragging
+    for (const scroller of panel.querySelectorAll<HTMLElement>('[data-sheet-drag-touch]')) {
+      delete scroller.dataset.sheetDragTouch
+    }
+  }, [])
+
   const onPointerDown = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
       onBackdropDown?.(event)
-      // 诊断开关：禁用 Folio 拖拽手势（实验 C）
       if (diag.noGesture) return
+      if (event.pointerType === 'mouse' && event.button !== 0) return
       const panel = contentRef.current
       if (!panel) return
-      const hit = dragTarget(event, panel)
-      if (!hit) return
+      const expandable = panel.dataset.sheetExpandable === 'true'
+      const candidate = dragCandidate(event.target as HTMLElement, panel, expandable)
+      if (!candidate) return
+
       exitAnimRef.current?.cancel()
       exitAnimRef.current = null
       snapAnimRef.current?.cancel()
       snapAnimRef.current = null
       draggedRef.current = false
-      const fromZone = Boolean(hit.closest('[data-sheet-drag-zone]'))
+
       const rectHeight = Math.round(panel.getBoundingClientRect().height)
       const fallbackHeight =
         snapPoints && snapPoints.length > 0
@@ -330,25 +383,20 @@ export function VaulSheet({
             )
           : 0
       const startHeight = rectHeight > 0 ? rectHeight : fallbackHeight
+      // 只记候选：不抢指针、不改样式，轻点照常是点击
       dragRef.current = {
+        phase: 'pending',
+        startX: event.clientX,
         startY: event.clientY,
         dy: 0,
         samples: [{ t: event.timeStamp, y: event.clientY }],
         lastMoveT: event.timeStamp,
-        target: hit,
-        fromZone,
+        fromZone: candidate.fromZone,
+        expandable,
+        scroller: candidate.scroller,
         startHeight,
         currentHeight: startHeight,
       }
-      // 归属在按下这一刻定（dragTarget 已查 scrollTop）：手势接管就立刻
-      // 压掉 vaul 的 transform 过渡、阻断滚动容器的原生触摸滚动——
-      // 不能等移动时再改，浏览器那时已按 `pan-y` 把内容滚起来，dy 会被吞
-      panel.dataset.sheetDragging = 'true'
-      const scroller = hit.closest<HTMLElement>('[data-sheet-scroll]')
-      if (scroller && panel.contains(scroller)) {
-        scroller.dataset.sheetDragTouch = 'none'
-      }
-      event.currentTarget.setPointerCapture(event.pointerId)
     },
     [onBackdropDown, diag.noGesture, snapPoints, getViewportHeight],
   )
@@ -359,18 +407,40 @@ export function VaulSheet({
       const drag = dragRef.current
       if (!panel || !drag) return
 
-      const rawDy = event.clientY - drag.startY
-
-      // 内容区发起且用户向上滑：取消拖拽、交还浏览器原生滚动
-      if (!drag.fromZone && rawDy < -DRAG_START_SLOP) {
-        dragRef.current = null
-        delete panel.dataset.sheetDragging
-        for (const scroller of panel.querySelectorAll<HTMLElement>('[data-sheet-drag-touch]')) {
-          delete scroller.dataset.sheetDragTouch
+      if (drag.phase === 'pending') {
+        const dx = event.clientX - drag.startX
+        const dy = event.clientY - drag.startY
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < DRAG_START_SLOP) return
+        // 横向为主：不是拖托盘（表格 / 代码块 / tab 横滑）
+        if (Math.abs(dx) > Math.abs(dy)) {
+          dragRef.current = null
+          return
+        }
+        // 向上只有两种情况归面板：顶部拖动区（多档位拉高）与展开优先
+        const claim = dy > 0 || ((drag.fromZone || drag.expandable) && hasSnaps)
+        if (!claim) {
+          dragRef.current = null
+          return
+        }
+        // 认领：从这一点起算位移，面板不会突然跳 slop 那一截
+        drag.phase = 'active'
+        drag.startY = event.clientY
+        drag.samples = [{ t: event.timeStamp, y: event.clientY }]
+        drag.lastMoveT = event.timeStamp
+        draggedRef.current = true
+        // 让补发的 click（链接 / 按钮 / 把手）知道这次是拖拽，不当点按执行
+        panel.dataset.sheetDragged = 'true'
+        panel.dataset.sheetDragging = 'true'
+        if (drag.scroller) drag.scroller.dataset.sheetDragTouch = 'none'
+        try {
+          event.currentTarget.setPointerCapture(event.pointerId)
+        } catch {
+          // 指针已失效（如 pointercancel 竞态）：不捕获也能跟手，只是出界会丢事件
         }
         return
       }
 
+      const rawDy = event.clientY - drag.startY
       const t = event.timeStamp
       drag.lastMoveT = t
       drag.samples.push({ t, y: event.clientY })
@@ -383,11 +453,6 @@ export function VaulSheet({
         const minSnapPx = Math.round(snapPoints[0]! * vh)
         const maxSnapPx = Math.round(snapPoints[snapPoints.length - 1]! * vh)
         const rawHeight = drag.startHeight - rawDy
-
-        if (Math.abs(rawDy) > DRAG_START_SLOP) {
-          draggedRef.current = true
-          panel.dataset.sheetDragged = 'true'
-        }
 
         if (rawHeight >= minSnapPx) {
           // 超过最高档时加轻度阻尼，松手后平滑回落到最高档
@@ -411,15 +476,10 @@ export function VaulSheet({
       }
 
       const dy = Math.max(0, rawDy)
-      if (dy > DRAG_START_SLOP) {
-        draggedRef.current = true
-        // 让补发的 click（把手/按钮）知道这次是拖拽，不当点按执行
-        panel.dataset.sheetDragged = 'true'
-      }
       drag.dy = dy
       panel.style.setProperty('transform', `translate3d(0, ${dy}px, 0)`, 'important')
     },
-    [snapPoints, getViewportHeight],
+    [snapPoints, hasSnaps, getViewportHeight],
   )
 
   const onPointerUp = useCallback(
@@ -427,54 +487,34 @@ export function VaulSheet({
       const panel = contentRef.current
       const drag = dragRef.current
       dragRef.current = null
-      if (!panel) return
-      delete panel.dataset.sheetDragging
-      // 恢复滚动容器的 touch-action（手势期间被改成 none 阻断原生滚动）
-      for (const scroller of panel.querySelectorAll<HTMLElement>('[data-sheet-drag-touch]')) {
-        delete scroller.dataset.sheetDragTouch
-      }
-      // `sheetDragged` 是给补发 click 的判定标记：click 紧跟 pointerup
-      // （同一任务内派发），下一帧它已经处理完；没有 click 的拖拽（在
-      // 空白区松手）靠这个兜底清掉，别让下次真点按被误挡
+      if (!panel || !drag) return
+      // 候选没被认领：这就是一次点按，什么都不做，让 click 照常发生
+      if (drag.phase === 'pending') return
+
+      releaseDrag(panel)
+      // `sheetDragged` / draggedRef 是给补发 click 的判定：click 紧跟 pointerup
+      // （同一任务内派发），下一个宏任务它已处理完；在空白处松手没有 click，
+      // 靠这里兜底清掉，别让下次真点按被误挡
       window.setTimeout(() => {
+        draggedRef.current = false
         if (contentRef.current === panel) delete panel.dataset.sheetDragged
       }, 0)
-      if (!drag) return
+
       const { dy } = drag
-      const velocity = measureVelocity(drag, event.timeStamp)
+      const velocity = measureVelocity(drag.samples, drag.lastMoveT, event.timeStamp)
       panel.style.removeProperty('transform')
 
       if (snapPoints && snapPoints.length > 0) {
         const vh = getViewportHeight()
         const snapHeights = snapPoints.map((ratio) => Math.round(ratio * vh))
 
-        // 情况 A：拖到了最低档以下，按关闭阈值或下滑速度决定收起或回弹到最低档
+        // 情况 A：拖到了最低档以下，按收起阈值决定收起或回弹到最低档
         if (dy > 0) {
-          const isFlingDown = velocity > FLING_VELOCITY && dy > FLING_MIN_DISTANCE
-          if (dy > DISMISS_THRESHOLD || isFlingDown) {
-            if (typeof panel.animate === 'function') {
-              const exit = panel.animate(
-                [
-                  { transform: `translate3d(0, ${dy}px, 0)` },
-                  { transform: 'translate3d(0, 100%, 0)' },
-                ],
-                {
-                  duration: isFlingDown ? FLING_EXIT_MS : EXIT_MS,
-                  easing: 'ease-out',
-                  fill: 'forwards',
-                },
-              )
-              exitAnimRef.current = exit
-              void exit.finished.then(
-                () => onOpenChange(false),
-                () => onOpenChange(false),
-              )
-            } else {
-              onOpenChange(false)
-            }
+          if (shouldDismiss(dy, velocity, snapHeights[0]!)) {
+            animateExit(panel, dy, velocity > FLING_VELOCITY)
             return
           }
-          snapIndexRef.current = 0
+          setSnapIndex(panel, 0)
           if (typeof panel.animate === 'function') {
             panel.animate(
               [{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
@@ -492,27 +532,12 @@ export function VaulSheet({
         if (velocity < -FLING_VELOCITY && rawDy < -FLING_MIN_DISTANCE) {
           // 向上轻甩：跳到更高的档位（速度很快直接到顶）
           nextIndex =
-            Math.abs(velocity) > 1.1
+            Math.abs(velocity) > FLING_TO_TOP_VELOCITY
               ? snapHeights.length - 1
               : Math.min(snapHeights.length - 1, snapIndexRef.current + 1)
         } else if (velocity > FLING_VELOCITY && rawDy > FLING_MIN_DISTANCE) {
-          // 向下轻甩：已在最低档则直接收起，否则降一档
-          if (snapIndexRef.current === 0) {
-            if (typeof panel.animate === 'function') {
-              const exit = panel.animate(
-                [{ transform: 'translate3d(0, 0, 0)' }, { transform: 'translate3d(0, 100%, 0)' }],
-                { duration: FLING_EXIT_MS, easing: 'ease-out', fill: 'forwards' },
-              )
-              exitAnimRef.current = exit
-              void exit.finished.then(
-                () => onOpenChange(false),
-                () => onOpenChange(false),
-              )
-            } else {
-              onOpenChange(false)
-            }
-            return
-          }
+          // 向下轻甩：降一档。最低档上的轻甩不再直接收起——那会让「在顶部
+          // 顺手往下一划」就关掉托盘；要收起得拖出最低档（走情况 A）
           nextIndex = Math.max(0, snapIndexRef.current - 1)
         } else {
           // 慢拖松手：结合轻微惯性投影找最近的档位
@@ -527,40 +552,14 @@ export function VaulSheet({
           })
         }
 
-        snapIndexRef.current = nextIndex
-        const targetHeight = snapHeights[nextIndex]!
-        panel.style.height = `${targetHeight}px`
-        if (currentHeight !== targetHeight && typeof panel.animate === 'function') {
-          snapAnimRef.current = panel.animate(
-            [{ height: `${currentHeight}px` }, { height: `${targetHeight}px` }],
-            { duration: SNAP_SETTLE_MS, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-          )
-        }
+        settleToSnap(panel, nextIndex, currentHeight)
         return
       }
 
       if (dy <= 0) return
 
-      const isFling = velocity > FLING_VELOCITY && dy > FLING_MIN_DISTANCE
-
-      if (dy > DISMISS_THRESHOLD || isFling) {
-        if (typeof panel.animate === 'function') {
-          const exit = panel.animate(
-            [{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: 'translate3d(0, 100%, 0)' }],
-            {
-              duration: isFling ? FLING_EXIT_MS : EXIT_MS,
-              easing: 'ease-out',
-              fill: 'forwards',
-            },
-          )
-          exitAnimRef.current = exit
-          void exit.finished.then(
-            () => onOpenChange(false),
-            () => onOpenChange(false),
-          )
-        } else {
-          onOpenChange(false)
-        }
+      if (shouldDismiss(dy, velocity, drag.startHeight)) {
+        animateExit(panel, dy, velocity > FLING_VELOCITY)
         return
       }
 
@@ -572,7 +571,31 @@ export function VaulSheet({
         )
       }
     },
-    [onOpenChange, snapPoints, getViewportHeight],
+    [snapPoints, getViewportHeight, releaseDrag, animateExit, setSnapIndex, settleToSnap],
+  )
+
+  /**
+   * 拖拽后吞掉补发的 click（捕获阶段，赶在链接 / 折叠头 / 按钮之前）：
+   * 拖过一条链接不会跳转，拖过折叠头不会展开。
+   */
+  const onClickCapture = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
+    if (!draggedRef.current) return
+    event.preventDefault()
+    event.stopPropagation()
+  }, [])
+
+  /**
+   * 展开优先模式下的滚轮：未到最高档时内容不滚，向下滚轮先把托盘拉满
+   * （窄窗口的桌面浏览器、外接鼠标的平板）。
+   */
+  const onWheel = useCallback(
+    (event: React.WheelEvent<HTMLDivElement>) => {
+      const panel = contentRef.current
+      if (!panel || !snapPoints || panel.dataset.sheetExpandable !== 'true') return
+      if (event.deltaY <= 0) return
+      settleToSnap(panel, snapPoints.length - 1, Math.round(panel.getBoundingClientRect().height))
+    },
+    [snapPoints, settleToSnap],
   )
 
   const panelClassName = cn(
@@ -600,6 +623,8 @@ export function VaulSheet({
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
+        onClickCapture={onClickCapture}
+        onWheel={onWheel}
         onMouseDown={onBackdropDown}
       >
         {children}

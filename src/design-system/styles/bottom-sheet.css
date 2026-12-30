@@ -229,6 +229,17 @@
 }
 
 /*
+ * 展开优先（`expandBeforeScroll`，Material 3 底部抽屉的嵌套滚动）：
+ * 托盘还没到最高档时，内容区不滚、也不交给浏览器——上滑由手势层把托盘
+ * 拉高，到最高档后 `data-sheet-expandable` 撤掉，这里失效、内容照常滚。
+ * 不加这一条，低档位上滑会先把内容滚走，托盘永远拉不满。
+ */
+.bottom-sheet--vaul[data-sheet-expandable] [data-sheet-scroll] {
+  overflow-y: hidden;
+  touch-action: none;
+}
+
+/*
  * 诊断开关（?noSheetScroll）：禁用托盘内部滚动——实验 B 用，定位拉伸
  * 来源后可删。滚动容器不再产生滚动，浏览器就没有可弹性 overscroll 的容器。
  */
