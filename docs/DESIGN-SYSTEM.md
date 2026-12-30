@@ -401,9 +401,12 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | 通知     | `--z-toast`   | 40  | Toast                |
 | 浮层     | `--z-overlay` | 50  | 下拉、搜索面板       |
 | 媒体     | `--z-media`   | 80  | 图片预览             |
+| 遮罩     | `--z-scrim`   | 89  | 模态之下的压暗层     |
 | 模态     | `--z-modal`   | 90  | 对话框               |
 
-组件只能消费这些 Token，不得写 `z-index: 数字`。
+组件只能消费这些 Token，不得写 `z-index: 数字`，也不写 `calc(var(--z-*) ± n)` 去「插队」——需要新的一层就加一个命名 Token。
+
+**品牌色**：正文链接前置的第三方品牌图标用 `tokens.css` 里的 `--brand-*`（GitHub、TMDB 带暗色变体）。它们是第三方标识色，不进调色板、不参与语义，只在 `link-favicon.css` 消费。
 
 ### 6.5 动效
 

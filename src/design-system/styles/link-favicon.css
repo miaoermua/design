@@ -51,29 +51,26 @@
   height: 0.8em;
 }
 
-/* ── 品牌色（照 Shiro rich-link/Favicon.tsx 的 className） ────────── */
+/* ── 品牌色（照 Shiro rich-link/Favicon.tsx 的 className）──────────
+   色值登记在 tokens.css 的 --brand-*（含暗色变体），这里只消费。 */
 .md-link-icon--github {
-  color: #1d2127;
-}
-
-[data-theme='dark'] .md-link-icon--github {
-  color: #ffffff;
+  color: var(--brand-github);
 }
 
 .md-link-icon--twitter {
-  color: #1da1f2;
+  color: var(--brand-twitter);
 }
 
 .md-link-icon--telegram {
-  color: #2aabee;
+  color: var(--brand-telegram);
 }
 
 .md-link-icon--bilibili {
-  color: #469ecf;
+  color: var(--brand-bilibili);
 }
 
 .md-link-icon--zhihu {
-  color: #0084ff;
+  color: var(--brand-zhihu);
 }
 
 .md-link-icon--wikipedia {
@@ -81,21 +78,17 @@
 }
 
 .md-link-icon--tmdb {
-  color: #0d243f;
-}
-
-[data-theme='dark'] .md-link-icon--tmdb {
-  color: #5cb7d2;
+  color: var(--brand-tmdb);
 }
 
 .md-link-icon--mozilla {
-  color: #8cb4ff;
+  color: var(--brand-mozilla);
 }
 
 .md-link-icon--npm {
-  color: #cb3837;
+  color: var(--brand-npm);
 }
 
 .md-link-icon--xiaohongshu {
-  color: #fe2442;
+  color: var(--brand-xiaohongshu);
 }
