@@ -236,7 +236,9 @@ describe('链接卡片：各 provider 的版式', () => {
     expect(html).toContain('i-mingcute-check-circle-line')
     expect(html).toContain('md-link-card__state md-link-card__state--closed')
     expect(html).toContain('md-link-card__info')
-    expect(html).toContain('已关闭')
+    // 状态字固定英文（GitHub 原词），中文界面也不翻译
+    expect(html).toContain('>Closed<')
+    expect(html).not.toContain('已关闭')
     expect(html).toContain('#2689')
     expect(html).toContain('mx-space/core')
     expect(html).toContain('<time datetime="2026-09-25">2026-09-25</time>')
@@ -245,7 +247,7 @@ describe('链接卡片：各 provider 的版式', () => {
     expect(html).not.toContain('复现步骤')
   })
 
-  it('github/pr：merged 优先于 state，出合并图标与 ±行数；英文界面用英文状态', async () => {
+  it('github/pr：merged 优先于 state，出合并图标与 ±行数', async () => {
     const html = await htmlFor(
       {
         title: 'feat(v12): migrate backend',

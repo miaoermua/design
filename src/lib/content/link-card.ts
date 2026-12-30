@@ -103,11 +103,16 @@ const STATE_CLASS: Record<PrState, string> = {
   merged: 'md-link-card__state--merged',
 }
 
-const STATE_LABEL = {
-  open: 'linkCard.state.open',
-  closed: 'linkCard.state.closed',
-  merged: 'linkCard.state.merged',
-} as const
+/**
+ * 状态字固定英文，不随界面语言切换：这是 GitHub 自己的状态名（Open / Closed /
+ * Merged），读者在 GitHub 上看到的就是这几个词；译成「已合并 / 已关闭」反而陌生。
+ * Shiro 的 issue / PR 卡同样写死英文。
+ */
+const STATE_LABEL: Record<PrState, string> = {
+  open: 'Open',
+  closed: 'Closed',
+  merged: 'Merged',
+}
 
 /* ---------- 档位 ---------- */
 
@@ -305,7 +310,7 @@ function githubParts(data: EnrichmentResult, href: string, locale: Locale): Card
       title: `${icon(STATE_ICON[subtype][state], stateClass)}${escapeText(data.title)}`,
       // 摘要位放信息行而不是 issue 正文：正文多是模板与 Markdown 源码，截两行读不出东西
       desc: info([
-        span(stateClass, escapeText(t(locale, STATE_LABEL[state]))),
+        span(stateClass, STATE_LABEL[state]),
         number !== undefined && escapeText(`#${number}`),
         repo && escapeText(repo),
         subtype === 'pr' && diff(attrNumber(data, 'additions'), attrNumber(data, 'deletions')),
