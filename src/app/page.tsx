@@ -31,15 +31,15 @@ import { cn } from '@/lib/utils/cn'
 
 /**
  * 首页区块分隔：只用上边距做留白分组，不发丝线。
- * 顶部留白单独降档——窄屏（<48rem）从 section（80px）收进 48px（sm）。
- * 不直接改 `INDEX_RULE`：那是文章 / 日记列表共用的常量，年份分隔不该跟着首页降。
+ * 走首页专用的 `--spacing-home`（120px，<lg 为 64px），首屏顶部同值。
+ * 不直接改 `INDEX_RULE`：那是文章 / 日记列表共用的常量，年份分隔不跟着首页走。
  */
-const SECTION_RULE = 'max-lg:mt-[var(--spacing-section-sm)] lg:mt-[var(--spacing-section)]'
+const SECTION_RULE = 'max-lg:mt-[var(--spacing-home-sm)] lg:mt-[var(--spacing-home)]'
+/** 页脚自带 `--spacing-section` / 48px 上边距，这里补足差值，让「更多 → 页脚」与区块间距相等 */
+const PAGE_END = 'max-lg:pb-4 lg:pb-[calc(var(--spacing-home)-var(--spacing-section))]'
 const SECTION_FIRST = 'pt-[var(--spacing-stack)]'
 /** 左轨里的区块标题：竖排、贴顶（justify-between 在拉伸高度下会把 action 推到底） */
-const RAIL_HEADING = 'lg:flex-col lg:items-start lg:justify-start lg:gap-2'
-/** 右侧标签轨（日记区）：竖排贴顶、右对齐，与内容列的右缘相望 */
-const RAIL_HEADING_END = 'lg:flex-col lg:items-end lg:justify-start lg:gap-2 lg:text-right'
+const RAIL_HEADING = 'lg:flex-col lg:items-start lg:justify-start lg:gap-2 lg:pt-1'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { identity } = await loadSiteContext()
@@ -59,13 +59,12 @@ export async function generateMetadata(): Promise<Metadata> {
  * 每一段都只回答一个问题：「这是谁」「最近写了什么」「最近在想什么」。
  *
  * 全页共用一套编辑栅格（`IndexSection`，与文章 / 日记列表同源）：≥lg 时 `--rail-home` 左轨 + 自适应内容列
- * （轨距 `--gap-rail`）。Hero 头像、区块标题落在左轨；身份名、文章索引、
+ * （轨距 `--gap-rail`）。区块标题落在左轨；Hero、文章索引、
  * 日记栅格、More 按钮行落在内容列——一条对齐线贯穿全页。
  * <lg 退化为单列：标题行在上、内容在下。
  *
- * 文章区是**单列索引**：一行一篇，标题左、日期贴右缘同基线（≥sm），
- * 不做双列卡片阵；行距与日记栅格同族（24px）。
- * 日记区单列：每条是「日期戳 + 标题 + 摘要」，与 /notes/list 同一种时间语言。
+ * 文章区与日记区是同一种**单列索引**：标签都在左轨，标题左、日期贴右缘同基线（≥sm），
+ * 标题同为 `text-rowtitle`、日期同为 `.meta`。日记只多两行摘要，行距因此再宽一档。
  *
  * Personal Brand 区块有两种布局，由 theme config 的 `homepage.hero` 决定：
  *   - 不配置（默认）：经典横排「头像 + 文字」，刻意不做整屏 Hero
@@ -141,7 +140,7 @@ export default async function HomePage() {
   const showMore = interactionsOn || moreLinks.length > 0
 
   return (
-    <Container>
+    <Container className={PAGE_END}>
       {/* ── Personal Brand ─────────────────────────────────────── */}
       {showProfile ? (
         <HeroSection
@@ -196,7 +195,7 @@ export default async function HomePage() {
             }
           >
             {articles.items.length > 0 ? (
-              <div className="flex flex-col gap-y-6">
+              <div className="flex flex-col gap-y-7 lg:gap-y-8">
                 {articles.items.map((article) => (
                   <ArticleRow
                     key={article.id}
@@ -230,11 +229,10 @@ export default async function HomePage() {
         >
           <IndexSection
             as="div"
-            railSide="end"
             rail={
               <SectionHeading
                 title={t(locale, 'home.latestNotes')}
-                className={RAIL_HEADING_END}
+                className={RAIL_HEADING}
                 action={
                   <Link
                     href={NOTE_LIST_PATH}
@@ -248,7 +246,7 @@ export default async function HomePage() {
             }
           >
             {diaries.items.length > 0 ? (
-              <div className="flex flex-col gap-y-6">
+              <div className="flex flex-col gap-y-10">
                 {diaries.items.map((diary) => (
                   <DiaryCard key={diary.id} diary={diary} timeZone={timeZone} />
                 ))}

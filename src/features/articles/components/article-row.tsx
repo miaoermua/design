@@ -63,7 +63,7 @@ export function ArticleRow({
   if (minimal) {
     return (
       <article className="article-row group flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-        <h3 className="text-rowtitle min-w-0 font-sans text-[var(--text-heading)]">
+        <h3 className="text-rowtitle max-w-[var(--measure-copy)] min-w-0 font-sans text-[var(--text-heading)]">
           {href ? (
             <Link href={href} className="article-row__title-link link-quiet">
               {article.title}

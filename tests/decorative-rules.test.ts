@@ -23,7 +23,7 @@ describe('装饰分隔线与 More 按钮', () => {
 
     const home = read('src/app/page.tsx')
     expect(home).toContain('const SECTION_RULE =')
-    expect(home).toContain('max-lg:mt-[var(--spacing-section-sm)] lg:mt-[var(--spacing-section)]')
+    expect(home).toContain('max-lg:mt-[var(--spacing-home-sm)] lg:mt-[var(--spacing-home)]')
     expect(home).not.toContain('rounded-rule-top')
 
     // kicker 的装饰短线已移除，只留文字

@@ -2444,7 +2444,7 @@ details[open] > .nav-group__summary .nav-group__chevron {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-10);
+  gap: var(--space-8);
 }
 
 .home-more__links {

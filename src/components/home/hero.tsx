@@ -88,8 +88,8 @@ function HeroAvatarInitial({ name, large }: { name: string; large?: boolean }) {
 function ClassicHero({ name, avatar, introduce, socials, stats }: Omit<HeroSectionProps, 'hero'>) {
   return (
     // 标准首页（无 Hero 配置）的顶部留白与区块间距同一套节奏：
-    // ≥lg 80px（--spacing-section），<lg 收进 48px（--spacing-section-sm）。
-    <section className="motion-fade-in pt-[var(--spacing-section-sm)] lg:pt-[var(--spacing-section)]">
+    // ≥lg 120px（--spacing-home），<lg 收进 64px（--spacing-home-sm）。
+    <section className="motion-fade-in pt-[var(--spacing-home-sm)] lg:pt-[var(--spacing-home)]">
       <div className="flex items-start gap-5 sm:gap-7 lg:grid lg:grid-cols-[var(--rail-home)_minmax(0,1fr)] lg:gap-x-[var(--gap-rail)]">
         {avatar ? (
           <CoverImage
@@ -252,8 +252,8 @@ function totalCharCount(template: ThemeHeroTitleElement[]): number {
  * 与 Shiro 的差异（Folio 的设计立场）：
  *   - 不引入 motion/react：用 CSS animation 实现，零 JS 运行时开销
  *   - 不做整屏高（dvh），用自然高度 + 充足留白
- *   - ≥lg 整体缩进内容列（与下方区块同一条对齐线），头像贴版心右缘；
- *     竖向节奏与经典布局一致：顶 1.5×section，底部留白交给区块分隔
+ *   - ≥lg 整块落在标题列：左缘对齐文章 / 日记标题，宽度同为 `--measure-copy`，
+ *     头像右缘即标题与摘要的右边界；文字与头像上下居中；竖向节奏与经典布局一致：顶部 `--spacing-home`，底部留白交给区块分隔
  *   - 颜色和字体走 Folio 的 token 体系
  *   - Emoji 和特殊字符（👋 ✦ 等）直接写在 text 字段里，正常渲染
  */
@@ -279,13 +279,12 @@ function TemplatedHero({
 
   return (
     // 模板化 Hero 的顶部留白与标准首页同一套节奏：
-    // ≥lg 80px（--spacing-section），<lg 48px（--spacing-section-sm）。
-    // 此前是 1.5×section（120px），收紧后与经典布局、区块间距对齐。
-    <section className="pt-[var(--spacing-section-sm)] lg:pt-[var(--spacing-section)] lg:pl-[calc(var(--rail-home)+var(--gap-rail))]">
+    // ≥lg 120px（--spacing-home），<lg 64px（--spacing-home-sm），与区块间距一致。
+    <section className="pt-[var(--spacing-home-sm)] lg:pt-[var(--spacing-home)] lg:pl-[calc(var(--rail-home)+var(--gap-rail))]">
       {/* 头像在文档流里排第一：移动端它视觉在最上，不能让它最后才渲染
           （此前用 flex-col-reverse 反转视觉顺序，头像在 DOM 尾部导致加载跳动）。
           桌面端用 order 把头像放回右侧。 */}
-      <div className="flex flex-col items-center gap-8 lg:flex-row lg:items-start lg:justify-between lg:gap-16">
+      <div className="flex flex-col items-center gap-8 lg:max-w-[var(--measure-copy)] lg:flex-row lg:justify-between lg:gap-16">
         {/* ── 头像（移动端在上，桌面端在右） ─────────── */}
         {avatar ? (
           <div
@@ -332,7 +331,8 @@ function TemplatedHero({
 
           {socials.length > 0 ? (
             <ul
-              className="hero-block-rise mt-8 flex flex-wrap items-center gap-2 max-lg:justify-center"
+              // 图标在 40px 热区里居中，左移 12px 让图形本身对齐文字左缘
+              className="hero-block-rise mt-8 flex flex-wrap items-center gap-2 max-lg:justify-center lg:-ml-3"
               style={{ '--block-delay': socialsDelay } as React.CSSProperties}
             >
               {socials.map((item) => (

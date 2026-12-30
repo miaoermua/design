@@ -15,13 +15,6 @@ export const INDEX_GRID_BASE = 'grid gap-x-[var(--gap-rail)] gap-y-5'
 /** 左轨栅格（默认）：`--rail-home` 标签轨 + 自适应内容列 */
 export const INDEX_GRID = `${INDEX_GRID_BASE} lg:grid-cols-[var(--rail-home)_minmax(0,1fr)]`
 
-/**
- * 镜像栅格：内容列在左、`--rail-home` 标签轨在右。
- * 必须是一套**完整**的类，不能叠在 INDEX_GRID 上「覆盖」列模板：两个
- * `lg:grid-cols-*` 同时存在时谁生效取决于 Tailwind 生成顺序，而不是 class 顺序。
- */
-export const INDEX_GRID_END = `${INDEX_GRID_BASE} lg:grid-cols-[minmax(0,1fr)_var(--rail-home)]`
-
 /** 区块分隔：只用 section 上边距做留白分组，不再画发丝线（首页区块、日记分组共用） */
 export const INDEX_RULE = 'mt-[var(--spacing-section)]'
 
@@ -39,12 +32,6 @@ interface IndexSectionProps {
   stickyRail?: boolean
   /** 外层已经是 `<section>`（如首页区块）时用 div，避免嵌套两层 section */
   as?: 'section' | 'div'
-  /**
-   * 轨道放在哪一侧（≥lg）。默认 start（左轨）；end 为镜像版式：内容列在左、
-   * 标签轨在右，用于首页日记区与上方文章区形成左右交替的节奏。
-   * DOM 顺序始终是「标签 → 内容」，读屏与 <lg 单列时标签仍在内容之前。
-   */
-  railSide?: 'start' | 'end'
   className?: string
   'aria-labelledby'?: string
 }
@@ -54,26 +41,13 @@ export function IndexSection({
   children,
   stickyRail = false,
   as: Tag = 'section',
-  railSide = 'start',
   className,
   ...rest
 }: IndexSectionProps) {
-  const end = railSide === 'end'
   return (
-    <Tag
-      className={cn(end ? INDEX_GRID_END : INDEX_GRID, className)}
-      aria-labelledby={rest['aria-labelledby']}
-    >
-      <div
-        className={cn(
-          'min-w-0',
-          stickyRail && 'lg:sticky lg:top-24 lg:self-start',
-          end && 'lg:col-start-2 lg:row-start-1',
-        )}
-      >
-        {rail}
-      </div>
-      <div className={cn('min-w-0', end && 'lg:col-start-1 lg:row-start-1')}>{children}</div>
+    <Tag className={cn(INDEX_GRID, className)} aria-labelledby={rest['aria-labelledby']}>
+      <div className={cn('min-w-0', stickyRail && 'lg:sticky lg:top-24 lg:self-start')}>{rail}</div>
+      <div className="min-w-0">{children}</div>
     </Tag>
   )
 }
@@ -119,12 +93,7 @@ interface IndexPageHeaderProps {
  * 会让标题离开容器的对称线（2026-12-12 用户拍板：探索页标题靠左对齐对称线）。
  * 需要 kicker 的页用通用 `PageHeader`，两件事不混。
  */
-export function IndexPageHeader({
-  title,
-  description,
-  meta,
-  children,
-}: IndexPageHeaderProps) {
+export function IndexPageHeader({ title, description, meta, children }: IndexPageHeaderProps) {
   return (
     <header className="pt-12 pb-12 sm:pt-16">
       <div className="min-w-0">
