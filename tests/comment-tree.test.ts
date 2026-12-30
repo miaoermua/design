@@ -17,6 +17,7 @@ function node(id: string, parentId: string | null = null, overrides: Partial<Com
   return {
     id,
     text: `评论 ${id}`,
+    body: [],
     createdAt: '2026-11-01T00:00:00.000Z',
     author: { name: '访客', avatar: null, url: null },
     pinned: false,

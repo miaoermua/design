@@ -7,6 +7,7 @@ import type { CommentItem } from '@/lib/api'
 import { useLocale } from '@/lib/i18n/client'
 import { t, tf } from '@/lib/i18n/dictionary'
 import { formatDate } from '@/lib/utils/date'
+import { CommentBody } from './comment-body'
 import { CommentComposer } from './comment-composer'
 
 interface CommentCardProps {
@@ -25,8 +26,8 @@ interface CommentCardProps {
 /**
  * 单条评论
  *
- * 正文按纯文本渲染（`whitespace-pre-wrap`），不解析 Markdown：
- * Core 的评论字段是文本，把访客输入当 Markdown 渲染会打开一条不必要的注入面。
+ * 正文是受限 Markdown：服务端解析成节点（`lib/content/comment-body.ts`），这里只渲染
+ * React 元素，不拼 HTML，访客输入没有注入面。
  *
  * 版面是 Shiro 的聊天气泡：
  *   - 作者 / 时间在气泡之上，头像在流内、与气泡底缘对齐（`.comment__row` 的
@@ -103,7 +104,7 @@ export function CommentCard({
           </p>
 
           <div className="comment__bubble">
-            <p className="comment__text">{comment.text}</p>
+            <CommentBody blocks={comment.body} />
 
             {/* 回复入口：气泡右下角一颗独立小圆键，悬停才完全显形（见 reading.css） */}
             {allowGuest ? (

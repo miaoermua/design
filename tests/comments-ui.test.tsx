@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CommentItem, CommentPage } from '@/lib/api/domain/comment'
+import { parseCommentBody } from '@/lib/content/comment-body'
 
 /**
  * 评论区（服务端块 + 客户端容器）
@@ -43,9 +44,11 @@ const { CommentsSection } = await import('@/features/comments')
 const { CommentsThread } = await import('@/features/comments/components/comments-thread')
 
 function item(over: Partial<CommentItem> = {}): CommentItem {
+  const text = over.text ?? '第一条评论'
   return {
     id: '1',
-    text: '第一条评论',
+    text,
+    body: parseCommentBody(text),
     createdAt: '2026-01-02T03:04:05.000Z',
     author: { name: '喵二', avatar: null, url: null },
     pinned: false,
@@ -590,6 +593,16 @@ describe('回复', () => {
     // 槽自身的行高过渡结束：卸载
     fireEvent.transitionEnd(slot, { propertyName: 'grid-template-rows' })
     expect(screen.queryByRole('form', { name: /^回复/ })).toBeNull()
+  })
+
+  it('回复键始终可见：任何规则都不用透明度或显隐藏它', () => {
+    // 手机没有悬停：把可见度挂在 hover 上，触屏读者就找不到回复入口
+    const css = readFileSync(resolve(process.cwd(), 'src/design-system/styles/reading.css'), 'utf8')
+    const rules = [...css.matchAll(/([^{}]*\.comment__reply(?![\w-])[^{}]*)\{([^}]*)\}/g)]
+    expect(rules.length).toBeGreaterThan(0)
+    for (const rule of rules) {
+      expect(rule[2]).not.toMatch(/opacity|visibility|display:\s*none/)
+    }
   })
 
   it('回复中：顶部发评论表单只降级显示，不隐藏也不收起', () => {

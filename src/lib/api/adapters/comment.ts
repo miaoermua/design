@@ -1,5 +1,6 @@
 import type { V2CommentRow } from '../contracts/v2/comment'
 import type { CommentItem } from '../domain/comment'
+import { parseCommentBody } from '@/lib/content/comment-body'
 import { readField, readNumber, readString, stringOrNull } from './common'
 
 /** 昵称为空时的兜底；不编造「匿名用户」之外的任何东西 */
@@ -40,11 +41,13 @@ export function toCommentItem(row: V2CommentRow): CommentItem {
     | undefined
 
   const replies = Array.isArray(row.replies) ? row.replies : []
+  const text = typeof row.text === 'string' ? row.text : ''
   const hiddenFromWindow = window ? (window.hidden_count ?? window.hiddenCount ?? 0) : null
 
   return {
     id: String(row.id),
-    text: typeof row.text === 'string' ? row.text : '',
+    text,
+    body: parseCommentBody(text),
     createdAt: readString(row, 'created_at', 'createdAt') ?? '',
     author: {
       name: authorName(stringOrNull(row.author)),

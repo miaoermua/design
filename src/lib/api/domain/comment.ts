@@ -12,9 +12,26 @@ export interface CommentAuthor {
   url: string | null
 }
 
+/** 评论正文的行内节点（可序列化，不含 HTML） */
+export type CommentInline =
+  | { type: 'text' | 'code'; value: string }
+  | { type: 'strong' | 'em' | 'del'; children: CommentInline[] }
+  | { type: 'link'; href: string; children: CommentInline[] }
+  | { type: 'break' }
+
+/** 评论正文的块级节点 */
+export type CommentBlock =
+  | { type: 'paragraph'; children: CommentInline[] }
+  | { type: 'code'; value: string }
+  | { type: 'quote'; children: CommentBlock[] }
+  | { type: 'list'; ordered: boolean; start: number; items: CommentBlock[][] }
+
 export interface CommentItem {
   id: string
+  /** 访客原文 */
   text: string
+  /** 由原文解析出的受限 Markdown 结构，界面只渲染这一份 */
+  body: CommentBlock[]
   createdAt: string
   author: CommentAuthor
   /** 管理员置顶 */

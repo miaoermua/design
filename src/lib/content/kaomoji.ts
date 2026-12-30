@@ -6,7 +6,10 @@
  * 插入后焦点回到 textarea。
  *
  * emoji 面板不在这份数据里：走 @ferrucc-io/emoji-picker@0.1.2（与 Shiro 同源），
- * 见 ./components/emoji-picker.tsx。
+ * 见 features/comments/components/emoji-picker.tsx。
+ *
+ * 评论正文解析（./comment-body.ts）也读这份清单：颜文字里的 `*`、`` ` ``、`~`、`>`
+ * 是笔画，不是 Markdown 记号。
  */
 
 export const KAOMOJI: readonly string[] = [

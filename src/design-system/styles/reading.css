@@ -884,14 +884,79 @@
   font-size: var(--text-small);
   line-height: 1.7;
   color: var(--text-primary);
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* 段落保留访客敲的换行；块间距只收半行，气泡不被撑成文章 */
+.comment__text p {
+  white-space: pre-wrap;
+}
+
+.comment__text > * + *,
+.comment__text blockquote > * + * {
+  margin-top: 0.5rem;
+}
+
+.comment__text a {
+  color: var(--accent-strong);
+  text-decoration: underline;
+  text-decoration-color: var(--edge-strong);
+  text-underline-offset: 0.2em;
+}
+
+.comment__text a:hover {
+  text-decoration-color: currentColor;
+}
+
+.comment__text strong {
+  font-weight: 600;
+}
+
+.comment__text del {
+  color: var(--text-secondary);
+}
+
+.comment__text code {
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+}
+
+.comment__text :not(pre) > code {
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius-sm);
+  background: var(--code-surface);
+}
+
+.comment__text pre {
+  max-width: 100%;
+  padding: 0.5rem 0.75rem;
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+  background: var(--code-surface);
+}
+
+.comment__text blockquote {
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--accent-soft);
+  color: var(--text-secondary);
+}
+
+.comment__text :is(ul, ol) {
+  padding-left: 1.25rem;
+}
+
+.comment__text ul {
+  list-style: disc;
+}
+
+.comment__text ol {
+  list-style: decimal;
 }
 
 /* 回复入口：气泡右下角一颗独立小圆键，压在气泡边上（同 Shiro 的
    CommentActionButtonGroup 的 translate-x-2/3 translate-y-1/4）。
-   静息态只露 45% 暗示这里能回，悬停/聚焦才完全显形；触屏没有 hover，
-   所以在 hover:none 下直接给足可见度——否则手机上根本找不到回复。 */
+   始终完整可见，悬停/聚焦只换颜色：手机没有悬停，而 `hover: none` 不能可靠
+   认出所有触屏设备，所以不按悬停能力分档（暂定，见 FEATURE.md §13）。 */
 .comment__reply {
   position: absolute;
   right: 0;
@@ -904,12 +969,10 @@
   border-radius: var(--radius-pill);
   background: var(--surface-lift);
   color: var(--text-secondary);
-  opacity: 0.45;
   translate: 45% 30%;
   transition:
     color var(--duration-fast) var(--ease-out-soft),
-    border-color var(--duration-fast) var(--ease-out-soft),
-    opacity var(--duration-fast) var(--ease-out-soft);
+    border-color var(--duration-fast) var(--ease-out-soft);
 }
 
 .comment__bubble:hover .comment__reply,
@@ -917,13 +980,6 @@
 .comment__reply[aria-expanded='true'] {
   border-color: var(--edge-strong);
   color: var(--accent-strong);
-  opacity: 1;
-}
-
-@media (hover: none) {
-  .comment__reply {
-    opacity: 0.8;
-  }
 }
 
 .comment__actions {
