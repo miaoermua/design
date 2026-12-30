@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CoverImage } from '@/components/ui/cover-image'
 
 /**
@@ -55,11 +55,28 @@ describe('CoverImage：传 fallback 时换节点', () => {
     expect(screen.getByRole('img', { name: '文章封面' })).not.toBeNull()
     unmount()
 
-    const deco = render(
-      <CoverImage src="https://cdn.test/404.jpg" alt="" fallback={<span />} />,
-    )
+    const deco = render(<CoverImage src="https://cdn.test/404.jpg" alt="" fallback={<span />} />)
     fireEvent.error(deco.container.querySelector('img')!)
     expect(screen.queryByRole('img')).toBeNull()
+  })
+
+  it('水合前就已失败的图（收不到 error 事件）在挂载时补查', () => {
+    const complete = vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true)
+    const width = vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(0)
+    const fallback = <span data-testid="fb" />
+
+    const broken = render(<CoverImage src="https://cdn.test/404.jpg" alt="" fallback={fallback} />)
+    expect(broken.container.querySelector('img')).toBeNull()
+    expect(screen.getByTestId('fb')).not.toBeNull()
+    broken.unmount()
+
+    // 已经加载成功的图不受影响
+    width.mockReturnValue(120)
+    const loaded = render(<CoverImage src="https://cdn.test/a.jpg" alt="" fallback={fallback} />)
+    expect(loaded.container.querySelector('img')).not.toBeNull()
+
+    complete.mockRestore()
+    width.mockRestore()
   })
 
   it('换 src 后重新尝试加载，不沿用上一张的失败状态', () => {

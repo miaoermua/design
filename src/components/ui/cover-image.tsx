@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/utils/cn'
 
 interface CoverImageProps {
@@ -37,6 +37,9 @@ interface CoverImageProps {
  *
  * 失败状态记的是「失败的那个 src」而不是布尔值：换图时 src 一变，
  * 判断自动作废，不需要 effect 去重置——也就不会出现「换了新地址还显示旧兜底」。
+ *
+ * 服务端输出的 <img> 在水合之前就开始加载，快速失败（404 / 域名不存在）的 error
+ * 事件会早于 React 挂上 onError，永远收不到。所以挂载时补查一次已经失败的图。
  */
 export function CoverImage({
   src,
@@ -49,8 +52,22 @@ export function CoverImage({
   fallback,
 }: CoverImageProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const hasFallback = fallback != null
 
-  if (fallback != null && failedSrc === src) {
+  const checkMissedError = useCallback(
+    (img: HTMLImageElement | null) => {
+      if (!img || !hasFallback || !img.complete || img.naturalWidth > 0) return
+      // 没有固有尺寸的 SVG 也可能报 naturalWidth 0：能 decode 就不是破图
+      if (typeof img.decode !== 'function') {
+        setFailedSrc(src)
+        return
+      }
+      img.decode().catch(() => setFailedSrc(src))
+    },
+    [src, hasFallback],
+  )
+
+  if (hasFallback && failedSrc === src) {
     return (
       <span
         className={cn('flex items-center justify-center bg-[var(--surface-sunk)]', className)}
@@ -65,6 +82,7 @@ export function CoverImage({
 
   return (
     <img
+      ref={checkMissedError}
       src={src}
       alt={alt}
       width={width ?? undefined}
@@ -72,7 +90,7 @@ export function CoverImage({
       loading={priority ? 'eager' : 'lazy'}
       decoding="async"
       referrerPolicy={referrerPolicy}
-      onError={fallback != null ? () => setFailedSrc(src) : undefined}
+      onError={hasFallback ? () => setFailedSrc(src) : undefined}
       className={cn('block bg-[var(--surface-sunk)] object-cover', className)}
     />
   )
