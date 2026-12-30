@@ -1662,6 +1662,25 @@
   visibility: visible;
 }
 
+/* 窄屏：气泡改为以整段许可声明为锚、宽度不超过该段。
+   原先锚在链接左缘、固定 17rem 宽：英文文案更长，链接被推到行中段（实测 390px
+   宽时左缘 195px），隐藏态的气泡仍参与布局、右缘伸到 467px。移动浏览器会把
+   布局视口撑到内容宽度，于是整页可横滑，position: fixed 的 AI 精读窗口也跟着
+   变成 468px 宽——「切到英文后精读超宽」的根因就在这里。 */
+@media (width < 40rem) {
+  .article-copyright__license p {
+    position: relative;
+  }
+
+  .article-copyright__hint {
+    position: static;
+  }
+
+  .article-copyright__tooltip {
+    width: min(17rem, 100%);
+  }
+}
+
 /* ── 日记 CC 徽标 ──────────────────────────────────────────────
  * 日记没有 copyright 字段，长条款段落收缩成 meta 行末尾的一个图标。
  * 徽标是行内元素，tooltip 展开时不受 meta 行的 overflow 影响。
