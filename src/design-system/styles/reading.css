@@ -1309,6 +1309,38 @@
   box-shadow: none;
 }
 
+/* emoji 分类标题：薄玻璃条把分类组隔开（Shiro / ferrucc 同款「滚动时吸顶的毛玻璃标题」）。
+   行高由 ferrucc 的虚拟列表定死为 32px，这里只铺满它；吸顶时表情从玻璃底下滚过，
+   磨砂 + 发丝底线让「这一组到哪为止」一眼可见。材质只用薄玻璃 Token，暗色自动换值。 */
+.comment-emoji-header {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-inline: 0.75rem;
+  border-bottom: var(--border-hairline) solid var(--edge-hairline);
+  background-color: var(--glass-thin-backdrop);
+  -webkit-backdrop-filter: saturate(var(--glass-thin-saturate)) blur(var(--glass-thin-blur));
+  backdrop-filter: saturate(var(--glass-thin-saturate)) blur(var(--glass-thin-blur));
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  letter-spacing: var(--tracking-wide);
+  color: var(--text-secondary);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .comment-emoji-header {
+    background-color: var(--surface-raised);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .comment-emoji-header {
+    background-color: var(--surface-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 .comment-composer__picker-grid {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));

@@ -26,6 +26,15 @@ const EmojiPickerPanel = dynamic(
           emojisPerRow={12}
           emojiSize={28}
           onEmojiSelect={onEmojiSelect}
+          // 分类标题自己渲染：ferrucc 默认标题的毛玻璃写在它自带的 Tailwind 类里
+          // （bg-white/50 + backdrop-blur-sm），而 node_modules 不在本项目 Tailwind 的
+          // 扫描范围内，那些类根本不会生成——标题透明、表情从字底下穿过去，分组看不出来。
+          // 换成项目自己的类，材质走薄玻璃 Token（见 reading.css 的 .comment-emoji-header）。
+          renderHeader={({ content, isSticky }) => (
+            <div className="comment-emoji-header" data-sticky={isSticky ? 'true' : undefined}>
+              {content}
+            </div>
+          )}
         >
           <EmojiPicker.Group>
             <EmojiPicker.List />
