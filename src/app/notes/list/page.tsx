@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Container } from '@/components/ui/container'
 import { EmptyState } from '@/components/ui/empty-state'
-import { INDEX_CONTENT_OFFSET, IndexPageHeader } from '@/components/ui/index-grid'
+import { IndexPageHeader } from '@/components/ui/index-grid'
 import { Pagination } from '@/components/ui/pagination'
 import { LIST_PAGE_SIZE } from '@/core/config/site'
 import { requireFeature } from '@/core/registry/guard'
@@ -83,7 +83,7 @@ export default async function NotesListPage({ searchParams }: NotesListPageProps
   const years = groupDiariesByYear(groups)
 
   return (
-    <Container width="list">
+    <Container>
       <IndexPageHeader
         title={topic ? topic.name : t(locale, 'diaries.heading')}
         meta={
@@ -157,7 +157,7 @@ export default async function NotesListPage({ searchParams }: NotesListPageProps
               className={cn(yearIndex === 0 ? 'mt-4' : 'mt-[var(--spacing-section)]')}
             >
               <DiaryYearRule id={`diary-year-${year.year}`} year={year.year} count={year.count} />
-              <div className="mt-12 flex flex-col gap-12">
+              <div className="mt-10 flex flex-col gap-12 lg:mt-12 lg:gap-16">
                 {year.days.map((group) => (
                   <DiaryDayGroupView key={group.date} group={group} timeZone={timeZone} />
                 ))}
@@ -182,7 +182,7 @@ export default async function NotesListPage({ searchParams }: NotesListPageProps
         <Pagination
           pagination={result.pagination}
           locale={locale}
-          className={cn('mt-16', INDEX_CONTENT_OFFSET)}
+          className="mt-[var(--spacing-section)]"
           buildHref={(target) => pageHref(NOTE_LIST_PATH, target)}
           prevLabel={t(locale, 'pagination.newer')}
           nextLabel={t(locale, 'pagination.older')}

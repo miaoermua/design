@@ -26,7 +26,7 @@ const APP = join(process.cwd(), 'src', 'app')
  */
 describe('骨架屏视觉契约', () => {
   it('PageLoading 各变体只使用 --surface-sunk + animate-pulse + aria-busy', async () => {
-    for (const variant of ['rows', 'rows-excerpt', 'timeline', 'timeline-years'] as const) {
+    for (const variant of ['rows', 'rows-excerpt', 'timeline-years'] as const) {
       cleanup()
       const { container } = render(await PageLoading({ variant }))
       const stage = container.querySelector('[aria-busy="true"]')
@@ -101,8 +101,8 @@ describe('骨架栅格与真实页面一致', () => {
     expect(html).toContain('mt-[var(--spacing-section)]')
     expect(html).toContain('mt-12')
     expect(html).toContain('gap-12')
-    // 左轨宽度与 index-grid 的天轨一致
-    expect(html).toContain('sm:grid-cols-[3.75rem_1fr]')
+    // 左轨直接复用 index-grid 的栅格
+    expect(html).toContain('lg:grid-cols-[var(--rail-home)_minmax(0,1fr)]')
   })
 
   it('rows-excerpt 的行节奏与 ArticleRow withExcerpt 对齐', () => {

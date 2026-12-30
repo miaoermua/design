@@ -5,5 +5,5 @@ import { PageLoading } from '@/components/ui/page-loading'
  * timeline-years 变体带年份线 + 左轨日期列，与真实结构对齐。
  */
 export default function Loading() {
-  return <PageLoading variant="timeline-years" width="list" />
+  return <PageLoading variant="timeline-years" />
 }

@@ -1,4 +1,5 @@
 import { Container } from '@/components/ui/container'
+import { INDEX_GRID } from '@/components/ui/index-grid'
 import { t } from '@/lib/i18n/dictionary'
 import { getLocale } from '@/lib/i18n/server'
 
@@ -19,14 +20,12 @@ import { getLocale } from '@/lib/i18n/server'
  *   - `rows-excerpt`      rows 的带摘要行版：标题（rowtitle）→ 摘要 → 元信息，
  *                         与 `ArticleRow withExcerpt` 的真实行 1:1 对齐，
  *                         服务 /tags/[tag]、/categories/[slug]
- *   - `timeline`          同样内容，但左侧留出 3.75rem 时间列，服务日记列表
- *   - `timeline-years`    timeline 加年份分组线：每年一条横贯版心的年份线，
- *                         线下挂天分组（左轨日期 + 标题 + 摘要），
- *                         服务 /notes/series/[slug] 的年份分节结构
- *                         （/notes/list 沿用 `timeline`，本轮不动）
+ *   - `timeline-years`    每年一条横贯版心的年份线，线下挂天分组
+ *                         （左轨日期 + 标题 → 摘要 → 元信息），
+ *                         服务 /notes/list 与 /notes/series/[slug]
  */
 interface PageLoadingProps {
-  variant?: 'rows' | 'rows-excerpt' | 'timeline' | 'timeline-years'
+  variant?: 'rows' | 'rows-excerpt' | 'timeline-years'
   rows?: number
   /** 与真实页面同一个 Container 宽度，避免骨架 → 内容时壳宽度跳变 */
   width?: 'wide' | 'list'
@@ -38,7 +37,6 @@ const YEARS_GROUP_ROWS = 2
 export async function PageLoading({ variant = 'rows', rows = 4, width }: PageLoadingProps) {
   const locale = await getLocale()
   const excerpt = variant === 'rows-excerpt'
-  const timeline = variant === 'timeline' || variant === 'timeline-years'
   const byYear = variant === 'timeline-years'
 
   const header = (
@@ -67,18 +65,15 @@ export async function PageLoading({ variant = 'rows', rows = 4, width }: PageLoa
                   <div className="h-5 w-14 bg-[var(--surface-sunk)]" />
                   <div className="h-3 w-10 bg-[var(--surface-sunk)]" />
                 </div>
-                {/* 年内的天分组：mt-12 起，组间 gap-12，左轨 3.75rem */}
-                <div className="mt-12 flex flex-col gap-12">
+                {/* 年内的天分组：间距与栅格同真实页面，左轨 --rail-home */}
+                <div className="mt-10 flex flex-col gap-12 lg:mt-12 lg:gap-16">
                   {Array.from({ length: YEARS_GROUP_ROWS }, (_, groupIndex) => (
-                    <div
-                      key={groupIndex}
-                      className="grid gap-2 sm:grid-cols-[3.75rem_1fr] sm:gap-5"
-                    >
-                      <div className="h-2.5 w-14 bg-[var(--surface-sunk)]" />
+                    <div key={groupIndex} className={INDEX_GRID}>
+                      <div className="h-5 w-14 bg-[var(--surface-sunk)]" />
                       <div className="space-y-3">
-                        <div className="h-2.5 w-20 bg-[var(--surface-sunk)]" />
-                        <div className="h-5 w-3/4 bg-[var(--surface-sunk)]" />
+                        <div className="h-5 w-1/2 bg-[var(--surface-sunk)]" />
                         <div className="h-3 w-full max-w-[36rem] bg-[var(--surface-sunk)]" />
+                        <div className="h-2.5 w-40 bg-[var(--surface-sunk)]" />
                       </div>
                     </div>
                   ))}
@@ -97,11 +92,7 @@ export async function PageLoading({ variant = 'rows', rows = 4, width }: PageLoa
         {header}
         <div className="rounded-rule-top mt-12 space-y-6 border-t border-dashed border-[var(--edge)] pt-8">
           {Array.from({ length: rows }, (_, index) => (
-            <div
-              key={index}
-              className={timeline ? 'grid gap-2 sm:grid-cols-[3.75rem_1fr] sm:gap-5' : undefined}
-            >
-              {timeline ? <div className="h-2.5 w-14 bg-[var(--surface-sunk)]" /> : null}
+            <div key={index}>
               <div className="space-y-3">
                 {excerpt ? (
                   <>

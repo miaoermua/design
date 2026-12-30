@@ -177,10 +177,26 @@ describe('列表组件契约：不渲染正文', () => {
     expect(source).not.toContain('max-h-[22rem]')
   })
 
-  it('缩略框宽度：窄屏 72px、≥sm 144px，与文字列并排而不是压在摘要下方', () => {
-    expect(source).toContain("const THUMB_BOX = 'w-[4.5rem] sm:w-[9rem]'")
-    expect(source).toContain('shrink-0')
-    expect(source).not.toContain('max-w-[20rem] sm:max-w-[21.25rem]')
+  it('有照片才分列：≥lg 照片列与日期轨同宽；没有照片或地址失效时文字铺满', () => {
+    // 2026-12-30 列表改版：不留空列，文字右缘与年份线、翻页条同一条线
+    expect(source).toMatch(/const ENTRY_GRID = 'grid gap-x-4 gap-y-3 sm:gap-x-6'/)
+    expect(source).toMatch(/cover && ENTRY_GRID_COVER/)
+    expect(source).toContain('grid-cols-[minmax(0,1fr)_5rem] sm:grid-cols-[minmax(0,1fr)_9rem]')
+    expect(source).toContain('lg:grid-cols-[minmax(0,1fr)_var(--rail-home)]')
+    // 地址失效的图整个不显示，列也一起收掉
+    expect(source).toContain('has-[[data-cover-failed]]:hidden')
+    expect(source).toContain('has-[[data-cover-failed]]:grid-cols-1!')
+    // 有照片时元信息固定在文字列，不流进照片列
+    expect(source).toContain('lg:col-start-1')
+  })
+
+  it('阅读顺序与博文列表一致：标题 → 摘要 → 元信息', () => {
+    const title = source.indexOf('diary-entry__title-link')
+    const summary = source.indexOf('data-diary-excerpt')
+    const meta = source.indexOf('formatTime(diary.publishedAt')
+    expect(title).toBeGreaterThan(0)
+    expect(summary).toBeGreaterThan(title)
+    expect(meta).toBeGreaterThan(summary)
   })
 
   it('受密码保护时不取摘要也不取图', () => {
@@ -189,7 +205,7 @@ describe('列表组件契约：不渲染正文', () => {
   })
 
   it('标题链接扩展为整条日记入口，不再重复显示继续阅读', () => {
-    expect(source).toMatch(/className="diary-entry[ "]/)
+    expect(source).toMatch(/className=\{cn\('diary-entry',/)
     expect(source).toContain('diary-entry__title-link')
     expect(source).not.toContain("t(locale, 'diary.continueReading')")
     expect(source).toContain('notePath(diary.nid)')

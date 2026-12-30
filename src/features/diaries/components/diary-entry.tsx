@@ -6,21 +6,22 @@ import { firstImageSource } from '@/lib/content/inline-media'
 import { t, tf } from '@/lib/i18n/dictionary'
 import { getLocale } from '@/lib/i18n/server'
 import { notePath } from '@/lib/routes'
+import { cn } from '@/lib/utils/cn'
 import { formatTime } from '@/lib/utils/date'
 import { excerpt } from '@/lib/utils/text'
 
-/** 摘要字数：中文在 `--text-small` 下约 3.5 行，配合下面的 line-clamp 兜底 */
+/** 摘要字数：中文在 `--text-body` 下约 3 行，配合下面的 line-clamp 兜底 */
 const EXCERPT_LENGTH = 140
 
 /**
- * 代表图：固定 4:3 缩略框，贴在文字右侧（窄屏 72px、≥sm 144px）。
+ * 条目栅格：有照片时分「文字列 + 照片列」，没有照片时文字铺满。
  *
- * 上一版把图放在摘要下方、按原比例铺到 320–340px 宽：一页 10 条日记有图时
- * 整页超过 4000px，图片把「索引」读成了「相册」。缩略框的尺寸完全由 CSS 决定，
- * 加载前后零位移；图片用 object-cover 填满——这里是预览，不是展示原图的地方，
- * 原图与原始比例留给详情页。缩略框尺寸是写死的设计值，不是对图片比例的猜测。
+ * ≥lg 照片列与左侧日期轨同宽（`--rail-home`）。没有照片（或地址失效）的条目不留空列：
+ * 文字直接铺到版心右缘，与年份线、照片右缘、翻页条同一条线。
  */
-const THUMB_BOX = 'w-[4.5rem] sm:w-[9rem]'
+const ENTRY_GRID = 'grid gap-x-4 gap-y-3 sm:gap-x-6'
+const ENTRY_GRID_COVER =
+  'grid-cols-[minmax(0,1fr)_5rem] sm:grid-cols-[minmax(0,1fr)_9rem] lg:grid-cols-[minmax(0,1fr)_var(--rail-home)] lg:grid-rows-[auto_1fr] lg:gap-x-[var(--gap-rail)] has-[[data-cover-failed]]:grid-cols-1!'
 
 interface DiaryEntryProps {
   diary: Diary
@@ -69,8 +70,9 @@ function pickCover(diary: Diary): Cover | null {
  * 摘要用 `excerpt()`（与首页 `DiaryCard` 同一个工具），不在组件里另写一套截断
  * 逻辑：两处对同一份数据给出不同文本，才是真正难维护的状态。
  *
- * 排版：日期由上层分组落在编辑索引栅格的左轨；条目本身是「文字列 + 右侧缩略图」。
- * 文字列自上而下是「时刻 · 当日状态 → 标题 → 摘要」，缩略图与元信息行同顶。
+ * 排版：日期由上层分组落在左轨；条目自上而下是「标题 → 摘要 → 元信息」，与博文列表
+ * 同一个阅读顺序，照片在右侧自成一列。与博文列表的区别是内容本身：日记给三行正文
+ * 预览、照片与当日状态，不出现分类和标签。
  */
 export async function DiaryEntry({ diary, timeZone }: DiaryEntryProps) {
   const locale = await getLocale()
@@ -84,40 +86,16 @@ export async function DiaryEntry({ diary, timeZone }: DiaryEntryProps) {
   const cover = readable ? pickCover(diary) : null
 
   return (
-    <article className="diary-entry flex items-start gap-4 sm:gap-6">
-      <div className="min-w-0 flex-1">
-        {/*
-          元信息行：时刻 → 心情/天气/地点/专栏 → 书签 → 阅读数。
-          日期已由左轨（当天分组）给出，这里只留时刻，避免每条重复一遍完整日期。
-          阅读数并入同一行，不再单独占一行 meta。
-        */}
-        <div className="meta flex flex-wrap items-baseline gap-y-1">
-          <time dateTime={diary.publishedAt} className="font-medium text-[var(--text-heading)]">
-            {formatTime(diary.publishedAt, timeZone)}
-          </time>
-          {chips.length > 0 ? <span className="meta-sep">{chips.join(' · ')}</span> : null}
-          {diary.bookmark ? (
-            <span className="meta-sep inline-flex items-center gap-1">
-              <i className={iconClass('bookmark', 'size-[0.9em]')} aria-hidden="true" />
-              {t(locale, 'diary.bookmark')}
-            </span>
-          ) : null}
-          {diary.readCount !== null ? (
-            <span className="meta-sep inline-flex items-center gap-1">
-              <i className={iconClass('read', 'size-[0.9em]')} aria-hidden="true" />
-              {tf(locale, 'meta.readCount', { count: diary.readCount.toLocaleString(locale) })}
-            </span>
-          ) : null}
-        </div>
-
-        <h3 className="text-rowtitle mt-2 max-w-[var(--measure-note)] font-sans text-[var(--text-heading)]">
+    <article className={cn('diary-entry', ENTRY_GRID, cover && ENTRY_GRID_COVER)}>
+      <div className="min-w-0">
+        <h3 className="text-rowtitle font-sans text-[var(--text-heading)]">
           <Link href={notePath(diary.nid)} className="diary-entry__title-link link-quiet">
             {diary.title}
           </Link>
         </h3>
 
         {diary.hasPassword ? (
-          <p className="text-small mt-2 text-[var(--text-secondary)]">
+          <p className="text-body mt-3 text-[var(--text-secondary)]">
             {t(locale, 'diary.protected')}
             <Link
               href={notePath(diary.nid)}
@@ -134,7 +112,7 @@ export async function DiaryEntry({ diary, timeZone }: DiaryEntryProps) {
            */
           <p
             data-diary-excerpt="true"
-            className="text-small mt-2 line-clamp-3 max-w-[var(--measure-note)] text-[var(--text-secondary)]"
+            className="text-body mt-3 line-clamp-3 text-[var(--text-secondary)]"
           >
             {preview}
           </p>
@@ -142,17 +120,40 @@ export async function DiaryEntry({ diary, timeZone }: DiaryEntryProps) {
       </div>
 
       {cover ? (
-        <figure className={`mt-1 shrink-0 ${THUMB_BOX}`}>
+        <figure className="self-start has-[[data-cover-failed]]:hidden lg:row-span-2">
           <CoverImage
             src={cover.src}
             alt={tf(locale, 'diary.coverAlt', { title: diary.title })}
             width={cover.width}
             height={cover.height}
             className="aspect-[4/3] w-full rounded-[var(--radius-sm)]"
-            fallback={<span aria-hidden="true" className="size-full" />}
+            // 照片是装饰性预览：地址失效就整列让空，不留一个灰框
+            fallback={<span data-cover-failed="true" />}
           />
         </figure>
       ) : null}
+
+      {/*
+        元信息行：时刻 → 心情/天气/地点/专栏 → 书签 → 阅读数。
+        日期已由左轨（当天分组）给出，这里只留时刻。<lg 横跨文字与照片两列，
+        免得被照片挤成两行。
+      */}
+      <div className="meta col-span-full flex flex-wrap items-baseline gap-y-1 lg:col-span-1 lg:col-start-1">
+        <time dateTime={diary.publishedAt}>{formatTime(diary.publishedAt, timeZone)}</time>
+        {chips.length > 0 ? <span className="meta-sep">{chips.join(' · ')}</span> : null}
+        {diary.bookmark ? (
+          <span className="meta-sep inline-flex items-center gap-1">
+            <i className={iconClass('bookmark', 'size-[0.9em]')} aria-hidden="true" />
+            {t(locale, 'diary.bookmark')}
+          </span>
+        ) : null}
+        {diary.readCount !== null ? (
+          <span className="meta-sep inline-flex items-center gap-1">
+            <i className={iconClass('read', 'size-[0.9em]')} aria-hidden="true" />
+            {tf(locale, 'meta.readCount', { count: diary.readCount.toLocaleString(locale) })}
+          </span>
+        ) : null}
+      </div>
     </article>
   )
 }

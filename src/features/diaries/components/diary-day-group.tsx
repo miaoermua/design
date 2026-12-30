@@ -39,7 +39,8 @@ export function DiaryDayGroupView({ group, timeZone }: DiaryDayGroupViewProps) {
         />
       }
     >
-      <div className="flex flex-col gap-8">
+      {/* ≥lg 下移 4px：左轨日期字号更大，标题要压到同一条基线上 */}
+      <div className="flex flex-col gap-10 lg:pt-1">
         {group.items.map((diary) => (
           <DiaryEntry key={diary.id} diary={diary} timeZone={timeZone} />
         ))}

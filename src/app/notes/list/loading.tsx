@@ -1,5 +1,5 @@
 import { PageLoading } from '@/components/ui/page-loading'
 
 export default function Loading() {
-  return <PageLoading variant="timeline" width="list" />
+  return <PageLoading variant="timeline-years" />
 }
