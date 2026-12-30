@@ -50,6 +50,14 @@ export interface ResponsiveDialogProps {
   sheetHandleLabel: string
   /** 关闭后把焦点还给谁 */
   returnFocusRef?: RefObject<HTMLElement | null>
+  /**
+   * 手机托盘的吸附档位（视口高度比例，升序）。不传则高度随内容、封顶 90dvh。
+   * 长内容（AI 精读）传两档并开 `sheetExpandBeforeScroll`：打开只露一部分，
+   * 上滑拉满后再读（Material 3 底部抽屉）。
+   */
+  sheetSnapPoints?: readonly number[]
+  /** 见 VaulSheet 的 `expandBeforeScroll` */
+  sheetExpandBeforeScroll?: boolean
 }
 
 export function ResponsiveDialog({
@@ -64,6 +72,8 @@ export function ResponsiveDialog({
   sheetClassName,
   sheetHandleLabel,
   returnFocusRef,
+  sheetSnapPoints,
+  sheetExpandBeforeScroll = false,
 }: ResponsiveDialogProps) {
   const narrow = useNarrowViewport()
   const trayPanelRef = useRef<HTMLDivElement>(null)
@@ -147,6 +157,8 @@ export function ResponsiveDialog({
           modal={!floating}
           className={sheetClassName}
           panelRef={trayPanelRef}
+          snapPoints={sheetSnapPoints}
+          expandBeforeScroll={sheetExpandBeforeScroll}
         >
           {/* 手势层统一仲裁（顶部区无条件可拖、内容区过滚动仲裁）；
               把手只留视觉与点按收起 */}

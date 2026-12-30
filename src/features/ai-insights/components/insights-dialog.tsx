@@ -1,7 +1,8 @@
 'use client'
 
 import type { MouseEvent, RefObject } from 'react'
-import { Dialog, DialogHeader } from '@/components/ui/dialog'
+import { DialogHeader } from '@/components/ui/dialog'
+import { ResponsiveDialog } from '@/components/ui/responsive-dialog'
 import { iconClass } from '@/components/ui/icons'
 import { Prose } from '@/components/ui/prose'
 import { languageLabel } from '@/lib/i18n/config'
@@ -16,6 +17,14 @@ const DIFFICULTY_KEY: Record<InsightsDifficulty, MessageKey> = {
   medium: 'insights.medium',
   hard: 'insights.hard',
 }
+
+/**
+ * 手机托盘的两档高度：打开只到 60%（摘要卡和原文还露在上面，像「掀开一角」），
+ * 上滑拉到 90% 再读。配合 `sheetExpandBeforeScroll`：低档时上滑是拉高托盘、
+ * 不是滚内容；拉满后内容才滚，滚回顶部再下拉则降档 / 收起（Material 3 底部抽屉）。
+ * 模块级常量：VaulSheet 的 effect 依赖它，每次渲染新建数组会反复重置档位。
+ */
+const SHEET_SNAP_POINTS = [0.6, 0.9] as const
 
 export interface InsightsDialogProps {
   insights: AiInsightsView
@@ -86,44 +95,70 @@ export function InsightsDialog({
     onJumpToRef(id)
   }
 
+  const header = (showClose: boolean) => (
+    <DialogHeader
+      titleId={titleId}
+      title={
+        <span className="inline-flex items-center gap-2">
+          <i
+            aria-hidden="true"
+            className={iconClass('ai', 'size-[1.1em] text-[var(--text-tertiary)]')}
+          />
+          {t(locale, 'insights.title')}
+        </span>
+      }
+      intro={facts.length > 0 ? facts.join(' · ') : null}
+      closeLabel={t(locale, 'insights.close')}
+      onClose={onClose}
+      showClose={showClose}
+    />
+  )
+
+  /*
+   * 宽屏是居中弹窗；手机是全局底部托盘（与订阅、友链申请同一套外壳）。
+   * 托盘里不放关闭按钮：标题栏在滚动区之外、始终在顶部，把手点按即收起，
+   * 下拉标题栏或在正文顶部下拉都能收起——不需要「滚回顶部才够得着」的关闭键。
+   * 正文标 `data-sheet-scroll`：手势层按它判断「到顶才归拖拽」；表格、代码块
+   * 的横滑由手势层的方向锁放行。
+   */
   return (
-    <Dialog
+    <ResponsiveDialog
+      open
       labelledBy={titleId}
       onClose={onClose}
       size="lg"
       className="ai-insights"
+      sheetClassName="ai-insights"
+      sheetHandleLabel={t(locale, 'insights.close')}
+      sheetTopContent={header(false)}
+      sheetSnapPoints={SHEET_SNAP_POINTS}
+      sheetExpandBeforeScroll
       returnFocusRef={returnFocusRef}
     >
-      <DialogHeader
-        titleId={titleId}
-        title={
-          <span className="inline-flex items-center gap-2">
-            <i
-              aria-hidden="true"
-              className={iconClass('ai', 'size-[1.1em] text-[var(--text-tertiary)]')}
-            />
-            {t(locale, 'insights.title')}
-          </span>
-        }
-        intro={facts.length > 0 ? facts.join(' · ') : null}
-        closeLabel={t(locale, 'insights.close')}
-        onClose={onClose}
-      />
+      {({ showClose }) => (
+        <>
+          {showClose ? header(true) : null}
 
-      <div className="folio-dialog__body ai-insights__body" onClick={handleBodyClick}>
-        <Prose html={insights.leadHtml} className="prose--compact" />
-        {insights.restHtml ? (
-          <div className="ai-insights__rest">
-            <Prose html={insights.restHtml} className="prose--compact" />
+          <div
+            className="folio-dialog__body ai-insights__body"
+            data-sheet-scroll=""
+            onClick={handleBodyClick}
+          >
+            <Prose html={insights.leadHtml} className="prose--compact" />
+            {insights.restHtml ? (
+              <div className="ai-insights__rest">
+                <Prose html={insights.restHtml} className="prose--compact" />
+              </div>
+            ) : null}
           </div>
-        ) : null}
-      </div>
 
-      <p className="folio-dialog__foot">
-        {t(locale, 'insights.source')}
-        {refs.total > 0 ? tf(locale, 'insights.references', { count: refs.total }) : null}
-        {unresolved > 0 ? tf(locale, 'insights.unresolved', { count: unresolved }) : null}
-      </p>
-    </Dialog>
+          <p className="folio-dialog__foot">
+            {t(locale, 'insights.source')}
+            {refs.total > 0 ? tf(locale, 'insights.references', { count: refs.total }) : null}
+            {unresolved > 0 ? tf(locale, 'insights.unresolved', { count: unresolved }) : null}
+          </p>
+        </>
+      )}
+    </ResponsiveDialog>
   )
 }

@@ -52,10 +52,25 @@ export function AISummaryCard({ summary, insights }: AISummaryCardProps) {
     if (!target) return
 
     setReading(false)
-    window.requestAnimationFrame(() => {
+    /*
+     * 等窗口真正离场、背景滚动锁撤掉再滚：手机形态是底部托盘，滚动锁在
+     * 卸载的 effect 清理里释放；锁还在时滚动要么无效、要么被还原，落点会偏。
+     * 每帧看一次 body 是否还被锁住，最多等 30 帧（约 0.5s）兜底照滚。
+     */
+    let frames = 0
+    const scrollWhenReleased = () => {
+      const locked =
+        document.body.style.overflow === 'hidden' ||
+        document.body.style.position === 'fixed' ||
+        document.querySelector('.ai-insights.bottom-sheet') !== null
+      if (locked && frames++ < 30) {
+        window.requestAnimationFrame(scrollWhenReleased)
+        return
+      }
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
-    })
+    }
+    window.requestAnimationFrame(scrollWhenReleased)
   }, [])
 
   const closeReading = useCallback(() => setReading(false), [])
