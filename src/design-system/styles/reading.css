@@ -1352,9 +1352,20 @@
   width: min(25rem, calc(100vw - 2.5rem));
 }
 
-/* 颜文字比 emoji 宽，两列一行看得清 */
+/* 颜文字一行四个（对齐 Shiro 的 KaomojiPanel：grid-cols-4）。两列时一屏只有十来条，
+   翻半天才找到想要的；四列加小一号字，一屏能看到四十条左右。条目不换行：
+   颜文字拆成两行就不是那个表情了，个别超宽的条目靠居中 + 裁切容纳。 */
 .comment-composer__picker-grid--kaomoji {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.comment-composer__picker-grid--kaomoji .comment-composer__picker-item {
+  min-height: 2rem;
+  padding-inline: 0;
+  overflow: hidden;
+  font-size: var(--text-meta);
+  white-space: nowrap;
 }
 
 .comment-composer__picker-item {
