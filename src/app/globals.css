@@ -526,10 +526,15 @@
   }
 }
 
-/* 移动端底部悬浮栏：给页面留出与栏高等量的下边距，
-   min-height:100dvh + border-box 会把这段内边距算进首屏，短页面不会因此多出滚动条。 */
+/* 移动端底部悬浮栏：给页面留出与栏高等量的下边距。
+   这段让位挂在**页脚**上而不是 `.site-shell`：页脚铺了 `--surface-sunk` 底色，
+   让位若在 shell 上，滚到页底时导航岛背后那一截露出的是暖纸而不是页脚底色，
+   页脚像被「截短」了一段。挂到页脚后底色一直铺到视口底边，几何位置不变
+   （页脚内容距视口底的距离与之前相同，浮标避让的计算不受影响）。
+   页脚是 layout 里的常驻节点，所有页面都有这段让位；shell 仍是
+   min-height:100dvh 的 flex 列，短页面页脚照样贴底、不多出滚动条。 */
 @media (width < 48rem) {
-  .site-shell {
+  .site-footer {
     padding-bottom: calc(
       var(--nav-bar-height) + var(--nav-gap) + var(--nav-inset) + env(safe-area-inset-bottom, 0px)
     );
