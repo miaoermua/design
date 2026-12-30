@@ -186,9 +186,9 @@
 
 **命名对齐上游**（不做特立独行的词）：数据层叫 `enrichment`（core 的模块、`EnrichmentResult`、`enrichments` 表），渲染层叫 `link-card` / `LinkCard`（Yohaku / Shiro / Kami / mx-cli 同一套）。上游源码里**没有任何连写 `linkcard` 的标识符**，唯一连写的是 npm 包名 `@haklex/rich-renderer-linkcard`；本文与代码一律用 `link-card` + `md-link-card`。
 
-**一句话：卡片是正文里的一块软板，不是 UI 组件，也不是脚注的装饰。** 版式直接对齐 Kami / Shiro 的 `link-card`：**居中、上限 32rem、浅灰软底、8px 圆角、左边标题 + 摘要、右边一张 3.5rem 方图**。没有 kicker 行、没有星标 / 属性行、没有阴影——上游两家都没有，卡片上每多一行，正文就多一份和文章抢注意力的东西 `[定案]`。
+**一句话：卡片是正文里的一块软板，不是 UI 组件，也不是脚注的装饰。** 骨架与尺寸对齐 Shiro 的 `link-card`：**居中 32rem、浅灰软底（`--surface-sunk`）、12px 圆角、18px 标题两行、15px 摘要两行、右侧 3.5rem 图**，hover 抬回 `--surface-raised`、边框吃一点强调色。不做按站点主色的晕光 / 底色：正文里不引入别家网站的颜色 `[定案 2026-12-30]`。
 
-尺寸对照（上游 → 这里）：Kami `390px / 84px 高 / 8px 圆角 / 15px 标题 / 13px 摘要单行`；Shiro `32rem / 6.5rem 高 / 12px 圆角 / 18px 标题 / 15px 摘要两行 / 56px 方图`。Folio 取中间并全部走 Token：`32rem` + `margin-inline: auto`、`--radius-md`（8px）、`--text-body` 标题（最多两行）、`--text-caption` 摘要（最多两行）、`3.5rem` 方图、底色 `--surface-sunk`（hover 抬回 `--surface-raised`）。不引入 `backdrop-filter`：纸面上不需要玻璃感。
+文字列最多三层：**标题行**（可带状态图标，右侧角标放星标 / 评分）→ **摘要位**（自然语言摘要两行；GitHub issue / PR / commit 换成单行信息行）→ **脚注行**（「·」分隔的单行短项，放不下时只省略最后一项）。
 
 **触发**：两条入口，判据都只有一条——**「这一处除了这条链接没有别的东西」** `[定案]`。
 
@@ -199,21 +199,27 @@
 
 取数链路：详情接口（post / note / page）在 v2 形态下把整张表挂在**响应根**上（v13+ 才搬进 `meta`），`adapters/enrichment.ts` 负责 snake / camel 双读并丢掉无标题条目，领域层落到 `ArticleDetail.enrichments`，页面原样交给 `renderMarkdown` `[现状]`。
 
-**两种形态** `[定案]`：
+**各 provider 的版式** `[定案 2026-12-30]`（渲染器 `lib/content/link-card.ts`，取舍参考 Shiro 插件；Shiro 没有的部分标「自补」）：
 
-| 形态   | 修饰类     | 判定                                                                                       | 版式                         |
-| ------ | ---------- | ------------------------------------------------------------------------------------------ | ---------------------------- |
-| 默认   | （无）     | 其余（github / arxiv / leetcode / **self** / web…）                                        | 文字左、3.5rem 方图右        |
-| poster | `--poster` | `movie` / `tv` / `book` / `music` / `album` / `song`，以及 `media` / `book` / `music` 三类 | 2:3 竖图左（4.5rem）、文字右 |
-
-站内链接（`category: 'self'`）走**默认档**：相关阅读是一组卡片，不是一组下划线；没给 `thumbnailImage` 就不出图位，所以站内卡片是纯文字的同一张卡 `[定案]`。
+| 类别 | 修饰类 | 标题行 | 摘要位 | 脚注行 | 图 |
+| --- | --- | --- | --- | --- | --- |
+| GitHub 仓库 | `--github`（36rem） | 仓库名 + 星标角标 | 仓库简介 | 语言色点 · fork · license（自补） | owner 头像 |
+| GitHub issue / PR | `--github` | 状态图标 + 标题 | 状态 · #编号 · 仓库 · ±行数 | 作者 · 评论数 · 日期（自补） | 作者头像 |
+| GitHub commit / discussion | `--github` | （commit 图标）+ 标题 | 仓库 · 短 sha · ±行数 | 作者 · 日期 | 作者头像 |
+| 影视 / 图书 | `--media` | 标题 + 评分角标 | 简介三行 | 年份 · 作者 · 类型 · 票数 | 2:3 海报在**左** |
+| 论文 | `--academic`（36rem） | 标题 | 摘要三行 | arXiv 编号 · 作者 | — |
+| 音乐 / 题目 | （无） | 标题 | 摘要 | 歌手 · 专辑 / 难度 · 通过率 · 标签 | 方图 |
+| 站内文章 | （无） | 标题 | 摘要 | 不出（上游的 `Type: Post` 是噪声） | 有封面才出 |
+| 普通网页 | （无） | 标题 | 摘要 | 站点图标 + 站点名（自补） | 宽高比 ≥1.3 走 16:9 图位，否则方图（自补） |
+| 只有标题的网页 | `--compact` | 一行标题 | — | 图标 + 域名 | —（自补：不出大空板） |
+| 未知 provider | （无） | 标题 | 摘要 | 通用「标签 值」属性行（最多四项） | 方图 |
 
 **字段纪律** `[定案]`：
 
-- 标题最多两行（`--text-body` / 500），摘要最多两行（`--text-caption` / `--text-secondary`）。两者都 `line-clamp`，卡片高度必须可预期。
-- 图只取一张：默认档用 `thumbnailImage`（方图），poster 档用 `previewImage ?? thumbnailImage`（竖图）。缺图就不出图位，不留灰块。
-- **`attributes` 不渲染**：星标、fork、评分、语言这些交给正文或列表页去说，卡片上不放第三行信息（Kami / Shiro 同样不渲染）。
-- `color`（provider 主色）不消费：0.7 的卡片是单色的，正文里唯一的彩色是强调色，卡片只在 hover 时让标题取 `--accent-strong`。
+- 数据层（`adapters/enrichment.ts`）读 `links` 里的 rel=icon（退 apple-touch-icon）作站点图标、读 `published_at` 作日期；日期只取 ISO 的「年-月-日」，服务端输出，不随访客时区变。
+- 上游 OG 属性里的 Locale / Author 等不平铺；GitHub 卡只用头像，不用 GitHub 生成的 OG 大图（缩小后文字糊成一团）。
+- 卡片里允许的彩色只有三种、都是图标 / 文字级面积：GitHub 状态（`--link-card-state-*`，合并紫来自 `--brand-github-merged`）、语言色点（`--lang-*`，按语言挂修饰类）、星标（`--link-card-star`）。`color`（provider 主色）不消费。
+- 数字旁的图标配 `sr-only` 说明（星标 / 复刻 / 评论 / 评分），读屏能听到数字是什么。
 
 **占位与失败** `[定案]`：
 

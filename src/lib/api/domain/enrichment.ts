@@ -35,8 +35,15 @@ export interface EnrichmentResult {
   thumbnailImage?: EnrichmentImage
   previewImage?: EnrichmentImage
   attributes?: EnrichmentAttribute[]
-  /** provider 自决的主色；0.7 的卡片不消费，保留给后续版式 */
+  /** provider 自决的主色；卡片不消费（不做按站点着色的晕光 / 底色） */
   color?: string
+  /**
+   * 站点图标（上游 `links` 里 rel=icon，没有再退 apple-touch-icon）。
+   * 只有网页卡的脚注行用它，与站点名并排。
+   */
+  icon?: string
+  /** 内容的发布 / 创建时间（ISO 字符串；影视是上映日，仓库是创建日） */
+  publishedAt?: string
 }
 
 /**

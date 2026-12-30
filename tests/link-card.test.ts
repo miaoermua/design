@@ -143,171 +143,219 @@ describe('链接卡片：版式分层', () => {
     expect(html).not.toContain('Type')
   })
 
-  it('poster 变体：竖图 + 摘要', async () => {
+  it('media 档：海报在左（2:3）、评分角标、年份与票数进脚注行', async () => {
     const movie: EnrichmentResult = {
       title: '沙丘 2',
-      description: '2024',
+      description: '一部关于沙漠与命运的史诗。',
       url: 'https://www.themoviedb.org/movie/693134-dune-part-two',
       category: 'media',
       subtype: 'movie',
-      previewImage: { url: 'https://a.test/poster.webp', alt: '海报' },
-      attributes: [{ key: 'rating', value: 8.2, label: 'Rating' }],
+      publishedAt: '2024-02-27',
+      thumbnailImage: { url: 'https://a.test/poster.webp', alt: '海报', width: 500, height: 750 },
+      attributes: [
+        { key: 'rating', value: 8.24, label: 'Rating', format: 'rating' },
+        { key: 'votes', value: 5432, label: 'Votes', format: 'number' },
+        { key: 'genres', value: '科幻, 冒险', label: 'Genres', format: 'text' },
+      ],
     }
 
     const { html } = await renderMarkdown(movie.url, undefined, {
       enrichments: enrichmentsOf(movie),
     })
 
-    expect(html).toContain('md-link-card--media')
-    expect(html).toContain('md-link-card__thumb')
-    expect(html).toContain('md-link-card__desc')
-    expect(html).toContain('md-link-card__meta')
-    expect(html).toContain('Rating')
+    expect(html).toContain('class="md-link-card md-link-card--media"')
+    expect(html).toContain('md-link-card__thumb md-link-card__thumb--poster')
+    expect(html).toContain('i-mingcute-star-fill')
     expect(html).toContain('8.2')
-  })
-
-  it('标题 + 摘要 + 属性行 + 图：不渲染 kicker / 旧 stat 类', async () => {
-    const { html } = await renderMarkdown(REPO_URL, undefined, {
-      enrichments: enrichmentsOf(repo),
-    })
-
-    expect(html).toContain('md-link-card__title')
-    expect(html).toContain('md-link-card__desc')
-    expect(html).toContain('md-link-card__meta')
-    expect(html).toContain('md-link-card__thumb')
-    expect(html).not.toContain('md-link-card__kind')
-    expect(html).not.toContain('md-link-card__stat')
+    expect(html).toContain('<time datetime="2024-02-27">2024</time>')
+    expect(html).toContain('科幻, 冒险')
+    expect(html).toContain('5.4k 人评分')
+    // 原始「标签 值」平铺不再出现
+    expect(html).not.toContain('md-link-card__meta')
   })
 })
 
-describe('链接卡片：provider 属性行', () => {
-  async function htmlFor(data: EnrichmentResult): Promise<string> {
-    const { html } = await renderMarkdown(data.url, undefined, {
+describe('链接卡片：各 provider 的版式', () => {
+  async function htmlFor(data: EnrichmentResult, locale?: 'en'): Promise<string> {
+    const { html } = await renderMarkdown(data.url, locale, {
       enrichments: enrichmentsOf(data),
     })
     return html
   }
 
-  it('github/repo：修饰类 + Stars / Forks / Language / License，label 来自数据', async () => {
+  it('github/repo：标题只留仓库名、星标角标、语言色点 + fork + license 进脚注行', async () => {
     const html = await htmlFor(repo)
 
     expect(html).toContain('class="md-link-card md-link-card--github"')
-    expect(html).toContain('md-link-card__meta')
-    expect(html).toContain('md-link-card__meta-item')
-    expect(html).toContain('md-link-card__meta-label')
-    expect(html).toContain('md-link-card__meta-value')
-    for (const value of [
-      'Stars',
-      '1284',
-      'Forks',
-      '87',
-      'Language',
-      'TypeScript',
-      'License',
-      'AGPL-3.0',
-    ]) {
-      expect(html).toContain(value)
-    }
-    expect(html.match(/md-link-card__meta-item/g)).toHaveLength(4)
+    expect(html).toContain('<span class="md-link-card__title">core</span>')
+    expect(html).toContain('md-link-card__badge')
+    expect(html).toContain('i-mingcute-star-line')
+    expect(html).toContain('1.3k')
+    expect(html).toContain('md-link-card__lang-dot md-link-card__lang-dot--typescript')
+    expect(html).toContain('TypeScript')
+    expect(html).toContain('i-mingcute-git-fork-line')
+    expect(html).toContain('AGPL-3.0')
+    // 读屏能听到数字是什么
+    expect(html).toContain('<span class="sr-only">星标</span>')
+    expect(html).not.toContain('md-link-card__meta')
+    // GitHub 卡只用头像，不用 OG 大图
+    expect(html).toContain('md-link-card__thumb"')
   })
 
-  it('github/issue 与 github/pr：State / Number / Comments 等属性行', async () => {
-    const issue = await htmlFor({
-      title: 'enrichment module',
+  it('github/repo：不认识的语言只出中性色点；stars 为 0 不出角标', async () => {
+    const html = await htmlFor({
+      ...repo,
+      attributes: [
+        { key: 'stars', value: 0, label: 'Stars' },
+        { key: 'language', value: 'Brainfuck', label: 'Language' },
+      ],
+    })
+
+    // 清洗器不放行 aria-hidden；空 span 本来就不进读屏
+    expect(html).toContain('<span class="md-link-card__lang-dot"></span>')
+    expect(html).not.toContain('md-link-card__badge')
+  })
+
+  it('github/issue：状态图标挂标题前，信息行是 状态 · #编号 · 仓库，脚注行是作者 · 评论 · 日期', async () => {
+    const html = await htmlFor({
+      title: 'Windows 测试行为异常',
+      description: '## 复现步骤\n1. …',
       url: 'https://github.com/mx-space/core/issues/2689',
       category: 'github',
       subtype: 'issue',
+      publishedAt: '2026-09-25T02:24:25Z',
       attributes: [
-        { key: 'state', value: 'closed', label: 'State' },
+        { key: 'repo', value: 'mx-space/core', label: 'Repository' },
         { key: 'number', value: 2689, label: 'Number' },
+        { key: 'state', value: 'closed', label: 'State' },
         { key: 'comments', value: 12, label: 'Comments' },
+        { key: 'author', value: 'Innei', label: 'Author' },
       ],
     })
 
-    expect(issue).toContain('md-link-card--github')
-    expect(issue).toContain('md-link-card__meta')
-    for (const value of ['State', 'closed', 'Number', '2689', 'Comments', '12']) {
-      expect(issue).toContain(value)
-    }
+    expect(html).toContain('i-mingcute-check-circle-line')
+    expect(html).toContain('md-link-card__state md-link-card__state--closed')
+    expect(html).toContain('md-link-card__info')
+    expect(html).toContain('已关闭')
+    expect(html).toContain('#2689')
+    expect(html).toContain('mx-space/core')
+    expect(html).toContain('<time datetime="2026-09-25">2026-09-25</time>')
+    expect(html).toContain('Innei')
+    // issue 正文（Markdown 源码）不进卡片
+    expect(html).not.toContain('复现步骤')
+  })
 
-    const pr = await htmlFor({
-      title: 'feat: link-card provider',
-      url: 'https://github.com/mx-space/core/pull/2690',
+  it('github/pr：merged 优先于 state，出合并图标与 ±行数；英文界面用英文状态', async () => {
+    const html = await htmlFor(
+      {
+        title: 'feat(v12): migrate backend',
+        url: 'https://github.com/mx-space/core/pull/2659',
+        category: 'github',
+        subtype: 'pr',
+        attributes: [
+          { key: 'repo', value: 'mx-space/core', label: 'Repository' },
+          { key: 'number', value: 2659, label: 'Number' },
+          { key: 'state', value: 'closed', label: 'State' },
+          { key: 'merged', value: true, label: 'Merged' },
+          { key: 'additions', value: 49693, label: 'Additions' },
+          { key: 'deletions', value: 26338, label: 'Deletions' },
+        ],
+      },
+      'en',
+    )
+
+    expect(html).toContain('i-mingcute-git-merge-line')
+    expect(html).toContain('md-link-card__state--merged')
+    expect(html).toContain('>Merged<')
+    expect(html).toContain('<span class="md-link-card__add">+49693</span>')
+    expect(html).toContain('<span class="md-link-card__del">−26338</span>')
+  })
+
+  it('github/commit：仓库从链接路径兜底，短 sha 七位', async () => {
+    const html = await htmlFor({
+      title: 'fix: something',
+      url: 'https://github.com/mx-space/core/commit/0123456789abcdef0123456789abcdef01234567',
       category: 'github',
-      subtype: 'pr',
+      subtype: 'commit',
+      attributes: [{ key: 'author', value: 'Innei', label: 'Author' }],
+    })
+
+    expect(html).toContain('i-mingcute-git-commit-line')
+    expect(html).toContain('mx-space/core')
+    expect(html).toContain('<span class="md-link-card__sha">0123456</span>')
+  })
+
+  it('web：脚注行是站点图标 + 站点名；Locale / Author 不再平铺；横版图走 16:9 图位', async () => {
+    const html = await htmlFor({
+      title: '1Panel 官网',
+      description: '现代化的开源 Linux 服务器运维管理面板',
+      url: 'https://1panel.cn/',
+      category: 'web',
+      subtype: 'website',
+      icon: 'https://1panel.cn/favicon.png',
+      thumbnailImage: { url: 'https://1panel.cn/og.png', width: 2237, height: 1377 },
       attributes: [
-        { key: 'state', value: true, label: 'Merged' },
-        { key: 'number', value: 2690, label: 'Number' },
+        { key: 'site', value: '1Panel', label: 'Site' },
+        { key: 'locale', value: 'zh_CN', label: 'Locale' },
+        { key: 'author', value: '某公司', label: 'Author' },
       ],
     })
 
-    expect(pr).toContain('md-link-card--github')
-    expect(pr).toContain('md-link-card__meta')
-    expect(pr).toContain('Merged')
-    expect(pr).toContain('>true<')
-    expect(pr).toContain('2690')
+    expect(html).toContain('class="md-link-card"')
+    expect(html).toContain('<img class="md-link-card__favicon" src="https://1panel.cn/favicon.png"')
+    expect(html).toContain('1Panel</span>')
+    expect(html).not.toContain('zh_CN')
+    expect(html).not.toContain('某公司')
+    expect(html).toContain('md-link-card__thumb md-link-card__thumb--wide')
   })
 
-  it('media/movie 与 media/tv：摘要不截断 + Rating / Votes 属性行', async () => {
-    const movie = await htmlFor({
-      title: '沙丘 2',
-      description: 'Denis Villeneuve · 2024\n一部关于沙漠与命运的史诗。',
-      url: 'https://www.themoviedb.org/movie/693134-dune-part-two',
-      category: 'media',
-      subtype: 'movie',
-      previewImage: { url: 'https://a.test/poster.webp', alt: '海报' },
-      attributes: [
-        { key: 'rating', value: 8.2, label: 'Rating' },
-        { key: 'votes', value: 5432, label: 'Votes' },
-      ],
+  it('web：方图仍是方图；没有图标退回链接图标，站点名退回域名', async () => {
+    const html = await htmlFor({
+      title: "baiiylu's Blog",
+      description: 'Cheems',
+      url: 'https://www.example.com/posts/1',
+      category: 'web',
+      thumbnailImage: { url: 'https://www.example.com/logo.svg' },
     })
 
-    expect(movie).toContain('class="md-link-card md-link-card--media"')
-    expect(movie).toContain('md-link-card__meta')
-    expect(movie).toContain('Rating')
-    expect(movie).toContain('8.2')
-    expect(movie).toContain('Votes')
-    expect(movie).toContain('5432')
-    // 摘要原样进入 HTML，截断与换行由 CSS 的 line-clamp 接管
-    expect(movie).toContain('Denis Villeneuve · 2024\n一部关于沙漠与命运的史诗。')
-
-    const tv = await htmlFor({
-      title: '沙丘：预言',
-      url: 'https://www.themoviedb.org/tv/1234-dune-prophecy',
-      category: 'media',
-      subtype: 'tv',
-      attributes: [{ key: 'rating', value: 7.5, label: 'Rating' }],
-    })
-
-    expect(tv).toContain('md-link-card--media')
-    expect(tv).toContain('md-link-card__meta')
-    expect(tv).toContain('7.5')
+    expect(html).toContain('i-mingcute-link-line')
+    expect(html).toContain('example.com</span>')
+    expect(html).toContain('<img class="md-link-card__thumb" src=')
   })
 
-  it('academic/paper：Author 属性行', async () => {
+  it('只有标题的网页：降级为紧凑卡，不出大空板', async () => {
+    const html = await htmlFor({
+      title: 'www.chiphell.com/forum.php',
+      url: 'https://www.chiphell.com/forum.php?mod=viewthread&tid=1',
+      category: 'web',
+    })
+
+    expect(html).toContain('class="md-link-card md-link-card--compact"')
+    expect(html).toContain('chiphell.com')
+    expect(html).not.toContain('md-link-card__desc')
+    expect(html).not.toContain('md-link-card__thumb')
+  })
+
+  it('academic：arXiv 编号进脚注行', async () => {
     const html = await htmlFor({
       title: 'A Survey of Link Preview Systems',
+      description: 'We survey…',
       url: 'https://arxiv.org/abs/2405.00001',
       category: 'academic',
       subtype: 'paper',
-      attributes: [
-        { key: 'author', value: 'Innei et al.', label: 'Author' },
-        { key: 'year', value: 2024, label: 'Year' },
-      ],
+      attributes: [{ key: 'author', value: 'Innei et al.', label: 'Author' }],
     })
 
     expect(html).toContain('class="md-link-card md-link-card--academic"')
-    expect(html).toContain('md-link-card__meta')
-    expect(html).toContain('Author')
+    expect(html).toContain('arXiv:2405.00001')
     expect(html).toContain('Innei et al.')
-    expect(html).toContain('2024')
   })
 
-  it('属性行最多四项，percent 补 %，rating 保持原值，label 缺失退回 key', async () => {
+  it('未知 provider：通用属性行最多四项，percent 补 %，label 缺失退回 key', async () => {
     const html = await htmlFor({
       title: 'metrics',
       url: 'https://example.com/metrics',
-      category: 'web',
+      category: 'unknown-provider',
       attributes: [
         { key: 'accuracy', value: 98.5, label: 'Accuracy', format: 'percent' },
         { key: 'rating', value: 4.5, label: 'Rating', format: 'rating' },
@@ -319,43 +367,34 @@ describe('链接卡片：provider 属性行', () => {
 
     expect(html.match(/md-link-card__meta-item/g)).toHaveLength(4)
     expect(html).toContain('98.5%')
-    expect(html).toContain('4.5')
     expect(html).not.toContain('4.5%')
     expect(html).toContain('99%')
     expect(html).toContain('>false<')
     expect(html).not.toContain('never')
-    // label 缺失时显示 key 原文
     expect(html).toContain('>flag<')
   })
 
-  it('属性 key / label / value 都转义，不信任上游数据', async () => {
-    const html = await htmlFor({
-      title: 'xss',
+  it('上游数据一律转义：属性值、标题、站点名', async () => {
+    const generic = await htmlFor({
+      title: '<img src=x onerror=alert(1)>',
       url: 'https://example.com/xss',
-      category: 'github',
-      subtype: 'repo',
+      category: 'unknown-provider',
+      attributes: [{ key: '<b>key</b>', value: '" onclick="alert(1)' }],
+    })
+    expect(generic).not.toContain('<img src=x')
+    expect(generic).not.toContain('<b>key</b>')
+    expect(generic).toContain('&lt;b&gt;key&lt;/b&gt;')
+    expect(generic).not.toContain('onclick="alert(1)"')
+
+    const repoXss = await htmlFor({
+      ...repo,
       attributes: [
-        // label 留空 -> 退回 key，顺带验证 key 也是纯文本转义
-        {
-          key: '<b>key</b>',
-          value: '<img src=x onerror=alert(1)>',
-        },
-        {
-          key: 'stars',
-          value: '" onclick="alert(1)',
-          label: '<b>bold</b>',
-        },
+        { key: 'language', value: '<script>x</script>', label: 'Language' },
+        { key: 'stars', value: '" onclick="alert(1)', label: 'Stars' },
       ],
     })
-
-    expect(html).not.toContain('<img src=x')
-    expect(html).not.toContain('<b>bold</b>')
-    expect(html).not.toContain('onclick="alert(1)"')
-    expect(html).toContain('&lt;b&gt;key&lt;/b&gt;')
-    expect(html).toContain('&lt;b&gt;bold&lt;/b&gt;')
-    expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;')
-    // 引号落在文本节点里，清洗后仍是文字，不会变成属性
-    expect(html).toContain('<span class="md-link-card__meta-value">" onclick="alert(1)</span>')
+    expect(repoXss).not.toContain('<script>x')
+    expect(repoXss).not.toContain('onclick="alert(1)"')
   })
 })
 
@@ -385,7 +424,14 @@ describe('链接卡片：数据整形', () => {
     expect(linkCardVariant({ title: 't', url: 'u', category: 'media', subtype: 'tv' })).toBe(
       'media',
     )
-    expect(linkCardVariant({ title: 't', url: 'u', category: 'media', subtype: 'music' })).toBe(
+    // media 类一律走海报档（tmdb 的 movie / tv、bangumi 的 subject）；图书同档
+    expect(linkCardVariant({ title: 't', url: 'u', category: 'media', subtype: 'subject' })).toBe(
+      'media',
+    )
+    expect(linkCardVariant({ title: 't', url: 'u', category: 'book', subtype: 'book' })).toBe(
+      'media',
+    )
+    expect(linkCardVariant({ title: 't', url: 'u', category: 'music', subtype: 'song' })).toBe(
       'default',
     )
     expect(linkCardVariant({ title: 't', url: 'u', category: 'academic', subtype: 'paper' })).toBe(

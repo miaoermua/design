@@ -406,7 +406,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 
 组件只能消费这些 Token，不得写 `z-index: 数字`，也不写 `calc(var(--z-*) ± n)` 去「插队」——需要新的一层就加一个命名 Token。
 
-**品牌色**：正文链接前置的第三方品牌图标用 `tokens.css` 里的 `--brand-*`（GitHub、TMDB 带暗色变体）。它们是第三方标识色，不进调色板、不参与语义，只在 `link-favicon.css` 消费。
+**品牌色**：正文链接前置的第三方品牌图标用 `tokens.css` 里的 `--brand-*`（GitHub、TMDB 带暗色变体）。它们是第三方标识色，不进调色板、不参与语义，只在 `link-favicon.css` 消费。链接卡片另有两组同性质的第三方色：`--brand-github-merged`（PR 已合并紫，经 `--link-card-state-merged` 消费）与 `--lang-*`（GitHub linguist 语言色，8px 色点），只在 `link-card.css` 消费。
 
 ### 6.5 动效
 

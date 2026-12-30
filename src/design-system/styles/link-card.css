@@ -1,20 +1,24 @@
 /*
  * 链接卡片（mx 扩展 Markdown）
  *
- * 版式照 Shiro 的 `link-card`：**一块居中浅灰软板**，左边标题 + 摘要 + 属性行，
- * 右边一张小方图。尺寸直接取上游：32rem / 6.5rem 高 / 12px 圆角 / 18px 标题 /
- * 15px 摘要两行 / 56px 方图；只把色板换成我们的 Token（明暗自动跟随，无写死色值）。
- * 底色用 `--surface-sunk`，hover 抬回纸面并让边框吃一点强调色 —— 与上游
- * 「浅灰板 + hover 变色」同构，但不引入 backdrop-filter（纸面上不需要玻璃感）。
+ * 版式照 Shiro 的 `link-card`：一块居中浅灰软板，左边文字列、右边一张小图。
+ * 尺寸取上游：32rem / 6.5rem 高 / 12px 圆角 / 18px 标题 / 15px 摘要两行 / 56px 方图；
+ * 色板全部换成 Token（明暗自动跟随）。hover 抬回纸面、边框吃一点强调色；不做
+ * 按站点主色的晕光或底色——正文里不引入别家网站的颜色。
  *
- * 四档排版（判定见 `lib/content/link-card.ts`，对齐 Shiro 插件的 typeClass）：
- *   默认（无修饰类）  标题 + 摘要 + 属性行 + 右方图
- *   --github         GitHub 的 repo / issue / pr，属性行显示 Stars / State 等
- *   --media          电影 / 剧集，摘要不截断，海报竖图
- *   --academic       论文，属性行显示 Author 等
+ * 文字列最多三层（渲染器见 `lib/content/link-card.ts`）：
+ *   __head   标题（可带状态图标），右侧可挂角标（星标 / 评分）
+ *   __desc   自然语言摘要，两行截断；或 __info 信息行（状态 · #编号 · 仓库 · ±行数）
+ *   __foot   脚注行：图标 + 站点名 / 语言色点 / 作者 / 日期，「·」分隔、单行不换
+ *
+ * 档位：
+ *   默认（无修饰类）  网页 / 站内 / 音乐 / 题目：右侧方图，宽 OG 图走 16:9 图位
+ *   --github         仓库 / issue / PR / commit：36rem（Shiro 同宽），右侧头像
+ *   --media          影视 / 图书：海报在左（2:3），摘要三行
+ *   --academic       论文：摘要三行
+ *   --compact        只有标题的降级卡：一行标题 + 脚注行，不出大空板
  *   --missing        占位：虚线框 + 静态灰条 + 失败提示（不是加载动画）
  *
- * 属性行只渲染数据里真实存在的 attributes，没有就自动消失，不留空壳。
  * 打印与高对比度不在这里：见 `print.css` / `forced-colors.css`。
  */
 
@@ -44,7 +48,8 @@
   background-image: none;
   color: inherit;
   text-decoration: none;
-  transition: background-color var(--duration-base) var(--ease-out-soft),
+  transition:
+    background-color var(--duration-base) var(--ease-out-soft),
     border-color var(--duration-base) var(--ease-out-soft);
 }
 
@@ -68,13 +73,22 @@
   min-width: 0;
 }
 
+/* 标题行：标题吃满，角标（星标 / 评分）贴右、与标题首行对齐 */
+.md-link-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
 .md-link-card__title {
   /* Shiro 标题 18px = 我们的 --text-lead；行高 1.5rem；500；2 行截断 */
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: var(--text-lead);
   line-height: 1.5rem;
   font-weight: 500;
   color: var(--text-primary);
-  /* 最多两行：卡片高度要可预期，否则一屏排不齐 */
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -84,6 +98,35 @@
 
 .md-link-card:hover .md-link-card__title {
   color: var(--accent-strong);
+}
+
+/* 卡片里的图标：MingCute 字形，跟随所在行的字号与颜色 */
+.md-link-card__icon {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+
+/* 标题前的状态 / 类型图标与标题字之间留一点空 */
+.md-link-card__title > .md-link-card__icon {
+  margin-right: 0.25rem;
+}
+
+.md-link-card__badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: var(--text-small);
+  line-height: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.md-link-card__star {
+  color: var(--link-card-star);
 }
 
 .md-link-card__desc {
@@ -97,10 +140,197 @@
   overflow: hidden;
 }
 
-/* ── Provider 元信息行（Shiro 插件的排版复用） ──────────────────
- * 服务端从 enrichment.attributes 渲染；每个 provider 只是换一批 label/value，
- * 这里一套通用排版覆盖，不对 key 写死颜色（provider 自带色不进正文）。
+/* ── 信息行与脚注行 ────────────────────────────────────────────
+ * 两行都是「·」分隔的短项。信息行在摘要位（issue / PR 的状态、编号、仓库），
+ * 可换行；脚注行在最底（站点、语言、作者、日期），单行不换、超出裁掉。
  */
+
+.md-link-card__info,
+.md-link-card__foot {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  color: var(--text-secondary);
+}
+
+/* 信息行同样单行：换行后下一行会以孤零零的「·」开头。窄屏放不下时
+   让最后一项（通常是仓库名）省略，状态与编号始终可见 */
+.md-link-card__info {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  font-size: var(--text-small);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.md-link-card__foot {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.md-link-card__info-item,
+.md-link-card__foot-item {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+/* 只有最后一项允许被压缩省略（站点名 / 仓库名 / 日期都在行尾） */
+.md-link-card__info-item:last-child,
+.md-link-card__foot-item:last-child {
+  flex: 0 1 auto;
+  /* inline-flex 容器上 text-overflow 不生效：最后一项改成块级才能出省略号 */
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 块级之后，项里的图标 / 色点退回行内排布，与文字居中对齐 */
+.md-link-card__info-item:last-child > *,
+.md-link-card__foot-item:last-child > :is(.md-link-card__icon, .md-link-card__lang-dot) {
+  vertical-align: middle;
+}
+
+.md-link-card__foot-item:last-child > :is(.md-link-card__icon, .md-link-card__lang-dot),
+.md-link-card .md-link-card__foot-item:last-child > .md-link-card__favicon {
+  display: inline-block;
+  margin-right: 0.25rem;
+  vertical-align: -0.1875em;
+}
+
+.md-link-card__info-item + .md-link-card__info-item::before,
+.md-link-card__foot-item + .md-link-card__foot-item::before {
+  content: '·';
+  margin-inline: 0.5rem;
+  /* 分隔符是装饰，不承载文字：用描边色，不占 --text-tertiary 的白名单 */
+  color: var(--edge-strong);
+}
+
+/* 状态色：图标与状态字同色，其余文字保持次要色 */
+.md-link-card__state--open {
+  color: var(--link-card-state-open);
+}
+
+.md-link-card__state--closed {
+  color: var(--link-card-state-closed);
+}
+
+.md-link-card__state--merged {
+  color: var(--link-card-state-merged);
+}
+
+.md-link-card__diff,
+.md-link-card__sha {
+  font-family: var(--font-code);
+  font-variant-numeric: tabular-nums;
+}
+
+.md-link-card__add {
+  color: var(--state-success);
+}
+
+.md-link-card__del {
+  color: var(--state-danger);
+}
+
+/* 语言色点：渲染器按语言挂修饰类，色值来自 tokens.css 的 --lang-*；
+   不认识的语言出中性描边色点 */
+.md-link-card__lang-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--edge-strong);
+}
+
+.md-link-card__lang-dot--typescript {
+  background-color: var(--lang-typescript);
+}
+
+.md-link-card__lang-dot--javascript {
+  background-color: var(--lang-javascript);
+}
+
+.md-link-card__lang-dot--python {
+  background-color: var(--lang-python);
+}
+
+.md-link-card__lang-dot--go {
+  background-color: var(--lang-go);
+}
+
+.md-link-card__lang-dot--rust {
+  background-color: var(--lang-rust);
+}
+
+.md-link-card__lang-dot--java {
+  background-color: var(--lang-java);
+}
+
+.md-link-card__lang-dot--kotlin {
+  background-color: var(--lang-kotlin);
+}
+
+.md-link-card__lang-dot--swift {
+  background-color: var(--lang-swift);
+}
+
+.md-link-card__lang-dot--c {
+  background-color: var(--lang-c);
+}
+
+.md-link-card__lang-dot--cpp {
+  background-color: var(--lang-cpp);
+}
+
+.md-link-card__lang-dot--csharp {
+  background-color: var(--lang-csharp);
+}
+
+.md-link-card__lang-dot--shell {
+  background-color: var(--lang-shell);
+}
+
+.md-link-card__lang-dot--vue {
+  background-color: var(--lang-vue);
+}
+
+.md-link-card__lang-dot--html {
+  background-color: var(--lang-html);
+}
+
+.md-link-card__lang-dot--css {
+  background-color: var(--lang-css);
+}
+
+.md-link-card__lang-dot--php {
+  background-color: var(--lang-php);
+}
+
+.md-link-card__lang-dot--ruby {
+  background-color: var(--lang-ruby);
+}
+
+.md-link-card__lang-dot--dart {
+  background-color: var(--lang-dart);
+}
+
+/* 站点图标：提级压过 .prose img 的居中边距与 height:auto */
+.md-link-card .md-link-card__favicon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  border-radius: var(--radius-sm);
+  object-fit: contain;
+}
+
+/* ── 通用属性行（未知 provider 的「标签 值」） ─────────────────── */
 
 .md-link-card__meta {
   display: flex;
@@ -131,16 +361,36 @@
   font-weight: 500;
 }
 
-/* media / academic：Shiro 的 media 卡摘要不截断（多行可读），宽卡给足空间 */
-.md-link-card--media,
-.md-link-card--academic {
-  width: 100%;
-  max-width: 40rem;
+/* ── 档位 ─────────────────────────────────────────────────────── */
+
+/* GitHub：信息比普通网页多一行，给到 Shiro 的 36rem */
+.prose a.md-link-card--github {
+  width: 36rem;
+}
+
+/* 影视 / 图书：海报在左（Shiro 的 media 卡同样反向），摘要多给一行 */
+.prose a.md-link-card--media {
+  flex-direction: row-reverse;
+  align-items: flex-start;
 }
 
 .md-link-card--media .md-link-card__desc,
 .md-link-card--academic .md-link-card__desc {
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 3;
+}
+
+.prose a.md-link-card--academic {
+  width: 36rem;
+}
+
+/* 降级卡：只有标题（和站点名）时收成一条，不留一块空板 */
+.prose a.md-link-card--compact {
+  min-height: 0;
+  padding-block: 0.75rem;
+}
+
+.md-link-card--compact .md-link-card__title {
+  -webkit-line-clamp: 1;
 }
 
 /* ── 图 ───────────────────────────────────────────────────────── */
@@ -149,6 +399,7 @@
    与居中边距，破图时会把图压成 0 高。 */
 .md-link-card .md-link-card__thumb {
   flex: 0 0 auto;
+  align-self: center;
   width: 3.5rem;
   height: 3.5rem;
   margin: 0;
@@ -157,16 +408,17 @@
   object-fit: cover;
 }
 
-/* ── 变体：media（电影 / 剧集，海报竖图在右） ─────────────────── */
-
-.md-link-card .md-link-card__thumb {
-  align-self: center;
+/* 横版 OG 图：16:9 图位，不把整页截图压进方框 */
+.md-link-card .md-link-card__thumb--wide {
+  width: 7rem;
+  height: auto;
+  aspect-ratio: 16 / 9;
 }
 
-.md-link-card--media .md-link-card__thumb {
-  width: 4.5rem;
+/* 海报：2:3 竖版，顶对齐 */
+.md-link-card .md-link-card__thumb--poster {
+  width: 4rem;
   height: auto;
-  /* 2:3 竖版：Shiro media 插件的海报比例 */
   aspect-ratio: 2 / 3;
   align-self: flex-start;
 }
@@ -234,14 +486,24 @@
     padding: 0.75rem 1rem;
   }
 
+  .prose a.md-link-card--github,
+  .prose a.md-link-card--academic {
+    width: 100%;
+  }
+
   .md-link-card .md-link-card__thumb,
   .md-link-card__skeleton-thumb {
     width: 2.75rem;
     height: 2.75rem;
   }
 
-  .md-link-card--media .md-link-card__thumb {
-    width: 3.75rem;
+  .md-link-card .md-link-card__thumb--wide {
+    width: 5rem;
+    height: auto;
+  }
+
+  .md-link-card .md-link-card__thumb--poster {
+    width: 3.5rem;
     height: auto;
   }
 }

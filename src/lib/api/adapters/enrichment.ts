@@ -56,7 +56,28 @@ function toEnrichment(raw: unknown): EnrichmentResult | null {
     previewImage: toImage(readField(row, 'preview_image', 'previewImage')),
     attributes: toAttributes(readArray(row, 'attributes', 'attributes')),
     color: readString(row, 'color', 'color') ?? undefined,
+    icon: pickIcon(readArray(row, 'links', 'links')),
+    publishedAt: readString(row, 'published_at', 'publishedAt') ?? undefined,
   }
+}
+
+/**
+ * 从 `links` 里挑站点图标：rel=icon 优先（小图标，正好是脚注行的尺寸），
+ * 没有再退 apple-touch-icon。只收 http(s)，其余（data: / 相对路径）丢掉。
+ */
+function pickIcon(raw: unknown[]): string | undefined {
+  const links: Array<{ rel: string; url: string }> = []
+  for (const item of raw) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) continue
+    const row = item as Record<string, unknown>
+    const rel = readString(row, 'rel', 'rel')
+    const url = readString(row, 'url', 'url')
+    if (rel && url && /^https?:\/\//i.test(url)) links.push({ rel: rel.toLowerCase(), url })
+  }
+  return (
+    links.find((link) => link.rel.split(/\s+/).includes('icon'))?.url ??
+    links.find((link) => link.rel === 'apple-touch-icon')?.url
+  )
 }
 
 function toImage(raw: unknown): EnrichmentImage | undefined {

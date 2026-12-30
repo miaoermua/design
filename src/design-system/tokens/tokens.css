@@ -322,6 +322,11 @@
 
   /* 链接卡片 hover 描边：强调色淡入边框，不改卡面底色 */
   --link-card-hover-edge: color-mix(in oklab, var(--accent) 30%, var(--edge));
+  /* 链接卡片里仅有的彩色：GitHub 状态与星标，都是图标 / 文字级面积 */
+  --link-card-state-open: var(--state-success);
+  --link-card-state-closed: var(--state-danger);
+  --link-card-state-merged: var(--brand-github-merged);
+  --link-card-star: var(--state-warning);
 
   /* 日记变体通栏引用的试点底纹（accent 8%）：与 callout 的 tone 底纹同思路，
      在 tokens 统一派生，prose.css 不就地调色。试点观感经视觉验收后才升为正式规范。 */
@@ -369,6 +374,29 @@
   --brand-mozilla: #8cb4ff;
   --brand-npm: #cb3837;
   --brand-xiaohongshu: #fe2442;
+  /* GitHub「已合并」紫：链接卡片 PR 状态（站内没有对应的功能色） */
+  --brand-github-merged: #8250df;
+
+  /* 仓库语言色（GitHub linguist 公开配色）：链接卡片的语言色点，8px 圆点级面积。
+     与 --brand-* 同理，是第三方的标识色，不进调色板、不参与语义。 */
+  --lang-typescript: #3178c6;
+  --lang-javascript: #f1e05a;
+  --lang-python: #3572a5;
+  --lang-go: #00add8;
+  --lang-rust: #dea584;
+  --lang-java: #b07219;
+  --lang-kotlin: #a97bff;
+  --lang-swift: #f05138;
+  --lang-c: #555555;
+  --lang-cpp: #f34b7d;
+  --lang-csharp: #178600;
+  --lang-shell: #89e051;
+  --lang-vue: #41b883;
+  --lang-html: #e34c26;
+  --lang-css: #663399;
+  --lang-php: #4f5d95;
+  --lang-ruby: #701516;
+  --lang-dart: #00b4ab;
 
   /* 强调 */
   --accent: var(--color-accent);
@@ -481,6 +509,7 @@
   /* 品牌色暗色变体：深色标志在暗底上看不见，换官方亮色版 */
   --brand-github: #ffffff;
   --brand-tmdb: #5cb7d2;
+  --brand-github-merged: #a371f7;
 
   --color-paper: #0b0b0d;
   --color-paper-raised: #18181b;

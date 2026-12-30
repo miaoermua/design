@@ -248,7 +248,7 @@ function footnoteCardFor(state: RenderState, token: Tokens.Paragraph): string {
   if (!href) return ''
 
   const data = pickEnrichment(state.enrichments, href)
-  return (data && renderLinkCard(data, href)) || ''
+  return (data && renderLinkCard(data, href, state.locale)) || ''
 }
 
 function createRenderer(state: RenderState): Renderer {
@@ -303,7 +303,7 @@ function createRenderer(state: RenderState): Renderer {
       const href = safeUrl(link.href)
       if (href) {
         const data = pickEnrichment(state.enrichments, href)
-        const card = data ? renderLinkCard(data, href) : null
+        const card = data ? renderLinkCard(data, href, state.locale) : null
         if (card) return card
         // 占位只在「本站确实开了 enrichment、这条却没解析出来」时出现：
         // 整张表是空的说明这个站没有这项能力（或整篇都是新导入的），
