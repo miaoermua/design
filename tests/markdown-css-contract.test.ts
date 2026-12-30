@@ -85,9 +85,13 @@ function classesInHtml(html: string): Set<string> {
  * 源码形态，在 CRLF 文件上用编辑器复制过来的可能是 `\r\n`，两边必须先对齐。
  */
 function declarationsFor(css: string, selector: string): string | null {
+  // 选择器必须从行首开始：否则 `.a,\n.md-preview__nav {` 这类组合规则会被当成
+  // `.md-preview__nav {` 本身（子串命中），断言落到错误的声明块上
   const head = `${normalizeEol(selector)} {`
-  const at = css.indexOf(head)
+  const text = normalizeEol(css)
+  const at = text.startsWith(head) ? 0 : text.indexOf(`\n${head}`)
   if (at < 0) return null
+  css = text
   const open = css.indexOf('{', at)
   const close = css.indexOf('}', open)
   return close < 0 ? null : css.slice(open + 1, close)
@@ -400,10 +404,9 @@ describe('图片预览与材质边界', () => {
   it('预览浮层的亮暗反色前提仍成立（遮罩 ink / 前景 paper）', () => {
     const media = cssText.get('media.css') as string
     expect(declarationsFor(media, '.md-preview')).toContain('var(--media-preview-bg)')
-    for (const selector of [
-      '.md-preview__caption',
-      '.md-preview__close,\n.md-preview__nav',
-    ]) {
+    // 工具条改成一枚胶囊（按钮无底、胶囊吃背景），左右键仍是独立圆钮：
+    // 前景 / 背景契约分别落在 .md-preview__toolbar 与 .md-preview__nav 上
+    for (const selector of ['.md-preview__caption', '.md-preview__toolbar', '.md-preview__nav']) {
       const block = declarationsFor(media, selector)
       expect(block, `找不到 ${selector} 的声明块`).not.toBeNull()
       expect(block, `${selector} 缺少预览前景色`).toMatch(

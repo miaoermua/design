@@ -198,6 +198,17 @@ export function ImagePreview({
     setView((prev) => ({ index: prev.index, scale: next, pan: nextPan }))
   }, [])
 
+  /** 工具条的缩小 / 放大：在档位间逐级走，到两端停住（按钮随之禁用） */
+  const stepZoom = useCallback(
+    (delta: 1 | -1) => {
+      const currentStep = ZOOM_STEPS.indexOf(scaleRef.current as (typeof ZOOM_STEPS)[number])
+      const nextStep = Math.min(ZOOM_STEPS.length - 1, Math.max(0, currentStep + delta))
+      if (nextStep === currentStep) return
+      applyZoom(ZOOM_STEPS[nextStep] as number)
+    },
+    [applyZoom],
+  )
+
   const cycleZoom = useCallback(() => {
     const currentStep = ZOOM_STEPS.indexOf(scaleRef.current as (typeof ZOOM_STEPS)[number])
     const next = ZOOM_STEPS[(currentStep + 1) % ZOOM_STEPS.length] as number
@@ -231,9 +242,10 @@ export function ImagePreview({
     (event: React.AnimationEvent<HTMLDivElement>) => {
       // 只在退出动画时响应：进入动画（md-preview-zoom-in）结束时也会触发
       // animationend，如果不挡掉，预览刚打开就被自己的进入动画关掉。
-      // 同时只认 dialog 自己的动画（遮罩的 out 动画在父层，别抢）。
+      // 缩放动画挂在舞台（图片 + 描述）上，事件冒泡到 dialog；工具条与左右键
+      // 的淡出也会冒泡上来，按动画名只认舞台那一条（遮罩的 out 在父层，不经过这里）。
       if (!closingRef.current) return
-      if (event.target !== event.currentTarget) return
+      if (event.animationName !== 'md-preview-zoom-out') return
       onClose()
     },
     [onClose],
@@ -383,7 +395,9 @@ export function ImagePreview({
     }
   }, [])
 
-  const zoomLabel = scale === 1 ? t(locale, 'image.zoomIn') : `${scale}x`
+  const zoomLabel = `${scale * 100}%`
+  const atMinZoom = scale <= ZOOM_STEPS[0]
+  const atMaxZoom = scale >= ZOOM_STEPS[ZOOM_STEPS.length - 1]
 
   return (
     <div
@@ -406,29 +420,39 @@ export function ImagePreview({
         onKeyDown={handleTab}
         onAnimationEnd={handleAnimationEnd}
       >
-        <div className="md-preview__toolbar">
+        {/* 工具条：一枚胶囊收纳「缩小 · 当前倍率 · 放大 ｜ 关闭」，贴视口右上角。
+            倍率是只读状态（aria-live 播报），点它不做事；双击图片仍在档位间循环。 */}
+        <div className="md-preview__toolbar" role="toolbar" aria-label={t(locale, 'image.tools')}>
           <button
             type="button"
-            className="md-preview__zoom"
-            aria-label={t(locale, 'image.zoomToggle')}
-            onClick={cycleZoom}
+            className="md-preview__tool"
+            aria-label={t(locale, 'image.zoomOut')}
+            disabled={atMinZoom}
+            onClick={() => stepZoom(-1)}
           >
-            <i
-              className={cn(
-                'size-5',
-                scale === 1 ? 'i-mingcute-zoom-in-line' : 'i-mingcute-zoom-out-line',
-              )}
-            />
-            <span className="md-preview__zoom-level">{zoomLabel}</span>
+            <i aria-hidden="true" className="i-mingcute-zoom-out-line" />
           </button>
+          <span className="md-preview__zoom-level" aria-live="polite">
+            {zoomLabel}
+          </span>
+          <button
+            type="button"
+            className="md-preview__tool"
+            aria-label={t(locale, 'image.zoomIn')}
+            disabled={atMaxZoom}
+            onClick={() => stepZoom(1)}
+          >
+            <i aria-hidden="true" className="i-mingcute-zoom-in-line" />
+          </button>
+          <span className="md-preview__divider" aria-hidden="true" />
           <button
             ref={closeRef}
             type="button"
-            className="md-preview__close"
+            className="md-preview__tool md-preview__close"
             aria-label={t(locale, 'image.close')}
             onClick={handleClose}
           >
-            <i className={cn('size-5', 'i-mingcute-close-line')} />
+            <i aria-hidden="true" className="i-mingcute-close-line" />
           </button>
         </div>
 
@@ -440,7 +464,7 @@ export function ImagePreview({
               aria-label={t(locale, 'gallery.previous')}
               onClick={() => onStep(-1)}
             >
-              <i className={cn('size-5', 'rotate-180', 'i-mingcute-right-line')} />
+              <i aria-hidden="true" className="i-mingcute-left-line" />
             </button>
             <button
               type="button"
@@ -448,7 +472,7 @@ export function ImagePreview({
               aria-label={t(locale, 'gallery.next')}
               onClick={() => onStep(1)}
             >
-              <i className={cn('size-5', 'i-mingcute-right-line')} />
+              <i aria-hidden="true" className="i-mingcute-right-line" />
             </button>
           </>
         ) : null}

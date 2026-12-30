@@ -412,12 +412,17 @@
   animation: md-preview-in var(--duration-base) var(--ease-out-soft);
 }
 
-/* 预览内容：图片从轻微缩小淡入（GPT/Gemini 共识的轻量方案——
-   不学 medium-zoom 的原位置飞跃，那套在多图切换/滚动偏移/焦点陷阱下
-   容易错位。scale 0.97 → 1 + opacity，180ms 级别，编辑式博客的克制感）。
-   退出动画由 `.md-preview--closing` 承担：更短促（140ms），避免关闭时
-   直接消失。reduced-motion 下两者都退化为直接显隐。 */
-.md-preview__dialog {
+/* 预览内容：图片从轻微缩小淡入（scale 0.97 → 1 + opacity，克制的轻量方案，
+   不学 medium-zoom 的原位置飞跃）。退出由 `.md-preview--closing` 承担，更短促。
+   reduced-motion 下都退化为直接显隐。
+
+   缩放动画只挂在**舞台**（图片 + 描述）上，不挂 dialog：transform 动画进行时，
+   带 transform 的元素会成为 position: fixed 后代的包含块。工具条和左右键都是
+   fixed 贴视口的，挂在 dialog 上时，入场那 240ms 它们被定位到 dialog（=照片）
+   的边上，动画一结束 transform 撤掉，才「闪」回视口角落。舞台不含任何 fixed
+   元素，工具条与左右键只做 opacity 淡入（opacity 不建包含块），从第一帧起就在
+   最终位置。 */
+.md-preview__stage {
   animation: md-preview-zoom-in var(--duration-base) var(--ease-out-soft);
 }
 
@@ -425,8 +430,13 @@
   animation: md-preview-out var(--duration-fast) var(--ease-out-soft) forwards;
 }
 
-.md-preview--closing .md-preview__dialog {
+.md-preview--closing .md-preview__stage {
   animation: md-preview-zoom-out var(--duration-fast) var(--ease-out-soft) forwards;
+}
+
+.md-preview--closing .md-preview__toolbar,
+.md-preview--closing .md-preview__nav {
+  animation: md-preview-out var(--duration-fast) var(--ease-out-soft) forwards;
 }
 
 .md-preview__dialog {
@@ -485,7 +495,10 @@
   text-align: center;
 }
 
-/* 右上角工具条：把缩放与关闭并排放在一起，沿用原来关闭按钮的贴边位置。 */
+/* 右上角工具条：一枚胶囊收纳「缩小 · 倍率 · 放大 ｜ 关闭」。
+   胶囊自身吃预览按钮的深色半透明底 + 细描边（与左右键同一套前景/背景），
+   按钮在胶囊里是无底的 36px 圆形热区，悬停才浮出一层底——四个控件像一组工具，
+   而不是四颗各自带壳的按钮挤在角落。 */
 .md-preview__toolbar {
   position: fixed;
   top: max(1rem, env(safe-area-inset-top, 0px));
@@ -493,66 +506,93 @@
   z-index: var(--z-sticky);
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--media-preview-border);
+  border-radius: var(--radius-pill);
+  background: var(--media-preview-button-bg);
+  color: var(--color-paper);
+  /* 入场只淡入（opacity 不建包含块），从第一帧起就在最终位置 */
+  animation: md-preview-in var(--duration-base) var(--ease-out-soft);
 }
 
-.md-preview__zoom,
-.md-preview__close,
+.md-preview__tool {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  font-size: 1.125rem;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out-soft),
+    opacity var(--duration-fast) var(--ease-out-soft);
+}
+
+.md-preview__tool:hover:not(:disabled) {
+  background: var(--media-preview-border);
+}
+
+/* 到了档位两端：按钮淡出但保留占位，胶囊宽度不跳 */
+.md-preview__tool:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.md-preview__zoom-level {
+  min-width: 2.75rem;
+  color: var(--media-preview-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: center;
+  user-select: none;
+}
+
+.md-preview__divider {
+  width: 1px;
+  height: 1.25rem;
+  margin-inline: 0.25rem;
+  background: var(--media-preview-border);
+}
+
+/* 左右键：独立的圆形按钮，与工具条胶囊同一套前景 / 背景 / 描边 */
 .md-preview__nav {
+  position: fixed;
+  z-index: var(--z-sticky);
+  top: 50%;
   display: grid;
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
+  margin-top: -1.375rem;
   padding: 0;
   border: 1px solid var(--media-preview-border);
   border-radius: var(--radius-pill);
   background: var(--media-preview-button-bg);
   color: var(--color-paper);
+  font-size: 1.25rem;
   cursor: pointer;
+  animation: md-preview-in var(--duration-base) var(--ease-out-soft);
   transition:
     background-color var(--duration-fast) var(--ease-out-soft),
-    border-color var(--duration-fast) var(--ease-out-soft),
-    transform var(--duration-fast) var(--ease-out-soft);
+    border-color var(--duration-fast) var(--ease-out-soft);
 }
 
-.md-preview__zoom,
-.md-preview__close {
-  position: relative;
-}
-
-.md-preview__zoom {
-  display: flex;
-  width: auto;
-  min-width: 2.75rem;
-  padding: 0 0.75rem;
-  gap: 0.5rem;
-}
-
-.md-preview__zoom-level {
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
-.md-preview__zoom:hover,
-.md-preview__close:hover,
 .md-preview__nav:hover {
   border-color: var(--media-preview-button-border);
   background: var(--media-preview-button-border);
 }
 
-.md-preview__zoom:focus-visible,
-.md-preview__close:focus-visible,
+.md-preview__tool:focus-visible,
 .md-preview__nav:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-paper);
   outline-offset: 2px;
-}
-
-.md-preview__nav {
-  position: fixed;
-  z-index: var(--z-sticky);
-  top: 50%;
-  transform: translateY(-50%);
 }
 
 .md-preview__nav--prev {
@@ -613,10 +653,15 @@
     animation: none;
   }
 
+  .md-preview__stage,
+  .md-preview__toolbar,
+  .md-preview__nav {
+    animation: none;
+  }
+
   .md-gallery__dot,
   .md-gallery__nav,
-  .md-preview__zoom,
-  .md-preview__close,
+  .md-preview__tool,
   .md-preview__nav,
   .md-preview__image {
     transition: none;
