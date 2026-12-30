@@ -101,8 +101,19 @@ interface ImagePreviewProps {
   onStep: (delta: number) => void
 }
 
-/** 双击/缩放按钮都在这几个档位间循环；上限 3x、下限 1x */
-const ZOOM_STEPS = [1, 2, 3] as const
+/** 缩放按钮与双击只有一档：1x ↔ 2x */
+const ZOOM_TOGGLE = 2
+/** 触控板捏合的连续缩放范围 */
+const PINCH_MIN = 1
+const PINCH_MAX = 4
+/** 捏合回落到这个倍率以下就吸回 1x：免得停在 1.03x 这种「看着没放大、却能拖」的状态 */
+const PINCH_SNAP = 1.05
+/** ctrl+wheel 的 deltaY → 缩放系数。触控板捏合每帧 delta 很小、鼠标滚轮一格约 100，
+    用指数映射让两者都平滑，单帧再夹一下防止鼠标一格跳太多 */
+const PINCH_SENSITIVITY = 0.01
+const PINCH_FRAME_MAX = 1.25
+/** 最后一个捏合事件后多久恢复 transform 过渡（捏合期间要跟手，不能有缓动） */
+const GESTURE_IDLE_MS = 140
 
 /** 横滑切图阈值（px）；快速滑动时按速度放宽 */
 const SWIPE_DISTANCE = 60
@@ -198,22 +209,120 @@ export function ImagePreview({
     setView((prev) => ({ index: prev.index, scale: next, pan: nextPan }))
   }, [])
 
-  /** 工具条的缩小 / 放大：在档位间逐级走，到两端停住（按钮随之禁用） */
-  const stepZoom = useCallback(
-    (delta: 1 | -1) => {
-      const currentStep = ZOOM_STEPS.indexOf(scaleRef.current as (typeof ZOOM_STEPS)[number])
-      const nextStep = Math.min(ZOOM_STEPS.length - 1, Math.max(0, currentStep + delta))
-      if (nextStep === currentStep) return
-      applyZoom(ZOOM_STEPS[nextStep] as number)
-    },
-    [applyZoom],
-  )
-
-  const cycleZoom = useCallback(() => {
-    const currentStep = ZOOM_STEPS.indexOf(scaleRef.current as (typeof ZOOM_STEPS)[number])
-    const next = ZOOM_STEPS[(currentStep + 1) % ZOOM_STEPS.length] as number
-    applyZoom(next)
+  /** 缩放按钮与双击：未放大 → 2x；已放大（含捏合到任意倍率）→ 回到 1x */
+  const toggleZoom = useCallback(() => {
+    applyZoom(scaleRef.current > 1 ? 1 : ZOOM_TOGGLE)
   }, [applyZoom])
+
+  /*
+   * 电脑触控板手势（手机触摸捏合不做：与页面缩放、横滑切图的仲裁另说）。
+   *   - 双指捏合：Chrome / Edge / Firefox 把它报成 ctrlKey 的 wheel 事件；
+   *     Safari 走 gesturestart/gesturechange（带 scale）。缩放以指针为中心，
+   *     图片上指着的那一点在缩放前后保持不动。
+   *   - 放大后双指滑动：普通 wheel，用来平移图片。
+   * 监听必须是 non-passive（要 preventDefault 挡住浏览器的整页缩放 / 滚动），
+   * React 的 onWheel 是 passive 的，所以直接挂原生监听。
+   */
+  const [gesturing, setGesturing] = useState(false)
+  useEffect(() => {
+    const stage = stageRef.current
+    if (!stage) return
+    let idleTimer = 0
+
+    const markGesture = () => {
+      setGesturing(true)
+      window.clearTimeout(idleTimer)
+      idleTimer = window.setTimeout(() => setGesturing(false), GESTURE_IDLE_MS)
+    }
+
+    /** 以屏幕点 (x, y) 为中心把倍率改成 next */
+    const zoomAt = (next: number, x: number, y: number) => {
+      const element = imageRef.current
+      const container = stageRef.current
+      if (!element || !container) return
+      const prev = scaleRef.current
+      let target = Math.min(PINCH_MAX, Math.max(PINCH_MIN, next))
+      if (target < PINCH_SNAP) target = 1
+      if (target === prev) return
+      // 图片以自身中心缩放：rect 中心 = 布局中心 + pan
+      const rect = element.getBoundingClientRect()
+      const cx = rect.left + rect.width / 2 - panRef.current.x
+      const cy = rect.top + rect.height / 2 - panRef.current.y
+      const ratio = target / prev
+      const raw = {
+        x: x - cx - ratio * (x - cx - panRef.current.x),
+        y: y - cy - ratio * (y - cy - panRef.current.y),
+      }
+      const nextPan = target === 1 ? { x: 0, y: 0 } : clampPan(raw, target, element, container)
+      scaleRef.current = target
+      panRef.current = nextPan
+      setView((view) => ({ index: view.index, scale: target, pan: nextPan }))
+    }
+
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey) {
+        event.preventDefault()
+        markGesture()
+        const factor = Math.min(
+          PINCH_FRAME_MAX,
+          Math.max(1 / PINCH_FRAME_MAX, Math.exp(-event.deltaY * PINCH_SENSITIVITY)),
+        )
+        zoomAt(scaleRef.current * factor, event.clientX, event.clientY)
+        return
+      }
+      // 未放大：不接管，页面本来就锁了滚动，什么都不发生
+      if (scaleRef.current <= 1) return
+      event.preventDefault()
+      markGesture()
+      const element = imageRef.current
+      const container = stageRef.current
+      if (!element || !container) return
+      const nextPan = clampPan(
+        { x: panRef.current.x - event.deltaX, y: panRef.current.y - event.deltaY },
+        scaleRef.current,
+        element,
+        container,
+      )
+      panRef.current = nextPan
+      setView((view) => ({ ...view, pan: nextPan }))
+    }
+
+    // Safari 桌面：捏合不走 ctrl+wheel，走非标准的 GestureEvent。
+    // 只在精确指针设备上接：iOS Safari 的触摸捏合也会发这组事件，手机不做。
+    const fine =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    let gestureBase = 1
+    const onGestureStart = (event: Event) => {
+      event.preventDefault()
+      gestureBase = scaleRef.current
+    }
+    const onGestureChange = (event: Event) => {
+      event.preventDefault()
+      markGesture()
+      const gesture = event as Event & { scale?: number; clientX?: number; clientY?: number }
+      const rect = stage.getBoundingClientRect()
+      zoomAt(
+        gestureBase * (gesture.scale ?? 1),
+        gesture.clientX ?? rect.left + rect.width / 2,
+        gesture.clientY ?? rect.top + rect.height / 2,
+      )
+    }
+
+    // 挂 window 而不是舞台：预览是全屏模态，指针落在图片外的遮罩上捏合，
+    // 也必须被这里接住，否则浏览器会把整页放大。
+    window.addEventListener('wheel', onWheel, { passive: false })
+    if (fine) {
+      window.addEventListener('gesturestart', onGestureStart)
+      window.addEventListener('gesturechange', onGestureChange)
+    }
+    return () => {
+      window.clearTimeout(idleTimer)
+      window.removeEventListener('wheel', onWheel)
+      window.removeEventListener('gesturestart', onGestureStart)
+      window.removeEventListener('gesturechange', onGestureChange)
+    }
+  }, [])
 
   // 退出动画：onClose 不直接卸载，先播 140ms 的缩小淡出再真正关闭——
   // 直接消失会让预览显得「啪」地没了，收尾动画让状态变化可感知。
@@ -395,9 +504,7 @@ export function ImagePreview({
     }
   }, [])
 
-  const zoomLabel = `${scale * 100}%`
-  const atMinZoom = scale <= ZOOM_STEPS[0]
-  const atMaxZoom = scale >= ZOOM_STEPS[ZOOM_STEPS.length - 1]
+  const zoomed = scale > 1
 
   return (
     <div
@@ -420,35 +527,25 @@ export function ImagePreview({
         onKeyDown={handleTab}
         onAnimationEnd={handleAnimationEnd}
       >
-        {/* 工具条：一枚胶囊收纳「缩小 · 当前倍率 · 放大 ｜ 关闭」，贴视口右上角。
-            倍率是只读状态（aria-live 播报），点它不做事；双击图片仍在档位间循环。 */}
-        <div className="md-preview__toolbar" role="toolbar" aria-label={t(locale, 'image.tools')}>
+        {/* 右上角两颗独立按钮：缩放（一档，未放大显示放大、放大后换成缩小）与关闭。
+            按钮用站点自己的导航玻璃（.glass-nav），与底部导航岛、工具浮标同一种材质。 */}
+        <div className="md-preview__toolbar">
           <button
             type="button"
-            className="md-preview__tool"
-            aria-label={t(locale, 'image.zoomOut')}
-            disabled={atMinZoom}
-            onClick={() => stepZoom(-1)}
+            className="md-preview__btn glass-nav"
+            aria-label={zoomed ? t(locale, 'image.zoomOut') : t(locale, 'image.zoomIn')}
+            aria-pressed={zoomed}
+            onClick={toggleZoom}
           >
-            <i aria-hidden="true" className="i-mingcute-zoom-out-line" />
+            <i
+              aria-hidden="true"
+              className={zoomed ? 'i-mingcute-zoom-out-line' : 'i-mingcute-zoom-in-line'}
+            />
           </button>
-          <span className="md-preview__zoom-level" aria-live="polite">
-            {zoomLabel}
-          </span>
-          <button
-            type="button"
-            className="md-preview__tool"
-            aria-label={t(locale, 'image.zoomIn')}
-            disabled={atMaxZoom}
-            onClick={() => stepZoom(1)}
-          >
-            <i aria-hidden="true" className="i-mingcute-zoom-in-line" />
-          </button>
-          <span className="md-preview__divider" aria-hidden="true" />
           <button
             ref={closeRef}
             type="button"
-            className="md-preview__tool md-preview__close"
+            className="md-preview__btn md-preview__close glass-nav"
             aria-label={t(locale, 'image.close')}
             onClick={handleClose}
           >
@@ -460,7 +557,7 @@ export function ImagePreview({
           <>
             <button
               type="button"
-              className="md-preview__nav md-preview__nav--prev"
+              className="md-preview__btn md-preview__nav md-preview__nav--prev glass-nav"
               aria-label={t(locale, 'gallery.previous')}
               onClick={() => onStep(-1)}
             >
@@ -468,7 +565,7 @@ export function ImagePreview({
             </button>
             <button
               type="button"
-              className="md-preview__nav md-preview__nav--next"
+              className="md-preview__btn md-preview__nav md-preview__nav--next glass-nav"
               aria-label={t(locale, 'gallery.next')}
               onClick={() => onStep(1)}
             >
@@ -491,7 +588,7 @@ export function ImagePreview({
               className={cn(
                 'md-preview__image',
                 scale > 1 && 'md-preview__image--zoomed',
-                dragging && 'md-preview__image--dragging',
+                (dragging || gesturing) && 'md-preview__image--dragging',
               )}
               src={image.src}
               alt={image.alt}
@@ -499,7 +596,7 @@ export function ImagePreview({
               draggable={false}
               onDoubleClick={(event) => {
                 event.preventDefault()
-                cycleZoom()
+                toggleZoom()
               }}
               style={{
                 transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${scale})`,

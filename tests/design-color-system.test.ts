@@ -330,14 +330,14 @@ function occurrences(pattern: RegExp): Occurrence[] {
 
 describe('Token 架构：调色板不得被组件绕过', () => {
   /**
-   * 唯一受控例外：图片预览的**反色浮层**必须直接取 ink/paper —— 它的语义就是
-   * 「遮罩用正文墨色、前景用纸色」，套 --text-primary / --surface 反而会把
-   * 反色关系写死成正向语义，且暗色下会失效。
-   * 功能色（danger/warning/success/info）不在此例外内：它们已全部改走 --state-*。
+   * 受控例外清单（当前为空）。
+   *
+   * 曾经唯一的例外是图片预览的反色按钮（墨色底 + 纸色图标，直接取 --color-paper）。
+   * 2026-12-30 起预览按钮改用站点导航玻璃（.glass-nav）+ 语义前景色，
+   * 反色只剩遮罩与描述文字，且都经 --media-preview-* 别名取色，组件层不再直取调色板。
+   * 功能色（danger/warning/success/info）一直不在例外内：它们全部走 --state-*。
    */
-  const ALLOWED: Record<string, string[]> = {
-    'src/design-system/styles/media.css': ['--color-paper'],
-  }
+  const ALLOWED: Record<string, string[]> = {}
 
   it('组件层 var(--color-*) 只剩受控例外，且例外清单没有失效项', () => {
     const offenders: string[] = []

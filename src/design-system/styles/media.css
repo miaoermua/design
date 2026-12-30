@@ -495,10 +495,8 @@
   text-align: center;
 }
 
-/* 右上角工具条：一枚胶囊收纳「缩小 · 倍率 · 放大 ｜ 关闭」。
-   胶囊自身吃预览按钮的深色半透明底 + 细描边（与左右键同一套前景/背景），
-   按钮在胶囊里是无底的 36px 圆形热区，悬停才浮出一层底——四个控件像一组工具，
-   而不是四颗各自带壳的按钮挤在角落。 */
+/* 右上角：缩放与关闭两颗独立按钮，并排贴视口角落。
+   容器只负责定位与入场淡入（opacity 不建包含块，见舞台动画处的说明）。 */
 .md-preview__toolbar {
   position: fixed;
   top: max(1rem, env(safe-area-inset-top, 0px));
@@ -506,93 +504,54 @@
   z-index: var(--z-sticky);
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border: 1px solid var(--media-preview-border);
-  border-radius: var(--radius-pill);
-  background: var(--media-preview-button-bg);
-  color: var(--color-paper);
-  /* 入场只淡入（opacity 不建包含块），从第一帧起就在最终位置 */
+  gap: 0.5rem;
   animation: md-preview-in var(--duration-base) var(--ease-out-soft);
 }
 
-.md-preview__tool {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: inherit;
-  font-size: 1.125rem;
-  cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--ease-out-soft),
-    opacity var(--duration-fast) var(--ease-out-soft);
-}
-
-.md-preview__tool:hover:not(:disabled) {
-  background: var(--media-preview-border);
-}
-
-/* 到了档位两端：按钮淡出但保留占位，胶囊宽度不跳 */
-.md-preview__tool:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.md-preview__zoom-level {
-  min-width: 2.75rem;
-  color: var(--media-preview-ink);
-  font-family: var(--font-sans);
-  font-size: var(--text-caption);
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  text-align: center;
-  user-select: none;
-}
-
-.md-preview__divider {
-  width: 1px;
-  height: 1.25rem;
-  margin-inline: 0.25rem;
-  background: var(--media-preview-border);
-}
-
-/* 左右键：独立的圆形按钮，与工具条胶囊同一套前景 / 背景 / 描边 */
-.md-preview__nav {
-  position: fixed;
-  z-index: var(--z-sticky);
-  top: 50%;
+/* 预览里的按钮：站点自己的导航玻璃（组件上同时挂 .glass-nav，底色 / 模糊 /
+   发丝边 / 投影都来自 material.css，与底部导航岛、右下工具浮标同一种材质），
+   前景用正文标题色、悬停转强调色——和全站按钮的交互语言一致。
+   之前那套「墨色半透明底 + 纸色图标」是预览专用的反色控件，放在主题里显得突兀。
+   玻璃自身没有 fixed 后代，backdrop-filter 不会带来包含块问题。 */
+.md-preview__btn {
   display: grid;
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
-  margin-top: -1.375rem;
   padding: 0;
-  border: 1px solid var(--media-preview-border);
   border-radius: var(--radius-pill);
-  background: var(--media-preview-button-bg);
-  color: var(--color-paper);
+  color: var(--text-heading);
   font-size: 1.25rem;
   cursor: pointer;
-  animation: md-preview-in var(--duration-base) var(--ease-out-soft);
   transition:
-    background-color var(--duration-fast) var(--ease-out-soft),
-    border-color var(--duration-fast) var(--ease-out-soft);
+    color var(--duration-fast) var(--ease-out-soft),
+    transform var(--duration-fast) var(--ease-out-soft);
 }
 
-.md-preview__nav:hover {
-  border-color: var(--media-preview-button-border);
-  background: var(--media-preview-button-border);
+.md-preview__btn:hover {
+  color: var(--accent-strong);
 }
 
-.md-preview__tool:focus-visible,
-.md-preview__nav:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-paper);
+.md-preview__btn:active {
+  transform: scale(0.94);
+}
+
+.md-preview__btn[aria-pressed='true'] {
+  color: var(--accent-strong);
+}
+
+.md-preview__btn:focus-visible {
+  outline: var(--focus-ring);
   outline-offset: 2px;
+}
+
+/* 左右翻页：同一颗玻璃圆钮，垂直居中贴两侧 */
+.md-preview__nav {
+  position: fixed;
+  z-index: var(--z-sticky);
+  top: 50%;
+  margin-top: -1.375rem;
+  animation: md-preview-in var(--duration-base) var(--ease-out-soft);
 }
 
 .md-preview__nav--prev {
@@ -661,8 +620,7 @@
 
   .md-gallery__dot,
   .md-gallery__nav,
-  .md-preview__tool,
-  .md-preview__nav,
+  .md-preview__btn,
   .md-preview__image {
     transition: none;
   }

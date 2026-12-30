@@ -404,15 +404,16 @@ describe('图片预览与材质边界', () => {
   it('预览浮层的亮暗反色前提仍成立（遮罩 ink / 前景 paper）', () => {
     const media = cssText.get('media.css') as string
     expect(declarationsFor(media, '.md-preview')).toContain('var(--media-preview-bg)')
-    // 工具条改成一枚胶囊（按钮无底、胶囊吃背景），左右键仍是独立圆钮：
-    // 前景 / 背景契约分别落在 .md-preview__toolbar 与 .md-preview__nav 上
-    for (const selector of ['.md-preview__caption', '.md-preview__toolbar', '.md-preview__nav']) {
-      const block = declarationsFor(media, selector)
-      expect(block, `找不到 ${selector} 的声明块`).not.toBeNull()
-      expect(block, `${selector} 缺少预览前景色`).toMatch(
-        /var\(--media-preview-(?:ink|ink-muted|border|button-bg|button-border)\)/,
-      )
-    }
+    // 描述文字仍是反色前景（压在墨色遮罩上）；按钮改用站点导航玻璃，前景走语义色
+    const caption = declarationsFor(media, '.md-preview__caption')
+    expect(caption, '找不到 .md-preview__caption 的声明块').not.toBeNull()
+    expect(caption, '.md-preview__caption 缺少预览前景色').toMatch(/var\(--media-preview-ink\)/)
+    const button = declarationsFor(media, '.md-preview__btn')
+    expect(button, '找不到 .md-preview__btn 的声明块').not.toBeNull()
+    expect(button, '预览按钮前景应走语义色').toMatch(/color:\s*var\(--text-heading\)/)
+    expect(producerSource, '预览按钮应挂站点导航玻璃 .glass-nav').toMatch(
+      /md-preview__btn[^"]*glass-nav/,
+    )
 
     // 亮色 ink 深于 paper、暗色 ink 浅于 paper：两套主题下反色对比都成立
     for (const theme of [palette('light'), palette('dark')]) {

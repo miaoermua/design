@@ -300,9 +300,6 @@
   --media-controls-bg: color-mix(in oklab, var(--surface-raised) 88%, transparent);
   --media-preview-bg: color-mix(in oklab, var(--color-ink) 84%, transparent);
   --media-preview-ink: color-mix(in oklab, var(--color-paper) 78%, transparent);
-  --media-preview-border: color-mix(in oklab, var(--color-paper) 26%, transparent);
-  --media-preview-button-bg: color-mix(in oklab, var(--color-ink) 55%, transparent);
-  --media-preview-button-border: color-mix(in oklab, var(--color-paper) 60%, transparent);
 
   --notice-banner-border: color-mix(in oklab, var(--state-success) 55%, transparent);
   --notice-banner-bg: color-mix(in oklab, var(--state-success) 12%, transparent);
