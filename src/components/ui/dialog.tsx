@@ -53,7 +53,7 @@ export interface DialogProps {
   describedBy?: string
   onClose: () => void
   children: ReactNode
-  /** 面板宽度档：sm 26rem（订阅）/ md 34rem（表单）/ lg 46rem（长内容）。默认 md */
+  /** 面板宽度档：sm 26rem（订阅）/ md 34rem（表单）/ lg 48rem = --measure-copy（长内容，与 Pages 内文同宽）。默认 md */
   size?: 'sm' | 'md' | 'lg'
   /** 面板附加类：只放该窗口特有的布局，外观由 controls.css 的结构件提供 */
   className?: string

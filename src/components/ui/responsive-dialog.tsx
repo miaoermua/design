@@ -38,7 +38,7 @@ export interface ResponsiveDialogProps {
   sheetTopContent?: ReactNode
   /** 渲染内容：`showClose` 决定头部要不要带关闭按钮 */
   children: (context: ResponsiveDialogRenderContext) => ReactNode
-  /** 桌面面板宽度档：sm 26rem / md 34rem / lg 46rem。默认 md */
+  /** 桌面面板宽度档：sm 26rem / md 34rem / lg 48rem（--measure-copy）。默认 md */
   size?: 'sm' | 'md' | 'lg'
   /** 桌面形态：modal 居中模态（默认）／floating 居中浮层（无遮罩、不锁滚动） */
   variant?: 'modal' | 'floating'

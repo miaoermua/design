@@ -195,8 +195,10 @@
   max-width: 34rem;
 }
 
+/* lg 目前只有 AI 精读窗口在用：宽度贴 --measure-copy（48rem / 768px），
+   与 Pages / 全站列表内文同档，不再自成一档（2026-12-30 拍板） */
 .folio-dialog__panel--lg {
-  max-width: 46rem;
+  max-width: var(--measure-copy);
 }
 
 .folio-dialog__head {
