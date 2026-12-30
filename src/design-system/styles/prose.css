@@ -337,10 +337,8 @@
 }
 
 /* ── 表格 ─────────────────────────────────────────────────────
-   整表居中：宽度由内容决定（max-width 封顶防止超宽列撑爆），
-   而不是撑满容器。桌面端用 `display: table` + `margin-inline: auto`
-   让表格自身居中；窄屏换回 `display: block` + `overflow-x: auto`
-   保住横向滚动，此时表格按内容宽铺在滚动容器里，两端不再被拉齐。 */
+   宽度由内容决定，不撑满版心；外框、圆角与横向滚动都在 `.md-table` 外壳上，
+   表格本体只负责行线与字号。 */
 .prose table {
   width: max-content;
   max-width: 100%;
@@ -351,34 +349,28 @@
   margin-inline: auto;
 }
 
-@media (width < 40rem) {
-  /* 窄屏曾经让 table 自己 `display: block; overflow-x: auto` —— 那会把 thead/tbody
-     变成块级流，列宽规则与桌面不一致（同一张表两种排版）。现在统一交给
-     `.md-table` 外壳：表格仍是表格，滚动发生在容器上，两种宽度一套行为。 */
-  .md-table {
-    margin-inline: 0;
-  }
-}
-
-/* 表格滚动外壳（由 lib/content/markdown 的 table 渲染器包上）。
-   表格保持 `max-content` 排开，超出容器才横向滚动，列宽不再被容器压扁；
-   容器自带 `margin-inline: auto`，窄表依旧居中。
+/* 表格外壳（由 lib/content/markdown 的 table 渲染器包上）：外框 + 圆角 + 横向滚动。
+   `fit-content` 让外框贴着表格收缩：窄表居中，不会套一个撑满整行的空框；
+   宽表封顶在版心，超出部分在框内滚动，列宽不被压扁。
+   四角靠 `overflow-x: auto` 裁切（另一轴随之计算为 auto），表头底色才跟得上圆角；
+   圆角只写在 table 上而不裁切，是看不出来的。
    `overscroll-behavior-x: contain` 让滚到头时不带动整页横向晃动。 */
 .md-table {
+  width: fit-content;
   max-width: 100%;
   margin-inline: auto;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-md);
 }
 
 .prose .md-table table {
-  /* 宽度按内容排开：列不再被容器宽度压扁，超宽时由外层容器横向滚动。
-     `margin-inline: auto` 保留原来的居中观感（窄表居中、宽表贴左溢出时
-     auto 外边距自动归零，滚动从表格左缘开始）。 */
-  max-width: none;
-  min-width: max-content;
-  margin-inline: auto;
+  /* 封顶取「外壳宽度」与 40rem 的较大者：桌面上略超版心的表让长单元格换行，
+     不为十几像素切掉末列；窄屏仍保有 40rem 可排开，超出部分在外壳里横向滚动，
+     列不会被压成一字一行。 */
+  max-width: max(100%, 40rem);
 }
 
 .prose :is(th, td) {
@@ -406,11 +398,10 @@
   border-bottom-color: var(--edge-strong);
 }
 
-/* tbody 偶数行极淡底纹（采纳自 Shiro zebra，0.7 定案 §7.5）：
-   底纹从 --edge 派生（与行线同源），只够在宽表里牵引视线，
-   不与行分隔线争夺注意力。 */
-.prose tbody tr:nth-child(even) {
-  background: var(--table-stripe-bg);
+/* 表头浅底：与外框一起把首行交代清楚。有了外框、表头底色和行线，
+   不再叠斑马纹（2026-12-30 撤下）。 */
+.prose .md-table thead {
+  background: var(--table-head-bg);
 }
 
 .prose tbody tr:last-child td {

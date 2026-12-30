@@ -154,8 +154,9 @@
 
 - `th`：`--text-caption`（13px）+ 600 + `--tracking-wide` + 大写 + `--text-secondary` + `--edge-strong` 底线。
 - `td`：`--text-small`（14px）/ lh 1.5，行分隔 `--edge`，末行无底线。
+- 外框：`.md-table` 外壳 1px `--edge` + `--radius-md`，`fit-content` 贴着表格收缩、窄表居中；表头浅底 `--table-head-bg`，不用斑马纹、不画竖线 `[定案]`（2026-12-30）。
 - 内边距 `0.6em 0.9em`；对齐交给 GFM `align` 属性，**CSS 不得声明 `text-align`**（会压平作者的居中 / 右对齐——防误修条款，见问题清单 F 组）。
-- 宽表：`.md-table` 外壳横向滚动，`max-content` 排开不压列，`overscroll-behavior-x: contain` `[现状]`。
+- 宽表：`.md-table` 外壳横向滚动，表格按 `max-content` 排开、封顶 `max(100%, 40rem)`（桌面长单元格换行，窄屏滚动不压列），`overscroll-behavior-x: contain` `[现状]`。
 
 ### 7.6 图片与媒体
 
@@ -313,7 +314,7 @@
 | `.prose > *:first-child { margin-top: 0 }` / last-child `margin-bottom: 0`（Shiro 有，Folio 只在 blockquote 内部做了）     | 采纳：首尾块贴边，防页头 / 文末多余空档                                                                                                                                                                                                                                                             | §4（随间距阶实现） |
 | `li > p { display: inline }`（Kami）：列表项内单段落不产生额外块距                                                         | 采纳：仅限 `li` 的**唯一子元素**是单段时；多段列表仍保持块距                                                                                                                                                                                                                                        | §7.1               |
 | Shiro 链接 hover 动效语言：下划线 / 背景线从左侧生长（`background-size 0→100%`，纯 CSS）                                   | 采纳动效、不采纳其静置方案——Folio 的下划线是唯一识别线索（§14.3 的 ≥3:1 约束），Shiro 的中性 20% 淡线不达标。实现为：静置保持现 `--accent` 下划线，hover 的加粗改用**背景线从左向右生长**替代 thickness 跳变（`prefers-reduced-motion` 下降级为直接变粗）                                           | §6.1               |
-| Shiro 表格 zebra：tbody 偶数行极淡底纹                                                                                     | 采纳为可选层：`color-mix` 从 `--edge` 派生极淡纹，与现有 `border-bottom` 行线叠加；不上表头吸顶                                                                                                                                                                                                     | §7.5 `[定案]`      |
+| Shiro 表格 zebra：tbody 偶数行极淡底纹                                                                                     | 已撤下（2026-12-30）：改为 `.md-table` 圆角外框 + 表头浅底，再叠斑马纹会显杂；不上表头吸顶                                                                                                                                                                                                     | §7.5 `[定案]`      |
 | 图片 zoom overlay 用页面底色而非纯黑（Shiro medium-zoom 配色思路）                                                         | 采纳：`.md-preview` 遮罩已有 `--media-preview-bg`（ink 派生），本次不改遮罩色——但登记一条「遮罩色若再调，先试 `--surface` 系而非黑」的方向性注记                                                                                                                                                    | §7.6               |
 | 日记变体的「负边距通栏引用 + 首字下沉」（Shiro `.markdown--note` / Kami，serif 配合）                                      | 采纳为 `.prose--diary` 试点：blockquote 通栏（负边距撑出页边 + accent 8% 底、去竖线），首段 `::first-letter` 下沉（2.4em，serif）；**普通 `.prose` 不动**。试点观感经视觉验收后才升为正式规范。**首字下沉经观感否决已撤**（用户不要首字大字，首段回归普通 2em 缩进，`36ab060`），通栏引用保留待复核 | §7.2 `[试点]`      |
 | Shiro 代码块折叠时若有 `.highlighted` 行，自动滚动到该行居中                                                               | 采纳进实现清单（`code-block-enhancer` 增强项，纯 JS 交互不改 CSS）                                                                                                                                                                                                                                  | §11                |

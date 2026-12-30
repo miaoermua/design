@@ -242,6 +242,23 @@ describe('Markdown 真实 DOM 与 CSS 选择器契约', () => {
     expect(html).toContain('<td align="right">c</td>')
   })
 
+  it('表格外框：圆角与裁切必须同在 .md-table 外壳上，且外壳贴着内容收缩', () => {
+    const prose = cssText.get('prose.css') as string
+    const shell = declarationsFor(prose, '.md-table')
+
+    expect(shell, '找不到 .md-table 声明块').not.toBeNull()
+    expect(shell).toContain('border: 1px solid var(--edge)')
+    expect(shell).toContain('border-radius: var(--radius-md)')
+    // 只写圆角不裁切，表头底色会盖出直角
+    expect(shell, '圆角需要 overflow 裁切才看得见').toContain('overflow-x: auto')
+    // 块级外壳默认撑满，窄表会套一个空框
+    expect(shell, '外框要贴着表格收缩').toContain('width: fit-content')
+
+    const head = declarationsFor(prose, '.prose .md-table thead')
+    expect(head, '找不到表头底色声明块').not.toBeNull()
+    expect(head).toContain('var(--table-head-bg)')
+  })
+
   it('Mermaid 未渲染态不再框中框：裸 pre 兜底排除 .mermaid-block（0.7 D1）', () => {
     const prose = cssText.get('prose.css') as string
     // 兜底选择器必须在排除 __content 之外再排除 .mermaid-block：

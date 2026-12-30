@@ -283,9 +283,8 @@
      2026-12-12 从 68% 收薄到 40%：配合 --scrim-veil-blur 只负责压暗背景，
      不再和弹窗玻璃叠成三层模糊（GPT/Gemini 咨询的合并结论）。 */
   --scrim-ink: color-mix(in oklab, var(--color-ink) 40%, transparent);
-  /* 表格斑马纹：tbody 偶数行极淡底纹，从 --edge 派生（与行线同源），极淡到只够
-     在宽表里「牵引视线」而不与行分隔线争夺注意力。 */
-  --table-stripe-bg: color-mix(in srgb, var(--edge) 40%, transparent);
+  /* 表格表头浅底：从正文墨色派生，浅色压灰、暗色提亮，两套主题语义一致。 */
+  --table-head-bg: color-mix(in srgb, var(--text-primary) 4%, transparent);
 
   --code-header-bg: color-mix(in srgb, var(--text-primary) 5%, var(--code-surface));
   --code-header-border: color-mix(in srgb, var(--edge) 80%, transparent);
