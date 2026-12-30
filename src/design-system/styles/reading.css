@@ -8,9 +8,11 @@
 /* ── AI 摘要卡 ──────────────────────────────────────────────────
  * 定位：元信息之后的第二层导读，是正文里的轻量辅助阅读模块，
  * 不是独立功能卡——体量刻意比正文收敛半档。
- * 层级用「多出来的一张纸」表达（surface-lift + 一层极浅投影）；
- * 边框弱化为阅读纸同款 hairline + edge-frost（文章纸面自己的边也是这一套），
- * 不与纸面抢注意力。
+ * 层级用「边界 + 极淡底」表达（2026-12-30 与 GPT 咨询后的收敛结论）：
+ * 不做投影（阅读面自己已经抬起一层，卡内再投影是双重抬升）；底色与评论
+ * 气泡共用同一条墨色派生配方（--comment-bubble-bg：浅色 ≈ 墨 5% 压出
+ * 一点灰纸，暗色自动翻成柔白提亮一档），不另造 lift 亮灰块；模块内部
+ * 关系用留白表达，不画 dashed 线。
  */
 
 .ai-summary {
@@ -18,8 +20,7 @@
   margin-top: 1.75rem;
   border: var(--border-hairline) solid var(--edge-frost);
   border-radius: var(--radius-md);
-  background: var(--surface-lift);
-  box-shadow: var(--shadow-raise);
+  background: var(--comment-bubble-bg);
 }
 
 .ai-summary__bar {
@@ -135,8 +136,8 @@
 }
 
 .ai-summary__text {
+  /* 标题行与正文之间只用 12px 留白分隔，不画 dashed 线（2026-12-30 收敛） */
   padding-top: 0.75rem;
-  border-top: 1px dashed var(--edge);
   font-family: var(--font-sans);
   /* 辅助阅读信息退居二线：比正文（--text-body 15px）小一号走 --text-small（13px），
      行高仍随正文 1.7，不抢正文视线。 */
@@ -608,10 +609,11 @@
 
 /* 只有内容区滚动：标题栏与署名栏始终在位 */
 
+/* 「其他段落」与当前精读之间用 28px 留白分隔，不画 dashed 线
+   （2026-12-30 收敛：dashed 留给文章结构分区，模块内部用留白） */
+
 .ai-insights__rest {
-  margin-top: 1.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px dashed var(--edge);
+  margin-top: 1.75rem;
 }
 
 /* 精读里的引用锚点：点一下关窗并跳回正文对应章节 */
