@@ -42,7 +42,7 @@
  * `-mx-[calc(1.5rem+1px)]`，卡片外缘落在版心外 25px。这里在 ≥lg 同样用
  * `calc(-1.5rem - 1px)` 出血 + `calc(1.5rem + 1px)` 内边距：高亮壳外缘与
  * 置顶卡片左右对齐，内文仍在版心线上，hover 前后文字位置一个像素都不动，
- * 也不做位移。<lg 置顶卡片不出血，这里也不出血（也避免超出页面栏距）。
+ * 也不做位移。<lg 置顶卡片不出血、栏距也不够出血，这里直接不出影子。
  * 只给 `hoverCard` 的行（/posts 主列表）挂上；首页索引行、分类 / 标签
  * 列表保持原样。
  */
@@ -58,13 +58,15 @@
     margin-inline: calc(-1.5rem - 1px);
     padding-inline: calc(1.5rem + 1px);
   }
-}
 
-.article-row--hover-card:hover {
-  background-color: var(--surface-raised);
-  box-shadow:
-    inset 0 0 0 1px var(--edge-hairline),
-    var(--shadow-row-hover);
+  /* hover 卡片只在 ≥lg 出现：<lg 栏距不够向外出血，影子只能贴着标题字边，
+     置顶卡片（自带内边距的常驻卡片）不受影响。 */
+  .article-row--hover-card:hover {
+    background-color: var(--surface-raised);
+    box-shadow:
+      inset 0 0 0 1px var(--edge-hairline),
+      var(--shadow-row-hover);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
