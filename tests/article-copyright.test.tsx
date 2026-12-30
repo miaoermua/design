@@ -97,6 +97,7 @@ describe('ArticleCopyright：独立条款区块', () => {
 
 describe('样式契约：版权区块的边线与 tooltip', () => {
   it('.article-copyright 有顶线与条款样式，旧 .article-info__license 已删除', () => {
+    expect(READING_CSS).toMatch(/\.article-copyright \{[^}]*border-top:/)
     expect(READING_CSS).toContain('.article-copyright {')
     expect(READING_CSS).toContain('.article-copyright__license {')
     expect(READING_CSS).toContain('.article-copyright__tooltip {')
@@ -104,15 +105,13 @@ describe('样式契约：版权区块的边线与 tooltip', () => {
     expect(READING_CSS).not.toContain('.article-info__license')
   })
 
-  it('.article-copyright 注册进 globals.css 的圆角顶线体系（与 .article-info 同一批）', () => {
-    for (const selector of [
-      '.article-info,',
-      '.article-copyright,',
-      '.article-info::before,',
-      '.article-copyright::before,',
-    ]) {
+  it('.article-copyright 注册进 globals.css 的圆角顶线体系；.article-info 已不再画线', () => {
+    for (const selector of ['.article-copyright,', '.article-copyright::before,']) {
       expect(GLOBALS_CSS).toContain(selector)
     }
+    // 文末页脚只保留「事实 / 条款」之间这一条线：信息区块自身的顶线已撤，
+    // 选择器若仍留在名单里就是没有 border 的死规则
+    expect(GLOBALS_CSS).not.toMatch(/^\.article-info(::before)?,$/m)
   })
 
   it('日记 CC 徽标样式存在', () => {

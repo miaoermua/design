@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Container } from '@/components/ui/container'
@@ -7,7 +8,6 @@ import { CoverImage } from '@/components/ui/cover-image'
 import { iconClass } from '@/components/ui/icons'
 import { Prose } from '@/components/ui/prose'
 import { AiDisclosure } from '@/components/reading/ai-disclosure'
-import { ArticleInfo } from '@/components/reading/article-info'
 import { LICENSE_URL } from '@/components/reading/article-copyright'
 import { ReadingAside } from '@/components/reading/reading-tools'
 import { CreatedTime } from '@/components/reading/created-time'
@@ -226,6 +226,53 @@ export default async function DiaryPage({ params, searchParams }: DiaryPageProps
       : Promise.resolve([]),
   ])
 
+  /*
+   * 页头第二行：心情 / 天气 / 地点 / 专栏 → 书签 → 阅读 → 喜欢 → CC 许可。
+   * 与 Shiro 的 NoteMetaBar 同一组信息，放在标题下而不是文末：
+   * 日记的文末不再有信息块，读者在进入正文前就能看到这些「状态」。
+   * 拿不到的项（计数为 null、没有 chips）整项不出，不留空分隔符。
+   */
+  const metaItems: ReactNode[] = []
+  if (chips.length > 0) metaItems.push(chips.join(' · '))
+  if (diary.bookmark) metaItems.push(t(locale, 'diary.bookmark'))
+  if (diary.readCount !== null) {
+    metaItems.push(
+      <>
+        <i className={iconClass('read', 'size-[0.9em]')} aria-hidden="true" />
+        {tf(locale, 'meta.readCount', { count: diary.readCount.toLocaleString('zh-CN') })}
+      </>,
+    )
+  }
+  if (diary.likeCount !== null) {
+    metaItems.push(
+      <>
+        <i className={iconClass('like', 'size-[0.9em]')} aria-hidden="true" />
+        {tf(locale, 'meta.likeCount', { count: diary.likeCount.toLocaleString('zh-CN') })}
+      </>,
+    )
+  }
+  /*
+   * 日记的许可声明收缩成一个 CC 图标（Shiro 的 NoteMetaCC 同构）：
+   * 日记没有 `copyright` 字段，不渲染文章页那种条款段落，
+   * 但许可本身是事实，用一行里最安静的方式标出来。
+   */
+  metaItems.push(
+    <span className="article-cc-badge">
+      <a
+        href={LICENSE_URL}
+        target="_blank"
+        rel="noreferrer noopener"
+        aria-label={t(locale, 'article.info.licenseFull')}
+        title={t(locale, 'article.info.licenseFull')}
+      >
+        <CcIcon className="article-cc-badge__icon" />
+      </a>
+      <span role="tooltip" className="article-cc-badge__tooltip">
+        {t(locale, 'article.info.licenseFull')}
+      </span>
+    </span>,
+  )
+
   return (
     <Container width="note-nav">
       {/* 只加入房间、不订阅事件：日记也要能被页脚的「谁在读」统计到 */}
@@ -268,12 +315,18 @@ export default async function DiaryPage({ params, searchParams }: DiaryPageProps
 
             <h1 className="text-title mt-4 font-sans text-[var(--text-heading)]">{diary.title}</h1>
 
-            <p className="meta mt-3 flex flex-wrap items-center gap-x-1">
-              {chips.length > 0 ? <span>{chips.join(' · ')}</span> : null}
-              {diary.bookmark ? (
-                <span className="meta-sep">{t(locale, 'diary.bookmark')}</span>
-              ) : null}
-            </p>
+            {metaItems.length > 0 ? (
+              <p className="meta mt-3 flex flex-wrap items-center gap-x-1">
+                {metaItems.map((item, index) => (
+                  <span
+                    key={index}
+                    className={cn('inline-flex items-center gap-1', index > 0 && 'meta-sep')}
+                  >
+                    {item}
+                  </span>
+                ))}
+              </p>
+            ) : null}
           </header>
 
           <StaleBanner
@@ -292,7 +345,7 @@ export default async function DiaryPage({ params, searchParams }: DiaryPageProps
           */}
           <TocSync items={rendered?.toc ?? []} />
 
-          <div className="mt-8">
+          <div className="mt-10">
             {rendered ? (
               <Prose html={rendered.html} className="prose--diary" />
             ) : (
@@ -340,63 +393,15 @@ export default async function DiaryPage({ params, searchParams }: DiaryPageProps
             </div>
           ) : null}
 
-          <footer className="mt-14">
-            {/* 边线由 ArticleInfo 自己的 border-top（rounded-rule-top）负责，footer 只留布局间距 */}
-            <ArticleInfo
-              title={diary.title}
-              author={identity?.owner.name ?? null}
-              url={canonical}
-              publishedAt={diary.publishedAt}
-              modifiedAt={diary.modifiedAt}
-              timeZone={timeZone}
-              locale={locale}
-            />
-
-            {/* AI 参与声明紧贴文章信息，作为同一信息区块的一部分 */}
+          {/*
+            文末只留 AI 参与声明（Shiro 的日记同构）：日记不是可转载的公开作品，
+            没有文章那种「标题 / 作者 / 链接」档案块；时间在页头，阅读 / 喜欢 /
+            CC 许可收进页头第二行；也不在正文与评论区之间插「返回列表」。
+            没有声明时 footer 为空，`empty:hidden` 连同它的 3rem 一起收掉，
+            不在纸面底部留一段空白。
+          */}
+          <footer className="mt-12 empty:hidden">
             <AiDisclosure disclosure={diary.aiDisclosure} locale={locale} />
-
-            <p className="meta mt-6 flex flex-wrap items-center gap-x-1">
-              {diary.readCount !== null ? (
-                <span className="inline-flex items-center gap-1">
-                  <i className={iconClass('read', 'size-[0.9em]')} aria-hidden="true" />
-                  {tf(locale, 'meta.readCount', {
-                    count: diary.readCount.toLocaleString('zh-CN'),
-                  })}
-                </span>
-              ) : null}
-              {diary.likeCount !== null ? (
-                <span className="meta-sep inline-flex items-center gap-1">
-                  <i className={iconClass('like', 'size-[0.9em]')} aria-hidden="true" />
-                  {tf(locale, 'meta.likeCount', {
-                    count: diary.likeCount.toLocaleString('zh-CN'),
-                  })}
-                </span>
-              ) : null}
-              {/*
-                日记的许可声明收缩成一个 CC 图标（Shiro 的 NoteMetaCC 同构）：
-                日记没有 `copyright` 字段，不渲染文章页那种条款段落，
-                但许可本身是事实，用一行里最安静的方式标出来。
-              */}
-              <span className="meta-sep">
-                <span className="article-cc-badge">
-                  <a
-                    href={LICENSE_URL}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    aria-label={t(locale, 'article.info.licenseFull')}
-                    title={t(locale, 'article.info.licenseFull')}
-                  >
-                    <CcIcon className="article-cc-badge__icon" />
-                  </a>
-                  <span role="tooltip" className="article-cc-badge__tooltip">
-                    {t(locale, 'article.info.licenseFull')}
-                  </span>
-                </span>
-              </span>
-            </p>
-            <Link href={NOTE_LIST_PATH} className="link-quiet meta mt-5 inline-block">
-              {t(locale, 'diary.backAll')}
-            </Link>
           </footer>
         </article>
 

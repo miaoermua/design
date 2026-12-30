@@ -173,7 +173,13 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }}
       />
 
-      <article id="article-content" className="pb-[var(--spacing-section)]">
+      {/*
+        纵向节奏（与日记、独立页同一套档位，见 DESIGN-SYSTEM「阅读页纵向节奏」）：
+        页头 → 摘要 1.75rem → 正文 2.5rem → 文末 4rem → 评论区 --spacing-section。
+        文章自身不再留底部 padding：评论区的 margin-top 已经负责与正文拉开，
+        两者叠加会在页脚与评论之间空出 160px。
+      */}
+      <article id="article-content">
         {/* 桌面：左操作栏 / 中间正文 / 右阅读辅助；移动：正文在前，操作栏跟在文末 */}
         <div className="mx-auto grid max-w-[var(--measure-post)] gap-10 xl:max-w-[var(--shell-post)] xl:grid-cols-[minmax(0,var(--measure-post))_var(--rail-toc)] xl:gap-x-[var(--gap-rail)]">
           <div className="mx-auto w-full max-w-[var(--measure-post)] min-w-0 xl:col-start-1 xl:row-start-1">
@@ -313,7 +319,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             */}
             <TocSync items={rendered?.toc ?? []} />
 
-            <div className="mt-10 sm:mt-12">
+            <div className="mt-10">
               {rendered ? (
                 <Prose html={rendered.html} />
               ) : (
@@ -328,66 +334,63 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               )}
             </div>
 
-            {article.related.length > 0 ? (
-              <aside data-hide-print className="mt-10 sm:mt-12">
-                <h3 className="text-small flex items-center gap-2 font-medium text-[var(--text-heading)]">
-                  <span
-                    aria-hidden="true"
-                    className="inline-block h-px w-5 rounded-[var(--radius-full)] bg-[var(--accent-line)]"
-                  />
-                  <span>{t(locale, 'article.related')}</span>
-                </h3>
-                <ul className="mt-3 list-none space-y-2 pl-0">
-                  {article.related.map((item) => {
-                    const href = articlePath(item.category?.slug, item.slug)
-                    return (
-                      <li key={item.id} className="text-body leading-relaxed">
-                        {href ? (
-                          <Link
-                            href={href}
-                            className="link-quiet text-[var(--text-secondary)] transition-colors duration-[var(--duration-fast)] hover:text-[var(--accent-strong)]"
-                          >
-                            {item.title}
-                          </Link>
-                        ) : (
-                          <span className="text-[var(--text-secondary)]">{item.title}</span>
-                        )}
-                      </li>
-                    )
-                  })}
-                </ul>
-              </aside>
-            ) : null}
+            {/*
+              文末：相关文章 → 文章信息 / AI 声明 / 版权 → 返回列表。
+              不放装饰符，只在信息与版权条款之间保留一条线：与正文之间留 4rem（比正文里 h2 上方的
+              ~2.6em 明显更大，读得出「正文结束了」），块与块之间 3rem，
+              页脚内部的注记之间 1.5rem。页脚之后直接接评论区（Shiro 同构）：
+              不在信息与评论之间插「返回列表」，回列表走面包屑与导航。
+            */}
+            <div className="article-end mt-16 flex flex-col gap-12">
+              {article.related.length > 0 ? (
+                <aside data-hide-print>
+                  <h3 className="text-small flex items-center gap-2 font-medium text-[var(--text-heading)]">
+                    <span
+                      aria-hidden="true"
+                      className="inline-block h-px w-5 rounded-[var(--radius-full)] bg-[var(--accent-line)]"
+                    />
+                    <span>{t(locale, 'article.related')}</span>
+                  </h3>
+                  <ul className="mt-3 list-none space-y-2 pl-0">
+                    {article.related.map((item) => {
+                      const href = articlePath(item.category?.slug, item.slug)
+                      return (
+                        <li key={item.id} className="text-body leading-relaxed">
+                          {href ? (
+                            <Link
+                              href={href}
+                              className="link-quiet text-[var(--text-secondary)] transition-colors duration-[var(--duration-fast)] hover:text-[var(--accent-strong)]"
+                            >
+                              {item.title}
+                            </Link>
+                          ) : (
+                            <span className="text-[var(--text-secondary)]">{item.title}</span>
+                          )}
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </aside>
+              ) : null}
 
-            <div aria-hidden="true" className="mt-16 flex items-center justify-center gap-3">
-              <span className="h-px w-10 rounded-[var(--radius-full)] bg-[var(--edge)]" />
-              <span className="size-1.5 rotate-45 bg-[var(--accent-soft)]" />
-              <span className="h-px w-10 rounded-[var(--radius-full)] bg-[var(--edge)]" />
+              <footer className="flex flex-col gap-6">
+                <ArticleInfo
+                  title={article.title}
+                  author={identity?.owner.name ?? null}
+                  url={canonical}
+                  publishedAt={article.createdAt}
+                  modifiedAt={article.modifiedAt}
+                  timeZone={timeZone}
+                  locale={locale}
+                />
+
+                {/* AI 参与声明紧贴文章信息，作为同一信息区块的一部分 */}
+                <AiDisclosure disclosure={article.aiDisclosure} locale={locale} />
+
+                {/* 版权区块独立成段（Shiro 的 PostCopyright 同构）：整块页脚唯一的一条线：之上是事实，之下是条款 */}
+                <ArticleCopyright locale={locale} showLicense={article.copyright} />
+              </footer>
             </div>
-
-            <footer className="mt-10">
-              <ArticleInfo
-                title={article.title}
-                author={identity?.owner.name ?? null}
-                url={canonical}
-                publishedAt={article.createdAt}
-                modifiedAt={article.modifiedAt}
-                timeZone={timeZone}
-                locale={locale}
-              />
-
-              {/* AI 参与声明紧贴文章信息，作为同一信息区块的一部分 */}
-              <AiDisclosure disclosure={article.aiDisclosure} locale={locale} />
-
-              {/* 版权区块独立成段（Shiro 的 PostCopyright 同构）：分隔线之上是事实，之下是条款 */}
-              <ArticleCopyright locale={locale} showLicense={article.copyright} />
-
-              <div className="rounded-rule-top mt-10 flex items-center justify-between border-t border-dashed border-[var(--edge)] pt-6">
-                <Link href="/posts" className="link-quiet text-small text-[var(--text-secondary)]">
-                  {t(locale, 'article.backToList')}
-                </Link>
-              </div>
-            </footer>
           </div>
 
           {/* 移动端跟在文末，桌面端落在右侧目录列表下方 */}

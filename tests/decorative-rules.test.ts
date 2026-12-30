@@ -50,7 +50,9 @@ describe('装饰分隔线与 More 按钮', () => {
   it('阅读页短线与进度环使用全局圆角', () => {
     const article = read('src/app/posts/[category]/[slug]/page.tsx')
     expect(article).toContain('h-px w-5 rounded-[var(--radius-full)]')
-    expect(article.match(/h-px w-10 rounded-\[var\(--radius-full\)\]/g)).toHaveLength(2)
+    // 文末的「短线 + 菱形 + 短线」装饰符已撤：正文与文末之间改用留白分隔
+    expect(article).not.toMatch(/h-px w-10 rounded-\[var\(--radius-full\)\]/)
+    expect(article).not.toContain('rotate-45')
     // 竖向进度条已由「回到顶部」的进度环顶替：环用 stroke-linecap 圆角，
     // 不再有 w-px 的线性条
     const progress = read('src/components/ui/reading-progress.tsx')

@@ -1651,8 +1651,8 @@
  * 不套卡片、不用强调色块——它不是警告，也不是卖点。
  */
 
+/* 外边距交给所在页脚的留白栈（文章 .article-end / 日记 footer），组件自身不带 */
 .ai-gen {
-  margin-top: 1rem;
   padding: 0.15rem 0 0.15rem 0.75rem;
   border-left: 2px solid var(--accent-line);
 }
@@ -1711,52 +1711,43 @@
 }
 
 /* ── 文章信息 ──────────────────────────────────────────────────
- * 定位：正文的收束性元数据。转载 / 许可的条款在独立的
- * .article-copyright 区块（本文件下方），两者用分隔线分开。
- * 全部使用设计系统里最小的一级字号（--text-meta），
- * 键值两列对齐，扫读即可，不与正文争注意力。
+ * 定位：正文的收束性元数据，排版与 Kami / Shiro 的 PostCopyright 同构：
+ * 单列「字段：值」，不画两列表格、不挂顶线、不出可见小标题。
+ * 与正文、版权条款、AI 声明之间的分隔全部交给父级 .article-end 的留白
+ * （组件自身不带外边距），一块页脚里不再出现第二条线。
+ * 字号沿用最小一级（--text-meta），行高取 relaxed 档 1.7（与下方版权条款同档）：
+ * 没有表格线以后，「这是一段注记」靠松行距与小字号被读出来。
  */
 
-.article-info {
-  margin-top: 2.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--edge);
-}
-
-.article-info__heading {
+.article-info__rows {
   font-family: var(--font-sans);
   font-size: var(--text-meta);
-  font-weight: 500;
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
+  line-height: 1.7;
   color: var(--text-secondary);
 }
 
-.article-info__rows {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin-top: 0.75rem;
-  font-family: var(--font-sans);
-  font-size: var(--text-meta);
-  line-height: var(--text-meta--line-height);
-}
-
 .article-info__row {
-  display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
-  gap: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
 }
 
 .article-info__row dt {
-  color: var(--text-secondary);
   white-space: nowrap;
+}
+
+/* 字段名与值之间的冒号由样式生成：中英文标点宽度不同，
+   不在字典里给每个字段名各写一遍冒号 */
+.article-info__row dt::after {
+  content: '：';
+}
+
+.article-info__row dt:lang(en)::after {
+  content: ':\00a0';
 }
 
 .article-info__row dd {
   min-width: 0;
-  color: var(--text-secondary);
   overflow-wrap: anywhere;
 }
 
@@ -1766,12 +1757,15 @@
 .article-info__link {
   color: var(--text-secondary);
   text-decoration: underline;
-  text-decoration-color: var(--edge-strong);
+  text-decoration-color: transparent;
   text-underline-offset: 0.2em;
-  transition: color var(--duration-fast) var(--ease-out-soft);
+  transition:
+    color var(--duration-fast) var(--ease-out-soft),
+    text-decoration-color var(--duration-fast) var(--ease-out-soft);
 }
 
-.article-info__link:hover {
+.article-info__link:hover,
+.article-info__link:focus-visible {
   color: var(--accent-strong);
   text-decoration-color: var(--accent);
 }
@@ -1783,15 +1777,15 @@
 }
 
 /* ── 文章版权区块 ──────────────────────────────────────────────
- * 从 ArticleInfo 拆出来的独立条款段（Shiro 的 PostCopyright 同构）：
- * 事实信息与许可条款用一条分隔线分开。顶线沿用 .article-info 的
- * rounded-rule-top 体系（--edge 颜色），留白比信息区块内部更大，
- * 让「内容性质变了」先于文字被看到。
+ * 许可条款（Shiro 的 PostCopyright 同构）。整块页脚里只保留这一条线：
+ * 线之上是事实（文章信息、AI 声明），线之下是条款——内容性质在这里变了，
+ * 其余分隔都交给留白。顶线走 globals.css 的 rounded-rule-top 体系（--edge），
+ * 线上方的距离由 .article-end 页脚的 gap 给出，线下方用同值的 padding，
+ * 让线落在两段文字正中。
  */
 
 .article-copyright {
-  margin-top: 2rem;
-  padding-top: 1.25rem;
+  padding-top: var(--space-6);
   border-top: 1px solid var(--edge);
 }
 
@@ -1903,13 +1897,6 @@
 .article-cc-badge:hover .article-cc-badge__tooltip,
 .article-cc-badge:focus-within .article-cc-badge__tooltip {
   visibility: visible;
-}
-
-@media (width < 40rem) {
-  .article-info__row {
-    grid-template-columns: 4.75rem minmax(0, 1fr);
-    gap: 0.5rem;
-  }
 }
 
 /* reduced-motion 的全局降级（globals.css 的 @layer base）已经把时长压到 0.01ms；
