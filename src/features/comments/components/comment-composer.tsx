@@ -390,7 +390,7 @@ export function CommentComposer({
             }
             maxLength={COMMENT_LIMITS.text}
             required
-            rows={2}
+            rows={compact ? 3 : 4}
             autoFocus={compact}
             aria-invalid={invalidField === 'text' || undefined}
             aria-describedby={invalidField === 'text' ? messageId : undefined}
