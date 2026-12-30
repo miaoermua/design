@@ -120,6 +120,15 @@ export function CommentComposer({
   const messageId = useId()
   const whisperHintId = useId()
   const compact = variant === 'reply'
+  // 发送区的两级状态（对齐 Shiro 的评论框）：
+  //   hasText  —— 正文写了字才浮出计数 / 悄悄话 / 发送，空框只留输入本身；
+  //   complete —— 必填项（昵称、邮箱、正文）都通过同一份前端校验才是「可发送」，
+  //               否则按钮发灰。发灰用 aria-disabled 而不是 disabled：点一下仍会
+  //               走 submit 的校验，把缺了哪一项告诉读者，而不是一个点不动的死键。
+  const hasText = text.trim().length > 0
+  // 几条正则 + 长度判断，逐次渲染直接算，不值得为它做 memo
+  const complete = validateCommentDraft({ ...draft, text }, locale).ok
+  const sendVisible = hasText || pending
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const pickerRef = useRef<HTMLSpanElement>(null)
 
@@ -381,7 +390,7 @@ export function CommentComposer({
             }
             maxLength={COMMENT_LIMITS.text}
             required
-            rows={compact ? 3 : 4}
+            rows={2}
             autoFocus={compact}
             aria-invalid={invalidField === 'text' || undefined}
             aria-describedby={invalidField === 'text' ? messageId : undefined}
@@ -439,7 +448,13 @@ export function CommentComposer({
             </span>
           </div>
 
-          <div className="comment-composer__toolbar-right">
+          {/* 发送区：没写正文时整组收起且 inert（不可聚焦、不进读屏），
+              写了字才带着动画浮出来；收起时仍占位，浮出不会让工具条跳行。 */}
+          <div
+            className="comment-composer__toolbar-right"
+            data-visible={sendVisible ? 'true' : 'false'}
+            inert={!sendVisible}
+          >
             <span className="comment-composer__count">
               {text.length}/{COMMENT_LIMITS.text}
             </span>
@@ -465,6 +480,8 @@ export function CommentComposer({
             <button
               type="submit"
               disabled={pending}
+              aria-disabled={!complete || undefined}
+              data-ready={complete ? 'true' : 'false'}
               className="folio-btn folio-btn--ghost folio-btn--sm comment-composer__submit"
             >
               {pending ? null : (
