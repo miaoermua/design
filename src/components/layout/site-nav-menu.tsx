@@ -161,12 +161,7 @@ export function SiteNavMenu({
       className="nav-panel"
     >
       {/* 把手与「导航 / 阅读」左右切换区（整块属于顶部拖动区，空白处可拖拉调高度） */}
-      <SheetHandle
-        panelRef={panelRef}
-        onDismiss={onDismiss}
-        label={messages['action.close']}
-        gesture="external"
-      >
+      <SheetHandle onDismiss={onDismiss} label={messages['action.close']}>
         {hasToc ? (
           <div role="tablist" aria-label={messages['nav.main']} className="nav-tray-tabs">
             <button

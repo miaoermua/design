@@ -410,12 +410,7 @@ export function DonateAction({
                 >
                   {/* 手势归 VaulSheet 的手势层：把手 + 标题栏可拖（`SheetHandle`
                       带 `data-sheet-drag-zone`）；二维码列表区不发起拖动关闭。 */}
-                  <SheetHandle
-                    panelRef={panelRef}
-                    onDismiss={close}
-                    label={t(locale, 'action.close')}
-                    gesture="external"
-                  >
+                  <SheetHandle onDismiss={close} label={t(locale, 'action.close')}>
                     <header className="donate-layer__head">
                       <div>
                         <h2 id={titleId} className="donate-layer__title">

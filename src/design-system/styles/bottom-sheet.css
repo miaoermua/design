@@ -120,38 +120,6 @@
   z-index: var(--z-modal);
 }
 
-/* 入场：整片从底部升起，与托盘的收起动画成对 */
-.bottom-sheet[data-motion='enter'] {
-  animation: bottom-sheet-up-in var(--duration-base) var(--ease-out-soft) both;
-}
-
-.bottom-sheet[data-motion='leave'] {
-  animation: bottom-sheet-up-out var(--duration-fast) var(--ease-out-soft) both;
-  pointer-events: none;
-}
-
-.bottom-sheet[data-motion='leave'][data-drag-dismissed='true'] {
-  animation: none;
-  transform: translate3d(0, 100%, 0);
-}
-
-/*
- * Vaul 底座（`.bottom-sheet--vaul`）：动画源让给 vaul。
- *
- * 上面那组 keyframes 是 `animation-fill-mode: both`——填充值会**盖住 vaul
- * 拖动时写入的内联 transform**（实测即使加 `!important` 也被盖掉），面板
- * 直接拖不动。所以这里停用自己的入场/收起动画，改由 vaul 的
- * `data-state` + 它自带的 `slideFromBottom` / `slideToBottom` 接管。
- *
- * 只作用于挂了 `.bottom-sheet--vaul` 的实例（赞赏托盘、评论选择器、
- * 二级窗口）；导航抽屉仍是自研底座，不受影响。
- */
-.bottom-sheet--vaul[data-motion],
-.bottom-sheet--vaul[data-motion='enter'],
-.bottom-sheet--vaul[data-motion='leave'] {
-  animation: none;
-}
-
 /*
  * 拖动进行中：压掉 vaul 给 `[data-vaul-drawer]` 挂的
  * `transition: transform .5s`——不压的话每次内联 transform 更新都被缓动
@@ -248,6 +216,8 @@
   overscroll-behavior-y: auto !important;
 }
 
+/* 自下而上的入场关键帧：托盘本体的入场/退场归 vaul（data-state），
+   这组只剩窄屏 Dialog 面板借用（reading.css 的 .folio-dialog__panel）。 */
 @keyframes bottom-sheet-up-in {
   from {
     transform: translate3d(0, 100%, 0);
@@ -255,22 +225,5 @@
 
   to {
     transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes bottom-sheet-up-out {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-
-  to {
-    transform: translate3d(0, 100%, 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bottom-sheet[data-motion='enter'],
-  .bottom-sheet[data-motion='leave'] {
-    animation: none;
   }
 }

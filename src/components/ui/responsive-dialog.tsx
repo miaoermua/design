@@ -162,12 +162,7 @@ export function ResponsiveDialog({
         >
           {/* 手势层统一仲裁（顶部区无条件可拖、内容区过滚动仲裁）；
               把手只留视觉与点按收起 */}
-          <SheetHandle
-            panelRef={trayPanelRef}
-            onDismiss={onClose}
-            label={sheetHandleLabel}
-            gesture="external"
-          >
+          <SheetHandle onDismiss={onClose} label={sheetHandleLabel}>
             {sheetTopContent}
           </SheetHandle>
           {children({ showClose: false })}

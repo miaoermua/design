@@ -801,12 +801,7 @@ function MoreSheet({ open, onOpenChange, items, messages, pathname, onNavigate }
         panelRef={panelRef}
       >
         {/* 顶部拖动区（把手 + 标题）与其它托盘同款：往下拖收起，点把手也收起 */}
-        <SheetHandle
-          panelRef={panelRef}
-          onDismiss={() => onOpenChange(false)}
-          label={messages['action.close']}
-          gesture="external"
-        >
+        <SheetHandle onDismiss={() => onOpenChange(false)} label={messages['action.close']}>
           <header className="nav-more-sheet__head">
             <h2 className="nav-more-sheet__title">{messages['nav.more']}</h2>
           </header>

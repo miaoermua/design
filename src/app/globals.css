@@ -1159,10 +1159,8 @@
 }
 
 /*
- * 展开 / 收起的动画收在通用底部托盘里（bottom-sheet.css 的
- * `bottom-sheet-up-in` / `bottom-sheet-up-out`，挂在 `.bottom-sheet[data-motion]`）。
- * 自上而下那组旧关键帧已无消费者（≥48rem 只有触屏兜底出托盘、同样自下而上），
- * 一并删除，不留死代码。
+ * 托盘本体的展开 / 收起动画归 vaul（`data-state` + 它自带的 slide 关键帧），
+ * 这里只管遮罩的淡入淡出。
  */
 @media (prefers-reduced-motion: reduce) {
   .nav-scrim[data-motion='enter'],
