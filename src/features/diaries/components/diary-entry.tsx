@@ -19,8 +19,8 @@ const EXCERPT_LENGTH = 140
  * ≥lg 照片列与左侧日期轨同宽（`--rail-home`）。没有照片（或地址失效）的条目不留空列：
  * 文字直接铺到版心右缘，与年份线、照片右缘、翻页条同一条线。
  */
-const ENTRY_GRID = 'grid gap-x-4 gap-y-3 sm:gap-x-6'
-const ENTRY_GRID_COVER =
+export const ENTRY_GRID = 'grid gap-x-4 gap-y-3 sm:gap-x-6'
+export const ENTRY_GRID_COVER =
   'grid-cols-[minmax(0,1fr)_5rem] sm:grid-cols-[minmax(0,1fr)_9rem] lg:grid-cols-[minmax(0,1fr)_var(--rail-home)] lg:grid-rows-[auto_1fr] lg:gap-x-[var(--gap-rail)] has-[[data-cover-failed]]:grid-cols-1!'
 
 interface DiaryEntryProps {

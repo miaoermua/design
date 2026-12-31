@@ -11,18 +11,11 @@ import { toContentLang } from '@/lib/i18n/config'
 import { t, tf } from '@/lib/i18n/dictionary'
 import { getLocale } from '@/lib/i18n/server'
 import { pageHref, tagPath } from '@/lib/routes'
+import { decodeParam } from '@/lib/utils/decode-param'
 
 interface TagPageProps {
   params: Promise<{ tag: string }>
   searchParams: Promise<{ page?: string }>
-}
-
-function decodeParam(value: string): string {
-  try {
-    return decodeURIComponent(value)
-  } catch {
-    return value
-  }
 }
 
 export async function generateMetadata({ params }: TagPageProps): Promise<Metadata> {

@@ -1,119 +1,175 @@
 // @vitest-environment jsdom
 import { cleanup, render } from '@testing-library/react'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { relativeToRoot, SRC, walk } from './helpers/design-tokens'
 
 vi.mock('@/lib/i18n/server', () => ({ getLocale: async () => 'zh-CN' }))
 
-import { PageLoading } from '@/components/ui/page-loading'
-import { PageLoadingArticles } from '@/components/ui/page-loading-articles'
+import { SkeletonBlock, SkeletonPage, SkeletonText } from '@/components/ui/skeleton'
 
 afterEach(cleanup)
 
-const APP = join(process.cwd(), 'src', 'app')
+const APP = join(SRC, 'app')
+const files = walk(APP)
+const loadings = files.filter((file) => /[\\/]loading\.tsx$/.test(file))
+const pages = files.filter((file) => /[\\/]page\.tsx$/.test(file))
+const read = (file: string) => readFileSync(file, 'utf8')
+
+/** 从 dir 逐级向上到 src/app（含两端） */
+function ancestors(dir: string): string[] {
+  const chain = [dir]
+  while (dir !== APP) {
+    dir = dirname(dir)
+    chain.push(dir)
+  }
+  return chain
+}
+
+/** 边界之外（同段或更上层）的 layout 源码 */
+function layoutsAbove(dir: string): string {
+  return ancestors(dir)
+    .map((segment) => join(segment, 'layout.tsx'))
+    .filter((file) => dirname(file) !== APP && existsSync(file))
+    .map(read)
+    .join('\n')
+}
 
 /**
- * 骨架屏契约测试。测的是「形状决定不被静默搞错」：
+ * 状态码契约。
  *
- *   - 每个挂了 loading.tsx 的路由都指向不会 404 语义冲突的位置——
- *     **详情页（posts/[category]/[slug]、notes/[nid]）必须没有 loading.tsx**，
- *     否则硬 404 会退化成软 404（见 page-loading.tsx 顶部注释）；
- *   - 骨架保持唯一视觉体系：`--surface-sunk` + `animate-pulse` + `aria-busy`，
- *     不出现第二种骨架语言（spinner、第二套颜色）；
- *   - 变体与真实页面结构的对应关系：文章列表是两栏（18rem 侧栏），
- *     专栏是年份分节（年份线 + 左轨），这些栅格值抄错不会报错但会造成跳变。
+ * `loading.tsx` 是 Suspense 边界：骨架发出后响应头已经是 200，边界**里面**再
+ * `notFound()` / `redirect()` 只能得到软 404 与 `<meta refresh>`。它还会向下罩住
+ * 所有子路由——只检查「详情目录里有没有 loading.tsx」查不出来，`posts/loading.tsx`
+ * 就是这样让全部文章详情变成软 404 的。所以这里按目录树判断。
  */
-describe('骨架屏视觉契约', () => {
-  it('PageLoading 各变体只使用 --surface-sunk + animate-pulse + aria-busy', async () => {
-    for (const variant of ['rows', 'rows-excerpt', 'timeline-years'] as const) {
-      cleanup()
-      const { container } = render(await PageLoading({ variant }))
-      const stage = container.querySelector('[aria-busy="true"]')
-      expect(stage, `${variant} 应有 aria-busy 容器`).not.toBeNull()
-      expect(stage!.className).toContain('animate-pulse')
-      const blocks = stage!.querySelectorAll('div')
-      expect(blocks.length).toBeGreaterThan(0)
-      for (const block of blocks) {
-        const cls = block.className
-        if (cls.includes('bg-[')) {
-          expect(cls, `${variant} 出现非 surface-sunk 的色块`).toContain('surface-sunk')
+describe('loading.tsx 不改变状态码', () => {
+  it('每个 loading.tsx 只罩住自己那一页', () => {
+    const covered: string[] = []
+    for (const loading of loadings) {
+      const dir = dirname(loading)
+      for (const page of pages) {
+        if (dirname(page) !== dir && ancestors(dirname(page)).includes(dir)) {
+          covered.push(`${relativeToRoot(loading)} → ${relativeToRoot(page)}`)
         }
-        expect(cls.includes('animate-spin'), '骨架不应出现 spinner').toBe(false)
       }
     }
+    expect(covered, `骨架罩住了子路由，改放 (index) 路由组:\n${covered.join('\n')}`).toEqual([])
   })
 
-  it('PageLoadingArticles 保留两栏栅格与 18rem 侧栏，且不用 spinner', async () => {
-    const { container } = render(await PageLoadingArticles())
-    const html = container.innerHTML
-    expect(html).toContain('lg:grid-cols-[minmax(0,1fr)_18rem]')
-    expect(html).toContain('aria-busy="true"')
-    expect(html).not.toContain('animate-spin')
-    expect(html).not.toContain('bg-[var(--surface-raised)]')
-    const sunk = container.querySelectorAll('.bg-\\[var\\(--surface-sunk\\)\\]')
-    expect(sunk.length).toBeGreaterThan(5)
-  })
-})
-
-describe('loading.tsx 挂载契约', () => {
-  const hasLoading = (rel: string) => {
-    try {
-      readFileSync(join(APP, rel, 'loading.tsx'), 'utf8')
-      return true
-    } catch {
-      return false
+  it('页面的模块守卫在边界之外也有一份，且是同一个 key', () => {
+    const missing: string[] = []
+    for (const loading of loadings) {
+      const dir = dirname(loading)
+      const guard = read(join(dir, 'page.tsx')).match(/requireFeature\('[a-zA-Z]+'\)/)?.[0]
+      if (guard && !layoutsAbove(dir).includes(guard)) {
+        missing.push(`${relativeToRoot(dir)}：layout.tsx 缺 ${guard}`)
+      }
     }
-  }
-
-  it('列表页都挂了对应骨架', () => {
-    expect(hasLoading('posts'), '/posts 应有 loading.tsx').toBe(true)
-    expect(hasLoading('tags/[tag]'), '/tags/[tag] 应有 loading.tsx').toBe(true)
-    expect(hasLoading('categories/[slug]'), '/categories/[slug] 应有 loading.tsx').toBe(true)
-    expect(hasLoading('notes/series/[slug]'), '/notes/series/[slug] 应有 loading.tsx').toBe(true)
+    expect(missing, missing.join('\n')).toEqual([])
   })
 
-  it('文章与日记详情页不挂 loading.tsx（保硬 404）', () => {
-    expect(hasLoading('posts/[category]/[slug]'), '文章详情不得有 loading.tsx').toBe(false)
-    expect(hasLoading('notes/[nid]'), '日记详情不得有 loading.tsx').toBe(false)
+  it('会 notFound() 的页面，存在性检查写在 layout 里', () => {
+    const missing = loadings
+      .map(dirname)
+      .filter((dir) => /\bnotFound\(\)/.test(read(join(dir, 'page.tsx'))))
+      .filter((dir) => !/\bnotFound\(\)/.test(layoutsAbove(dir)))
+      .map((dir) => relativeToRoot(dir))
+    expect(missing, `以下页面会退化成软 404:\n${missing.join('\n')}`).toEqual([])
   })
 
-  it('各 loading.tsx 指向的骨架变体正确', () => {
-    const posts = readFileSync(join(APP, 'posts', 'loading.tsx'), 'utf8')
-    expect(posts).toContain('PageLoadingArticles')
-
-    const tag = readFileSync(join(APP, 'tags', '[tag]', 'loading.tsx'), 'utf8')
-    expect(tag).toMatch(/<PageLoading\s*\/>/)
-
-    const category = readFileSync(join(APP, 'categories', '[slug]', 'loading.tsx'), 'utf8')
-    expect(category).toContain('variant="rows-excerpt"')
-
-    const series = readFileSync(join(APP, 'notes', 'series', '[slug]', 'loading.tsx'), 'utf8')
-    expect(series).toContain('variant="timeline-years"')
+  it('纯重定向页面不在任何 loading.tsx 之下', () => {
+    const wrapped = pages
+      .filter((page) => /\b(?:permanentRedirect|redirect)\(/.test(read(page)))
+      .filter((page) =>
+        ancestors(dirname(page)).some((dir) => existsSync(join(dir, 'loading.tsx'))),
+      )
+      .map((page) => relativeToRoot(page))
+    expect(wrapped).toEqual([])
   })
 })
 
-describe('骨架栅格与真实页面一致', () => {
-  it('专栏骨架的年份分节间距与 series 页相同', async () => {
-    const { container } = render(await PageLoading({ variant: 'timeline-years' }))
-    const html = container.innerHTML
-    // 首年 mt-4、其后 spacing-section，与 series/[slug]/page.tsx 的分节写法一致
-    expect(html).toContain('mt-[var(--spacing-section)]')
-    expect(html).toContain('mt-12')
-    expect(html).toContain('gap-12')
-    // 左轨直接复用 index-grid 的栅格
-    expect(html).toContain('lg:grid-cols-[var(--rail-home)_minmax(0,1fr)]')
+describe('列表页都有骨架', () => {
+  it.each([
+    'posts/(index)',
+    'notes/list',
+    'notes/series/[slug]',
+    'tags/(index)',
+    'tags/[tag]',
+    'categories/(index)',
+    'categories/[slug]',
+    'explore',
+    'friends',
+    'projects',
+    'says',
+  ])('%s', (dir) => {
+    expect(existsSync(join(APP, dir, 'loading.tsx'))).toBe(true)
+  })
+})
+
+describe('骨架与页面共用外壳', () => {
+  it('Container 宽度与页面一致', () => {
+    const width = (source: string, tag: string) =>
+      source.match(new RegExp(`<${tag}[^>]*?width="([a-z-]+)"`))?.[1] ?? 'wide'
+    for (const loading of loadings) {
+      const page = read(join(dirname(loading), 'page.tsx'))
+      expect(width(read(loading), 'SkeletonPage'), relativeToRoot(loading)).toBe(
+        width(page, 'Container'),
+      )
+    }
   })
 
-  it('rows-excerpt 的行节奏与 ArticleRow withExcerpt 对齐', () => {
-    const source = readFileSync(
-      join(process.cwd(), 'src', 'components', 'ui', 'page-loading.tsx'),
-      'utf8',
+  it('页头用同一个组件', () => {
+    for (const loading of loadings) {
+      const page = read(join(dirname(loading), 'page.tsx'))
+      const header = page.match(/<(IndexPageHeader|PageHeader)\b/)?.[1]
+      if (header) expect(read(loading), relativeToRoot(loading)).toContain(`<${header}`)
+    }
+  })
+})
+
+describe('骨架基础件', () => {
+  it('SkeletonPage 标记忙碌状态并给出读屏文案', async () => {
+    const { container, getByRole } = render(await SkeletonPage({ children: null }))
+    expect(container.querySelector('[aria-busy="true"]')).not.toBeNull()
+    expect(getByRole('status').textContent?.trim().length).toBeGreaterThan(0)
+  })
+
+  it('占位条对读屏隐藏', () => {
+    const { container } = render(
+      <>
+        <SkeletonText width="50%" />
+        <SkeletonBlock />
+      </>,
     )
-    // 真实行是「标题 rowtitle → 摘要 text-small → 元信息 meta」，组内 mt-3
-    const excerptBlock = source.slice(source.indexOf('excerpt ?'), source.indexOf(') : ('))
-    expect(excerptBlock).toContain('h-5')
-    expect(excerptBlock).toContain('h-3')
-    expect(source).toContain('space-y-3')
+    expect(container.querySelectorAll('[aria-hidden="true"]')).toHaveLength(2)
+  })
+
+  it('占位条高度来自行高，减弱动效时不播动画', () => {
+    const css = read(join(SRC, 'design-system/styles/skeleton.css'))
+    expect(css).toMatch(/\.skeleton-text \{[^}]*height: 1lh/)
+    expect(css).toMatch(/prefers-reduced-motion: reduce[\s\S]*?animation: none/)
+  })
+})
+
+describe('页面入场动画', () => {
+  const css = read(join(SRC, 'design-system/styles/motion.css'))
+
+  it('嵌套 template 只播最内层，结束后不留 transform', () => {
+    expect(css).toMatch(/\.page-enter:has\(\.page-enter\) \{\s*animation: none/)
+    const rule = css.match(/\.page-enter \{[^}]*\}/)?.[0] ?? ''
+    expect(rule).toContain('backwards')
+    expect(rule).not.toContain('both')
+  })
+
+  it('用到的 motion-delay-* 都有定义', () => {
+    const used = new Set(
+      walk(SRC)
+        .filter((file) => /\.tsx$/.test(file))
+        .flatMap((file) => read(file).match(/\bmotion-delay-\d+\b/g) ?? []),
+    )
+    expect(used.size).toBeGreaterThan(0)
+    for (const name of used) expect(css, `${name} 没有定义`).toContain(`.${name} {`)
   })
 })

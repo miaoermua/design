@@ -266,6 +266,8 @@
   --surface-friend: var(--color-friend-paper);
 
   /* 派生表面：组件不得再自己写 color-mix 调这几类底色 */
+  /* 骨架占位条：从正文墨色派生。--surface-sunk 与纸底只差两三个色阶（暗色更近），铺成占位条看不见 */
+  --surface-skeleton: color-mix(in srgb, var(--text-primary) 10%, transparent);
 
   /* ── 组件派生色 ─────────────────────────────────────────────
      统一在这里从语义色派生一次；组件 CSS 不再自己写 color-mix。

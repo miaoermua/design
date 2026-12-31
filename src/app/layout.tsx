@@ -126,6 +126,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           `children` 是作为 slot 传进来的，包一层 Client Component 不会让整棵树
           变成客户端渲染。
         */}
+        {/*
+          骨架屏的无 JS 兜底：流式内容先以 `<div hidden id="S:n">` 到达，靠内联脚本换到
+          骨架的位置上。脚本不可用时骨架会一直占着，这里改成收起骨架、直接显示那段内容。
+          `S:` 前缀是 React 流式渲染的产物，升级 React 时用禁用脚本的浏览器复核一次。
+        */}
+        <noscript>
+          {/* 必须写进 base 层：Tailwind 的 `[hidden] { display: none !important }` 在那一层，
+              而分层的 !important 压过未分层的 */}
+          <style>{`@layer base { #main [aria-busy='true'] { display: none } body > div[hidden][id^='S:'] { display: block !important } }`}</style>
+        </noscript>
         <LocaleProvider locale={locale}>
           <a
             href="#main"

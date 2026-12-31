@@ -4,8 +4,9 @@ import { cn } from '@/lib/utils/cn'
 interface PageHeaderProps {
   /** 小号引导词，例如「文章」「2026」 */
   kicker?: string | null
-  title: string
-  description?: string | null
+  /** 骨架屏会传占位条 */
+  title: ReactNode
+  description?: ReactNode
   /** 标题下方的元信息（数量、筛选等） */
   meta?: ReactNode
   children?: ReactNode

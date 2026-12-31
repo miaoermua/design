@@ -64,7 +64,9 @@
 
   /* 骨架条用的是 near-white 的 `--surface-sunk`，强制色下会与纸面同色消失 */
   .md-link-card__skeleton-bar,
-  .md-link-card__skeleton-thumb {
+  .md-link-card__skeleton-thumb,
+  .skeleton-text::before,
+  .skeleton-block {
     border: 1px solid CanvasText;
   }
 

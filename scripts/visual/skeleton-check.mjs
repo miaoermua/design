@@ -1,283 +1,206 @@
 /**
- * 骨架屏与真实页面的布局匹配检查。
+ * 骨架屏与真实页面的位置对比。
  *
- * 手段：CDP `Network.emulateNetworkConditions` 把网速压到 ~256kbps、
- * 加 800ms 延迟，让页面加载期间停留足够久，抓到 `loading.tsx` 的骨架帧；
- * 加载完成后等 settle，再截真实内容帧。两帧对比的是**几何**：
+ * 手段：骨架是流式响应的第一帧，正文到达后由一段内联脚本换上去。**禁用脚本**时
+ * 这一步不会发生，页面就停在骨架帧，可以从容测量；再打开脚本重新加载，量真实内容。
+ * 请求带 `Cache-Control: no-cache`，dev server 会跳过数据缓存，保证骨架帧一定出现。
  *
- *   1. 骨架帧里 `[aria-busy]` 容器存在、色块数量合理；
- *   2. 骨架与真实内容的关键结构尺寸对齐——两栏栅格（/posts 的 18rem 侧栏）、
- *      年份分节间距（/notes/series）、列表行节奏（/tags、/categories）；
- *   3. 内容到达后的首屏无布局塌陷（body 高度、主要容器宽度差）。
+ * 判据：同一个锚点（标题、第一行、侧栏 …）在两帧里的 top / left / width 之差。
+ * 内容长度天然不同的量（占位条宽度、数据条数）不比。
  *
- * 用法：node scripts/visual/skeleton-check.mjs [--json out.json] [--shots dir]
- * 输出：JSON 报告；--shots 时另存 skeleton-*.png / loaded-*.png。
+ * 用法：
+ *   node scripts/visual/skeleton-check.mjs --base http://127.0.0.1:3000 [--shots dir] [--tolerance 4]
+ * 需要一个已经在跑的 dev server；任一锚点超出容差时以非零码退出。
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { spawn } from 'node:child_process'
-import { createServer } from 'node:http'
-import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
-import {
-  launchChrome,
-  openPage,
-  preparePage,
-  screenshot,
-  settle,
-  sleep,
-  waitUntil,
-} from './cdp.mjs'
+import { launchChrome, openPage, preparePage, navigate, screenshot, settle, sleep } from './cdp.mjs'
 
-const jsonOut = process.argv.includes('--json')
-  ? process.argv[process.argv.indexOf('--json') + 1]
-  : null
-const shotsDir = process.argv.includes('--shots')
-  ? process.argv[process.argv.indexOf('--shots') + 1]
-  : null
-if (shotsDir) mkdirSync(shotsDir, { recursive: true })
-
-const UPSTREAM = process.env.FOLIO_UPSTREAM ?? 'https://api.miaoer.net'
-const chrome = await launchChrome({ port: 9447 })
-
-/** 透传代理（不改内容）：dev server 的 MX_SERVER_URL 统一指向它 */
-function startProxy() {
-  return new Promise((resolve, reject) => {
-    const server = createServer(async (req, res) => {
-      const target = new URL(req.url, UPSTREAM)
-      try {
-        const upstreamRes = await fetch(target, {
-          headers: { accept: req.headers.accept ?? '*/*' },
-        })
-        const headers = {}
-        for (const [k, v] of upstreamRes.headers) {
-          if (!/^(transfer-encoding|connection)$/i.test(k)) headers[k] = v
-        }
-        const body = Buffer.from(await upstreamRes.arrayBuffer())
-        res.writeHead(upstreamRes.status, headers)
-        res.end(body)
-      } catch {
-        res.writeHead(502)
-        res.end('proxy upstream error')
-      }
-    })
-    server.on('error', reject)
-    server.listen(0, '127.0.0.1', () => resolve({ server, port: server.address().port }))
-  })
+const arg = (name, fallback) => {
+  const index = process.argv.indexOf(name)
+  return index === -1 ? fallback : process.argv[index + 1]
 }
-
-async function startDevServer(port, serverUrl) {
-  const root = fileURLToPath(new URL('../../', import.meta.url))
-  const child = spawn('node_modules/.bin/next', ['dev', '--port', String(port)], {
-    cwd: root,
-    env: {
-      ...process.env,
-      MX_SERVER_URL: serverUrl,
-      NEXT_TELEMETRY_DISABLED: '1',
-      FOLIO_NEXT_DIST: 'skeleton',
-    },
-    stdio: 'ignore',
-  })
-  const url = `http://127.0.0.1:${port}`
-  await waitUntil(
-    async () => {
-      try {
-        const r = await fetch(url)
-        return r.ok || r.status >= 400
-      } catch {
-        return false
-      }
-    },
-    120000,
-    `dev server :${port}`,
-  )
-  return child
-}
+const BASE = arg('--base', 'http://127.0.0.1:3000')
+const SHOTS = arg('--shots', null)
+const TOLERANCE = Number(arg('--tolerance', '4'))
+const THEME = arg('--theme', 'light')
+const WIDTHS = [1440, 820, 390]
+if (SHOTS) mkdirSync(SHOTS, { recursive: true })
 
 /**
- * 真实条目路径。骨架挂在列表/详情路由上，但骨架与列表的形状检查需要
- * 一个**真实存在**的条目，否则落到 EmptyState，没有可比的目标。
- * 条目从线上后端拿：脚本起 dev server 前先探测。
+ * 锚点：[名称, 选择器, 第几个, 最小视口宽]；同一个选择器在骨架与真实页面里都要命中。
+ * 第四项用于窄屏会折行的内容：标题与标签折几行取决于文字长度，骨架无从预知。
  */
-async function discoverTargets(base) {
-  const get = async (p) => {
-    try {
-      const r = await fetch(`${base}${p}`)
-      return r.ok ? await r.text() : ''
-    } catch {
-      return ''
-    }
-  }
-  const getTopics = async () => {
-    try {
-      const r = await fetch(`${UPSTREAM}/api/v2/topics/all`)
-      return r.ok ? await r.text() : ''
-    } catch {
-      return ''
-    }
-  }
-  let tagHtml = '',
-    catHtml = '',
-    topicsJson = ''
-  ;[tagHtml, catHtml, topicsJson] = await Promise.all([
-    get('/tags'),
-    get('/categories'),
-    getTopics(),
-  ])
-  // HTML 里的 href 可能带相对写法（如 `href="tags/..."`），统一补前导 `/`
-  const first = (html, re) => {
-    const m = html.match(re)
-    if (!m) return null
-    const v = m[1]
-    return v.startsWith('/') ? v : `/${v}`
-  }
-  let series = null
-  try {
-    const parsed = JSON.parse(topicsJson)
-    const rows = Array.isArray(parsed) ? parsed : (parsed?.data ?? parsed?.items ?? [])
-    const topic = rows.find((t) => t && t.slug)
-    series = topic ? `/notes/series/${topic.slug}` : null
-  } catch {
-    /* topics 拿不到就跳过 series */
-  }
-  return {
-    tag: first(tagHtml, /href="\/(tags\/[^"?]+)"/),
-    category: first(catHtml, /href="\/(categories\/[^"?]+)"/),
-    series,
-  }
-}
-
-/** 要检查的路由：骨架断言 + 真实内容断言 */
+const TIMELINE = [
+  ['年份线', '#main .rounded-rule-bottom', 0],
+  ['首日左轨', '#main .rounded-rule-bottom + div > * > :first-child', 0],
+  ['首日条目', '#main .rounded-rule-bottom + div > * > :last-child', 0],
+]
 const ROUTES = [
   {
     name: 'posts',
     path: '/posts',
-    skeleton: {
-      busy: true,
-      twoCol: true,
-      sideCol: '18rem',
-    },
-    loaded: { marker: '.article-row' },
+    anchors: [
+      ['置顶行', '#main .article-row', 0],
+      ['侧栏搜索', '#main button', 0, 640],
+      ['计数行', '#main .rounded-rule-bottom', 0, 640],
+      ['第 1 行', '#main .article-row > :first-child', 1, 640],
+      ['第 2 行', '#main .article-row > :first-child', 2, 640],
+    ],
+  },
+  { name: 'notes-list', path: '/notes/list', anchors: TIMELINE },
+  {
+    name: 'series',
+    path: await firstLink('/notes/list', /\/notes\/series\/[^"?]+/),
+    anchors: TIMELINE,
+  },
+  {
+    name: 'tags',
+    path: '/tags',
+    anchors: [
+      ['分区标题', '#main h2', 0],
+      ['纸签区', '#main .tag-notes', 0],
+    ],
   },
   {
     name: 'tag',
-    path: '/tags',
-    skeleton: { busy: true, rows: true },
-    loaded: { marker: '.article-row' },
+    path: await firstLink('/tags', /\/tags\/[^"?]+/),
+    anchors: [
+      ['列表顶线', '#main .rounded-rule-list', 0],
+      ['第 2 行', '#main .article-row', 1, 640],
+    ],
+  },
+  {
+    name: 'categories',
+    path: '/categories',
+    anchors: [
+      ['列表顶线', '#main .rounded-rule-list', 0],
+      ['第 2 行', '#main .rounded-rule-list > *', 1],
+    ],
   },
   {
     name: 'category',
-    path: '/categories',
-    skeleton: { busy: true },
-    loaded: { marker: '.article-row' },
+    path: await firstLink('/categories', /\/categories\/[^"?]+/),
+    anchors: [
+      ['第 1 行', '#main .article-row', 0],
+      ['第 2 行', '#main .article-row', 1, 640],
+    ],
   },
   {
-    name: 'series',
-    path: '/notes/series',
-    skeleton: { busy: true, timeline: true },
-    loaded: { marker: 'section[aria-labelledby^="diary-year-"]' },
+    name: 'explore',
+    path: '/explore',
+    anchors: [
+      ['页签', '#main [role="tablist"]', 0],
+      ['年份索引', '#main .archive-year-index', 0],
+      ['第 1 条', '#main .archive-entry', 0],
+      ['第 2 条', '#main .archive-entry', 1, 640],
+    ],
   },
+  {
+    name: 'friends',
+    path: '/friends',
+    anchors: [
+      ['第 1 张', '#main .friend-postcard', 0],
+      ['第 4 张', '#main .friend-postcard', 3],
+    ],
+  },
+  {
+    name: 'projects',
+    path: '/projects',
+    anchors: [
+      ['第 1 张', '#main .rounded-rule-bottom', 0],
+      ['第 2 张', '#main .rounded-rule-bottom', 1, 640],
+    ],
+  },
+  { name: 'says', path: '/says', anchors: [['第 1 张', '#main .say-note', 0]] },
 ]
 
-const PROBE = `(() => {
-  const q = (s) => document.querySelector(s)
-  const busy = q('[aria-busy="true"]')
-  const cs = (el, p) => (el ? getComputedStyle(el)[p] : null)
+async function firstLink(page, pattern) {
+  const html = await (await fetch(`${BASE}${page}`)).text()
+  return html.match(pattern)?.[0] ?? null
+}
+
+const probe = (anchors) => `(() => {
+  const box = (selector, index) => {
+    const el = document.querySelectorAll(selector)[index]
+    if (!el) return null
+    const r = el.getBoundingClientRect()
+    return { top: Math.round(r.top + scrollY), left: Math.round(r.left), width: Math.round(r.width) }
+  }
   return {
-    skeletonPresent: !!busy,
-    blocks: busy ? busy.querySelectorAll('.bg-\\\\[var\\\\(--surface-sunk\\\\)\\\\]').length : 0,
-    bodyHeight: document.body ? document.body.scrollHeight : null,
-    shellWidth: q('.site-shell') ? q('.site-shell').getBoundingClientRect().width : null,
+    busy: Boolean(document.querySelector('#main [aria-busy="true"]')),
+    overflow: document.documentElement.scrollWidth - innerWidth,
+    boxes: ${JSON.stringify(anchors)}.map(([, selector, index]) => box(selector, index)),
   }
 })()`
 
-const results = []
-const proxy = await startProxy()
-let TARGETS = {}
-const devPort = 53221
-const dev = await startDevServer(devPort, `http://127.0.0.1:${proxy.port}`)
-// 探测真实条目（dev server 已可用，走同源代理）
-TARGETS = await discoverTargets(`http://127.0.0.1:${devPort}`)
-console.log('发现条目：', TARGETS)
+const chrome = await launchChrome({ port: 9447 })
+const failures = []
 
 try {
-  for (const route of ROUTES) {
-    const client = await openPage(chrome.port)
-    await preparePage(client, { width: 1440, height: 900, theme: 'light' })
-
-    // 压网速：800ms 延迟 + ~256kbps，保证骨架帧可见
-    await client.send('Network.emulateNetworkConditions', {
-      offline: false,
-      latency: 400,
-      downloadThroughput: 64 * 1024,
-      uploadThroughput: 64 * 1024,
-    })
-
-    // 用真实条目路径：详情页/列表页骨架与最终列表的形状一致
-    const target = route.name in TARGETS ? TARGETS[route.name] : route.path
-    if (!target) {
-      results.push({ name: route.name, path: route.path, skipped: '未找到真实条目' })
-      client.close()
-      continue
-    }
-    const navUrl = `http://127.0.0.1:${devPort}${encodeURI(target)}`
-    console.log('navigate →', navUrl)
-    // 先发导航不等待 load，立刻开始轮询骨架——服务端取数越慢，
-    // loading.tsx 停留越久，等 load 再抓就晚了（dev 下 SSR 完成后骨架即被替换）。
-    const loadEvent = client.once('Page.loadEventFired', 60000)
-    await client.send('Page.navigate', { url: navUrl })
-    let skeleton = null
-    for (let i = 0; i < 40; i++) {
-      try {
-        skeleton = await client.evaluate(PROBE)
-        if (skeleton.skeletonPresent) break
-      } catch {
-        /* 导航初期文档还没建好，继续轮询 */
+  for (const width of WIDTHS) {
+    for (const route of ROUTES) {
+      if (!route.path) {
+        console.log(`${width} ${route.name}: 跳过（没有真实条目）`)
+        continue
       }
-      await sleep(120)
-    }
-    await loadEvent.catch(() => {})
-    if (shotsDir && skeleton?.skeletonPresent) {
-      writeFileSync(join(shotsDir, `skeleton-${route.name}-1440.png`), await screenshot(client))
-    }
+      const anchors = [['标题', '#main h1', 0], ...route.anchors].filter(
+        ([, , , minWidth = 0]) => width >= minWidth,
+      )
+      const client = await openPage(chrome.port)
+      await preparePage(client, { width, height: 900, theme: THEME })
+      await client.send('Network.setExtraHTTPHeaders', { headers: { 'Cache-Control': 'no-cache' } })
 
-    // 恢复正常网速，等内容到达
-    await client.send('Network.emulateNetworkConditions', {
-      offline: false,
-      latency: 0,
-      downloadThroughput: -1,
-      uploadThroughput: -1,
-    })
-    await settle(client)
-    await sleep(500)
-    const loaded = await client.evaluate(PROBE)
-    const markerFound = route.loaded.marker
-      ? await client.evaluate(
-          `!!document.querySelector('${route.loaded.marker.split(',')[0].trim()}')`,
-        )
-      : true
-    if (shotsDir) {
-      writeFileSync(join(shotsDir, `loaded-${route.name}-1440.png`), await screenshot(client))
-    }
+      const capture = async (label, scripts) => {
+        await client.send('Emulation.setScriptExecutionDisabled', { value: !scripts })
+        await navigate(client, `${BASE}${route.path}`, 90000)
+        if (scripts) await settle(client)
+        else {
+          // 根布局给无 JS 读者准备了「收起骨架」的 noscript 样式，这里要量的正是骨架
+          // 主题同理：写 data-theme 的内联脚本没有执行，手动补上
+          await client.evaluate(`document.querySelectorAll('noscript').forEach((n) => n.remove())
+            document.documentElement.dataset.theme = '${THEME}'`)
+          await sleep(900)
+        }
+        if (SHOTS) {
+          writeFileSync(
+            join(SHOTS, `${route.name}-${width}-${THEME}-${label}.png`),
+            await screenshot(client),
+          )
+        }
+        return client.evaluate(probe(anchors))
+      }
+      const skeleton = await capture('skeleton', false)
+      const loaded = await capture('loaded', true)
+      client.close()
 
-    results.push({
-      name: route.name,
-      path: target,
-      skeleton,
-      loaded,
-      markerFound,
-      skeletonBlocks: skeleton?.blocks ?? 0,
-      heightDelta: skeleton && loaded ? loaded.bodyHeight - skeleton.bodyHeight : null,
-    })
-    client.close()
+      if (!skeleton.busy) failures.push(`${width} ${route.name}: 没有出现骨架`)
+      if (loaded.busy) failures.push(`${width} ${route.name}: 内容到达后骨架仍在`)
+      if (skeleton.overflow > 0) failures.push(`${width} ${route.name}: 骨架横向溢出`)
+
+      const cells = anchors.map(([label], index) => {
+        const a = skeleton.boxes[index]
+        const b = loaded.boxes[index]
+        if (!a || !b) {
+          failures.push(`${width} ${route.name} ${label}: ${a ? '真实页面' : '骨架'}缺锚点`)
+          return `${label} 缺`
+        }
+        const top = b.top - a.top
+        const left = b.left - a.left
+        if (Math.max(Math.abs(top), Math.abs(left)) > TOLERANCE) {
+          failures.push(`${width} ${route.name} ${label}: top ${top}px / left ${left}px`)
+        }
+        return `${label} ${top}/${left}`
+      })
+      console.log(`${width} ${route.name}: ${cells.join(' · ')}`)
+    }
   }
 } finally {
-  dev.kill('SIGTERM')
-  proxy.server.close()
+  await chrome.close()
 }
 
-const report = { generatedAt: new Date().toISOString(), results }
-const text = JSON.stringify(report, null, 2)
-if (jsonOut) writeFileSync(jsonOut, text)
-console.log(text)
-await chrome.close().catch(() => {})
+if (failures.length > 0) {
+  console.log(`\n超出 ${TOLERANCE}px 或缺失：\n${failures.join('\n')}`)
+  process.exitCode = 1
+}

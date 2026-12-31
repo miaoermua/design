@@ -188,7 +188,7 @@ describe('友链：按可见状态白名单展示，且永远排除 hidden', () 
 })
 
 describe('分类：计数为 0 的不显示空壳', () => {
-  const source = readFile('src/app/categories/page.tsx')
+  const source = readFile('src/app/categories/(index)/page.tsx')
 
   it('页面按 count 过滤，而不是把所有分类都列出来', () => {
     expect(source).toMatch(/count/)

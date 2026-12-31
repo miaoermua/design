@@ -179,6 +179,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | `--surface-lift`                                                                     | `--color-paper-lift`                                    | 阅读层最高层                              | 有                                      |
 | `--surface-sunk`                                                                     | `--color-paper-sunk`                                    | 代码块、空状态                            | 有                                      |
 | `--surface-friend`                                                                   | `--color-friend-paper`                                  | 友链明信片信封纸（亮暗同源）              | 有                                      |
+| `--surface-skeleton`                                                                 | `--text-primary` 10%                                    | 加载骨架的占位条                          | 随墨色                                  |
 | `--text-primary` / `--text-strong`                                                   | ink / ink-soft                                          | 正文 / 强调                               | 有                                      |
 | `--text-secondary`                                                                   | ink-muted                                               | 一切要读的次级文字（含 13px meta）        | 有                                      |
 | `--text-tertiary`                                                                    | ink-faint                                               | 装饰专用：图标 / 分隔点 / 图表线          | 有（白名单见 `design-color-system`）    |
@@ -709,6 +710,7 @@ src/assets/fonts/                                     ← WOFF2 分片 + OFL 许
 scripts/fetch-noto-fonts.mjs                          ← 字体抓取/生成脚本
 src/design-system/styles/material.css                 ← 材质实现
 src/design-system/styles/motion.css                   ← 可复用动效 primitive 与减弱动效策略
+src/design-system/styles/skeleton.css                 ← 加载骨架的占位条
 src/design-system/styles/prose.css                    ← 正文排版
 src/design-system/styles/code-block.css               ← 围栏代码块组件（标题栏 / 行号 / 复制 / 折叠 / diff）
 src/design-system/styles/media.css                    ← 图片 / Gallery / 预览层
@@ -845,7 +847,9 @@ hover 从 `--accent` 抬到 `--accent-strong` 并加粗到 2px，保持可感知
 
 ### 14.6 动效语义与 reduced-motion
 
-- 语义：动效**只解释状态变化**，不做装饰性位移。`motion.css` 提供可复用的淡入、上移、面板入场与错峰类；页面过渡使用 240ms，首页区块使用 420ms 淡入并以 140/280ms 错峰。各值均来自 duration / ease Token，不做额外戏剧化效果。**A**：实现与路径已核对；Reduced Motion 浏览器行为未单独实测。
+- 语义：动效**只解释状态变化**，不做装饰性位移。`motion.css` 提供可复用的淡入、上移、面板入场与错峰类；页面过渡使用 240ms，首页区块使用 420ms 淡入并以 150/300/450ms 错峰。各值均来自 duration / ease Token，不做额外戏剧化效果。**A**：实现与路径已核对；Reduced Motion 浏览器行为未单独实测。
+- 页面入场：`.page-enter` 由 `template.tsx` 挂载，每次跳转播一次。根 template 只在第一段路径变化时重挂载，因此 `posts` / `notes` / `tags` / `categories` 各自再导出一份，嵌套时只播最内层。填充模式用 `backwards`，动画结束后不留 `transform`。
+- 加载骨架：外壳（页头、栅格、卡片）直接用真实页面的组件与类名，已知文案渲染真字，只有数据换成占位条；占位条高度取 `1lh`，不写像素。占位条延迟 `--duration-fast` 才淡入，内容到达时直接替换、不再播一次入场。位置由 `scripts/visual/skeleton-check.mjs` 对比。
 - 降级：**A** 有实现、**B** 无测试。`globals.css:30-41` 在 `prefers-reduced-motion: reduce` 下把 `scroll-behavior` 改 auto 并统一缩短 animation / transition；`motion.css` 对页面、面板与首页入场动画显式关闭；另有局部 reduced-motion 覆盖（`prose.css`、`media.css`、`containers.css` 等）。
 - 注意：全局 `!important` 兜底已经覆盖了绝大多数情况，`motion-safe:` 属于"额外保守"的写法，不是缺失。不要为了统一风格而新增无意义检测。
 

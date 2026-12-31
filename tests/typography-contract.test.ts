@@ -154,7 +154,7 @@ const LEAD_LEADING_EXCEPTIONS: Array<{ file: string; reason: string }> = [
     reason: '年份星标：text-lead 用在这里是大号标签而不是导语，单行需要 1.4',
   },
   {
-    file: 'src/app/tags/page.tsx',
+    file: 'src/app/tags/(index)/page.tsx',
     reason: '标签计数：同上，单行标签用 1.4',
   },
 ]

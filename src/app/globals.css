@@ -5,6 +5,7 @@
 @import '../design-system/tokens/tokens.css';
 @import '../design-system/styles/material.css';
 @import '../design-system/styles/motion.css';
+@import '../design-system/styles/skeleton.css';
 @import '../design-system/styles/prose.css';
 @import '../design-system/styles/code-block.css';
 @import '../design-system/styles/media.css';

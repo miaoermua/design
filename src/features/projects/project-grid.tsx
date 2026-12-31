@@ -41,7 +41,7 @@ export function ProjectGrid({ items, locale }: ProjectGridProps) {
         return (
           <article
             key={project.id}
-            className="group flex flex-col overflow-hidden bg-[var(--surface-raised)] shadow-[var(--shadow-raise)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-pop)]"
+            className="group flex flex-col overflow-hidden bg-[var(--surface-raised)] shadow-[var(--shadow-raise)] transition-[translate,box-shadow] duration-[var(--duration-base)] hover:-translate-y-0.5 hover:shadow-[var(--shadow-pop)]"
             style={{ borderRadius: 'var(--radius-md)' }}
           >
             {/* 头部：头像 + 项目名 */}

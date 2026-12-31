@@ -58,7 +58,7 @@ describe('详情页：metadata 与正文用同一个内容语言', () => {
 describe('列表与扫描路径', () => {
   it('文章列表', () => {
     // 列表已迁到 `/posts`；`/articles` 只剩 308 兼容层，不再有取数
-    expect(readCode('src/app/posts/page.tsx')).toContain('lang: toContentLang(locale)')
+    expect(readCode('src/app/posts/(index)/page.tsx')).toContain('lang: toContentLang(locale)')
   })
 
   it('分类页的文章分页', () => {

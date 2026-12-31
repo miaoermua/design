@@ -1,0 +1,55 @@
+/*
+ * 加载骨架的占位条
+ *
+ * 几何：`.skeleton-text` 高度取 `1lh`，与它所在文字类（`text-rowtitle` / `.meta` …）的
+ * 行高一致，占位条在行盒里居中。字号 Token 或断点改动时骨架自动跟随，
+ * 不需要在骨架里另抄一份像素高度——之前位置对不上就是抄出来的。
+ *
+ * 颜色：`--surface-skeleton`，不用 `--surface-sunk`（与纸底几乎同色，看不见）。
+ *
+ * 时序：先等 `--duration-fast` 再淡入。数据很快就到时占位条根本不出现，不会闪一下；
+ * 等待期间页头真字已经可见，页面不是空的。
+ *
+ * 放在 components 层：未分层的规则会压过工具类，圆形头像、胶囊的 `rounded-*` 就失效了。
+ */
+@layer components {
+  .skeleton-text,
+  .skeleton-block {
+    display: block;
+    max-width: 100%;
+    animation:
+      fade-in var(--duration-base) var(--ease-out-soft) var(--duration-fast) backwards,
+      skeleton-pulse calc(var(--duration-slow) * 4) ease-in-out calc(var(--duration-fast) + var(--duration-base)) infinite;
+  }
+
+  .skeleton-text {
+    display: grid;
+    height: 1lh;
+    align-items: center;
+  }
+
+  .skeleton-text::before {
+    height: 0.75em;
+    border-radius: var(--radius-xs);
+    background: var(--surface-skeleton);
+    content: '';
+  }
+
+  .skeleton-block {
+    border-radius: var(--radius-sm);
+    background: var(--surface-skeleton);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton-text,
+    .skeleton-block {
+      animation: none;
+    }
+  }
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

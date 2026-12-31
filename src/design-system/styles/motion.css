@@ -79,7 +79,11 @@
 }
 
 .motion-delay-2 {
-  animation-delay: calc(var(--duration-fast) + var(--duration-fast));
+  animation-delay: calc(var(--duration-fast) * 2);
+}
+
+.motion-delay-3 {
+  animation-delay: calc(var(--duration-fast) * 3);
 }
 
 /* ── Hero char-by-char animation ────────────────────────────── */
@@ -100,8 +104,21 @@
   animation-delay: var(--block-delay, 0ms);
 }
 
+/*
+ * 页面入场。
+ *
+ * 填充模式只用 `backwards`：`both` 会让 transform 在动画结束后一直驻留，整页内容
+ * 永久成为 `position: fixed` 后代的包含块。`isolation` 保住原有的层叠上下文，
+ * 页面内部的 z-index 仍然不会越过导航。
+ */
 .page-enter {
-  animation: rise-in var(--duration-base) var(--ease-out-soft) both;
+  isolation: isolate;
+  animation: rise-in var(--duration-base) var(--ease-out-soft) backwards;
+}
+
+/* template 可以逐段嵌套（列表 → 详情、上一篇 → 下一篇也要有入场），只让最内层播放 */
+.page-enter:has(.page-enter) {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

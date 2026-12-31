@@ -1,9 +1,26 @@
-import { PageLoading } from '@/components/ui/page-loading'
+import { PageHeader } from '@/components/ui/page-header'
+import { SkeletonPage, SkeletonText } from '@/components/ui/skeleton'
+import { ArticleRowSkeleton } from '@/features/articles'
+import { t } from '@/lib/i18n/dictionary'
+import { getLocale } from '@/lib/i18n/server'
 
-/**
- * 分类页列表用 withExcerpt 行（标题 → 摘要 → 元信息），
- * rows-excerpt 变体与真实行形状对齐，减少内容到达时的跳变。
- */
-export default function Loading() {
-  return <PageLoading variant="rows-excerpt" width="list" />
+const ROWS = 6
+
+export default async function Loading() {
+  const locale = await getLocale()
+
+  return (
+    <SkeletonPage width="list">
+      <PageHeader
+        kicker={t(locale, 'categories.kicker')}
+        title={<SkeletonText width="6rem" />}
+        description={<SkeletonText width="12rem" />}
+      />
+      <div className="flex flex-col gap-4">
+        {Array.from({ length: ROWS }, (_, index) => (
+          <ArticleRowSkeleton key={index} index={index} withExcerpt />
+        ))}
+      </div>
+    </SkeletonPage>
+  )
 }

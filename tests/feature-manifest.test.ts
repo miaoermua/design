@@ -14,7 +14,7 @@
  * 因此这里把它们钉死。
  */
 
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { featureFlags } from '@/core/registry/features'
@@ -23,9 +23,14 @@ import { SRC, walk } from './helpers/design-tokens'
 
 const APP = join(SRC, 'app')
 
-/** 路由模式 → 页面文件：`/a/[b]` → `src/app/a/[b]/page.tsx` */
+/**
+ * 路由模式 → 页面文件：`/a/[b]` → `src/app/a/[b]/page.tsx`。
+ * 有子路由的列表页放在 `(index)` 路由组里（组名不进 URL，原因见 ui/skeleton.tsx）。
+ */
 function pageFile(route: string): string {
-  return join(APP, route.replace(/^\//, ''), 'page.tsx')
+  const dir = join(APP, route.replace(/^\//, ''))
+  const grouped = join(dir, '(index)', 'page.tsx')
+  return existsSync(grouped) ? grouped : join(dir, 'page.tsx')
 }
 
 function readPage(route: string): string {
@@ -49,6 +54,7 @@ function guardedRoutes(): string[] {
       .slice(APP.length)
       .replace(/[\\/]page\.tsx$/, '')
       .replaceAll('\\', '/')
+      .replace(/\/\([^)]*\)/g, '')
     // 测试样张不是产品路由
     if (route.startsWith('/visual-tests')) continue
     routes.push(route || '/')

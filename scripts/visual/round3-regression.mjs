@@ -245,8 +245,8 @@ try {
       return {
         present: true,
         height: Math.round(rect.height),
-        pulsing: document.querySelectorAll('.animate-pulse').length,
-        srText: (busy.querySelector('.sr-only')?.textContent || '').trim(),
+        pulsing: document.querySelectorAll('.skeleton-text').length,
+        srText: (document.querySelector('#main [role=status]')?.textContent || '').trim(),
         path: location.pathname,
       }
     })()`)
@@ -262,7 +262,7 @@ try {
   expect(skeleton, '/diaries 的 loading 骨架从未出现（2 秒内未采到 aria-busy）')
   if (skeleton) {
     expect(skeleton.path === '/diaries', `骨架出现在 ${skeleton.path}，不是 /diaries`)
-    expect(skeleton.pulsing > 0, 'loading 骨架没有 animate-pulse 占位块')
+    expect(skeleton.pulsing > 0, 'loading 骨架没有占位条')
     expect(skeleton.srText.length > 0, 'loading 骨架缺少读屏文案')
     expect(skeleton.height > 100, `loading 骨架高度只有 ${skeleton.height}px，看不出是骨架`)
   }

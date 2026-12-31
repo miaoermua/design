@@ -12,18 +12,11 @@ import { toContentLang } from '@/lib/i18n/config'
 import { t, tf } from '@/lib/i18n/dictionary'
 import { getLocale } from '@/lib/i18n/server'
 import { categoryPath, pageHref } from '@/lib/routes'
+import { decodeParam } from '@/lib/utils/decode-param'
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>
   searchParams: Promise<{ page?: string }>
-}
-
-function decodeParam(value: string): string {
-  try {
-    return decodeURIComponent(value)
-  } catch {
-    return value
-  }
 }
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
