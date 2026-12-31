@@ -13,6 +13,7 @@ export * from './domain/disclosure'
 export * from './domain/taxonomy'
 export * from './domain/common'
 export * from './domain/say'
+export * from './domain/thinking'
 export * from './domain/project'
 export * from './domain/presence'
 
@@ -70,6 +71,7 @@ export {
   type SubscribeCapability,
 } from './repositories/interactions'
 export { listSays } from './repositories/says'
+export { getThinking, likeThinking, listThinking } from './repositories/thinking'
 export { listProjects } from './repositories/projects'
 
 export { API_VERSION, getSiteTimezone, getSiteUrl, isApiConfigured } from './config'

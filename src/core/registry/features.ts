@@ -47,6 +47,8 @@ export const featureFlags = {
   says: true,
   /** 项目展示（Mix Space /projects）：作品集 */
   projects: true,
+  /** 思考（Mix Space /recently）：短想法。不进内置导航，由 `nav.more.subMenu` 配置入口 */
+  thinking: true,
 } as const
 
 export type FeatureKey = keyof typeof featureFlags

@@ -439,6 +439,21 @@ const zhCN = {
   'says.emptyHint': '稍后再来看看。',
   'says.ownerSays': '站长说',
 
+  // ── 思考 ───────────────────────────────────────────────────────
+  'thinking.title': '思考',
+  'thinking.heading': '思考',
+  'thinking.description': '还没长成文章的念头，先记在这里。',
+  'thinking.emptyTitle': '还没有思考',
+  'thinking.emptyHint': '稍后再来看看。',
+  'thinking.emptyEnd': '已经没有更早的了。',
+  'thinking.latest': '回到最新',
+  'thinking.older': '更早的思考',
+  'thinking.backAll': '全部思考',
+  'thinking.refThinking': '另一条思考',
+  'thinking.commentCount': '评论，{count} 条',
+  'thinking.collapseComments': '收起评论',
+  'thinking.likeCount': '喜欢，{count} 次',
+
   // ── 独立页面 / 关于 ────────────────────────────────────────────
   'page.meta': '页面',
   'page.kicker': '页面',
@@ -1025,6 +1040,20 @@ const en: Record<MessageKey, string> = {
   'says.emptyTitle': 'No sayings collected yet',
   'says.emptyHint': 'Check back later.',
   'says.ownerSays': 'site owner',
+
+  'thinking.title': 'Thinking',
+  'thinking.heading': 'Thinking',
+  'thinking.description': 'Thoughts that have not grown into posts yet.',
+  'thinking.emptyTitle': 'No thoughts yet',
+  'thinking.emptyHint': 'Check back later.',
+  'thinking.emptyEnd': 'Nothing older than this.',
+  'thinking.latest': 'Back to latest',
+  'thinking.older': 'Older thoughts',
+  'thinking.backAll': 'All thoughts',
+  'thinking.refThinking': 'Another thought',
+  'thinking.commentCount': 'Comments: {count}',
+  'thinking.collapseComments': 'Hide comments',
+  'thinking.likeCount': 'Likes: {count}',
 
   'page.meta': 'Page',
   'page.kicker': 'Page',

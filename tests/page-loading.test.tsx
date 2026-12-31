@@ -103,6 +103,7 @@ describe('列表页都有骨架', () => {
     'friends',
     'projects',
     'says',
+    'thinking/(index)',
   ])('%s', (dir) => {
     expect(existsSync(join(APP, dir, 'loading.tsx'))).toBe(true)
   })

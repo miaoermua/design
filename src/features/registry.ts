@@ -8,6 +8,7 @@ import { projectsFeature } from './projects/manifest'
 import { saysFeature } from './says/manifest'
 import { searchFeature } from './search/manifest'
 import { taxonomyFeature } from './taxonomy/manifest'
+import { thinkingFeature } from './thinking/manifest'
 import type { FeatureManifest } from './types'
 
 /**
@@ -33,6 +34,7 @@ export const featureManifests: FeatureManifest[] = [
   friendsFeature,
   saysFeature,
   projectsFeature,
+  thinkingFeature,
 ]
 
 export const featureManifestByKey: Partial<Record<FeatureKey, FeatureManifest>> =

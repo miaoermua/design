@@ -1,0 +1,41 @@
+/*
+ * 原地展开槽（组件见 ui/expand-slot.tsx）
+ *
+ * 用 grid 行 0fr ↔ 1fr 做高度过渡：不测量高度、不写死高度，内容多高都跟得上
+ * （与 AI 摘要卡的折叠同一做法）。展开过程中裁切，展开完成（data-settled）后放开，
+ * 里面的表情 / 颜文字浮层不被裁掉。
+ */
+.expand-slot {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--duration-base) var(--ease-out-soft),
+    opacity var(--duration-fast) linear;
+}
+
+.expand-slot[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.expand-slot__inner {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.expand-slot[data-settled='true'] > .expand-slot__inner {
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .expand-slot {
+    transition: none;
+  }
+
+  /* 没有过渡就没有 transitionend，data-settled 不会出现：展开即放开裁切 */
+  .expand-slot[data-open='true'] > .expand-slot__inner {
+    overflow: visible;
+  }
+}

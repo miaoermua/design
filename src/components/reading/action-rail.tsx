@@ -1,7 +1,7 @@
 'use client'
 
-import { useSyncExternalStore } from 'react'
 import type { SubscribeOptions } from '@/features/interactions'
+import { resetLikeStates, useLike } from '@/features/interactions/use-like'
 import { useLocale } from '@/lib/i18n/client'
 import { t } from '@/lib/i18n/dictionary'
 import { notify } from '@/lib/notifications/store'
@@ -28,42 +28,7 @@ export interface ActionRailProps {
   buttonClassName?: string
 }
 
-type LikeState = 'idle' | 'pending' | 'done'
-
-/**
- * 点赞状态的模块级共享 store。
- *
- * 同一组操作会渲染两份（阅读中竖排在侧栏、读到底横排在页底浮层）——
- * 状态若留在组件里，在底部点赞后滚回上方会看到「未点赞」的旧相，
- * 甚至诱发重复请求。以 `${type}:${id}` 为键集中存放，两份实例同相。
- */
-const likeStates = new Map<string, LikeState>()
-const likeListeners = new Set<() => void>()
-
-function setSharedLikeState(key: string, next: LikeState): void {
-  if (likeStates.get(key) === next) return
-  likeStates.set(key, next)
-  for (const listener of likeListeners) listener()
-}
-
-function useSharedLikeState(key: string): LikeState {
-  return useSyncExternalStore(
-    (listener) => {
-      likeListeners.add(listener)
-      return () => {
-        likeListeners.delete(listener)
-      }
-    },
-    () => likeStates.get(key) ?? 'idle',
-    () => 'idle' as LikeState,
-  )
-}
-
-/** 仅测试用：模块级 store 会跨用例存活，测试之间要清场 */
-export function resetLikeStates(): void {
-  likeStates.clear()
-  likeListeners.clear()
-}
+export { resetLikeStates }
 
 /**
  * 详情页操作栏（Blog / Note 共用）
@@ -85,36 +50,7 @@ export function ActionRail({
   buttonClassName,
 }: ActionRailProps) {
   const locale = useLocale()
-  const likeKey = `${type}:${id}`
-  const like = useSharedLikeState(likeKey)
-
-  const handleLike = async () => {
-    if (like !== 'idle') return
-    setSharedLikeState(likeKey, 'pending')
-
-    try {
-      const response = await fetch('/api/interactions/like', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ id, type }),
-      })
-      if (!response.ok) throw new Error(String(response.status))
-
-      setSharedLikeState(likeKey, 'done')
-      notify({
-        level: 'success',
-        title: t(locale, 'notify.likeSaved'),
-        description: t(locale, 'notify.likeSavedHint'),
-      })
-    } catch {
-      setSharedLikeState(likeKey, 'idle')
-      notify({
-        level: 'error',
-        title: t(locale, 'notify.likeFailed'),
-        description: t(locale, 'notify.likeFailedHint'),
-      })
-    }
-  }
+  const { state: like, like: handleLike } = useLike(id, type)
 
   const handleShare = async () => {
     const url = shareUrl ?? window.location.href
@@ -157,7 +93,7 @@ export function ActionRail({
       {likeEnabled ? (
         <button
           type="button"
-          onClick={handleLike}
+          onClick={() => void handleLike()}
           disabled={like === 'pending'}
           aria-pressed={liked}
           data-action="like"

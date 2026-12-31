@@ -18,6 +18,7 @@ import type { V2Aggregate, V2LinkRow } from '../contracts/v2/site'
 import type { V2CategoryRow, V2TagSum } from '../contracts/v2/taxonomy'
 import type { V2PageRow } from '../contracts/v2/content'
 import type { V2TopicRow } from '../contracts/v2/topic'
+import type { V2Recently } from '../contracts/v2/recently'
 import type { V2Say } from '../contracts/v2/say'
 import type { V2Project } from '../contracts/v2/project'
 
@@ -669,6 +670,62 @@ export const mockThemeSnippet: Record<string, unknown> = {
 }
 
 // ── Says ─────────────────────────────────────────────────────────
+
+export const mockRecently: V2Recently[] = [
+  {
+    id: '300003',
+    content: '把便签从墙上撕下来的时候，才发现去年写的事一件都没做。\n今年换个颜色再贴一遍。',
+    comments_index: 0,
+    allow_comment: true,
+    up: 3,
+    down: 0,
+    created_at: '2026-06-12T14:20:00.000Z',
+    modified_at: null,
+    enrichments: {},
+  },
+  {
+    id: '300002',
+    content: '重读了一遍，**结论没变**，理由全换了。',
+    ref: { id: '1', type: 'note', title: '关联的日记', url: '/notes/1' },
+    comments_index: 2,
+    allow_comment: true,
+    up: 1,
+    down: 0,
+    created_at: '2026-05-30T01:05:00.000Z',
+    modified_at: null,
+    enrichments: {},
+  },
+  {
+    id: '300000',
+    content: 'https://github.com/Innei/Shiro',
+    type: 'link',
+    comments_index: 0,
+    allow_comment: true,
+    up: 0,
+    down: 0,
+    created_at: '2026-04-18T06:40:00.000Z',
+    modified_at: null,
+    enrichments: {
+      'https://github.com/Innei/Shiro': {
+        url: 'https://github.com/Innei/Shiro',
+        title: 'Innei/Shiro',
+        description: 'A minimalist personal website',
+        category: 'github',
+      },
+    },
+  },
+  {
+    id: '300001',
+    content: '这一条不开放评论。',
+    comments_index: 0,
+    allow_comment: false,
+    up: 0,
+    down: 0,
+    created_at: '2026-01-02T09:00:00.000Z',
+    modified_at: null,
+    enrichments: {},
+  },
+]
 
 export const mockSays: V2Say[] = [
   {

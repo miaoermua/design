@@ -712,6 +712,7 @@ scripts/fetch-noto-fonts.mjs                          ← 字体抓取/生成脚
 src/design-system/styles/material.css                 ← 材质实现
 src/design-system/styles/motion.css                   ← 可复用动效 primitive 与减弱动效策略
 src/design-system/styles/skeleton.css                 ← 加载骨架的占位条
+src/design-system/styles/expand-slot.css              ← 原地展开槽（评论回复、思考的评论区）
 src/design-system/styles/prose.css                    ← 正文排版
 src/design-system/styles/code-block.css               ← 围栏代码块组件（标题栏 / 行号 / 复制 / 折叠 / diff）
 src/design-system/styles/media.css                    ← 图片 / Gallery / 预览层

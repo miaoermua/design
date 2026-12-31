@@ -7,6 +7,7 @@ import { iconClass } from '@/components/ui/icons'
 import { useLocale } from '@/lib/i18n/client'
 import { t, type MessageKey } from '@/lib/i18n/dictionary'
 import { notify } from '@/lib/notifications/store'
+import { cn } from '@/lib/utils/cn'
 import { CommentCard } from './comment-card'
 import { CommentComposer } from './comment-composer'
 
@@ -16,6 +17,11 @@ interface CommentsThreadProps {
   allowGuest: boolean
   /** 服务端渲染好的第一页，首帧就有内容，不依赖客户端请求 */
   initial: CommentPage
+  /**
+   * 嵌在一条内容底下展开（思考列表）：不出标题与排序，只留输入框和评论。
+   * 同页可以同时展开多份，因此也不输出 `comments-heading` 这个 id。
+   */
+  embedded?: boolean
 }
 
 type Sort = 'pinned' | 'newest' | 'oldest'
@@ -42,7 +48,13 @@ const SORTS: Array<{ value: Sort; labelKey: MessageKey }> = [
  * 树重建与合并用的是领域层的纯函数（`@/lib/api/domain/comment`），
  * 不从 `@/lib/api` 入口导入——那里带着请求层，不该进客户端包。
  */
-export function CommentsThread({ refId, timeZone, allowGuest, initial }: CommentsThreadProps) {
+export function CommentsThread({
+  refId,
+  timeZone,
+  allowGuest,
+  initial,
+  embedded = false,
+}: CommentsThreadProps) {
   const locale = useLocale()
   const [page, setPage] = useState<CommentPage>(initial)
   const [sort, setSort] = useState<Sort>('pinned')
@@ -190,34 +202,40 @@ export function CommentsThread({ refId, timeZone, allowGuest, initial }: Comment
   const sorting = busy === 'sort'
 
   return (
-    <section aria-labelledby="comments-heading" className="comments">
-      <header className="comments__head">
-        <h2 id="comments-heading" className="comments__title">
-          {t(locale, 'comments.title')}
-          {page.total > 0 ? (
-            <span className="comments__count inline-flex items-center gap-1">
-              <i className={iconClass('comment', 'size-[0.85em]')} aria-hidden="true" />
-              {page.total}
-            </span>
-          ) : null}
-        </h2>
+    <section
+      aria-labelledby={embedded ? undefined : 'comments-heading'}
+      aria-label={embedded ? t(locale, 'comments.title') : undefined}
+      className={cn('comments', embedded && 'comments--embedded')}
+    >
+      {embedded ? null : (
+        <header className="comments__head">
+          <h2 id="comments-heading" className="comments__title">
+            {t(locale, 'comments.title')}
+            {page.total > 0 ? (
+              <span className="comments__count inline-flex items-center gap-1">
+                <i className={iconClass('comment', 'size-[0.85em]')} aria-hidden="true" />
+                {page.total}
+              </span>
+            ) : null}
+          </h2>
 
-        {page.total > 0 ? (
-          <div className="comments__sort" role="group" aria-label={t(locale, 'comments.sortLabel')}>
-            {SORTS.map((item) => (
-              <button
-                key={item.value}
-                type="button"
-                onClick={() => changeSort(item.value)}
-                aria-pressed={sort === item.value}
-                className="folio-btn folio-btn--ghost folio-btn--sm"
-              >
-                {t(locale, item.labelKey)}
-              </button>
-            ))}
-          </div>
-        ) : null}
-      </header>
+          {page.total > 0 ? (
+            <div className="comments__sort" role="group" aria-label={t(locale, 'comments.sortLabel')}>
+              {SORTS.map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  onClick={() => changeSort(item.value)}
+                  aria-pressed={sort === item.value}
+                  className="folio-btn folio-btn--ghost folio-btn--sm"
+                >
+                  {t(locale, item.labelKey)}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </header>
+      )}
 
       {allowGuest ? (
         <CommentComposer refId={refId} onSuccess={reload} />

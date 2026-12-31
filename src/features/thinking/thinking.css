@@ -1,0 +1,74 @@
+/*
+ * 思考（/thinking）
+ *
+ * 版心与探索页同宽（--container-list），左轨只放一枚时间，因此同样收窄轨宽与轨距。
+ */
+@media (width >= 64rem) {
+  .thinking-shell {
+    --rail-home: 6rem;
+    --gap-rail: 1.5rem;
+  }
+}
+
+.thinking-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-9);
+}
+
+/* 块级而不是行内：行内链接会被外层更高的行盒撑开几像素 */
+.thinking__time {
+  display: block;
+  width: fit-content;
+}
+
+/* 窄屏日期与时刻同一行；≥lg 落左轨后分两行，首行与正文首行对齐 */
+@media (width >= 64rem) {
+  .thinking__time {
+    padding-top: var(--space-1);
+  }
+
+  .thinking__time span {
+    display: block;
+  }
+}
+
+/* 短想法常常直接敲回车分行：保留源码里的换行，不要求写两个空格 */
+.thinking__body p {
+  white-space: pre-line;
+}
+
+/* 链接卡片在文章里居中成一块插页；这里它就是正文本身，贴左缘、不另留上边距 */
+.thinking__body.prose a.md-link-card {
+  margin-inline: 0;
+}
+
+.thinking__body.prose > a.md-link-card:first-child {
+  margin-top: 0;
+}
+
+.thinking__body.prose > a.md-link-card:last-child {
+  margin-bottom: 0;
+}
+
+.thinking__actions {
+  display: flex;
+  gap: var(--space-5);
+  margin-top: var(--space-2);
+}
+
+.thinking__action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-block: var(--space-2);
+  font-size: var(--text-meta);
+  line-height: var(--text-meta--line-height);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  transition: color var(--duration-fast) var(--ease-out-soft);
+}
+
+.thinking__action:is(:hover, :focus-visible, [aria-expanded='true'], [aria-pressed='true']) {
+  color: var(--accent-strong);
+}

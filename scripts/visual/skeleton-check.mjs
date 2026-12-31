@@ -113,6 +113,14 @@ const ROUTES = [
       ['第 2 张', '#main .rounded-rule-bottom', 1, 640],
     ],
   },
+  {
+    name: 'thinking',
+    path: '/thinking',
+    anchors: [
+      ['时间', '#main .thinking__time', 0],
+      ['正文', '#main .thinking-list .prose', 0],
+    ],
+  },
   { name: 'says', path: '/says', anchors: [['第 1 张', '#main .say-note', 0]] },
 ]
 

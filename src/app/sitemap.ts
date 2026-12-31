@@ -31,6 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     staticRoutes.push(['/tags', 'weekly', 0.5])
     staticRoutes.push(['/categories', 'weekly', 0.5])
   }
+  if (featureFlags.thinking) staticRoutes.push(['/thinking', 'weekly', 0.4])
   if (featureFlags.friends) staticRoutes.push(['/friends', 'monthly', 0.4])
 
   const entries: MetadataRoute.Sitemap = staticRoutes.map(([path, changeFrequency, priority]) => ({
@@ -106,6 +107,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       'sitemap',
       'sitemap.xml',
       'tags',
+      'thinking',
       'visual-tests',
     ])
     for (const page of pages?.items ?? []) {

@@ -17,6 +17,7 @@ import {
   mockPostDetail,
   mockPosts,
   mockProjects,
+  mockRecently,
   mockSays,
   mockTagSums,
   mockThemeSnippet,
@@ -293,6 +294,20 @@ export function getMockResponse(path: string, params: URLSearchParams): MockResp
   }
 
   if (path === '/says') return { status: 200, body: paginate(mockSays, page, size) }
+
+  if (path === '/recently') {
+    const before = params.get('before')
+    const start = before ? mockRecently.findIndex((row) => row.id === before) + 1 : 0
+    return { status: 200, body: { data: mockRecently.slice(start, start + size) } }
+  }
+
+  if (/^\/recently\/attitude\/[^/]+$/.test(path)) return { status: 200, body: { code: 1 } }
+
+  const recentlyMatch = /^\/recently\/([^/]+)$/.exec(path)
+  if (recentlyMatch) {
+    // 与 core 一致：不存在时是 200 + null，不是 404
+    return { status: 200, body: mockRecently.find((row) => row.id === recentlyMatch[1]) ?? null }
+  }
 
   if (path === '/projects') return { status: 200, body: paginate(mockProjects, page, size) }
 

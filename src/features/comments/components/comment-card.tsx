@@ -1,7 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
 import { CoverImage } from '@/components/ui/cover-image'
+import { ExpandSlot, useExpandSlot } from '@/components/ui/expand-slot'
 import { iconClass } from '@/components/ui/icons'
 import type { CommentItem } from '@/lib/api'
 import { useLocale } from '@/lib/i18n/client'
@@ -54,8 +54,8 @@ export function CommentCard({
   onLoadThread,
 }: CommentCardProps) {
   const locale = useLocale()
-  const reply = useReplySlot()
-  const replying = reply.open
+  const reply = useExpandSlot()
+  const replying = reply.expanded
 
   const name = comment.author.url ? (
     <a href={comment.author.url} target="_blank" rel="noreferrer noopener nofollow">
@@ -142,27 +142,18 @@ export function CommentCard({
           表单装在展开槽里：打开时从气泡下方展开，关闭时先收起再卸载（Shiro 的
           AutoResizeHeight 同款手感）；收起动画期间表单仍在 DOM 里，高度连续变化，
           下方的子回复与页面不会瞬间跳位。 */}
-      {reply.mounted ? (
-        <div
-          className="comment__reply-slot"
-          data-open={reply.expanded ? 'true' : 'false'}
-          data-settled={reply.settled ? 'true' : undefined}
-          onTransitionEnd={reply.onTransitionEnd}
-        >
-          <div className="comment__reply-slot-inner">
-            <CommentComposer
-              variant="reply"
-              parentId={comment.id}
-              replyTo={comment.author.name}
-              onCancel={reply.close}
-              onSuccess={() => {
-                reply.close()
-                onChanged()
-              }}
-            />
-          </div>
-        </div>
-      ) : null}
+      <ExpandSlot slot={reply} className="comment__reply-slot">
+        <CommentComposer
+          variant="reply"
+          parentId={comment.id}
+          replyTo={comment.author.name}
+          onCancel={reply.close}
+          onSuccess={() => {
+            reply.close()
+            onChanged()
+          }}
+        />
+      </ExpandSlot>
 
       {comment.replies.length > 0 ? (
         <ul className="comment__replies">
@@ -183,77 +174,4 @@ export function CommentCard({
       ) : null}
     </li>
   )
-}
-
-/** 展开槽的收起兜底时长：transitionend 没来（标签页切后台、样式被覆盖）也要卸载 */
-const REPLY_SLOT_FALLBACK_MS = 400
-
-/**
- * 回复表单的展开槽：挂载 → 下一帧展开 → 展开完成后放开裁切；
- * 关闭时先收起，收起动画结束再卸载。
- *
- * 为什么分三个状态：
- *   - mounted：表单是否在 DOM 里。收起动画期间必须还在，否则高度瞬间归零，
- *     下面的子回复会「跳」上来；
- *   - expanded：动画目标（grid 行 0fr ↔ 1fr）。挂载那一帧必须是收起态，
- *     下一帧再展开，过渡才有起点；
- *   - settled：展开完成。展开过程中槽要裁切（overflow: hidden），完成后放开，
- *     表单里的表情 / 颜文字浮层才不会被裁掉。
- * 状态都在事件里改（点按、transitionend、定时器），不在 effect 里同步 setState。
- */
-function useReplySlot() {
-  const [mounted, setMounted] = useState(false)
-  const [expanded, setExpanded] = useState(false)
-  const [settled, setSettled] = useState(false)
-  const frameRef = useRef(0)
-  const timerRef = useRef(0)
-
-  useEffect(
-    () => () => {
-      window.cancelAnimationFrame(frameRef.current)
-      window.clearTimeout(timerRef.current)
-    },
-    [],
-  )
-
-  const open = useCallback(() => {
-    window.clearTimeout(timerRef.current)
-    setMounted(true)
-    setSettled(false)
-    // 两帧：第一帧让收起态（0fr）真正落到布局上，第二帧再切展开，过渡才有起点
-    frameRef.current = window.requestAnimationFrame(() => {
-      frameRef.current = window.requestAnimationFrame(() => setExpanded(true))
-    })
-  }, [])
-
-  const close = useCallback(() => {
-    window.cancelAnimationFrame(frameRef.current)
-    setSettled(false)
-    setExpanded(false)
-    window.clearTimeout(timerRef.current)
-    timerRef.current = window.setTimeout(() => setMounted(false), REPLY_SLOT_FALLBACK_MS)
-  }, [])
-
-  const onTransitionEnd = useCallback(
-    (event: React.TransitionEvent<HTMLDivElement>) => {
-      // 只认槽自身的行高过渡；表单内部控件的过渡会冒泡上来，不能误判
-      if (event.target !== event.currentTarget || event.propertyName !== 'grid-template-rows') {
-        return
-      }
-      if (expanded) {
-        setSettled(true)
-        return
-      }
-      window.clearTimeout(timerRef.current)
-      setMounted(false)
-    },
-    [expanded],
-  )
-
-  const toggle = useCallback(() => {
-    if (expanded) close()
-    else open()
-  }, [expanded, open, close])
-
-  return { open: expanded, mounted, expanded, settled, toggle, close, onTransitionEnd }
 }

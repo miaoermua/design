@@ -17,6 +17,7 @@
 @import '../design-system/styles/link-favicon.css';
 @import '../design-system/styles/reading.css';
 @import '../design-system/styles/controls.css';
+@import '../design-system/styles/expand-slot.css';
 /* 通用底部托盘：赞赏托盘与导航抽屉共用的形态。见文件头说明 */
 @import '../design-system/styles/bottom-sheet.css';
 /* 通知（Sonner）适配：层级、Token 映射、方角。见文件头说明 */
@@ -31,6 +32,7 @@
    新增时保持「一个组件一个文件」，不要在 globals.css 里续写组件规则。 */
 @import '../features/taxonomy/tag-note.css';
 @import '../features/says/say-note.css';
+@import '../features/thinking/thinking.css';
 @import '../features/articles/article-cover.css';
 @import '../features/articles/article-row.css';
 @import '../features/explore/explore.css';

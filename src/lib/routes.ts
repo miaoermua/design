@@ -74,6 +74,13 @@ export function pagePath(slug: string): string {
   return `/${encodeURIComponent(slug)}`
 }
 
+export const THINKING_PATH = '/thinking'
+
+/** 单条思考。地址与 core 评论通知邮件里的链接同形，不能改 */
+export function thinkingPath(id: string): string {
+  return `${THINKING_PATH}/${encodeURIComponent(id)}`
+}
+
 /** 在保留既有查询参数的条件下替换 page */
 export function pageHref(
   basePath: string,
