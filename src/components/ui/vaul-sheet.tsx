@@ -17,15 +17,14 @@ import {
   canStartDrag,
   DRAG_START_SLOP,
   type DragSample,
-  EXIT_MS,
-  FLING_EXIT_MS,
+  exitMotion,
   FLING_MIN_DISTANCE,
   FLING_TO_TOP_VELOCITY,
   FLING_VELOCITY,
   measureVelocity,
+  settleMotion,
+  type SheetMotion,
   shouldDismiss,
-  SNAP_SETTLE_MS,
-  SPRING_BACK_MS,
   VELOCITY_WINDOW_MS,
 } from './sheet-gesture'
 
@@ -128,6 +127,9 @@ function diagnosticFlags(): { noGesture: boolean; noScroll: boolean } {
   }
 }
 
+/** 拉过最高档后面板只跟手指的四分之一 */
+const OVERDRAG_FOLLOW = 0.25
+
 interface DragState {
   /** pending：只是候选，未越过 slop；active：已认领，面板跟手 */
   phase: 'pending' | 'active'
@@ -142,7 +144,9 @@ interface DragState {
   expandable: boolean
   /** 触点所在的滚动容器（认领后临时阻断它的原生滚动） */
   scroller: HTMLElement | null
-  /** 拖拽开始时面板的像素高度 */
+  /** 认领那一刻面板的位移：在回弹途中抓住时不为 0 */
+  startDy: number
+  /** 认领那一刻面板的像素高度 */
   startHeight: number
   /** 拖拽过程中的实时高度（仅多高度模式下使用） */
   currentHeight: number
@@ -171,6 +175,38 @@ function dragCandidate(
   if (scroller && scroller.scrollTop > 0 && !expandable) return null
 
   return { fromZone: false, scroller }
+}
+
+/** 面板此刻**看上去**的纵向位移：进行中的动画也算在内 */
+function visualOffset(panel: HTMLElement): number {
+  if (typeof DOMMatrixReadOnly === 'undefined') return 0
+  const { transform } = getComputedStyle(panel)
+  return transform && transform !== 'none' ? new DOMMatrixReadOnly(transform).m42 : 0
+}
+
+/** WAAPI 不受 globals.css 的减弱动效兜底约束，要自己判断 */
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+}
+
+/** 按采样播放一段位移或高度；没有可播的（已到位 / 减弱动效 / 老环境）返回 null */
+function playMotion(
+  panel: HTMLElement,
+  property: 'transform' | 'height',
+  { positions, duration }: SheetMotion,
+  fill: FillMode = 'none',
+): Animation | null {
+  if (duration === 0 || typeof panel.animate !== 'function' || prefersReducedMotion()) return null
+  return panel.animate(
+    positions.map((position) => {
+      const px = `${position.toFixed(2)}px`
+      return property === 'height' ? { height: px } : { transform: `translate3d(0, ${px}, 0)` }
+    }),
+    { duration, easing: 'linear', fill },
+  )
 }
 
 /**
@@ -209,7 +245,7 @@ export function VaulSheet({
   const dragRef = useRef<DragState | null>(null)
   const draggedRef = useRef(false)
   const exitAnimRef = useRef<Animation | null>(null)
-  const snapAnimRef = useRef<Animation | null>(null)
+  const settleAnimRef = useRef<Animation | null>(null)
   const snapIndexRef = useRef(defaultSnapIndex)
   const diag = diagnosticFlags()
 
@@ -254,35 +290,43 @@ export function VaulSheet({
     [snapPoints, getViewportHeight, setSnapIndex],
   )
 
-  /** 动画吸附到某一档（滚轮展开、松手吸附共用） */
+  /** 松手后停靠：位移回零（回弹）或高度到档（吸附），都接着松手速度走 */
+  const settle = useCallback(
+    (
+      panel: HTMLDivElement,
+      property: 'transform' | 'height',
+      from: number,
+      to: number,
+      velocity: number,
+    ) => {
+      settleAnimRef.current?.cancel()
+      settleAnimRef.current = playMotion(panel, property, settleMotion(from, to, velocity))
+    },
+    [],
+  )
+
+  /** 动画吸附到某一档（滚轮展开、松手吸附共用）；`velocity` 是高度的变化速度 */
   const settleToSnap = useCallback(
-    (panel: HTMLDivElement, index: number, fromHeight: number) => {
+    (panel: HTMLDivElement, index: number, fromHeight: number, velocity = 0) => {
       if (!snapPoints || snapPoints.length === 0) return
       const clamped = Math.min(Math.max(0, index), snapPoints.length - 1)
       const target = Math.round(snapPoints[clamped]! * getViewportHeight())
       setSnapIndex(panel, clamped)
       panel.style.height = `${target}px`
-      if (fromHeight !== target && typeof panel.animate === 'function') {
-        snapAnimRef.current = panel.animate(
-          [{ height: `${fromHeight}px` }, { height: `${target}px` }],
-          { duration: SNAP_SETTLE_MS, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-        )
-      }
+      settle(panel, 'height', fromHeight, target, velocity)
     },
-    [snapPoints, getViewportHeight, setSnapIndex],
+    [snapPoints, getViewportHeight, setSnapIndex, settle],
   )
 
   /** 从当前位移把面板送出视口，结束后通知关闭 */
   const animateExit = useCallback(
-    (panel: HTMLDivElement, fromDy: number, fast: boolean) => {
-      if (typeof panel.animate !== 'function') {
+    (panel: HTMLDivElement, fromDy: number, velocity: number) => {
+      const height = panel.getBoundingClientRect().height
+      const exit = playMotion(panel, 'transform', exitMotion(fromDy, height, velocity), 'forwards')
+      if (!exit) {
         onOpenChange(false)
         return
       }
-      const exit = panel.animate(
-        [{ transform: `translate3d(0, ${fromDy}px, 0)` }, { transform: 'translate3d(0, 100%, 0)' }],
-        { duration: fast ? FLING_EXIT_MS : EXIT_MS, easing: 'ease-out', fill: 'forwards' },
-      )
       exitAnimRef.current = exit
       void exit.finished.then(
         () => onOpenChange(false),
@@ -298,8 +342,8 @@ export function VaulSheet({
       draggedRef.current = false
       exitAnimRef.current?.cancel()
       exitAnimRef.current = null
-      snapAnimRef.current?.cancel()
-      snapAnimRef.current = null
+      settleAnimRef.current?.cancel()
+      settleAnimRef.current = null
       const panel = contentRef.current
       if (panel) {
         panel.style.removeProperty('transform')
@@ -377,26 +421,13 @@ export function VaulSheet({
       if (diag.noGesture) return
       if (event.pointerType === 'mouse' && event.button !== 0) return
       const panel = contentRef.current
-      if (!panel) return
+      // 正在滑出：已经判定收起，不再接手
+      if (!panel || exitAnimRef.current) return
       const expandable = panel.dataset.sheetExpandable === 'true'
       const candidate = dragCandidate(event.target as HTMLElement, panel, expandable)
       if (!candidate) return
 
-      exitAnimRef.current?.cancel()
-      exitAnimRef.current = null
-      snapAnimRef.current?.cancel()
-      snapAnimRef.current = null
       draggedRef.current = false
-
-      const rectHeight = Math.round(panel.getBoundingClientRect().height)
-      const fallbackHeight =
-        snapPoints && snapPoints.length > 0
-          ? Math.round(
-              snapPoints[Math.min(Math.max(0, snapIndexRef.current), snapPoints.length - 1)]! *
-                getViewportHeight(),
-            )
-          : 0
-      const startHeight = rectHeight > 0 ? rectHeight : fallbackHeight
       // 只记候选：不抢指针、不改样式，轻点照常是点击
       dragRef.current = {
         phase: 'pending',
@@ -408,11 +439,13 @@ export function VaulSheet({
         fromZone: candidate.fromZone,
         expandable,
         scroller: candidate.scroller,
-        startHeight,
-        currentHeight: startHeight,
+        // 认领时再量：停靠动画可能还在跑，轻点也不该打断它
+        startDy: 0,
+        startHeight: 0,
+        currentHeight: 0,
       }
     },
-    [onBackdropDown, diag.noGesture, snapPoints, getViewportHeight],
+    [onBackdropDown, diag.noGesture],
   )
 
   const onPointerMove = useCallback(
@@ -441,6 +474,18 @@ export function VaulSheet({
         drag.startY = event.clientY
         drag.samples = [{ t: event.timeStamp, y: event.clientY }]
         drag.lastMoveT = event.timeStamp
+        // 从面板此刻看上去的位置接手，回弹 / 吸附途中抓住也不跳
+        const rectHeight = panel.getBoundingClientRect().height
+        const snapIndex = Math.min(Math.max(0, snapIndexRef.current), (snapPoints?.length ?? 1) - 1)
+        drag.startHeight =
+          rectHeight > 0 ? rectHeight : (snapPoints?.[snapIndex] ?? 0) * getViewportHeight()
+        drag.currentHeight = drag.startHeight
+        drag.startDy = Math.max(0, visualOffset(panel))
+        drag.dy = drag.startDy
+        settleAnimRef.current?.cancel()
+        settleAnimRef.current = null
+        if (hasSnaps) panel.style.height = `${drag.startHeight}px`
+        panel.style.setProperty('transform', `translate3d(0, ${drag.startDy}px, 0)`, 'important')
         draggedRef.current = true
         // 让补发的 click（链接 / 按钮 / 把手）知道这次是拖拽，不当点按执行
         panel.dataset.sheetDragged = 'true'
@@ -466,14 +511,14 @@ export function VaulSheet({
         const vh = getViewportHeight()
         const minSnapPx = Math.round(snapPoints[0]! * vh)
         const maxSnapPx = Math.round(snapPoints[snapPoints.length - 1]! * vh)
-        const rawHeight = drag.startHeight - rawDy
+        const rawHeight = drag.startHeight - drag.startDy - rawDy
 
         if (rawHeight >= minSnapPx) {
           // 超过最高档时加轻度阻尼，松手后平滑回落到最高档
           const nextHeight =
             rawHeight <= maxSnapPx
               ? Math.round(rawHeight)
-              : maxSnapPx + Math.round((rawHeight - maxSnapPx) * 0.25)
+              : maxSnapPx + Math.round((rawHeight - maxSnapPx) * OVERDRAG_FOLLOW)
           drag.dy = 0
           drag.currentHeight = nextHeight
           panel.style.height = `${nextHeight}px`
@@ -489,7 +534,7 @@ export function VaulSheet({
         return
       }
 
-      const dy = Math.max(0, rawDy)
+      const dy = Math.max(0, drag.startDy + rawDy)
       drag.dy = dy
       panel.style.setProperty('transform', `translate3d(0, ${dy}px, 0)`, 'important')
     },
@@ -525,16 +570,11 @@ export function VaulSheet({
         // 情况 A：拖到了最低档以下，按收起阈值决定收起或回弹到最低档
         if (dy > 0) {
           if (shouldDismiss(dy, velocity, snapHeights[0]!)) {
-            animateExit(panel, dy, velocity > FLING_VELOCITY)
+            animateExit(panel, dy, velocity)
             return
           }
           setSnapIndex(panel, 0)
-          if (typeof panel.animate === 'function') {
-            panel.animate(
-              [{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
-              { duration: SPRING_BACK_MS, easing: 'ease-out' },
-            )
-          }
+          settle(panel, 'transform', dy, 0, velocity)
           return
         }
 
@@ -566,26 +606,23 @@ export function VaulSheet({
           })
         }
 
-        settleToSnap(panel, nextIndex, currentHeight)
+        // 手指向下 = 高度变小；超过最高档时面板只跟了四分之一，速度同样打折
+        const follow = currentHeight > snapHeights[snapHeights.length - 1]! ? OVERDRAG_FOLLOW : 1
+        settleToSnap(panel, nextIndex, currentHeight, -velocity * follow)
         return
       }
 
       if (dy <= 0) return
 
       if (shouldDismiss(dy, velocity, drag.startHeight)) {
-        animateExit(panel, dy, velocity > FLING_VELOCITY)
+        animateExit(panel, dy, velocity)
         return
       }
 
       // 没到任一条件：回弹
-      if (typeof panel.animate === 'function') {
-        panel.animate(
-          [{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
-          { duration: SPRING_BACK_MS, easing: 'ease-out' },
-        )
-      }
+      settle(panel, 'transform', dy, 0, velocity)
     },
-    [snapPoints, getViewportHeight, releaseDrag, animateExit, setSnapIndex, settleToSnap],
+    [snapPoints, getViewportHeight, releaseDrag, animateExit, setSnapIndex, settle, settleToSnap],
   )
 
   /**

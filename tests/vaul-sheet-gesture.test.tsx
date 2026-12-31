@@ -17,7 +17,9 @@ import {
   DISMISS_MAX,
   DISMISS_MIN,
   dismissDistance,
+  exitMotion,
   FLING_MIN_DISTANCE,
+  settleMotion,
   shouldDismiss,
 } from '@/components/ui/sheet-gesture'
 
@@ -78,6 +80,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
 
@@ -93,6 +96,46 @@ describe('判定函数', () => {
     expect(shouldDismiss(30, 2, 400)).toBe(false)
     expect(shouldDismiss(FLING_MIN_DISTANCE + 1, 0.8, 400)).toBe(true)
     expect(shouldDismiss(FLING_MIN_DISTANCE + 1, 0.5, 400)).toBe(false)
+  })
+})
+
+describe('松手后的运动', () => {
+  /** 头两个采样点之间的平均速度，px/ms */
+  const launch = ({ positions }: { positions: number[] }) => (positions[1]! - positions[0]!) / 8
+
+  it('接着松手速度起步：手停住就从静止起步，不突然窜出去', () => {
+    expect(Math.abs(launch(settleMotion(100, 0, 0)))).toBeLessThan(0.25)
+    expect(launch(settleMotion(100, 0, -1))).toBeCloseTo(-1, 0)
+    expect(launch(exitMotion(100, 400, 0))).toBeLessThan(0.4)
+    expect(launch(exitMotion(100, 400, 2))).toBeCloseTo(2, 0)
+  })
+
+  it.each([0, -0.5, -2, -8, 0.5])('回弹 / 吸附不越过终点（速度 %s），面板下不露缝', (velocity) => {
+    for (const from of [2, 40, 300]) {
+      const { positions } = settleMotion(from, 0, velocity)
+      expect(Math.min(...positions)).toBeGreaterThanOrEqual(0)
+      expect(positions.at(-1)).toBe(0)
+    }
+    // 反方向（托盘升档，高度变大）同样成立
+    expect(Math.max(...settleMotion(400, 600, -velocity).positions)).toBe(600)
+  })
+
+  it('甩得越快收得越快', () => {
+    const [slow, flick, hard] = [0, 0.8, 3].map((v) => exitMotion(120, 420, v).duration)
+    expect(slow).toBeGreaterThan(flick!)
+    expect(flick).toBeGreaterThan(hard!)
+    expect(slow).toBeLessThan(260)
+  })
+
+  it('收起时一路向下：松手前往上带了一下也不先窜上去', () => {
+    const { positions } = exitMotion(200, 420, -1.5)
+    expect(positions).toEqual([...positions].sort((a, b) => a - b))
+    expect(positions.at(-1)).toBe(420)
+  })
+
+  it('已经到位：没有动画', () => {
+    expect(settleMotion(0, 0, 0).duration).toBe(0)
+    expect(exitMotion(420, 420, 1).duration).toBe(0)
   })
 })
 
@@ -187,5 +230,77 @@ describe('VaulSheet 起拖', () => {
     )
     await act(async () => {})
     expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it('回弹途中再抓住：从看上去的位置接手，并停掉回弹', async () => {
+    const { link } = setup()
+    const panel = link.closest<HTMLElement>('.bottom-sheet')!
+    const animate = vi.mocked(Element.prototype.animate)
+    const start = { clientY: 300, timeStamp: 0 }
+    drag(
+      link,
+      start,
+      [
+        { clientY: 312, timeStamp: 100 },
+        { clientY: 372, timeStamp: 400 },
+      ],
+      {
+        clientY: 372,
+        timeStamp: 600,
+      },
+    )
+    const settling = animate.mock.results.at(-1)!.value as { cancel: ReturnType<typeof vi.fn> }
+
+    // 此刻动画走到 35px；轻点不打断，越过起拖距离才接手
+    vi.stubGlobal(
+      'DOMMatrixReadOnly',
+      class {
+        m42 = 35
+      },
+    )
+    panel.style.transform = 'translateY(35px)'
+    fireEvent(link, pointer('pointerdown', { clientY: 300, timeStamp: 700 }))
+    expect(settling.cancel).not.toHaveBeenCalled()
+    fireEvent(link, pointer('pointermove', { clientY: 312, timeStamp: 716 }))
+    expect(settling.cancel).toHaveBeenCalled()
+    expect(panel.style.transform).toBe('translate3d(0px, 35px, 0px)')
+    fireEvent(link, pointer('pointermove', { clientY: 322, timeStamp: 732 }))
+    expect(panel.style.transform).toBe('translate3d(0px, 45px, 0px)')
+  })
+
+  it('减弱动效：直接到位，不播动画', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('prefers-reduced-motion'),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }))
+    const { link, onOpenChange } = setup()
+    drag(
+      link,
+      { clientY: 300, timeStamp: 0 },
+      [
+        { clientY: 312, timeStamp: 50 },
+        { clientY: 372, timeStamp: 400 },
+      ],
+      {
+        clientY: 372,
+        timeStamp: 600,
+      },
+    )
+    expect(Element.prototype.animate).not.toHaveBeenCalled()
+    expect(onOpenChange).not.toHaveBeenCalled()
+    drag(
+      link,
+      { clientY: 300, timeStamp: 700 },
+      [
+        { clientY: 312, timeStamp: 750 },
+        { clientY: 480, timeStamp: 1100 },
+      ],
+      {
+        clientY: 480,
+        timeStamp: 1300,
+      },
+    )
+    expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 })
