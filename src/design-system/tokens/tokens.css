@@ -427,7 +427,8 @@
   --nav-panel-max: 50dvh;
   --nav-topbar-height: 4.25rem;
   --nav-dock-height: 3rem;
-  --nav-dock-width: 35rem;
+  /* 上限，不是定宽：Dock 由内容撑开。取值容得下英文文案 + 触屏大屏多出的菜单键 */
+  --nav-dock-width: 36rem;
   --nav-dock-radius: var(--radius-md);
   --nav-dock-offset: var(--space-3);
 

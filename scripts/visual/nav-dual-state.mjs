@@ -88,6 +88,13 @@ const PROBE = `(() => {
     dockHeight: getComputedStyle(document.documentElement)
       .getPropertyValue('--nav-dock-height')
       .trim(),
+    dockMaxWidth: getComputedStyle(document.documentElement)
+      .getPropertyValue('--nav-dock-width')
+      .trim(),
+    avatarGap: Math.round(
+      (document.querySelector('.nav-link')?.getBoundingClientRect().left ?? 0) -
+        (firstLink?.getBoundingClientRect().right ?? 0),
+    ),
   }
 })()`
 
@@ -655,17 +662,25 @@ try {
       `${width}: 悬浮状态没有毛玻璃（${floating.glass.backdropFilter}）`,
     )
     expect(floating.glass.borderWidth === '1px', `${width}: 悬浮状态缺少发丝边`)
-    expect(floating.card.radius === '16px', `${width}: 悬浮圆角 ${floating.card.radius} ≠ 16px`)
+    expect(floating.card.radius === '8px', `${width}: 悬浮圆角 ${floating.card.radius} ≠ 8px`)
     expect(
       floating.card.height === Math.round(parseFloat(floating.dockHeight) * 16),
       `${width}: 悬浮高度 ${floating.card.height} ≠ ${floating.dockHeight}`,
     )
-    expect(floating.card.width === 560, `${width}: 悬浮宽度 ${floating.card.width} ≠ 560`)
+    // 宽度跟随内容：不超过上限，且头像与首条入口之间没有多余空白（1.25rem + 4px flex gap）
+    expect(
+      floating.card.width <= parseFloat(floating.dockMaxWidth) * 16,
+      `${width}: 悬浮宽度 ${floating.card.width} 超过上限 ${floating.dockMaxWidth}`,
+    )
+    expect(
+      floating.avatarGap === 24,
+      `${width}: 悬浮态头像与首条入口间距 ${floating.avatarGap} ≠ 24`,
+    )
     expect(
       Math.abs(floating.card.x + floating.card.width / 2 - width / 2) <= 1,
       `${width}: 悬浮 Dock 未水平居中`,
     )
-    expect(floating.card.y === 14, `${width}: 悬浮 Dock 距顶 ${floating.card.y} ≠ 14`)
+    expect(floating.card.y === 12, `${width}: 悬浮 Dock 距顶 ${floating.card.y} ≠ 12`)
 
     // 隐藏：透明度归零并离开可聚焦树
     expect(hidden.card.opacity === '0', `${width}: 隐藏状态未淡出`)
@@ -756,7 +771,10 @@ try {
   // 英文文案：Dock 仍然成立，入口不挤压
   const en = report.checks.dockEn
   expect(en.mode === 'floating', `英文下应为 floating，实际 ${en.mode}`)
-  expect(en.width === 560 && en.height === 50, `英文下 Dock 尺寸 ${en.width}×${en.height} ≠ 560×50`)
+  expect(
+    en.width <= 576 && en.height === 48,
+    `英文下 Dock 尺寸 ${en.width}×${en.height} 超出上限 576×48`,
+  )
   expect(!en.squeezed, '英文下有条目被压扁')
   expect(en.overflow <= 0, `英文下卡片内容溢出 ${en.overflow}px`)
   // 边框盒间距是列表的 flex gap（4px），文字之间的视觉间距 = 4 + 两侧各 1rem
@@ -768,7 +786,7 @@ try {
     en.textGaps.every((gap) => gap >= 30),
     `英文下文字间距过小：${en.textGaps.join(',')}`,
   )
-  // 头像与第一条入口之间要有明确的呼吸位（实测 38px；低于 24px 就是贴住了）
+  // 头像与第一条入口之间要有明确的呼吸位（固定 24px；更小就是贴住了）
   expect(en.avatarGap >= 24, `英文下头像与首条入口过近：${en.avatarGap}px`)
 
   // 菜单键键盘操作：两种桌面形态都要成立

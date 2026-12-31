@@ -436,7 +436,9 @@
    */
   .nav-card {
     --nav-pad: var(--spacing-gutter);
-    width: 100%;
+    /* 让 width 能在 fit-content 与长度之间插值；不支持的浏览器只是少了这段过渡 */
+    interpolate-size: allow-keywords;
+    width: min(100%, var(--container-wide));
     max-width: var(--container-wide);
     height: var(--nav-topbar-height);
     margin-inline: auto;
@@ -444,6 +446,7 @@
     gap: 0.5rem;
     border-radius: 0;
     transition:
+      width var(--duration-base) var(--ease-out-soft),
       max-width var(--duration-base) var(--ease-out-soft),
       height var(--duration-base) var(--ease-out-soft),
       border-radius var(--duration-base) var(--ease-out-soft),
@@ -465,18 +468,28 @@
   /*
    * 状态 B：Floating Dock。
    *
-   * 与状态 A 是**同一条横向导航**，只是容器收紧：宽度从版心收到 560px、
-   * 高度收到 50px、圆角与玻璃出现、整体下沉 14px。内部结构（头像贴左、
-   * 链接整组贴右、菜单键收尾）一个元素都不变——这正是「同一个导航系统在
-   * 不同滚动状态下换了个形态」，而不是两套导航轮流出现。
+   * 与状态 A 是**同一条横向导航**，只是容器收紧：宽度由内容撑开
+   * （`--nav-dock-width` 只是上限）、高度收矮、圆角与玻璃出现、整体下沉。
+   * DOM 与顺序一个都不变——这正是「同一个导航系统在不同滚动状态下换了个
+   * 形态」，而不是两套导航轮流出现。
+   *
+   * 宽度不写死：入口数随 Feature 开关变、文案随语言变，定宽多出来的空间
+   * 会全堆在头像与链接之间，把链接组推离视口中心。
    */
   .site-nav[data-mode='floating'] .nav-card,
   .site-nav[data-mode='hidden'] .nav-card {
     --nav-pad: 0.5rem;
+    width: fit-content;
     max-width: var(--nav-dock-width);
     height: var(--nav-dock-height);
     border-radius: var(--nav-dock-radius);
     transform: translate3d(0, var(--nav-dock-offset), 0);
+  }
+
+  /* Dock 里头像与链接是一组：固定间距取代通栏的自动撑开 */
+  .site-nav[data-mode='floating'] .nav-quick__list > li:first-child,
+  .site-nav[data-mode='hidden'] .nav-quick__list > li:first-child {
+    margin-right: 1.25rem;
   }
 
   /*

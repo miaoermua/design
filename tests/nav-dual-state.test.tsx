@@ -499,11 +499,25 @@ describe('CSS 契约：两态的视觉与断点边界', () => {
     expect(css).toMatch(/\[data-mode='top'\] \.nav-glass \{[\s\S]*?opacity: 0/)
     expect(css).toMatch(/\[data-mode='top'\] \.nav-spotlight \{[\s\S]*?display: none/)
     expect(css).toMatch(
-      /\[data-mode='floating'\] \.nav-card,\s*\.site-nav\[data-mode='hidden'\] \.nav-card \{[^}]*max-width: var\(--nav-dock-width\);[^}]*height: var\(--nav-dock-height\);[^}]*border-radius: var\(--nav-dock-radius\)/,
+      /\[data-mode='floating'\] \.nav-card,\s*\.site-nav\[data-mode='hidden'\] \.nav-card \{[^}]*width: fit-content;[^}]*max-width: var\(--nav-dock-width\);[^}]*height: var\(--nav-dock-height\);[^}]*border-radius: var\(--nav-dock-radius\)/,
     )
     // 圆角是微圆角卡片，不是药丸
     expect(tokens).toContain('--nav-dock-radius: var(--radius-md)')
-    expect(tokens).toContain('--nav-dock-width: 35rem')
+    // 宽度跟随内容，Token 只是上限
+    expect(tokens).toContain('--nav-dock-width: 36rem')
+  })
+
+  it('Dock 收拢头像与链接：不沿用通栏的 margin-right: auto', () => {
+    expect(css).toMatch(
+      /\[data-mode='floating'\] \.nav-quick__list > li:first-child,\s*\.site-nav\[data-mode='hidden'\] \.nav-quick__list > li:first-child \{\s*margin-right: 1\.25rem;/,
+    )
+  })
+
+  it('宽度过渡两端都可插值：回到通栏时从内容宽度展开，不跳变', () => {
+    const desktop = blockAt(css.indexOf('@media (width >= 48rem)', css.indexOf('.nav-card {')))
+    expect(desktop).toContain('interpolate-size: allow-keywords')
+    expect(desktop).toContain('width: min(100%, var(--container-wide))')
+    expect(desktop).toMatch(/transition:\s*width var\(--duration-base\)/)
   })
 
   it('隐藏态从可聚焦树里摘掉，而不只是透明度归零', () => {

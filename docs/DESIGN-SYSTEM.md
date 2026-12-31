@@ -245,7 +245,7 @@ src/features/*/[component].css           ← 组件专属样式（当前：frien
 | `--nav-bar-height`    | 3.5rem              | 移动端底部胶囊高度       |
 | `--nav-topbar-height` | 4.25rem             | Editorial Bar 高度       |
 | `--nav-dock-height`   | 3rem                | Floating Dock 高度       |
-| `--nav-dock-width`    | 35rem               | Dock 宽度上限            |
+| `--nav-dock-width`    | 36rem               | Dock 宽度上限（实际宽度由内容撑开，见 §7.1） |
 | `--nav-dock-radius`   | `var(--radius-md)`  | Dock 圆角（8px）；移动端底部胶囊在 `<48rem` 断点单独覆盖为 `--radius-pill`，`--radius-sm/md` 基础档不动 |
 | `--nav-dock-offset`   | `var(--space-3)`    | Dock 与视口顶边的距离    |
 | `--nav-gap`           | `var(--space-2)`    | 卡片与面板之间的缝       |
@@ -473,9 +473,9 @@ Frost 的去向：`--color-frost` 不再以 RGB 三元组形式服务玻璃 tint
 
 | 维度 | `top`（Editorial Bar）        | `floating`（Floating Dock）        | `hidden`                                                              |
 | ---- | ----------------------------- | ---------------------------------- | --------------------------------------------------------------------- |
-| 宽度 | `min(视口, --container-wide)` | `--nav-dock-width`（560px）        | 同 `top`（只是滑出）                                                  |
-| 高度 | `--nav-topbar-height`（68px） | `--nav-dock-height`（50px）        | —                                                                     |
-| 圆角 | 无（通栏）                    | `--nav-dock-radius`（16px）        | —                                                                     |
+| 宽度 | `min(视口, --container-wide)` | 跟随内容，上限 `--nav-dock-width`  | 同 `floating`（只是滑出）                                                  |
+| 高度 | `--nav-topbar-height`（68px） | `--nav-dock-height`（48px）        | —                                                                     |
+| 圆角 | 无（通栏）                    | `--nav-dock-radius`（8px）         | —                                                                     |
 | 背景 | 透明                          | `.nav-glass`（`opacity: 1`）       | —                                                                     |
 | 边框 | 无                            | `--nav-edge` 发丝边                | —                                                                     |
 | 光斑 | `display: none`               | 保留                               | —                                                                     |
@@ -485,6 +485,7 @@ Frost 的去向：`--color-frost` 不再以 RGB 三元组形式服务玻璃 tint
 
 - **顶部态刻意什么都不画**。轻盈感来自「没有玻璃、没有边框、没有光斑」，而不是再叠一层更淡的样式；`--nav-pad` 在 `top` 是 `--spacing-gutter`，在 `floating` 收成 `0.5rem`，菜单面板的右边缘也跟着这个变量走。
 - **对齐靠容器，不靠第二套版心**：`.site-nav` 在桌面只负责铺满视口（`padding-inline: 0`），卡片自己取 `--container-wide` + `--spacing-gutter`，与 `Container` 组件逐像素一致（实测 1024/1104/1280/1440/1920 五档左缘全部对齐）。
+- **Dock 宽度跟随内容，不写死**：入口数随 Feature 开关变、文案随语言变，定宽多出来的空间会全堆在头像与链接之间，把链接组推离视口中心。`floating` / `hidden` 用 `width: fit-content`，头像与链接之间改为固定 `1.25rem`（通栏才用 `margin-right: auto` 撑开）；`--nav-dock-width` 只是上限，要容得下英文文案加触屏大屏多出的菜单键。实测中文 448px、英文 522px、英文 + 菜单键 570px。`interpolate-size: allow-keywords` 让回到通栏时从内容宽度平滑展开，不支持的浏览器宽度直接切换，布局不受影响。
 - **`hidden` 必须真的离开可聚焦树**：只写 `opacity: 0` 会让键盘 Tab 走进看不见的链接。`visibility: hidden` 的过渡延迟与滑出动画等长（`transition-delay` 第 6 位对应 `transition-property` 第 6 项），退场才不会被截断。
 - **占位块只有一种高度**（`--nav-topbar-height`）：两态切换不改变文档流，正文不跳。
 - **移动端完全不参与**：三态规则全部写在 `@media (min-width: 48rem)` 里，`max-width: 47.9375rem` 块里不出现任何 `data-mode`，`tests/nav-dual-state.test.tsx` 守护这条边界。手机导航贴底、始终可见，与导航头像和桌面悬浮 Dock 统一使用 `--nav-dock-radius`。
