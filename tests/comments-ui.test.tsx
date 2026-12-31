@@ -400,7 +400,7 @@ describe('评论表单', () => {
     )
   })
 
-  it('emoji 浮层：按钮开合与 aria 状态正确（picker 本体 dynamic 懒加载，jsdom 不渲染内容）', async () => {
+  it('emoji 浮层：按钮开合与 aria 状态正确', async () => {
     mount()
 
     const toggle = screen.getByLabelText('插入 Emoji')
@@ -411,15 +411,17 @@ describe('评论表单', () => {
     const dialog = screen.getByRole('dialog', { name: '插入 Emoji' })
     expect(dialog).toBeTruthy()
 
-    // ferrucc picker 是 next/dynamic + ssr:false，jsdom 里不渲染条目——
-    // 允许放宽为断言浮层壳存在；Esc 关闭仍走 composer 自己的收口逻辑。
+    // Esc 关闭走 composer 自己的收口逻辑
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByRole('dialog', { name: '插入 Emoji' })).toBeNull()
     expect(toggle.getAttribute('aria-expanded')).toBe('false')
 
-    // 再次打开：浮层壳仍在，说明开关不依赖 picker 加载结果
+    // 再次打开，点一个表情：插入正文并收起
     fireEvent.click(toggle)
     await waitFor(() => expect(screen.getByRole('dialog', { name: '插入 Emoji' })).toBeTruthy())
+    fireEvent.click(screen.getByRole('button', { name: '😀' }))
+    expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: '评论' }).value).toBe('😀')
+    expect(screen.queryByRole('dialog', { name: '插入 Emoji' })).toBeNull()
   })
 
   it('颜文字浮层：Shiro 原版 341 条列表可用，点条目插入文本后关闭', () => {

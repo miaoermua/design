@@ -5,8 +5,7 @@
  * 点击条目的行为由 CommentComposer 负责：插到 textarea 光标处（无光标记到末尾），
  * 插入后焦点回到 textarea。
  *
- * emoji 面板不在这份数据里：走 @ferrucc-io/emoji-picker@0.1.2（与 Shiro 同源），
- * 见 features/comments/components/emoji-picker.tsx。
+ * emoji 面板的数据在 ./emoji.ts。
  *
  * 评论正文解析（./comment-body.ts）也读这份清单：颜文字里的 `*`、`` ` ``、`~`、`>`
  * 是笔画，不是 Markdown 记号。

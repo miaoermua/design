@@ -198,7 +198,7 @@ export function CommentComposer({
     () => false,
   )
 
-  /** 面板内容：emoji（懒加载 picker）与颜文字共用；内嵌浮层与底部托盘复用同一份 */
+  /** 面板内容：emoji 与颜文字共用；内嵌浮层与底部托盘复用同一份 */
   const pickerPanel =
     picker === 'emoji' ? (
       <div
@@ -206,7 +206,7 @@ export function CommentComposer({
         aria-label={t(locale, 'comments.emojiPicker')}
         className="comment-composer__picker-panel comment-composer__picker-panel--emoji"
       >
-        <CommentEmojiPicker onClose={() => setPicker(null)} onEmojiSelect={insertAtCursor} />
+        <CommentEmojiPicker onEmojiSelect={insertAtCursor} />
       </div>
     ) : picker === 'kaomoji' ? (
       <div
