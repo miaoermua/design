@@ -12,8 +12,10 @@
  * 仓库里的 core 已迁到 thumbhash（`thumbhash`，base64，见迁移 0015）。
  * 优先 thumbhash（更小更准），没有再退 blurhash。
  *
- * 解码失败 / 环境无 canvas（jsdom 测试、老浏览器）时静默跳过——
- * 服务端写下的 `background-color: 主色` 仍然在，占位不会开天窗。
+ * 解码失败 / 环境无 canvas（jsdom 测试、老浏览器）时退到 `data-accent` 主色。
+ *
+ * 占位只属于加载过程：透明图加载完成后底下必须是空的，所以主色与模糊图
+ * 都在这里铺、也在这里撤，服务端不写行内背景。
  */
 
 import { decode as decodeBlurHash } from 'blurhash'
@@ -65,7 +67,7 @@ export function decodePlaceholder(img: HTMLImageElement): string | null {
 }
 
 /**
- * 给一张图挂占位：解出模糊图写进 background-image，图片真正加载后清掉。
+ * 给一张图挂占位：主色 + 解出的模糊图写进背景，图片加载完成或失败后一起清掉。
  * 图已经在缓存里（complete）时直接跳过，避免「已显示 → 闪一下模糊 → 再清晰」的反向闪烁。
  */
 export function applyPlaceholder(img: HTMLImageElement): void {
@@ -73,14 +75,19 @@ export function applyPlaceholder(img: HTMLImageElement): void {
   if (img.dataset['placeholderApplied'] === 'true') return
   img.dataset['placeholderApplied'] = 'true'
 
+  const accent = img.getAttribute('data-accent')
   const url = decodePlaceholder(img)
-  if (!url) return
+  if (!accent && !url) return
 
-  img.style.backgroundImage = `url(${url})`
-  img.style.backgroundSize = 'cover'
-  img.style.backgroundPosition = 'center'
+  if (accent) img.style.backgroundColor = accent
+  if (url) {
+    img.style.backgroundImage = `url(${url})`
+    img.style.backgroundSize = 'cover'
+    img.style.backgroundPosition = 'center'
+  }
 
   const clear = (): void => {
+    img.style.backgroundColor = ''
     img.style.backgroundImage = ''
     img.style.backgroundSize = ''
     img.style.backgroundPosition = ''

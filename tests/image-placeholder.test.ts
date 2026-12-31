@@ -2,7 +2,7 @@
  * 正文图模糊占位（blurhash / thumbhash）+ 相册 Grid 布局的契约测试。
  *
  * 钉住四条边界：
- *   1. 命中占位元数据 → 输出 data 属性 + 主色兜底 style；
+ *   1. 命中占位元数据 → 只输出 data 属性，不写行内背景（透明图会一直垫着它）；
  *   2. 未命中 → 一个属性都不加，输出与旧版逐字节一致；
  *   3. sanitize 只认本次渲染登记过的 src，作者手写同名属性被摘掉；
  *   4. `::: gallery layout=grid` 输出 data-layout，默认 gallery/carousel 仍是 track。
@@ -48,10 +48,19 @@ describe('imagePlaceholderIndex：只收有占位信息的图片附件', () => {
     expect(index.get(A)?.blurHash).toBe('abc')
     expect(index.has(B)).toBe(false)
   })
+
+  it('丢掉纯黑主色：透明图取色的产物，不代表画面', () => {
+    const index = imagePlaceholderIndex([
+      { src: A, kind: 'image', accent: '#000000', blurHash: 'U00000fQfQfQfQfQfQfQfQfQfQfQfQfQfQfQ' },
+      { src: B, kind: 'image', accent: '#050505', blurHash: 'abc' },
+    ])
+    expect(index.has(A)).toBe(false)
+    expect(index.get(B)?.accent).toBe('#050505')
+  })
 })
 
 describe('正文图片占位属性', () => {
-  it('命中时输出 data-hash 与主色兜底 style', async () => {
+  it('命中时只输出 data 属性，不写行内背景', async () => {
     const placeholders = imagePlaceholderIndex([
       { src: A, kind: 'image', accent: '#1a1a1a', blurHash: 'abc' },
     ])
@@ -59,7 +68,7 @@ describe('正文图片占位属性', () => {
     const tag = imgTag(html, A)
     expect(tag).toContain('data-blurhash="abc"')
     expect(tag).toContain('data-accent="#1a1a1a"')
-    expect(tag).toContain('background-color:#1a1a1a')
+    expect(tag).not.toContain('background-color')
   })
 
   it('未命中时一个占位属性都不写', async () => {

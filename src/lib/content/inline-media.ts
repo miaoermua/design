@@ -178,6 +178,9 @@ export function imagePlaceholderIndex(
     if (!image || typeof image.src !== 'string') continue
     if (image.kind && image.kind !== 'image') continue
     if (index.has(image.src)) continue
+    // 纯黑主色基本来自透明图：core 取色时透明像素按黑计，hash 同样是一片黑。
+    // 这份占位不代表画面，用了只会在加载期间闪一块黑。
+    if (/^#0{3,8}$/.test(image.accent ?? '')) continue
 
     const placeholder: ImagePlaceholder = {}
     // 主色必须是十六进制：渲染器会把它写进 data 属性，清洗阶段还要再验一次

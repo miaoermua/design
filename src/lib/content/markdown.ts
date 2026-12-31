@@ -369,12 +369,12 @@ function createRenderer(state: RenderState): Renderer {
     // 浏览器用它们推出的比例占位，图片下载完成不再推动下面的内容。
     const size = state.imageSizes.get(src)
     const dimensions = size ? ` width="${size.width}" height="${size.height}"` : ''
-    // 占位：主色是零 JS 兜底（直接写 background-color，过 sanitize 的颜色白名单），
-    // hash 走 data 属性交给客户端解码；两样都没有就一个属性都不写，输出与旧版一致。
+    // 占位：主色与 hash 都只走 data 属性，由客户端在图片加载期间铺底、加载完撤掉。
+    // 不直接写 background-color：没有脚本就没人撤，透明图会一直垫着这块颜色。
     const ph = state.imagePlaceholders.get(src)
     const placeholderAttrs = ph
       ? [
-          ph.accent ? ` data-accent="${escapeAttribute(ph.accent)}" style="background-color:${escapeAttribute(ph.accent)}"` : '',
+          ph.accent ? ` data-accent="${escapeAttribute(ph.accent)}"` : '',
           ph.blurHash ? ` data-blurhash="${escapeAttribute(ph.blurHash)}"` : '',
           ph.thumbHash ? ` data-thumbhash="${escapeAttribute(ph.thumbHash)}"` : '',
         ].join('')

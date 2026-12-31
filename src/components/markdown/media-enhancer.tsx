@@ -158,7 +158,7 @@ export function MediaEnhancer(): ReactElement {
       if (img.closest('.md-gallery') || img.closest('a')) continue
 
       // 先解占位再打 pending：解出的模糊图垫在底下，图片下载完成由 applyPlaceholder
-      // 自己清掉 background-image；没有 hash 时服务端写的主色兜底仍在。
+      // 自己清掉；没有 hash 时用主色铺底，同样在加载完成后撤掉。
       applyPlaceholder(img)
       img.classList.add('md-image')
       img.tabIndex = 0

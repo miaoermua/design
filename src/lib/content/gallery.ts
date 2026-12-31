@@ -128,11 +128,11 @@ export function renderGalleryHtml(
       const title = image.title ? ` title="${escapeAttribute(image.title)}"` : ''
       const size = imageSizes?.get(image.src)
       const dimensions = size ? ` width="${size.width}" height="${size.height}"` : ''
-      // 占位：与正文图同一套（主色兜底 + hash 交客户端解码）
+      // 占位：与正文图同一套（data 属性，交客户端铺底与撤掉）
       const ph = imagePlaceholders?.get(image.src)
       const placeholderAttrs = ph
         ? [
-            ph.accent ? ` data-accent="${escapeAttribute(ph.accent)}" style="background-color:${escapeAttribute(ph.accent)}"` : '',
+            ph.accent ? ` data-accent="${escapeAttribute(ph.accent)}"` : '',
             ph.blurHash ? ` data-blurhash="${escapeAttribute(ph.blurHash)}"` : '',
             ph.thumbHash ? ` data-thumbhash="${escapeAttribute(ph.thumbHash)}"` : '',
           ].join('')

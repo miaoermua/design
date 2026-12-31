@@ -587,7 +587,6 @@ function createOptions(context: SanitizeContext): sanitizeHtml.IOptions {
             if (next['data-blurhash'] !== allowed.blurHash) delete next['data-blurhash']
             if (next['data-thumbhash'] !== allowed.thumbHash) delete next['data-thumbhash']
           }
-          // style 里的 background-color 只允许主色兜底（isColor 已在 style 白名单校验）
         }
 
         // 5. iframe：来源策略由本文件写死，作者属性不可覆盖
